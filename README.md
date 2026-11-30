@@ -6,7 +6,7 @@ C'est le projet final du bootcamp Web Development du Wagon.
 
 ## Ce que fait l'application
 
-Le périmètre est découpé en trois versions. Le détail de chaque parcours se trouve dans les [user stories](docs/user-stories.md).
+Le périmètre est découpé en trois versions. Le détail de chaque parcours se trouve dans les [user stories du wiki](https://github.com/ronanbellego/postory/wiki/User-stories).
 
 | Version | Échéance | Contenu |
 | --- | --- | --- |
@@ -51,12 +51,14 @@ bin/brakeman             # analyse de sécurité
 
 ## Organisation du travail
 
+La documentation fonctionnelle (user stories, priorisation, maquette écran par écran) vit dans le [wiki](https://github.com/ronanbellego/postory/wiki), qui fait foi.
+
 Le travail est suivi dans les [issues](https://github.com/ronanbellego/postory/issues), une par ligne des parcours V1 à V3, et sur le board du projet, organisé en colonnes Backlog, Ready, In progress, In review et Done.
 
 Chaque issue porte trois étiquettes :
 
 - la version (`V1`, `V2` ou `V3`), qui correspond aussi à un [jalon](https://github.com/ronanbellego/postory/milestones) daté ;
-- le parcours (`P1` à `P14`), numéroté comme dans les user stories, ou `socle` pour le socle technique ;
+- le parcours (`P1` à `P14`), numéroté comme dans les [parcours du wiki](https://github.com/ronanbellego/postory/wiki/Parcours-utilisateurs), ou `socle` pour le socle technique ;
 - la taille (`taille S`, `taille M` ou `taille L`).
 
 Pour prendre une issue : on la passe en In progress, on travaille sur une branche dédiée, puis on ouvre une pull request qui la mentionne (`Closes #23`). La carte passe en In review le temps de la relecture, puis en Done une fois les critères d'acceptation cochés et la pull request fusionnée.
