@@ -27,7 +27,8 @@ module ProjectsHelper
     download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     task: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
-    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+    task_open: '<rect x="4" y="4" width="16" height="16" rx="4"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'
   }.freeze
 
   # Entrées du menu Actions (barre de conversation). Aucune n'est encore branchée en V1.

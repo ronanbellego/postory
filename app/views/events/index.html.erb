@@ -1,15 +1,11 @@
 <% timeline = @timeline %>
-<%# Après une action (cocher, reporter, supprimer), Turbo met la page à jour sur place %>
+<%# Après une action sur une tâche (cocher, reporter, supprimer), Turbo met la page à jour sur place %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
-
-<h1 class="visually-hidden">Timeline</h1>
-
-<%= render "events/task_board", board: @task_board %>
 
 <section class="ps-tile tl" aria-labelledby="timeline-title" data-controller="timeline"
          data-action="turbo:morph@document->timeline#restore">
   <header class="tl-header">
-    <h2 class="ps-tile-title" id="timeline-title">Timeline</h2>
+    <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>
     <p class="tl-counts">
       <%= TimelineHelper::FAMILY_PLURALS.map { |family, label| "#{label} : #{timeline.counts[family]}" }.join(" · ") %>
     </p>
@@ -21,7 +17,7 @@
     <%= render "events/filters", timeline: timeline %>
 
     <p class="tl-empty" data-timeline-target="noMatch" hidden>
-      Aucun élément ne correspond aux filtres.
+      Aucun élément ne correspond à la recherche ou aux filtres.
       <button type="button" class="tl-link" data-action="timeline#reset">Tout afficher</button>
     </p>
 

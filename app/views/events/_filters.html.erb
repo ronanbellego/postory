@@ -1,3 +1,11 @@
+<% statuses = timeline.items.filter_map { |item| timeline_task_status(item) }.tally %>
+<div class="tl-search">
+  <label class="visually-hidden" for="timeline-search">Rechercher dans la Timeline</label>
+  <%= project_icon(:search, size: 16) %>
+  <input type="search" id="timeline-search" class="tl-search-input" placeholder="Rechercher un mail, un événement, une tâche, un interlocuteur…"
+         autocomplete="off" data-timeline-target="search" data-action="input->timeline#search">
+</div>
+
 <div class="tl-toolbar" role="group" aria-label="Filtrer et trier la Timeline">
   <div class="tl-filter-group" role="group" aria-label="Familles">
     <% Timeline::FAMILIES.each do |family| %>
@@ -9,6 +17,19 @@
       </button>
     <% end %>
   </div>
+
+  <% if statuses.any? %>
+    <div class="tl-filter-group" role="group" aria-label="Statut des tâches">
+      <span class="tl-filter-label" aria-hidden="true">Statut</span>
+      <% TimelineHelper::STATUS_FILTERS.each do |status, label| %>
+        <% next unless statuses[status] %>
+        <button type="button" class="tl-chip" aria-pressed="true" data-status="<%= status %>"
+                data-timeline-target="statusToggle" data-action="timeline#toggleStatus">
+          <%= label %> <span class="tl-chip-count"><%= statuses[status] %></span>
+        </button>
+      <% end %>
+    </div>
+  <% end %>
 
   <% if timeline.phases.any? %>
     <div class="tl-filter-group" role="group" aria-label="Phases">

@@ -42,11 +42,10 @@ class SeedsTest < ActiveSupport::TestCase
     assert_not @project.events.exists?(title: "Offre de prêt définitive")
   end
 
-  test "fills the À faire and En attente blocks, with a late action" do
-    board = TaskBoard.new(@project, today: Date.new(2026, 12, 1))
+  test "has actions, waitings and a late action to show" do
+    tasks = @project.events.open_tasks.to_a
 
-    assert_equal "Envoyer le RIB au notaire", board.actions.first.label
-    assert board.days_late(board.actions.first).positive?
-    assert_equal ["Projet d'acte de vente", "Offre de prêt définitive"], board.waitings.map(&:label)
+    assert_equal ["Offre de prêt définitive", "Projet d'acte de vente"], tasks.select(&:waiting?).map(&:label).sort
+    assert(tasks.select(&:action?).any? { |task| task.due_on < Date.new(2026, 12, 1) })
   end
 end

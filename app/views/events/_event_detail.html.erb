@@ -37,7 +37,14 @@
 </dl>
 
 <% if event.task? %>
-  <div class="tl-detail-actions">
-    <%= render "events/task_check", task: event, with_text: true %>
+  <div class="tl-task-actions">
+    <%= form_with model: event, url: project_event_path(event.project_id, event), method: :patch, class: "tl-report" do |form| %>
+      <%= form.label :ends_on, event.waiting? ? "Réponse attendue le" : "Reporter au", for: dom_id(event, :ends_on) %>
+      <%= form.date_field :ends_on, value: event.ends_on || event.due_on || timeline.today, required: true,
+                                    id: dom_id(event, :ends_on), class: "tl-date-input" %>
+      <%= form.submit event.waiting? ? "Enregistrer" : "Reporter", class: "tl-chip" %>
+    <% end %>
+    <%= button_to "Supprimer", project_event_path(event.project_id, event), method: :delete,
+                  class: "tl-link tl-delete", form: { data: { turbo_confirm: "Supprimer « #{event.label} » ?" } } %>
   </div>
 <% end %>

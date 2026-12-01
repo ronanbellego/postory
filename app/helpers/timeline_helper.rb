@@ -5,6 +5,7 @@ module TimelineHelper
   FAMILY_ICONS = { "mail" => :mail, "event" => :calendar, "task" => :task }.freeze
   TASK_STATUSES = { "open" => "À faire", "done" => "Faite" }.freeze
   WAITING_STATUSES = { "open" => "En attente", "done" => "Reçue" }.freeze
+  STATUS_FILTERS = { "todo" => "À faire", "waiting" => "En attente", "done" => "Terminées" }.freeze
   PHASE_COLOR_COUNT = 5 # couleurs définies dans components/_timeline.scss
   VIEWS = { "condensed" => "Condensée", "calendar" => "Calendrier" }.freeze
 
@@ -60,10 +61,11 @@ module TimelineHelper
     l(date, format: "%a", locale: :fr)
   end
 
-  # Pastilles affichées à côté du titre : « En cours », puis le statut d'une tâche.
-  def timeline_badges(item)
+  # Pastilles affichées à côté du titre : « En cours », « En retard », puis le statut d'une tâche.
+  def timeline_badges(item, today:)
     badges = []
     badges << "En cours" if item.state == "ongoing" && !(item.family == "task" && item.record.waiting?)
+    badges << "En retard" if timeline_late?(item, today: today)
     badges << task_status_label(item.record) if item.family == "task"
     badges
   end
@@ -74,28 +76,26 @@ module TimelineHelper
     labels.fetch(task.done? ? "done" : "open")
   end
 
-  # Échéance d'une action dans le bloc « À faire » : « En retard de 4 jours », « Aujourd'hui », « Pour le 5 déc. »
-  def task_due_text(board, task)
-    return "Sans échéance" unless task.due_on
+  # Statut d'une tâche pour le filtre : « todo » (action à faire), « waiting » (attente), « done » (terminée)
+  def timeline_task_status(item)
+    return unless item.family == "task"
+    return "done" if item.record.done?
 
-    late = board.days_late(task)
-    return "En retard de #{pluralize(late, 'jour')}" if late.positive?
-    return "Aujourd'hui" if task.due_on == board.today
-    return "Demain" if task.due_on == board.today + 1
-
-    "Pour le #{timeline_date(task.due_on, today: board.today)}"
+    item.record.waiting? ? "waiting" : "todo"
   end
 
-  # Attente dans le bloc « En attente » : « Demandé le 16 nov. · depuis 15 jours »
-  def task_waiting_text(board, task)
-    return "Date de la demande inconnue" unless task.starts_on
-
-    days = board.days_waiting(task)
-    since = days.zero? ? "aujourd'hui" : "depuis #{pluralize(days, 'jour')}"
-    "Demandé le #{timeline_date(task.starts_on, today: board.today)} · #{since}"
+  # Texte sur lequel porte la recherche : titre, interlocuteur, phase, et pour un mail son expéditeur
+  def timeline_search_text(item)
+    record = item.record
+    extra = item.family == "mail" ? [record.from_name, record.from_address] : [record.contact&.organization]
+    [item.title, item.subtitle, item.phase, *extra].compact_blank.uniq.join(" ")
   end
 
-  def task_contact(task)
-    task.contact && (task.contact.name.presence || task.contact.organization)
+  # Une tâche ouverte dont l'échéance (ou la réponse attendue) est passée
+  def timeline_late?(item, today:)
+    return false unless item.family == "task" && !item.record.done?
+
+    due = item.record.waiting? ? item.record.ends_on : item.record.due_on
+    due.present? && due < today
   end
 end

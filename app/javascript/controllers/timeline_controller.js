@@ -1,19 +1,22 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Timeline d'un projet : filtres par famille et par phase, tri, vue condensée ou calendrier,
-// compteur et ouverture sur « Aujourd'hui ».
+// Timeline d'un projet : recherche, filtres par famille, statut de tâche et phase, tri,
+// vue condensée ou calendrier, compteur et ouverture sur « Aujourd'hui ».
 //
 // Tout est déjà dans la page : une rangée de grille par jour, et les barres de phase qui
 // couvrent les rangées de leurs jours. Le contrôleur ne fait que montrer, cacher et inverser.
 // La vue condensée cache les jours sans élément visible (règle CSS sur data-visible).
 // Rien n'est enregistré : un rechargement revient à l'affichage complet, en vue condensée.
 export default class extends Controller {
-  static targets = ["board", "list", "day", "today", "item", "bar", "familyToggle", "phaseToggle",
-                    "viewToggle", "sortToggle", "status", "undated", "noMatch"]
+  static targets = ["board", "list", "day", "today", "item", "bar", "familyToggle", "statusToggle", "phaseToggle",
+                    "viewToggle", "sortToggle", "search", "status", "undated", "noMatch"]
 
   connect() {
     this.hiddenFamilies = new Set()
+    this.hiddenStatuses = new Set()
     this.hiddenPhases = new Set()
+    this.query = ""
+    this.typed = ""
     this.newestFirst = false
     this.view = "condensed"
     this.refresh()
@@ -22,6 +25,17 @@ export default class extends Controller {
 
   toggleFamily(event) {
     this.toggle(this.hiddenFamilies, event.currentTarget.dataset.family, event.currentTarget)
+  }
+
+  toggleStatus(event) {
+    this.toggle(this.hiddenStatuses, event.currentTarget.dataset.status, event.currentTarget)
+  }
+
+  // Recherche sans tenir compte des majuscules ni des accents : « pret » trouve « Prêt »
+  search(event) {
+    this.typed = event.currentTarget.value
+    this.query = this.normalize(this.typed.trim())
+    this.refresh()
   }
 
   togglePhase(event) {
@@ -42,8 +56,12 @@ export default class extends Controller {
   restore() {
     this.familyToggleTargets.forEach((button) =>
       button.setAttribute("aria-pressed", !this.hiddenFamilies.has(button.dataset.family)))
+    this.statusToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", !this.hiddenStatuses.has(button.dataset.status)))
     this.phaseToggleTargets.forEach((button) =>
       button.setAttribute("aria-pressed", !this.hiddenPhases.has(button.dataset.phase)))
+    if (this.hasSearchTarget) this.searchTarget.value = this.typed
+    this.itemTargets.forEach((item) => { delete item.searchText })
     this.applyView()
     if (this.newestFirst) {
       this.newestFirst = false
@@ -77,11 +95,15 @@ export default class extends Controller {
     this.listTarget.append(...Array.from(this.listTarget.children).reverse())
   }
 
-  // Remet tous les filtres
+  // Remet tous les filtres et vide la recherche
   reset() {
     this.hiddenFamilies.clear()
+    this.hiddenStatuses.clear()
     this.hiddenPhases.clear()
-    this.familyToggleTargets.concat(this.phaseToggleTargets)
+    this.query = ""
+    this.typed = ""
+    if (this.hasSearchTarget) this.searchTarget.value = ""
+    this.familyToggleTargets.concat(this.statusToggleTargets, this.phaseToggleTargets)
       .forEach((button) => button.setAttribute("aria-pressed", "true"))
     this.refresh()
   }
@@ -107,7 +129,10 @@ export default class extends Controller {
     const visiblePhases = new Set()
     let visible = 0
     this.itemTargets.forEach((item) => {
-      const hidden = this.hiddenFamilies.has(item.dataset.family) || this.hiddenPhases.has(item.dataset.phase)
+      const hidden = this.hiddenFamilies.has(item.dataset.family) ||
+        (item.dataset.status !== "" && this.hiddenStatuses.has(item.dataset.status)) ||
+        this.hiddenPhases.has(item.dataset.phase) ||
+        !this.matches(item)
       item.hidden = hidden
       if (!hidden) {
         visible += 1
@@ -129,6 +154,16 @@ export default class extends Controller {
     this.statusTarget.textContent = visible === total
       ? this.shown(total)
       : `${this.shown(visible)} sur ${total}`
+  }
+
+  matches(item) {
+    if (this.query === "") return true
+    item.searchText ??= this.normalize(item.dataset.search || "")
+    return item.searchText.includes(this.query)
+  }
+
+  normalize(text) {
+    return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
   }
 
   // « 1 élément affiché », « 0 élément affiché », « 16 éléments affichés »

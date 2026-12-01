@@ -53,12 +53,12 @@ class TimelineTest < ApplicationSystemTestCase
     click_button "Mails"
     click_button "Événements"
     click_button "Tâches"
-    assert_text "Aucun élément ne correspond aux filtres."
+    assert_text "Aucun élément ne correspond à la recherche ou aux filtres."
 
     click_button "Tout afficher"
 
     assert_text "3 éléments affichés"
-    assert_no_text "Aucun élément ne correspond aux filtres."
+    assert_no_text "Aucun élément ne correspond à la recherche ou aux filtres."
   end
 
   test "reverses the order, the today marker moving along" do
@@ -98,32 +98,58 @@ class TimelineTest < ApplicationSystemTestCase
     assert_no_selector ".tl-bar", text: "Financement"
   end
 
-  test "checks a task from its block, keeping the filters and the view" do
+  test "checks a task from its dot, keeping the search, the filters and the view" do
     visit project_events_path(@project)
-    click_button "Mails"
     click_button "Calendrier"
-    assert_selector ".tb-item", text: "Envoyer les bulletins de salaire"
+    fill_in "Rechercher dans la Timeline", with: "bulletins"
+    assert_text "1 élément affiché sur 3"
 
     click_button "Marquer « Envoyer les bulletins de salaire » comme faite"
 
-    assert_no_selector ".tb-item", text: "Envoyer les bulletins de salaire"
-    assert_text "Rien à faire pour le moment."
     assert_selector ".tl-item--done .tl-title", text: "Envoyer les bulletins de salaire"
-    assert_selector "button[aria-pressed='false']", text: "Mails"
-    assert_no_text "Votre offre est acceptée"
+    assert_button "Rouvrir « Envoyer les bulletins de salaire »"
+    assert_field "Rechercher dans la Timeline", with: "bulletins"
+    assert_text "1 élément affiché sur 3"
     assert_selector ".tl-view[aria-pressed='true']", text: "Calendrier"
-    assert_text "2 éléments affichés sur 3"
+
+    click_button "Rouvrir « Envoyer les bulletins de salaire »"
+
+    assert_button "Marquer « Envoyer les bulletins de salaire » comme faite"
+    assert_no_selector ".tl-item--done"
   end
 
-  test "reopens a done task from the timeline" do
-    @project.events.find_by!(title: "Envoyer les bulletins de salaire").update!(status: "done")
+  test "filters tasks by status" do
+    @project.events.create!(kind: "task", title: "Attente : Offre de prêt", starts_on: 3.days.ago, status: "open")
+    @project.events.create!(kind: "task", title: "Signer le compromis", ends_on: 15.days.ago, status: "done")
     visit project_events_path(@project)
-    assert_text "Rien à faire pour le moment."
+    assert_text "5 éléments affichés"
 
-    find(".tl-item--task summary").click
-    click_button "Rouvrir"
+    click_button "Terminées"
+    within(".tl-board") { assert_no_text "Signer le compromis" }
 
-    assert_selector ".tb-item", text: "Envoyer les bulletins de salaire"
+    click_button "En attente"
+    within(".tl-board") { assert_no_text "Offre de prêt" }
+    assert_text "Envoyer les bulletins de salaire"
+    assert_text "Votre offre est acceptée", normalize_ws: true
+    assert_text "3 éléments affichés sur 5"
+  end
+
+  test "searches without minding case or accents" do
+    visit project_events_path(@project)
+
+    fill_in "Rechercher dans la Timeline", with: "SIGNATURE"
+    assert_text "1 élément affiché sur 3"
+    within(".tl-board") { assert_text "Signature du compromis" }
+
+    fill_in "Rechercher dans la Timeline", with: "julien morel"
+    within(".tl-board") { assert_text "Votre offre est acceptée" }
+
+    fill_in "Rechercher dans la Timeline", with: "deménagement"
+    assert_text "Aucun élément ne correspond à la recherche ou aux filtres."
+
+    click_button "Tout afficher"
+    assert_field "Rechercher dans la Timeline", with: ""
+    assert_text "3 éléments affichés"
   end
 
   test "unfolds the details of an event" do

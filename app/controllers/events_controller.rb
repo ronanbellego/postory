@@ -1,4 +1,4 @@
-# Timeline du projet : la frise (mails, événements et tâches) et les blocs « À faire » et « En attente ».
+# Timeline du projet : la frise des mails, des événements et des tâches.
 class EventsController < ApplicationController
   include ProjectScoped
 
@@ -6,7 +6,6 @@ class EventsController < ApplicationController
 
   def index
     @timeline = Timeline.new(@project, today: Date.current)
-    @task_board = TaskBoard.new(@project, today: Date.current)
   end
 
   # Cocher ou décocher une tâche (status), la reporter (ends_on)

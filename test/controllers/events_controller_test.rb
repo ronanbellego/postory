@@ -89,26 +89,53 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".tl-item--event details .tl-detail"
   end
 
-  test "shows the À faire and En attente blocks" do
+  test "turns the dot of a task into a button to check or reopen it" do
     travel_to Date.new(2026, 12, 1) do
       @project.events.create!(kind: "task", title: "Envoyer le RIB", ends_on: "2026-11-27", status: "open")
-      @project.events.create!(kind: "task", title: "Souscrire l'assurance", ends_on: "2026-12-05", status: "open")
       @project.events.create!(kind: "task", title: "Signer le compromis", ends_on: "2026-10-20", status: "done")
       @project.events.create!(kind: "task", title: "Attente : Projet d'acte", starts_on: "2026-11-16", status: "open")
       sign_in @user
 
       get project_events_path(@project)
 
-      assert_select "#tb-actions-title .tb-count", "2"
-      assert_select "section[aria-labelledby='tb-actions-title'] .tb-item" do |rows|
-        assert_equal ["Envoyer le RIB", "Souscrire l'assurance"], rows.map { |row| row.at_css(".tb-label").text }
-      end
-      assert_select ".tb-item.is-late .tb-when", "En retard de 4 jours"
-      assert_select "section[aria-labelledby='tb-waitings-title'] .tb-label", "Projet d'acte"
-      assert_select "section[aria-labelledby='tb-waitings-title'] .tb-when", "Demandé le 16 nov. · depuis 15 jours"
-      assert_select ".tl-item--task .tl-title", text: "Attente : Projet d'acte", count: 0
+      assert_select "form.tl-dot-form", 3
+      assert_select "button.tl-dot--check[aria-label='Marquer « Envoyer le RIB » comme faite'][aria-pressed='false']"
+      assert_select "button.tl-dot--check[aria-label=?]", "Marquer « Projet d'acte » comme reçue"
+      assert_select "button.tl-dot--check[aria-label='Rouvrir « Signer le compromis »'][aria-pressed='true']"
+      assert_select ".tl-item--late .tl-title", "Envoyer le RIB"
+      assert_select ".tl-item--late .tl-badge", "En retard"
       assert_select ".tl-item--done .tl-title", "Signer le compromis"
     end
+  end
+
+  test "describes each element for the status filter and the search" do
+    email = @user.emails.create!(message_id: "<offre@example.com>", from_address: "agence@lilas.example",
+                                 from_name: "Julien Morel", subject: "Votre offre", sent_at: 2.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open")
+    @project.events.create!(kind: "task", title: "Attente : Projet d'acte", status: "open")
+    @project.events.create!(kind: "task", title: "Signer", status: "done")
+    sign_in @user
+
+    get project_events_path(@project)
+
+    assert_select ".tl-item[data-status='todo'] .tl-title", "Envoyer le RIB"
+    assert_select ".tl-item[data-status='waiting'] .tl-title", "Projet d'acte"
+    assert_select ".tl-item[data-status='done'] .tl-title", "Signer"
+    assert_select ".tl-item--mail[data-status='']"
+    assert_select ".tl-item--mail[data-search='Votre offre Julien Morel agence@lilas.example']"
+    assert_select "button[data-status]", 3
+    assert_select "input#timeline-search[type='search']"
+  end
+
+  test "lets the user postpone or delete a task from its details" do
+    task = @project.events.create!(kind: "task", title: "Envoyer le RIB", ends_on: "2026-11-27", status: "open")
+    sign_in @user
+
+    get project_events_path(@project)
+
+    assert_select "##{ActionView::RecordIdentifier.dom_id(task, :ends_on)}[value='2026-11-27']"
+    assert_select ".tl-task-actions button", "Supprimer"
   end
 
   test "checks and unchecks a task" do

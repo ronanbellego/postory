@@ -10,7 +10,7 @@
   <span class="tl-subtitle-text"><%= item.subtitle %></span>
 <% end %>
 <span class="tl-badges">
-  <% timeline_badges(item).each do |badge| %>
+  <% timeline_badges(item, today: timeline.today).each do |badge| %>
     <span class="tl-badge"><%= badge %></span>
   <% end %>
   <% if item.phase %>
