@@ -1,8 +1,16 @@
 class User < ApplicationRecord
-  # Others available are: :timeoutable, :trackable and :omniauthable
+  PASSWORD_COMPLEXITY = /\A(?=.*\p{Lu})(?=.*\p{N})(?=.*[\p{P}\p{S}]).+\z/
+
   devise :database_authenticatable, :registerable,
-         :recoverable, :rememberable, :validatable,
-         :confirmable, :lockable
+         :recoverable, :validatable,
+         :confirmable, :lockable, :timeoutable
+
+  validates :password,
+            format: {
+              with: PASSWORD_COMPLEXITY,
+              message: "doit contenir au moins une majuscule, un chiffre et un caractère spécial"
+            },
+            if: -> { password.present? }
 
   has_many :memberships, dependent: :destroy
   has_many :projects, through: :memberships
