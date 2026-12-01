@@ -20,7 +20,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     get project_documents_path(@project)
 
     assert_response :success
-    assert_select "a.nav-link.active", "Bibliothèque"
+    assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Bibliothèque"
     assert_match "Compromis de vente.pdf", response.body
   end
 

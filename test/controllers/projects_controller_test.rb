@@ -28,8 +28,9 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get project_path(@project)
 
     assert_response :success
-    assert_select "h1", "Achat appartement"
-    assert_select "a.nav-link.active", "Tableau de bord"
+    assert_select "h1", "Tableau de bord"
+    assert_select ".ps-menu-item[aria-current='page'] .ps-menu-title", "Achat appartement"
+    assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Tableau de bord"
   end
 
   test "returns 404 for a project of another user" do

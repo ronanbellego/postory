@@ -1,0 +1,72 @@
+<header class="ps-topbar">
+  <div class="ps-topbar-side">
+    <%= link_to projects_path, class: "ps-glass ps-round", "aria-label": "Menu principal", title: "Menu principal" do %>
+      <%= project_icon(:home, size: 22) %>
+    <% end %>
+
+    <div class="dropdown">
+      <button type="button" class="ps-glass ps-round" data-bs-toggle="dropdown" aria-expanded="false"
+              aria-label="Accès aux projets" title="Accès aux projets">
+        <%= project_icon(:projects, size: 22) %>
+      </button>
+      <div class="dropdown-menu ps-popover" aria-label="Accès rapide aux projets">
+        <span class="ps-pill ps-pill--dark" aria-disabled="true" title="Bientôt disponible">
+          <%= project_icon(:plus, size: 16, stroke_width: 2) %> Nouveau projet
+        </span>
+        <p class="ps-eyebrow">Accès rapide</p>
+        <% projects = recent_projects(project) %>
+        <% email_counts = project_email_counts(projects) %>
+        <% projects.each do |item| %>
+          <%= link_to project_path(item), class: ["ps-menu-item", { "is-current": item == project }],
+                                          "aria-current": (item == project ? "page" : nil) do %>
+            <span class="ps-menu-initial"><%= item.title.first.upcase %></span>
+            <span class="ps-menu-text">
+              <span class="ps-menu-title"><%= item.title %></span>
+              <span class="ps-menu-meta">
+                <%= [project_kind_label(item), pluralize(email_counts.fetch(item.id, 0), "mail")].compact.join(" · ") %>
+              </span>
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <nav class="ps-glass ps-tabs" aria-label="Vues du projet">
+    <% project_tabs(project).each do |tab| %>
+      <%= link_to tab[:path], class: "ps-tab", "aria-current": (tab[:active] ? "page" : nil) do %>
+        <%= project_icon(tab[:icon]) %><span class="ps-tab-label"><%= tab[:label] %></span>
+      <% end %>
+    <% end %>
+    <span class="ps-tab ps-tab--add" role="button" aria-disabled="true"
+          aria-label="Ajouter une vue complémentaire (bientôt disponible)" title="Ajouter une vue complémentaire, bientôt disponible">
+      <%= project_icon(:plus) %>
+    </span>
+  </nav>
+
+  <div class="ps-topbar-side">
+    <div class="dropdown">
+      <button type="button" class="ps-glass ps-round" data-bs-toggle="dropdown" aria-expanded="false"
+              aria-label="Notifications, aucune non lue" title="Notifications">
+        <%= project_icon(:bell, size: 22) %>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end ps-popover" aria-label="Notifications">
+        <p class="ps-popover-title">Notifications</p>
+        <p class="ps-popover-empty">Aucune notification pour le moment.</p>
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <button type="button" class="ps-glass ps-round ps-serif ps-avatar" data-bs-toggle="dropdown" aria-expanded="false"
+              aria-label="Profil et paramètres" title="Profil et paramètres">
+        <%= user_initial(current_user) %>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end ps-popover" aria-label="Profil et paramètres">
+        <p class="ps-popover-title"><%= current_user.first_name.presence || current_user.email %></p>
+        <%= link_to "Mon compte", edit_user_registration_path, class: "ps-menu-item" %>
+        <%= button_to "Se déconnecter", destroy_user_session_path, method: :delete,
+                                                                   class: "ps-menu-item", form_class: "ps-menu-form" %>
+      </div>
+    </div>
+  </div>
+</header>

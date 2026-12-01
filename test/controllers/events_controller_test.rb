@@ -20,7 +20,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get project_events_path(@project)
 
     assert_response :success
-    assert_select "a.nav-link.active", "Timeline"
+    assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Timeline"
     assert_match "Signature chez le notaire", response.body
   end
 

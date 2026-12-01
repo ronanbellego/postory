@@ -1,8 +1,5 @@
-<div class="container py-4">
-  <h1><%= @project.title %></h1>
-  <%= render "projects/tabs", project: @project %>
-
-  <h2 class="h4">Annuaire</h2>
+<section class="ps-tile">
+  <h1 class="ps-tile-title">Annuaire</h1>
   <% if @contacts.any? %>
     <ul class="list-group">
       <% @contacts.each do |contact| %>
@@ -15,4 +12,4 @@
   <% else %>
     <p>L'Annuaire est vide pour le moment.</p>
   <% end %>
-</div>
+</section>
