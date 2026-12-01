@@ -1,5 +1,5 @@
 <% timeline = @timeline %>
-<section class="ps-tile tl" aria-labelledby="timeline-title">
+<section class="ps-tile tl" aria-labelledby="timeline-title" data-controller="timeline">
   <header class="tl-header">
     <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>
     <p class="tl-counts">
@@ -10,7 +10,14 @@
   <% if timeline.empty? %>
     <p class="tl-empty">La Timeline est vide pour le moment. Les mails rattachés au projet, les événements et les tâches s'afficheront ici.</p>
   <% else %>
-    <ol class="tl-list">
+    <%= render "events/filters", timeline: timeline %>
+
+    <p class="tl-empty" data-timeline-target="noMatch" hidden>
+      Aucun élément ne correspond aux filtres.
+      <button type="button" class="tl-link" data-action="timeline#reset">Tout afficher</button>
+    </p>
+
+    <ol class="tl-list" data-timeline-target="list">
       <% timeline.dated_items.each_with_index do |item, index| %>
         <% if index == timeline.past_count %>
           <%= render "events/today", today: timeline.today %>
@@ -23,12 +30,14 @@
     </ol>
 
     <% if timeline.undated_items.any? %>
-      <h2 class="tl-subtitle">Non daté</h2>
-      <ol class="tl-list tl-list--undated">
-        <% timeline.undated_items.each do |item| %>
-          <%= render "events/item", item: item, timeline: timeline %>
-        <% end %>
-      </ol>
+      <div data-timeline-target="undated">
+        <h2 class="tl-subtitle">Non daté</h2>
+        <ol class="tl-list tl-list--undated">
+          <% timeline.undated_items.each do |item| %>
+            <%= render "events/item", item: item, timeline: timeline %>
+          <% end %>
+        </ol>
+      </div>
     <% end %>
   <% end %>
 </section>

@@ -40,6 +40,96 @@ body.project-shell {
     color: $tl-ink-muted;
   }
 
+  // Barre de filtres et de tri
+  .tl-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 21px;
+    margin-bottom: 8px;
+  }
+
+  .tl-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tl-filter-label {
+    margin-right: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: $tl-ink-muted;
+  }
+
+  // Pastille active : pleine ; désactivée : contour pointillé et texte barré
+  .tl-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid rgba(20, 32, 27, 0.12);
+    border-radius: 999px;
+    background: #ffffff;
+    font: 600 13px "Hanken Grotesk", system-ui, sans-serif;
+    color: $tl-ink;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed="false"]:not(.tl-sort) {
+      border-style: dashed;
+      background: transparent;
+      color: $tl-ink-muted;
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+  }
+
+  @each $family, $color in $tl-family-colors {
+    .tl-chip--#{$family}[aria-pressed="true"] {
+      background: $color;
+      border-color: transparent;
+    }
+  }
+
+  .tl-chip-count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
+  .tl-sort {
+    margin-left: auto;
+  }
+
+  .tl-status {
+    margin: 0 0 13px;
+    font-size: 13px;
+    color: $tl-ink-muted;
+  }
+
+  .tl-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    color: $tl-ink;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   // Le rail vertical, derrière les pastilles
   .tl-list {
     position: relative;

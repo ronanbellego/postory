@@ -1,5 +1,5 @@
 <li class="tl-item tl-item--<%= item.family %> tl-item--<%= item.state %>" id="<%= item.dom_id %>"
-    data-family="<%= item.family %>" data-phase="<%= item.phase %>" data-date="<%= item.date&.iso8601 %>">
+    data-timeline-target="item" data-family="<%= item.family %>" data-phase="<%= item.phase %>" data-date="<%= item.date&.iso8601 %>">
   <span class="tl-dot" aria-hidden="true"><%= timeline_icon(item) %></span>
   <details class="tl-card">
     <summary class="tl-summary-line">

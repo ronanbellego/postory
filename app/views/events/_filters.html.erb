@@ -1,0 +1,32 @@
+<div class="tl-toolbar" role="group" aria-label="Filtrer et trier la Timeline">
+  <div class="tl-filter-group" role="group" aria-label="Familles">
+    <% Timeline::FAMILIES.each do |family| %>
+      <button type="button" class="tl-chip tl-chip--<%= family %>" aria-pressed="true" data-family="<%= family %>"
+              data-timeline-target="familyToggle" data-action="timeline#toggleFamily">
+        <%= project_icon(TimelineHelper::FAMILY_ICONS.fetch(family), size: 14) %>
+        <%= TimelineHelper::FAMILY_PLURALS.fetch(family) %>
+        <span class="tl-chip-count"><%= timeline.counts[family] %></span>
+      </button>
+    <% end %>
+  </div>
+
+  <% if timeline.phases.any? %>
+    <div class="tl-filter-group" role="group" aria-label="Phases">
+      <span class="tl-filter-label" aria-hidden="true">Phases</span>
+      <% timeline.phases.each do |phase| %>
+        <button type="button" class="tl-chip" aria-pressed="true" data-phase="<%= phase %>"
+                data-timeline-target="phaseToggle" data-action="timeline#togglePhase"><%= phase %></button>
+      <% end %>
+      <% if timeline.unphased? %>
+        <button type="button" class="tl-chip" aria-pressed="true" data-phase=""
+                data-timeline-target="phaseToggle" data-action="timeline#togglePhase">Sans phase</button>
+      <% end %>
+    </div>
+  <% end %>
+
+  <button type="button" class="tl-chip tl-sort" aria-pressed="false"
+          data-timeline-target="sortToggle" data-action="timeline#reverse">
+    <span aria-hidden="true">⇅</span> <span data-label>Plus ancien en haut</span>
+  </button>
+</div>
+<p class="tl-status" role="status" data-timeline-target="status"></p>
