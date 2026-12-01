@@ -7,4 +7,6 @@ class Document < ApplicationRecord
                       inverse_of: :original, dependent: :nullify
 
   has_one_attached :file
+
+  validates :checksum, uniqueness: { scope: :project_id }, allow_nil: true
 end

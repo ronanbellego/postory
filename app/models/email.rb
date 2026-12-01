@@ -11,4 +11,7 @@ class Email < ApplicationRecord
 
   normalizes :from_address, with: ->(address) { address.strip.downcase }
   normalizes :to_addresses, :cc_addresses, with: ->(addresses) { addresses.map { |address| address.strip.downcase } }
+
+  validates :message_id, presence: true, uniqueness: true
+  validates :from_address, presence: true
 end

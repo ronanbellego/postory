@@ -2,7 +2,7 @@ require "test_helper"
 
 class DocumentTest < ActiveSupport::TestCase
   setup do
-    @project = Project.create!(title: "Achat appartement", inbound_token: "token-1")
+    @project = Project.create!(title: "Achat appartement")
   end
 
   test "groups versions under the original document" do
@@ -11,6 +11,12 @@ class DocumentTest < ActiveSupport::TestCase
 
     assert_nil original.original
     assert_equal [version], original.versions
+  end
+
+  test "rejects the same file twice in a project" do
+    @project.documents.create!(name: "Compromis", checksum: "aaa")
+
+    assert_not @project.documents.new(name: "Compromis (copie)", checksum: "aaa").valid?
   end
 
   test "attaches a file" do

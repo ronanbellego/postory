@@ -1,8 +1,15 @@
 class MailAccount < ApplicationRecord
+  PROVIDERS = %w[gmail outlook].freeze
+  STATUSES = %w[active revoked error].freeze
+
   belongs_to :user
   has_many :emails, dependent: :nullify
 
   encrypts :access_token, :refresh_token
 
   normalizes :address, with: ->(address) { address.strip.downcase }
+
+  validates :provider, inclusion: { in: PROVIDERS }
+  validates :status, inclusion: { in: STATUSES }
+  validates :address, presence: true, uniqueness: { scope: %i[user_id provider] }
 end

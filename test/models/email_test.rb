@@ -14,6 +14,20 @@ class EmailTest < ActiveSupport::TestCase
     assert_equal ["agence@immo.fr"], email.cc_addresses
   end
 
+  test "requires a message id and a sender" do
+    email = @user.emails.new
+
+    assert_not email.valid?
+    assert_includes email.errors[:message_id], "can't be blank"
+    assert_includes email.errors[:from_address], "can't be blank"
+  end
+
+  test "rejects a duplicate message id" do
+    @user.emails.create!(message_id: "<1@example.com>", from_address: "a@b.fr")
+
+    assert_not @user.emails.new(message_id: "<1@example.com>", from_address: "c@d.fr").valid?
+  end
+
   test "does not require a mail account" do
     assert @user.emails.create!(message_id: "<2@example.com>", from_address: "a@b.fr").persisted?
   end
@@ -27,8 +41,8 @@ class EmailTest < ActiveSupport::TestCase
 
   test "can belong to several projects" do
     email = @user.emails.create!(message_id: "<4@example.com>", from_address: "a@b.fr")
-    first = Project.create!(title: "Achat", inbound_token: "token-1")
-    second = Project.create!(title: "Succession", inbound_token: "token-2")
+    first = Project.create!(title: "Achat")
+    second = Project.create!(title: "Succession")
     ProjectEmail.create!(project: first, email: email, added_by: @user)
     ProjectEmail.create!(project: second, email: email)
 

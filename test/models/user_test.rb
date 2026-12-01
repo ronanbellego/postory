@@ -22,7 +22,7 @@ class UserTest < ActiveSupport::TestCase
   end
 
   test "reaches its projects through memberships" do
-    project = Project.create!(title: "Achat appartement", inbound_token: "token-1")
+    project = Project.create!(title: "Achat appartement")
     Membership.create!(user: @user, project: project, role: "owner")
 
     assert_equal [project], @user.projects
