@@ -1,0 +1,124 @@
+# Maquette écran par écran
+
+La maquette complète, toutes versions confondues. Pour le détail d'un parcours, voir [Parcours utilisateurs](parcours-utilisateurs.md).
+
+## Éléments communs aux vues d'un projet
+
+| Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
+| --- | --- |
+| revenir à l'accueil de l'application en un clic | un bouton Menu (icône maison) en haut à gauche, toujours visible |
+| passer d'un projet à un autre | un bouton Projets qui ouvre un menu avec « Nouveau projet » en tête, puis les projets récents, le projet en cours mis en évidence |
+| changer de vue dans le projet | une barre de navigation centrale : Tableau de bord, Timeline, Bibliothèque, Annuaire, puis les vues complémentaires et un bouton « + » ; l'onglet actif est nettement mis en valeur |
+| être prévenu de ce qui demande son attention | un bouton Notifications avec un compteur de non-lus, qui liste les alertes, les mails rattachés, les échéances proches et les mails à trier |
+| gérer son compte | un bouton Profil et paramètres en haut à droite |
+| interroger son dossier en langage naturel | une barre de conversation fixe en bas de l'écran, qui répond en citant les mails sources |
+| retrouver une réponse de l'agent | un bouton Historique, à gauche de la barre, qui liste les conversations passées avec leur date |
+| lancer une opération courante sans naviguer | un bouton Actions, à droite de la barre, qui déroule : Gérer le partage, Rattacher un mail, Importer un document, Ajouter une note, Exporter |
+| partager le projet | une fenêtre de partage : invitation par adresse avec un niveau de droits (lecture, commentaire, contribution, co-gestion), liste des personnes ayant accès, choix des vues partagées, masquage des RIB, des montants ou des adresses, liens de partage partiels |
+
+### Origine et traçabilité des informations
+
+Le marqueur d'origine, le cadenas sur les données issues des mails, l'historique par élément et le journal d'audit sont décrits au parcours 13. Ils valent pour toutes les vues.
+
+## Accueil de l'application
+
+| Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
+| --- | --- |
+| comprendre qu'il est sur la page principale de Postory | le nom Postory en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
+| voir d'un coup d'œil ses projets | des cartes en pleine largeur qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
+| accéder aux détails d'un projet sans l'ouvrir | une carte qui se déplie au clic sur son titre, une seule à la fois, avec trois colonnes : Vues, Partage, Paramétrage |
+| aller directement à une vue d'un projet | dans la carte dépliée, un bouton par vue (Timeline, Bibliothèque, Annuaire, vues complémentaires) et la date du dernier mail |
+| régler le partage d'un projet | dans la carte dépliée, les avatars des personnes ayant accès, un résumé (« Partagé avec 2 personnes · lien désactivé ») et le bouton « Régler le partage » |
+| paramétrer un projet | dans la carte dépliée, les boutons « Ajouter une vue complémentaire », « Données brutes » et « Exporter » |
+| trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste |
+| créer un projet | un bouton « Nouveau projet » discret en haut à droite et une carte « Créer un projet » en fin de liste, qui explique la marche à suivre |
+| savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à rattacher ses premiers mails |
+
+## Tableau de bord du projet
+
+| Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
+| --- | --- |
+| savoir dans quel projet il se trouve | le titre du projet et son type (« Achat immobilier ») sur une ligne discrète en haut de la page |
+| voir les mails reçus récemment | une colonne listant les derniers mails, le mail en cours d'analyse mis en évidence, les autres marqués comme traités |
+| garder un œil sur l'essentiel | un bloc « À surveiller » avec les alertes (RIB envoyé en clair) et la prochaine échéance |
+| savoir ce que l'agent a tiré du dernier mail | la fiche du mail déclencheur (expéditeur, destinataires, objet, ancienneté) et des pastilles colorées : pièces jointes, liens, dates, nouveaux contacts, montants |
+| corriger le calendrier du projet | des suggestions pour la Timeline : date modifiée (ancienne valeur barrée, nouvelle valeur) ou nouvelle date à ajouter |
+| classer les nouvelles pièces | des suggestions pour la Bibliothèque : nouveau document, nouvelle version d'un document existant, lien déjà connu à remplacer |
+| enrôler les nouveaux interlocuteurs | des suggestions pour l'Annuaire : chaque nouveau contact avec un rôle, une étiquette et un groupe proposés |
+| tenir à jour les vues complémentaires | des suggestions pour chaque vue ajoutée par template, par exemple les rubriques du budget à remplir ou à corriger |
+| vérifier que les pièces demandées sont réunies | une liste de complétude : pièces retrouvées dans la Bibliothèque et pièces manquantes |
+| répondre ou agir sans rédiger à partir de rien | des brouillons de réponse et d'action prêts à envoyer, modifiables dans une zone de texte |
+| garder la main sur chaque mise à jour | pour chaque suggestion, trois boutons (Accepter, Modifier, Refuser), une étiquette de statut une fois traitée et la possibilité d'annuler |
+| traiter vite un mail sans surprise | un bouton « Tout accepter » par bloc et un pour l'ensemble, avec un compteur des suggestions en attente |
+
+## Timeline
+
+| Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
+| --- | --- |
+| comprendre l'histoire du projet d'un regard | un planning prévisionnel : un bandeau des grandes phases légendées, puis les tâches regroupées sous chaque phase sur une seule échelle de temps (mois et semaines) |
+| savoir qui fait quoi et quand | une colonne fixe à gauche avec, pour chaque tâche, l'intitulé, l'acteur, la date de début et la date de fin |
+| distinguer le fait, l'en-cours et le prévu | des barres colorées par acteur : pleines si terminées, pleines jusqu'à aujourd'hui si en cours, hachurées si à venir ; des losanges pour les jalons |
+| se situer dans le temps | un trait rouge « Aujourd'hui » qui traverse le planning, et un affichage qui se place de lui-même autour de cette date |
+| remonter dans l'historique | un défilement horizontal vers la gauche, la colonne des tâches restant visible |
+| changer de niveau de détail | trois échelles (Projet, Mois, Semaine) et la possibilité de plier ou déplier chaque phase, ou toutes à la fois |
+| suivre un seul interlocuteur | des filtres par acteur (Agence, Notaire, Banque, Assurance, Diagnostics, Vous) avec le nombre de tâches de chacun |
+| ajouter une échéance qu'aucun mail ne mentionne | un bouton « Ajouter une échéance » ; l'élément ajouté porte la mention « Ajoutée par vous » |
+| savoir d'où vient une information | au survol d'une ligne, sa source : mail d'origine, ajout manuel ou suggestion validée |
+| mesurer la vitalité des échanges | quatre petits indicateurs : fréquence des mails par semaine, délai moyen de réponse par interlocuteur, mails sans réponse, prochaine échéance |
+| lire le récit de la semaine | un journal de bord fait des briefs hebdomadaires de l'agent : un texte rédigé et un encadré « Prochaines actions », le dernier ouvert, les autres repliables |
+
+### Actions à venir et attendues
+
+Les blocs « À faire » et « En attente », leurs alertes et les brouillons de relance sont décrits au parcours 4.
+
+## Bibliothèque
+
+| Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
+| --- | --- |
+| avoir une première idée du contenu du dossier | une bande de raccourcis compacte qui montre le nombre de pièces par type de fichier (PDF, image, tableur, lien, invitation, note) ou par étiquette (contrat et acte, offre de prêt, diagnostic, justificatif, plans et photos, copropriété) |
+| passer d'un classement à l'autre | un sélecteur « Type de fichier / Étiquette » qui change les raccourcis affichés |
+| filtrer la liste en un clic | des raccourcis qui filtrent la liste des pièces, se combinent entre eux et se retirent d'un second clic |
+| filtrer sans passer par les raccourcis | une barre de filtres dans le bloc des pièces : recherche par nom, type, étiquette, expéditeur et case « Plusieurs versions seulement », plus un lien « Effacer les filtres » |
+| voir toutes les informations d'une pièce | une liste pleine largeur avec le nom, le type, l'étiquette, la version en vigueur et le nombre de versions, l'expéditeur, le mail source, la date de réception et la taille |
+| classer la liste comme il l'entend | un tri croissant ou décroissant sur chaque colonne, les dates et les tailles étant triées comme des valeurs |
+| retrouver l'historique d'un document | au clic sur une ligne, ses versions qui se déroulent juste en dessous, de la plus récente à la plus ancienne, la ligne restant en surbrillance |
+| savoir ce qui a changé d'une version à l'autre | pour chaque version, la date, une note sur le changement, l'expéditeur, le mail source et la mention « en vigueur » sur la dernière |
+| consulter une pièce | un clic sur son nom ou sur l'œil en bout de ligne, qui ouvre un panneau latéral avec l'aperçu adapté au type, les boutons Télécharger, Plein écran et Voir le mail source, et les métadonnées |
+| consulter une version ancienne | un bouton « Ouvrir cette version » sur chaque version et des pastilles pour en changer dans le panneau, avec un bandeau qui signale une version antérieure |
+
+## Annuaire
+
+| Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
+| --- | --- |
+| voir comment circulent les échanges | une toile où chaque personne est un nœud et chaque trait relie deux personnes qui ont échangé, l'épaisseur suivant le nombre de mails |
+| repérer un destinataire inattendu | l'adresse en cause signalée en pointillé rouge sur la toile |
+| savoir qui intervient dans le dossier | une liste des contacts avec le nom, le rôle, l'organisation, le nombre de mails et la date du dernier échange |
+| regrouper les interlocuteurs | des cartes par organisation (étude du notaire, banque, agence, autres) avec le nombre de personnes, de mails et les sujets traités |
+| retrouver une coordonnée sans fouiller ses mails | un tableau de données clés repérées automatiquement : téléphones, adresses mail, adresses postales, IBAN, BIC, numéros de sécurité sociale, SIRET, références de dossier |
+| savoir d'où vient chaque donnée | pour chacune, la personne ou l'organisation rattachée, l'endroit où elle a été trouvée (signature, en-têtes, pièce jointe), la date et le nombre de mails où elle apparaît |
+| protéger les données sensibles | les IBAN et numéros de sécurité sociale masqués par défaut, un bouton « Afficher » ligne par ligne et une alerte quand une donnée a circulé en clair |
+| réutiliser une donnée | un filtre par type de donnée et un bouton Copier sur chaque ligne |
+
+## Vues complémentaires
+
+La galerie des templates et la création d'une vue personnalisée sont décrites au parcours 14. Cette partie ne détaille que le template livré en V3, Budget achat immo.
+
+### Vue Budget achat immo
+
+| Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
+| --- | --- |
+| connaître les grands chiffres de l'achat | quatre chiffres clés : prix d'achat, montant emprunté, mensualité retenue, frais de notaire |
+| vérifier que le financement est bouclé | un plan de financement qui met en regard le besoin (prix et frais) et les ressources (apport et prêt) |
+| choisir entre deux offres de prêt | un tableau comparatif (taux, durée, mensualité, coût des intérêts) et l'écart entre les offres |
+| retrouver d'où vient chaque montant | la liste des éléments financiers repérés, avec la date, le mail ou la pièce source et le montant |
+| éviter une erreur de virement | un encadré « Points à vérifier » (RIB envoyé en clair, coordonnées de l'étude à confirmer par téléphone) |
+| anticiper les paiements | un échéancier des sommes payées et à venir |
+
+## Données brutes du projet
+
+| Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
+| --- | --- |
+| vérifier ce que Postory a lu dans ses mails | une page ouverte depuis la carte du projet, qui liste les mails analysés avec la date, l'expéditeur, l'objet et des étiquettes par type d'élément extrait |
+| contrôler l'analyse d'un mail | pour le mail sélectionné, les en-têtes, un extrait du corps, les entités repérées (personnes, dates, montants, pièces) et le résultat au format JSON |
+| isoler certains mails | des filtres : tous les mails, avec pièces jointes, avec montants, non rattachés |
+| réutiliser ses données ailleurs | des boutons Exporter en CSV et Exporter en JSON |
