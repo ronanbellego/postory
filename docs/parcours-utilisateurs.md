@@ -54,7 +54,7 @@ En tant qu'utilisateur, je veux voir sur une même page l'histoire de mon projet
 | **Timeline** | comprendre l'histoire du projet | une frise verticale qui réunit les mails, les événements et les tâches, avec le repère « Aujourd'hui », les phases en barres de couleur à gauche, une recherche, des filtres par famille, par statut de tâche et par phase, le tri dans les deux sens et deux vues : condensée ou calendrier (une ligne par jour) | V1 |
 | **Timeline** | savoir ce qu'il doit faire et quand | un filtre « À faire » sur la frise, qui montre ses actions par échéance, les retards signalés en rouge | V1 |
 | **Timeline** | savoir ce qu'il attend des autres | un filtre « En attente » sur la frise, qui montre les réponses, pièces ou signatures attendues (tâches intitulées « Attente : … »), avec l'interlocuteur, la date de la demande et la date de réponse attendue | V1 |
-| **Timeline** | noter une action ou une attente | un bouton « Ajouter » dans chacun des deux blocs : intitulé, échéance, interlocuteur | V1 |
+| **Timeline** | noter une action ou une attente | « Ajouter une tâche » dans le menu Actions, qui ouvre une fenêtre : action à faire ou attente, intitulé, échéance (ou date de la demande et réponse attendue), interlocuteur parmi les contacts du projet, phase | V1 |
 | **Timeline** | tenir la liste à jour | la pastille de chaque tâche, qui la coche ou la rouvre d'un clic, et dans son détail de quoi la reporter ou la supprimer | V1 |
 | **Timeline** | ne plus tout noter lui-même | les actions et les attentes que l'agent repère dans chaque nouveau mail, proposées comme suggestions | V2 |
 | **Timeline** | voir le projet d'un regard | un planning des grandes phases et des tâches sur une seule échelle de temps, avec le trait « Aujourd'hui » | V3 |

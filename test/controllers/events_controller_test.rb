@@ -138,6 +138,91 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".tl-task-actions button", "Supprimer"
   end
 
+  test "shows the form to add a task, with the project's contacts and phases" do
+    @project.contacts.create!(name: "Claire Dubois", organization: "Étude Dubois", address: "claire@etude.example")
+    @other_project.contacts.create!(name: "Paul Martin", address: "paul@example.com")
+    @project.events.create!(kind: "event", title: "Offre", phase: "Offre et compromis")
+    sign_in @user
+
+    get new_project_event_path(@project)
+
+    assert_response :success
+    assert_select "dialog[aria-labelledby='new-task-title'] form[action='#{project_events_path(@project)}']"
+    assert_select "input[type='radio'][name='event[waiting]']", 2
+    assert_select "select[name='event[contact_id]'] option", text: "Claire Dubois · Étude Dubois"
+    assert_select "select[name='event[contact_id]'] option", text: /Paul Martin/, count: 0
+    assert_select "datalist#task-phases option[value='Offre et compromis']"
+  end
+
+  test "renders only the frame when the form is loaded in the window" do
+    sign_in @user
+
+    get new_project_event_path(@project), headers: { "Turbo-Frame" => "modal" }
+
+    assert_select "turbo-frame#modal dialog"
+    assert_select ".ps-topbar", 0
+  end
+
+  test "adds an action and refreshes the page" do
+    contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example")
+    sign_in @user
+
+    assert_difference -> { @project.events.count }, 1 do
+      post project_events_path(@project), as: :turbo_stream, params: {
+        event: { waiting: "0", title: "Envoyer le RIB", ends_on: "2026-12-12", contact_id: contact.id, phase: "Acte" }
+      }
+    end
+
+    task = @project.events.last
+    assert_equal ["task", "open", "Envoyer le RIB", Date.new(2026, 12, 12), contact, "Acte"],
+                 [task.kind, task.status, task.title, task.ends_on, task.contact, task.phase]
+    assert_select "turbo-stream[action='refresh']"
+    assert_equal "« Envoyer le RIB » a été ajoutée à la Timeline.", flash[:notice]
+  end
+
+  test "adds a waiting with the « Attente : » prefix" do
+    sign_in @user
+
+    post project_events_path(@project), params: {
+      event: { waiting: "1", title: "Offre de prêt", starts_on: "2026-11-24", ends_on: "2026-12-10" }
+    }
+
+    task = @project.events.last
+    assert_equal "Attente : Offre de prêt", task.title
+    assert task.waiting?
+    assert_redirected_to project_events_path(@project)
+  end
+
+  test "keeps the window open with the errors when the title is missing" do
+    sign_in @user
+
+    assert_no_difference -> { Event.count } do
+      post project_events_path(@project), params: { event: { waiting: "0", title: " " } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "dialog .tf-errors li", "Intitulé doit être rempli(e)"
+  end
+
+  test "refuses a contact of another project" do
+    stranger = @other_project.contacts.create!(name: "Paul Martin", address: "paul@example.com")
+    sign_in @user
+
+    assert_no_difference -> { Event.count } do
+      post project_events_path(@project), params: { event: { waiting: "0", title: "Appeler", contact_id: stranger.id } }
+    end
+    assert_response :unprocessable_content
+  end
+
+  test "cannot add a task to another user's project" do
+    sign_in @user
+
+    post project_events_path(@other_project), params: { event: { waiting: "0", title: "Inventaire" } }
+
+    assert_response :not_found
+    assert_equal 0, @other_project.events.count
+  end
+
   test "checks and unchecks a task" do
     task = @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open")
     sign_in @user

@@ -21,8 +21,11 @@
       <%= yield %>
     </main>
 
-    <%= render "projects/layout/conversation_bar" %>
+    <%= render "projects/layout/conversation_bar", project: @project %>
   </div>
+
+  <%# Fenêtres (ajout d'une tâche…) chargées à la demande ; une page qui en affiche une la porte elle-même %>
+  <%= turbo_frame_tag "modal" unless content_for?(:modal) %>
 <% end %>
 
 <%= render template: "layouts/application" %>

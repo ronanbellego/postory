@@ -13,7 +13,7 @@ La maquette complète, toutes versions confondues. Pour le détail d'un parcours
 | gérer son compte | un bouton Profil et paramètres en haut à droite |
 | interroger son dossier en langage naturel | une barre de conversation fixe en bas de l'écran, qui répond en citant les mails sources |
 | retrouver une réponse de l'agent | un bouton Historique, à gauche de la barre, qui liste les conversations passées avec leur date |
-| lancer une opération courante sans naviguer | un bouton Actions, à droite de la barre, qui déroule : Gérer le partage, Rattacher un mail, Importer un document, Ajouter une note, Exporter |
+| lancer une opération courante sans naviguer | un bouton Actions, à droite de la barre, qui déroule : Ajouter une tâche, Gérer le partage, Rattacher un mail, Importer un document, Ajouter une note, Exporter |
 | partager le projet | une fenêtre de partage : invitation par adresse avec un niveau de droits (lecture, commentaire, contribution, co-gestion), liste des personnes ayant accès, choix des vues partagées, masquage des RIB, des montants ou des adresses, liens de partage partiels |
 
 ### Origine et traçabilité des informations

@@ -2,7 +2,7 @@ class Event < ApplicationRecord
   KINDS = %w[event task].freeze
   STATUSES = %w[open done].freeze
   # Convention : une tâche dont le titre commence par « Attente : » est une attente envers
-  # quelqu'un d'autre (bloc « En attente ») ; les autres tâches sont des actions (bloc « À faire »).
+  # quelqu'un d'autre (statut « En attente ») ; les autres tâches sont des actions (« À faire »).
   WAITING_PREFIX = "Attente : ".freeze
   WAITING_PATTERN = /\Aattente\s*:\s*/i
 
@@ -12,6 +12,10 @@ class Event < ApplicationRecord
 
   validates :kind, inclusion: { in: KINDS }
   validates :status, inclusion: { in: STATUSES }, allow_nil: true
+  validate :label_present
+  validate :contact_from_same_project
+
+  before_validation :apply_waiting_choice
 
   scope :tasks, -> { where(kind: "task") }
   # Une tâche sans statut est considérée comme ouverte
@@ -41,5 +45,28 @@ class Event < ApplicationRecord
   # Échéance d'une action ; pour une attente, starts_on est la date de la demande
   def due_on
     ends_on || starts_on
+  end
+
+  # Choix du formulaire d'ajout (« Action à faire » ou « Attente ») : pose ou retire le préfixe du titre
+  def waiting=(value)
+    @waiting_choice = ActiveModel::Type::Boolean.new.cast(value)
+  end
+
+  private
+
+  def apply_waiting_choice
+    return if @waiting_choice.nil?
+
+    base = title.to_s.sub(WAITING_PATTERN, "").strip
+    self.title = @waiting_choice ? "#{WAITING_PREFIX}#{base}" : base
+  end
+
+  # Un intitulé, préfixe « Attente : » mis à part
+  def label_present
+    errors.add(:title, :blank) if label.blank?
+  end
+
+  def contact_from_same_project
+    errors.add(:contact, :invalid) if contact && contact.project_id != project_id
   end
 end
