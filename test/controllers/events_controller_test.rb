@@ -45,16 +45,33 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
       get project_events_path(@project)
 
-      assert_select ".tl-list > li", 4
-      assert_select ".tl-item", 3
+      assert_equal ["Votre offre est acceptée", "Signature du compromis", "Envoyer le RIB"],
+                   css_select(".tl-item .tl-title").map { |title| title.text.strip }
+      assert_select ".tl-day", 65, "one line per day, from October 2nd to December 5th"
+      assert_select ".tl-day--empty", 62
       assert_select ".tl-today", 1
-      assert_select ".tl-list > li:nth-child(1).tl-item--mail .tl-title", "Votre offre est acceptée"
-      assert_select ".tl-list > li:nth-child(2).tl-item--event .tl-title", "Signature du compromis"
-      assert_select ".tl-list > li:nth-child(3).tl-today", text: /Aujourd'hui · 1 déc\./
-      assert_select ".tl-list > li:nth-child(4).tl-item--task .tl-title", "Envoyer le RIB"
+      assert_select ".tl-day--today[data-date='2026-12-01'] .tl-today", text: /Aujourd'hui · 1 déc\./
       assert_select ".tl-item--task .tl-badge", "À faire"
-      assert_select ".tl-item--event .tl-phase", "Offre et compromis"
       assert_select ".tl-item--mail time[datetime='2026-10-02']", "2 oct."
+      assert_select ".tl-board[data-view='condensed']"
+    end
+  end
+
+  test "draws one bar per phase, on the left of the timeline" do
+    travel_to Date.new(2026, 12, 1) do
+      @project.events.create!(kind: "event", title: "Offre", starts_on: "2026-11-02", phase: "Offre et compromis")
+      @project.events.create!(kind: "task", title: "Rétractation", starts_on: "2026-11-03", ends_on: "2026-11-10",
+                              phase: "Offre et compromis")
+      @project.events.create!(kind: "task", title: "Prêt", starts_on: "2026-11-12", phase: "Financement")
+      sign_in @user
+
+      get project_events_path(@project)
+
+      assert_select ".tl-bar", 2
+      assert_select ".tl-bar[data-phase='Offre et compromis'][data-row-start='1'][data-row-end='9']", text: "Offre et compromis"
+      assert_select ".tl-bar[data-phase='Financement'][data-row-start='11'][data-row-end='11']"
+      assert_select ".tl-item--event .tl-phase.tl-c0", "Offre et compromis"
+      assert_select ".tl-item--task .tl-phase.tl-c1", "Financement"
     end
   end
 
@@ -83,7 +100,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get project_events_path(@project)
 
-    assert_select ".tl-list--undated .tl-title", "Choisir le déménageur"
+    assert_select ".tl-undated .tl-title", "Choisir le déménageur"
+    assert_select ".tl-board", 0
   end
 
   test "explains when the timeline is empty" do
@@ -93,5 +111,6 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".tl-empty"
     assert_select ".tl-today", 0
+    assert_select ".tl-board", 0
   end
 end

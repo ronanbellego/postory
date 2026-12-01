@@ -1,11 +1,13 @@
 # Timeline d'un projet : les mails, les événements et les tâches réunis sur une seule frise.
 #
 #   timeline = Timeline.new(project, today: Date.current)
-#   timeline.items       # éléments datés dans l'ordre chronologique, puis les non datés
-#   timeline.past_count  # nombre d'éléments avant le repère « Aujourd'hui »
-#   timeline.phases      # phases dans l'ordre de leur premier élément
+#   timeline.items        # éléments datés dans l'ordre chronologique, puis les non datés
+#   timeline.days         # un jour par ligne, du premier au dernier élément, aujourd'hui compris
+#   timeline.phases       # phases dans l'ordre de leur premier élément
+#   timeline.phase_spans  # étendue de chaque phase et sa colonne, pour la roadmap
 #
-# Le filtrage et le tri se font dans le navigateur : la Timeline fournit tous les éléments.
+# Le filtrage, le tri et le choix de la vue (condensée ou calendrier) se font dans le
+# navigateur : la Timeline fournit tous les éléments et tous les jours.
 class Timeline
   FAMILIES = %w[mail event task].freeze
 
@@ -37,18 +39,14 @@ class Timeline
   end
 
   def dated_items
-    items.select(&:dated?)
+    @dated_items ||= items.select(&:dated?)
   end
 
   def undated_items
-    items.reject(&:dated?)
+    @undated_items ||= items.reject(&:dated?)
   end
 
-  # Le repère « Aujourd'hui » se place après les éléments datés d'avant aujourd'hui.
-  # Un élément daté d'aujourd'hui est donc « à venir ».
-  def past_count
-    dated_items.count { |item| item.date < today }
-  end
+  delegate :days, :row_of, :phase_spans, :lane_count, to: :roadmap
 
   def phases
     @phases ||= begin
@@ -61,6 +59,11 @@ class Timeline
       dated, undated = firsts.partition { |_phase, first| first }
       dated.sort_by { |phase, first| [first, phase] }.map(&:first) + undated.map(&:first).sort
     end
+  end
+
+  # Rang d'une phase, pour lui donner une couleur stable dans la vue
+  def phase_index(phase)
+    phases.index(phase)
   end
 
   def unphased?
@@ -81,6 +84,10 @@ class Timeline
   end
 
   private
+
+  def roadmap
+    @roadmap ||= Roadmap.new(dated_items, phases: phases, today: today)
+  end
 
   def mail_items
     project.emails.where(ignored_at: nil).map do |email|

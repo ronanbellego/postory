@@ -1,11 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Timeline d'un projet : filtres par famille et par phase, tri, compteur, ouverture sur « Aujourd'hui ».
-// Tous les éléments sont déjà dans la page : le contrôleur ne fait que les montrer, les cacher
-// et inverser leur ordre. Rien n'est enregistré : un rechargement revient à l'affichage complet.
+// Timeline d'un projet : filtres par famille et par phase, tri, vue condensée ou calendrier,
+// compteur et ouverture sur « Aujourd'hui ».
+//
+// Tout est déjà dans la page : une rangée de grille par jour, et les barres de phase qui
+// couvrent les rangées de leurs jours. Le contrôleur ne fait que montrer, cacher et inverser.
+// La vue condensée cache les jours sans élément visible (règle CSS sur data-visible).
+// Rien n'est enregistré : un rechargement revient à l'affichage complet, en vue condensée.
 export default class extends Controller {
-  static targets = ["list", "item", "today", "familyToggle", "phaseToggle", "sortToggle", "status",
-                    "undated", "noMatch"]
+  static targets = ["board", "list", "day", "today", "item", "bar", "familyToggle", "phaseToggle",
+                    "viewToggle", "sortToggle", "status", "undated", "noMatch"]
 
   connect() {
     this.hiddenFamilies = new Set()
@@ -23,13 +27,38 @@ export default class extends Controller {
     this.toggle(this.hiddenPhases, event.currentTarget.dataset.phase, event.currentTarget)
   }
 
-  // Inverse l'ordre de la frise ; le repère « Aujourd'hui » suit, puisqu'il est dans la liste.
+  setView(event) {
+    const view = event.currentTarget.dataset.view
+    if (!this.hasBoardTarget || this.boardTarget.dataset.view === view) return
+
+    this.boardTarget.dataset.view = view
+    this.viewToggleTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === view))
+    this.scrollToToday()
+  }
+
+  // Inverse l'ordre des jours (et des éléments d'un même jour) ; les barres de phase suivent.
   reverse() {
     this.newestFirst = !this.newestFirst
-    this.listTarget.append(...Array.from(this.listTarget.children).reverse())
     this.sortToggleTarget.setAttribute("aria-pressed", this.newestFirst)
     this.sortToggleTarget.querySelector("[data-label]").textContent =
       this.newestFirst ? "Plus récent en haut" : "Plus ancien en haut"
+    if (!this.hasBoardTarget) return
+
+    this.boardTarget.dataset.order = this.newestFirst ? "desc" : "asc"
+    const total = this.dayTargets.length
+    const place = (row) => (this.newestFirst ? total - row + 1 : row)
+
+    this.dayTargets.forEach((day) => {
+      day.style.gridRow = place(Number(day.dataset.row))
+      const items = day.querySelector(".tl-day-items")
+      if (items) items.append(...Array.from(items.children).reverse())
+    })
+    this.barTargets.forEach((bar) => {
+      const [start, end] = [place(Number(bar.dataset.rowStart)), place(Number(bar.dataset.rowEnd))].sort((a, b) => a - b)
+      bar.style.gridRow = `${start} / ${end + 1}`
+    })
+    // L'ordre du document suit l'ordre affiché, pour la lecture au clavier et à l'écran
+    this.listTarget.append(...Array.from(this.listTarget.children).reverse())
   }
 
   // Remet tous les filtres
@@ -54,12 +83,21 @@ export default class extends Controller {
   }
 
   refresh() {
+    const visiblePhases = new Set()
     let visible = 0
     this.itemTargets.forEach((item) => {
       const hidden = this.hiddenFamilies.has(item.dataset.family) || this.hiddenPhases.has(item.dataset.phase)
       item.hidden = hidden
-      if (!hidden) visible += 1
+      if (!hidden) {
+        visible += 1
+        visiblePhases.add(item.dataset.phase)
+      }
     })
+
+    this.dayTargets.forEach((day) => {
+      day.dataset.visible = day.querySelector("[data-timeline-target='item']:not([hidden])") !== null
+    })
+    this.barTargets.forEach((bar) => { bar.hidden = !visiblePhases.has(bar.dataset.phase) })
 
     if (this.hasUndatedTarget) {
       this.undatedTarget.hidden = !this.undatedTarget.querySelector("[data-timeline-target='item']:not([hidden])")
@@ -72,9 +110,9 @@ export default class extends Controller {
       : `${visible} éléments affichés sur ${total}`
   }
 
-  // À l'ouverture, place le repère « Aujourd'hui » au tiers de l'écran, s'il y a du passé au-dessus
+  // Place le repère « Aujourd'hui » au tiers de l'écran, s'il n'est pas déjà en haut de la frise
   scrollToToday() {
-    if (!this.hasTodayTarget || !this.todayTarget.previousElementSibling) return
+    if (!this.hasTodayTarget) return
 
     const top = this.todayTarget.getBoundingClientRect().top + window.scrollY - window.innerHeight / 3
     window.scrollTo({ top: Math.max(top, 0), behavior: "instant" })

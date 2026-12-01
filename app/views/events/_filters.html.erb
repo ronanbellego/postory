@@ -14,7 +14,7 @@
     <div class="tl-filter-group" role="group" aria-label="Phases">
       <span class="tl-filter-label" aria-hidden="true">Phases</span>
       <% timeline.phases.each do |phase| %>
-        <button type="button" class="tl-chip" aria-pressed="true" data-phase="<%= phase %>"
+        <button type="button" class="tl-chip tl-chip--phase <%= timeline_phase_color(timeline, phase) %>" aria-pressed="true" data-phase="<%= phase %>"
                 data-timeline-target="phaseToggle" data-action="timeline#togglePhase"><%= phase %></button>
       <% end %>
       <% if timeline.unphased? %>
@@ -24,9 +24,18 @@
     </div>
   <% end %>
 
-  <button type="button" class="tl-chip tl-sort" aria-pressed="false"
-          data-timeline-target="sortToggle" data-action="timeline#reverse">
-    <span aria-hidden="true">⇅</span> <span data-label>Plus ancien en haut</span>
-  </button>
+  <div class="tl-toolbar-end">
+    <div class="tl-filter-group tl-views" role="group" aria-label="Vue">
+      <% TimelineHelper::VIEWS.each do |view, label| %>
+        <button type="button" class="tl-chip tl-view" aria-pressed="<%= view == "condensed" %>" data-view="<%= view %>"
+                data-timeline-target="viewToggle" data-action="timeline#setView"><%= label %></button>
+      <% end %>
+    </div>
+
+    <button type="button" class="tl-chip tl-sort" aria-pressed="false"
+            data-timeline-target="sortToggle" data-action="timeline#reverse">
+      <span aria-hidden="true">⇅</span> <span data-label>Plus ancien en haut</span>
+    </button>
+  </div>
 </div>
 <p class="tl-status" role="status" data-timeline-target="status"></p>

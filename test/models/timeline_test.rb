@@ -12,7 +12,7 @@ class TimelineTest < ActiveSupport::TestCase
     timeline = build_timeline
 
     assert timeline.empty?
-    assert_equal 0, timeline.past_count
+    assert_empty timeline.days
     assert_empty timeline.phases
   end
 
@@ -67,24 +67,76 @@ class TimelineTest < ActiveSupport::TestCase
     assert_equal "undated", timeline.undated_items.sole.state
   end
 
-  test "places the today marker between past and upcoming elements" do
+  test "has one day per line, from the first element to the last due date" do
+    add_event("event", "Offre", starts_on: "2026-11-28")
+    add_event("task", "Instruction du prêt", starts_on: "2026-11-29", ends_on: "2026-12-03")
+    add_mail("Mail", sent_at: "2026-11-29 09:00")
+
+    days = build_timeline.days
+
+    assert_equal (Date.new(2026, 11, 28)..Date.new(2026, 12, 3)).to_a, days.map(&:date)
+    assert_equal ["Instruction du prêt", "Mail"], days[1].items.map(&:title)
+    assert days[2].empty?
+  end
+
+  test "always includes today among the days" do
+    add_event("event", "Passé", starts_on: "2026-11-20")
+    assert_equal Date.new(2026, 12, 1), build_timeline.days.last.date
+
+    @project.events.destroy_all
+    add_event("event", "À venir", starts_on: "2026-12-10")
+    timeline = build_timeline
+
+    assert_equal TODAY, timeline.days.first.date
+    assert_equal 10, timeline.row_of(Date.new(2026, 12, 10))
+  end
+
+  test "has no days without dated elements" do
+    add_event("task", "Sans date")
+
+    assert_empty build_timeline.days
+  end
+
+  test "spans each phase from its first element to its last due date" do
+    add_event("event", "Offre", starts_on: "2026-10-02", phase: "Offre et compromis")
+    add_event("task", "Rétractation", starts_on: "2026-10-21", ends_on: "2026-10-30", phase: "Offre et compromis")
+    add_event("task", "Prêt", starts_on: "2026-11-02", ends_on: "2026-12-10", phase: "Financement")
+    add_event("event", "Acte", starts_on: "2027-01-15", phase: "Signature de l'acte")
+
+    spans = build_timeline.phase_spans
+
+    assert_equal ["Offre et compromis", "Financement", "Signature de l'acte"], spans.map(&:name)
+    assert_equal [Date.new(2026, 10, 2), Date.new(2026, 10, 30)], [spans[0].starts_on, spans[0].ends_on]
+    assert_equal Date.new(2026, 12, 10), spans[1].ends_on
+    assert_equal [0, 0, 0], spans.map(&:lane), "phases that follow each other share a lane"
+    assert_equal 1, build_timeline.lane_count
+  end
+
+  test "puts overlapping phases in separate lanes" do
+    add_event("task", "Prêt", starts_on: "2026-11-02", ends_on: "2026-12-10", phase: "Financement")
+    add_event("task", "Travaux", starts_on: "2026-11-15", ends_on: "2026-11-30", phase: "Travaux")
+    add_event("event", "Acte", starts_on: "2026-12-15", phase: "Signature")
+
+    timeline = build_timeline
+
+    assert_equal({ "Financement" => 0, "Travaux" => 1, "Signature" => 0 }, timeline.phase_spans.to_h { [_1.name, _1.lane] })
+    assert_equal 2, timeline.lane_count
+  end
+
+  test "has no phase span without dated phased elements" do
+    add_mail("Mail", sent_at: "2026-10-02 09:00")
+    add_event("task", "Sans date", phase: "Déménagement")
+
+    assert_empty build_timeline.phase_spans
+    assert_equal 0, build_timeline.lane_count
+  end
+
+  test "counts an element dated today as upcoming" do
     add_event("event", "Passé", starts_on: "2026-11-30")
     add_event("event", "Aujourd'hui", starts_on: "2026-12-01")
     add_event("event", "À venir", starts_on: "2026-12-15")
 
-    timeline = build_timeline
-
-    assert_equal 1, timeline.past_count
-    assert_equal %w[past upcoming upcoming], timeline.items.map(&:state)
-  end
-
-  test "places the today marker at the edges" do
-    add_event("event", "Passé", starts_on: "2026-10-01")
-    assert_equal 1, build_timeline.past_count
-
-    @project.events.destroy_all
-    add_event("event", "À venir", starts_on: "2027-01-15")
-    assert_equal 0, build_timeline.past_count
+    assert_equal %w[past upcoming upcoming], build_timeline.items.map(&:state)
   end
 
   test "marks a started and unfinished element as ongoing" do

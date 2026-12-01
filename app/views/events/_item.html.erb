@@ -8,6 +8,9 @@
       <% end %>
       <span class="visually-hidden"><%= TimelineHelper::FAMILY_LABELS.fetch(item.family) %> :</span>
       <span class="tl-title"><%= item.title %></span>
+      <% if item.end_date %>
+        <span class="tl-until">jusqu'au <%= timeline_date(item.end_date, today: timeline.today) %></span>
+      <% end %>
       <% if item.subtitle.present? %>
         <span class="tl-subtitle-text"><%= item.subtitle %></span>
       <% end %>
@@ -16,7 +19,7 @@
           <span class="tl-badge"><%= badge %></span>
         <% end %>
         <% if item.phase %>
-          <span class="tl-phase"><%= item.phase %></span>
+          <span class="tl-phase <%= timeline_phase_color(timeline, item.phase) %>"><%= item.phase %></span>
         <% end %>
       </span>
     </summary>

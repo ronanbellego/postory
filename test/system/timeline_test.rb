@@ -71,6 +71,31 @@ class TimelineTest < ApplicationSystemTestCase
                  timeline_rows
   end
 
+  test "switches between the condensed and the calendar views" do
+    visit project_events_path(@project)
+    assert_selector ".tl-day", count: 4 # trois jours avec un élément, et aujourd'hui
+
+    click_button "Calendrier"
+
+    assert_selector ".tl-view[aria-pressed='true']", text: "Calendrier"
+    assert_selector ".tl-day", count: 26 # du premier élément, il y a 20 jours, au dernier, dans 5 jours
+    assert_selector ".tl-day-label", count: 26
+
+    click_button "Condensée"
+
+    assert_selector ".tl-day", count: 4
+  end
+
+  test "hides the bar of a hidden phase" do
+    visit project_events_path(@project)
+    assert_selector ".tl-bar", count: 2
+
+    click_button "Financement"
+
+    assert_selector ".tl-bar", count: 1
+    assert_no_selector ".tl-bar", text: "Financement"
+  end
+
   test "unfolds the details of an element" do
     visit project_events_path(@project)
     assert_no_text "Le vendeur accepte votre offre."
@@ -83,7 +108,13 @@ class TimelineTest < ApplicationSystemTestCase
 
   private
 
+  # Titres des éléments et repère « Aujourd'hui », dans l'ordre où ils apparaissent à l'écran
   def timeline_rows
-    all(".tl-list > li").map { |row| row[:class].include?("tl-today") ? "Aujourd'hui" : row.find(".tl-title").text }
+    evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll(".tl-item:not([hidden]) .tl-title, .tl-today"))
+        .filter((el) => el.offsetParent !== null)
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+        .map((el) => (el.classList.contains("tl-today") ? "Aujourd'hui" : el.textContent.trim()))
+    JS
   end
 end
