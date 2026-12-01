@@ -1,0 +1,18 @@
+<div class="container py-4">
+  <h1><%= @project.title %></h1>
+  <%= render "projects/tabs", project: @project %>
+
+  <h2 class="h4">Bibliothèque</h2>
+  <% if @documents.any? %>
+    <ul class="list-group">
+      <% @documents.each do |document| %>
+        <li class="list-group-item">
+          <strong><%= document.name %></strong>
+          <span class="text-muted"><%= "· #{document.tag}" if document.tag %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>La Bibliothèque est vide pour le moment.</p>
+  <% end %>
+</div>

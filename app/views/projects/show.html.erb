@@ -1,0 +1,11 @@
+<div class="container py-4">
+  <h1><%= @project.title %></h1>
+  <%= render "projects/tabs", project: @project %>
+
+  <h2 class="h4">Tableau de bord</h2>
+  <ul>
+    <li><%= pluralize(@project.events.count, "événement") %> dans la Timeline</li>
+    <li><%= pluralize(@project.documents.count, "pièce") %> dans la Bibliothèque</li>
+    <li><%= pluralize(@project.contacts.count, "contact") %> dans l'Annuaire</li>
+  </ul>
+</div>

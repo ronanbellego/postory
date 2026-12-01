@@ -1,0 +1,18 @@
+<div class="container py-4">
+  <h1><%= @project.title %></h1>
+  <%= render "projects/tabs", project: @project %>
+
+  <h2 class="h4">Timeline</h2>
+  <% if @events.any? %>
+    <ul class="list-group">
+      <% @events.each do |event| %>
+        <li class="list-group-item">
+          <strong><%= event.title %></strong>
+          <span class="text-muted">· <%= event.kind %><%= " · #{l(event.starts_on)}" if event.starts_on %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>La Timeline est vide pour le moment.</p>
+  <% end %>
+</div>
