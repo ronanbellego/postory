@@ -51,11 +51,11 @@ En tant qu'utilisateur, je veux voir sur une même page l'histoire de mon projet
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Timeline** | comprendre l'histoire du projet | une liste datée des événements, regroupés par phase, avec le repère « Aujourd'hui » | V1 |
-| **Timeline** | savoir ce qu'il doit faire et quand | un bloc « À faire » qui liste ses actions à venir par échéance | V1 |
-| **Timeline** | savoir ce qu'il attend des autres | un bloc « En attente » qui liste les réponses, pièces ou signatures attendues, avec la date de la demande et le temps écoulé | V1 |
+| **Timeline** | comprendre l'histoire du projet | une frise verticale qui réunit les mails, les événements et les tâches, avec le repère « Aujourd'hui », les phases en barres de couleur à gauche, des filtres par famille et par phase, le tri dans les deux sens et deux vues : condensée ou calendrier (une ligne par jour) | V1 |
+| **Timeline** | savoir ce qu'il doit faire et quand | un bloc « À faire » qui liste ses actions à venir par échéance, les retards en tête | V1 |
+| **Timeline** | savoir ce qu'il attend des autres | un bloc « En attente » qui liste les réponses, pièces ou signatures attendues (tâches intitulées « Attente : … »), avec l'interlocuteur, la date de la demande et le temps écoulé | V1 |
 | **Timeline** | noter une action ou une attente | un bouton « Ajouter » dans chacun des deux blocs : intitulé, échéance, interlocuteur | V1 |
-| **Timeline** | tenir la liste à jour | des boutons pour marquer une action comme faite, la reporter ou la supprimer | V1 |
+| **Timeline** | tenir la liste à jour | une case pour marquer une tâche comme faite (ou la rouvrir depuis la frise), et un menu pour la reporter ou la supprimer | V1 |
 | **Timeline** | ne plus tout noter lui-même | les actions et les attentes que l'agent repère dans chaque nouveau mail, proposées comme suggestions | V2 |
 | **Timeline** | voir le projet d'un regard | un planning des grandes phases et des tâches sur une seule échelle de temps, avec le trait « Aujourd'hui » | V3 |
 | **Timeline** | changer de niveau de détail | les échelles Projet, Mois et Semaine, et des phases à plier ou déplier | V3 |
