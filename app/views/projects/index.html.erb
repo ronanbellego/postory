@@ -1,0 +1,16 @@
+<div class="container py-4">
+  <h1>Mes projets</h1>
+
+  <% if @projects.any? %>
+    <ul class="list-group">
+      <% @projects.each do |project| %>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <%= project.title %>
+          <%= link_to "Ouvrir le projet", project_path(project), class: "btn btn-sm btn-primary" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>Aucun projet pour le moment.</p>
+  <% end %>
+</div>

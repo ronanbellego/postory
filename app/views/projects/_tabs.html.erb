@@ -1,0 +1,11 @@
+<%# Onglets provisoires vers les quatre vues du projet. La mise en page définitive (maquette V4) viendra ensuite. %>
+<ul class="nav nav-tabs mb-4">
+  <% [["Tableau de bord", project_path(project)],
+      ["Timeline", project_events_path(project)],
+      ["Bibliothèque", project_documents_path(project)],
+      ["Annuaire", project_contacts_path(project)]].each do |label, path| %>
+    <li class="nav-item">
+      <%= link_to label, path, class: ["nav-link", { active: current_page?(path) }] %>
+    </li>
+  <% end %>
+</ul>

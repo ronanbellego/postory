@@ -1,7 +1,15 @@
 Rails.application.routes.draw do
   devise_for :users
   root to: "pages#home"
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+
+  # Un projet et ses vues natives.
+  # Le Tableau de bord est la page du projet (projects#show) ; la Timeline, la
+  # Bibliothèque et l'Annuaire sont les listes des ressources du projet.
+  resources :projects, only: [:index, :show] do
+    resources :events, only: [:index]     # Timeline
+    resources :documents, only: [:index]  # Bibliothèque
+    resources :contacts, only: [:index]   # Annuaire
+  end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
@@ -10,7 +18,4 @@ Rails.application.routes.draw do
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end
