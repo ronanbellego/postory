@@ -1,0 +1,31 @@
+<li class="tl-item tl-item--<%= item.family %> tl-item--<%= item.state %>" id="<%= item.dom_id %>"
+    data-family="<%= item.family %>" data-phase="<%= item.phase %>" data-date="<%= item.date&.iso8601 %>">
+  <span class="tl-dot" aria-hidden="true"><%= timeline_icon(item) %></span>
+  <details class="tl-card">
+    <summary class="tl-summary-line">
+      <% if item.dated? %>
+        <time class="tl-date" datetime="<%= item.date.iso8601 %>"><%= timeline_period(item, today: timeline.today) %></time>
+      <% end %>
+      <span class="visually-hidden"><%= TimelineHelper::FAMILY_LABELS.fetch(item.family) %> :</span>
+      <span class="tl-title"><%= item.title %></span>
+      <% if item.subtitle.present? %>
+        <span class="tl-subtitle-text"><%= item.subtitle %></span>
+      <% end %>
+      <span class="tl-badges">
+        <% timeline_badges(item).each do |badge| %>
+          <span class="tl-badge"><%= badge %></span>
+        <% end %>
+        <% if item.phase %>
+          <span class="tl-phase"><%= item.phase %></span>
+        <% end %>
+      </span>
+    </summary>
+    <div class="tl-detail">
+      <% if item.family == "mail" %>
+        <%= render "events/mail_detail", email: item.record, timeline: timeline %>
+      <% else %>
+        <%= render "events/event_detail", item: item, event: item.record, timeline: timeline %>
+      <% end %>
+    </div>
+  </details>
+</li>

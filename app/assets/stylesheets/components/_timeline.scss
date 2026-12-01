@@ -1,0 +1,291 @@
+// Timeline verticale d'un projet : un rail, une pastille par élément, le repère « Aujourd'hui ».
+// Couleurs des familles reprises des tuiles pastel de la maquette V4.
+
+$tl-ink: #14201b;
+$tl-ink-muted: #34423c;
+$tl-today: #a3321f;
+$tl-family-colors: (
+  mail: rgb(182, 193, 216),   // pervenche
+  event: rgb(213, 187, 137),  // ocre
+  task: rgb(186, 202, 163)    // sauge
+);
+
+body.project-shell {
+  .tl-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 21px;
+    margin-bottom: 13px;
+
+    .ps-tile-title {
+      margin: 0;
+    }
+  }
+
+  .tl-counts,
+  .tl-empty {
+    margin: 0;
+    font-size: 14px;
+    color: $tl-ink-muted;
+  }
+
+  .tl-subtitle {
+    margin: 21px 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: $tl-ink-muted;
+  }
+
+  // Le rail vertical, derrière les pastilles
+  .tl-list {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      left: 17px;
+      width: 2px;
+      border-radius: 2px;
+      background: rgba(20, 32, 27, 0.12);
+    }
+  }
+
+  .tl-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+  }
+
+  .tl-dot {
+    position: relative;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $tl-ink;
+  }
+
+  @each $family, $color in $tl-family-colors {
+    .tl-item--#{$family} .tl-dot {
+      background: $color;
+    }
+  }
+
+  // Passé : un peu en retrait ; en cours : cerné d'encre
+  .tl-item--past .tl-card {
+    opacity: 0.82;
+  }
+
+  .tl-item--ongoing .tl-dot {
+    box-shadow: 0 0 0 2px $tl-ink;
+  }
+
+  .tl-card {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: 21px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(20, 32, 27, 0.08);
+    transition: background 0.15s;
+
+    &:hover,
+    &[open] {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    &[open] {
+      opacity: 1;
+    }
+  }
+
+  .tl-summary-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 13px;
+    padding: 8px 13px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline-offset: 2px;
+      border-radius: 21px;
+    }
+  }
+
+  .tl-date {
+    flex: 0 0 auto;
+    min-width: 72px;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: $tl-ink-muted;
+  }
+
+  .tl-title {
+    font-weight: 600;
+  }
+
+  .tl-subtitle-text {
+    font-size: 14px;
+    color: $tl-ink-muted;
+  }
+
+  .tl-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-left: auto;
+  }
+
+  .tl-badge,
+  .tl-phase {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tl-badge {
+    background: $tl-ink;
+    color: #ffffff;
+  }
+
+  .tl-phase {
+    background: rgba(20, 32, 27, 0.08);
+    color: $tl-ink;
+  }
+
+  // Détail déplié
+  .tl-detail {
+    padding: 0 13px 13px;
+    font-size: 14px;
+  }
+
+  .tl-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 13px;
+    margin: 0 0 8px;
+
+    dt {
+      font-weight: 600;
+      color: $tl-ink-muted;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .tl-excerpt {
+    margin: 8px 0;
+    padding: 8px 13px;
+    border-left: 3px solid rgba(20, 32, 27, 0.15);
+    color: $tl-ink-muted;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .tl-detail-label {
+    margin: 8px 0 4px;
+    font-weight: 600;
+    color: $tl-ink-muted;
+  }
+
+  .tl-documents {
+    margin: 0 0 8px;
+    padding-left: 21px;
+  }
+
+  .tl-detail-actions {
+    margin: 0;
+
+    a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  // Repère « Aujourd'hui » : un trait rouge en travers du rail
+  .tl-today {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 5px 0;
+
+    &::before {
+      content: "";
+      position: relative;
+      z-index: 1;
+      width: 12px;
+      height: 12px;
+      margin: 0 12px;
+      flex: 0 0 12px;
+      border-radius: 999px;
+      background: $tl-today;
+      box-shadow: 0 0 0 4px rgba(163, 50, 31, 0.18);
+    }
+
+    &::after {
+      content: "";
+      flex: 1 1 auto;
+      height: 2px;
+      background: $tl-today;
+      order: 2;
+    }
+  }
+
+  .tl-today-label {
+    order: 1;
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: $tl-today;
+  }
+
+  @media (max-width: 640px) {
+    .tl-badges {
+      margin-left: 0;
+    }
+
+    .tl-facts {
+      grid-template-columns: 1fr;
+
+      dd {
+        margin-bottom: 5px;
+      }
+    }
+  }
+}

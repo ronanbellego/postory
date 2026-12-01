@@ -1,8 +1,8 @@
-# Timeline du projet
+# Timeline du projet : mails, événements et tâches sur une même frise.
 class EventsController < ApplicationController
   include ProjectScoped
 
   def index
-    @events = @project.events.order(:starts_on)
+    @timeline = Timeline.new(@project, today: Date.current)
   end
 end

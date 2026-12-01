@@ -1,0 +1,36 @@
+<dl class="tl-facts">
+  <dt>De</dt>
+  <dd><%= [email.from_name, "<#{email.from_address}>"].compact_blank.join(" ") %></dd>
+  <% if email.to_addresses.any? %>
+    <dt>À</dt>
+    <dd><%= email.to_addresses.join(", ") %></dd>
+  <% end %>
+  <% if email.cc_addresses.any? %>
+    <dt>Copie</dt>
+    <dd><%= email.cc_addresses.join(", ") %></dd>
+  <% end %>
+  <% if email.sent_at %>
+    <dt>Envoyé le</dt>
+    <dd><%= timeline_long_date(email.sent_at.to_date) %> à <%= timeline_time(email.sent_at) %></dd>
+  <% end %>
+</dl>
+
+<% if email.body_text.present? %>
+  <blockquote class="tl-excerpt"><%= simple_format(truncate(email.body_text, length: 600, separator: " ")) %></blockquote>
+<% end %>
+
+<% documents = timeline.documents_for(email) %>
+<% if documents.any? %>
+  <p class="tl-detail-label">Pièces jointes</p>
+  <ul class="tl-documents">
+    <% documents.each do |document| %>
+      <li><%= document.name %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<% if email.raw.attached? %>
+  <p class="tl-detail-actions">
+    <%= link_to "Télécharger le mail (.eml)", rails_blob_path(email.raw, disposition: "attachment") %>
+  </p>
+<% end %>
