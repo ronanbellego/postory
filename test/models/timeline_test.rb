@@ -1,0 +1,144 @@
+require "test_helper"
+
+class TimelineTest < ActiveSupport::TestCase
+  TODAY = Date.new(2026, 12, 1)
+
+  setup do
+    @lea = User.create!(email: "lea@example.com", password: "password123")
+    @project = Project.create!(title: "Achat appartement")
+  end
+
+  test "is empty without mails, events or tasks" do
+    timeline = build_timeline
+
+    assert timeline.empty?
+    assert_equal 0, timeline.past_count
+    assert_empty timeline.phases
+  end
+
+  test "brings mails, events and tasks together in chronological order" do
+    add_mail("Offre acceptée", sent_at: "2026-10-02 18:00")
+    add_event("event", "Signature du compromis", starts_on: "2026-10-20")
+    add_event("task", "Instruction du prêt", starts_on: "2026-11-02", ends_on: "2026-12-10")
+
+    timeline = build_timeline
+
+    assert_equal %w[mail event task], timeline.items.map(&:family)
+    assert_equal ["Offre acceptée", "Signature du compromis", "Instruction du prêt"], timeline.items.map(&:title)
+    assert_equal({ "mail" => 1, "event" => 1, "task" => 1 }, timeline.counts)
+  end
+
+  test "leaves out ignored mails and mails of other projects" do
+    add_mail("Gardé", sent_at: "2026-10-02 09:00")
+    add_mail("Ignoré", sent_at: "2026-10-03 09:00", ignored_at: Time.current)
+    other = Project.create!(title: "Autre projet")
+    other_mail = @lea.emails.create!(message_id: "<autre@example.com>", from_address: "a@b.fr", subject: "Autre",
+                                     sent_at: Time.zone.parse("2026-10-04 09:00"))
+    ProjectEmail.create!(project: other, email: other_mail)
+
+    assert_equal ["Gardé"], build_timeline.items.map(&:title)
+  end
+
+  test "orders the same day with events and tasks first, then mails by sending time" do
+    add_event("task", "Tâche", starts_on: "2026-10-20")
+    add_event("event", "Événement", starts_on: "2026-10-20")
+    add_mail("Mail du soir", sent_at: "2026-10-20 18:00")
+    add_mail("Mail du matin", sent_at: "2026-10-20 08:00")
+
+    assert_equal ["Événement", "Tâche", "Mail du matin", "Mail du soir"], build_timeline.items.map(&:title)
+  end
+
+  test "dates a task by its due date when it has no start" do
+    add_event("task", "Envoyer le RIB", ends_on: "2026-12-05")
+    item = build_timeline.items.sole
+
+    assert_equal Date.new(2026, 12, 5), item.date
+    assert_nil item.end_date
+  end
+
+  test "puts undated elements last" do
+    add_event("task", "Sans date")
+    add_mail("Mail", sent_at: "2026-10-02 09:00")
+
+    timeline = build_timeline
+
+    assert_equal ["Mail", "Sans date"], timeline.items.map(&:title)
+    assert_equal ["Sans date"], timeline.undated_items.map(&:title)
+    assert_equal "undated", timeline.undated_items.sole.state
+  end
+
+  test "places the today marker between past and upcoming elements" do
+    add_event("event", "Passé", starts_on: "2026-11-30")
+    add_event("event", "Aujourd'hui", starts_on: "2026-12-01")
+    add_event("event", "À venir", starts_on: "2026-12-15")
+
+    timeline = build_timeline
+
+    assert_equal 1, timeline.past_count
+    assert_equal %w[past upcoming upcoming], timeline.items.map(&:state)
+  end
+
+  test "places the today marker at the edges" do
+    add_event("event", "Passé", starts_on: "2026-10-01")
+    assert_equal 1, build_timeline.past_count
+
+    @project.events.destroy_all
+    add_event("event", "À venir", starts_on: "2027-01-15")
+    assert_equal 0, build_timeline.past_count
+  end
+
+  test "marks a started and unfinished element as ongoing" do
+    add_event("task", "Instruction du prêt", starts_on: "2026-11-02", ends_on: "2026-12-10")
+    add_event("task", "Délai de rétractation", starts_on: "2026-10-21", ends_on: "2026-10-30")
+
+    states = build_timeline.items.to_h { |item| [item.title, item.state] }
+
+    assert_equal "ongoing", states["Instruction du prêt"]
+    assert_equal "past", states["Délai de rétractation"]
+  end
+
+  test "lists phases in the order of their first element" do
+    add_event("event", "Acte", starts_on: "2027-01-15", phase: "Signature de l'acte")
+    add_event("task", "Prêt", starts_on: "2026-11-02", phase: "Financement")
+    add_event("event", "Offre", starts_on: "2026-10-02", phase: "Offre et compromis")
+    add_event("task", "Relance", starts_on: "2026-12-20", phase: "Financement")
+    add_event("task", "Sans date", phase: "Déménagement")
+
+    timeline = build_timeline
+
+    assert_equal ["Offre et compromis", "Financement", "Signature de l'acte", "Déménagement"], timeline.phases
+    assert_not timeline.unphased?
+  end
+
+  test "knows when some elements have no phase, mails included" do
+    add_event("event", "Offre", starts_on: "2026-10-02", phase: "Offre et compromis")
+    add_mail("Mail", sent_at: "2026-10-03 09:00")
+
+    assert build_timeline.unphased?
+  end
+
+  test "finds the documents that came with a mail" do
+    email = add_mail("Compromis", sent_at: "2026-10-14 10:30")
+    @project.documents.create!(name: "Compromis.pdf", email: email)
+    @project.documents.create!(name: "Annonce")
+
+    assert_equal ["Compromis.pdf"], build_timeline.documents_for(email).map(&:name)
+  end
+
+  private
+
+  def build_timeline
+    Timeline.new(@project.reload, today: TODAY)
+  end
+
+  def add_mail(subject, sent_at:, ignored_at: nil)
+    email = @lea.emails.create!(message_id: "<#{subject.parameterize}@example.com>", from_address: "a@b.fr",
+                                subject: subject, sent_at: Time.zone.parse(sent_at), ignored_at: ignored_at)
+    ProjectEmail.create!(project: @project, email: email)
+    email
+  end
+
+  def add_event(kind, title, starts_on: nil, ends_on: nil, phase: nil)
+    @project.events.create!(kind: kind, title: title, starts_on: starts_on, ends_on: ends_on, phase: phase)
+  end
+end
