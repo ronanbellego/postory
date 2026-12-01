@@ -4,7 +4,7 @@ class TimelineTest < ActiveSupport::TestCase
   TODAY = Date.new(2026, 12, 1)
 
   setup do
-    @lea = User.create!(email: "lea@example.com", password: "password123")
+    @lea = User.create!(email: "lea@example.com", password: "Password-123!")
     @project = Project.create!(title: "Achat appartement")
   end
 

@@ -1,5 +1,5 @@
 # Formats de date en français, utilisés par la Timeline (l(date, locale: :fr)).
-# L'application reste en anglais par défaut : la traduction complète viendra dans une PR à part.
+# Le français est la langue par défaut (config/application.rb) ; Rails n'en fournit pas les formats de date.
 fr:
   date:
     abbr_day_names: [dim., lun., mar., mer., jeu., ven., sam.]

@@ -2,7 +2,7 @@ require "test_helper"
 
 class ProjectLayoutTest < ActionDispatch::IntegrationTest
   setup do
-    @lea = User.create!(email: "lea@example.com", password: "password123", first_name: "Léa", confirmed_at: Time.current)
+    @lea = User.create!(email: "lea@example.com", password: "Password-123!", first_name: "Léa", confirmed_at: Time.current)
     @project = Project.create!(title: "Achat appartement", kind: "achat_immo")
     Membership.create!(user: @lea, project: @project, role: "owner")
   end
@@ -55,7 +55,7 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
   end
 
   test "lists only the user's projects in the Projects menu, current one first" do
-    other = User.create!(email: "paul@example.com", password: "password123", confirmed_at: Time.current)
+    other = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current)
     hidden = Project.create!(title: "Projet de Paul")
     Membership.create!(user: other, project: hidden, role: "owner")
     second = Project.create!(title: "Succession")

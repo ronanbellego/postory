@@ -2,7 +2,7 @@ require "test_helper"
 
 class EmailTest < ActiveSupport::TestCase
   setup do
-    @user = User.create!(email: "lea@example.com", password: "password123")
+    @user = User.create!(email: "lea@example.com", password: "Password-123!")
   end
 
   test "normalizes sender and recipient addresses" do
@@ -18,8 +18,8 @@ class EmailTest < ActiveSupport::TestCase
     email = @user.emails.new
 
     assert_not email.valid?
-    assert_includes email.errors[:message_id], "can't be blank"
-    assert_includes email.errors[:from_address], "can't be blank"
+    assert email.errors.of_kind?(:message_id, :blank)
+    assert email.errors.of_kind?(:from_address, :blank)
   end
 
   test "rejects a duplicate message id" do

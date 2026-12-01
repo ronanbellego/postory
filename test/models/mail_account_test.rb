@@ -2,7 +2,7 @@ require "test_helper"
 
 class MailAccountTest < ActiveSupport::TestCase
   setup do
-    @user = User.create!(email: "lea@example.com", password: "password123")
+    @user = User.create!(email: "lea@example.com", password: "Password-123!")
   end
 
   test "encrypts tokens in the database" do
@@ -26,8 +26,8 @@ class MailAccountTest < ActiveSupport::TestCase
     account = @user.mail_accounts.new(provider: "yahoo", address: "lea@yahoo.fr", status: "paused")
 
     assert_not account.valid?
-    assert_includes account.errors[:provider], "is not included in the list"
-    assert_includes account.errors[:status], "is not included in the list"
+    assert account.errors.of_kind?(:provider, :inclusion)
+    assert account.errors.of_kind?(:status, :inclusion)
   end
 
   test "connects an address only once per provider" do

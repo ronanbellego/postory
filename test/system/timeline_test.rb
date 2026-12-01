@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class TimelineTest < ApplicationSystemTestCase
   setup do
-    @user = User.create!(email: "lea@example.com", password: "password123", confirmed_at: Time.current)
+    @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
     @project = Project.create!(title: "Achat appartement")
     @project.memberships.create!(user: @user, role: "owner")
 

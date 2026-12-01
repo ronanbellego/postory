@@ -20,7 +20,7 @@ class EventTest < ActiveSupport::TestCase
       event = @project.events.new(kind: kind)
 
       assert_not event.valid?, "#{kind} should be rejected"
-      assert_includes event.errors[:kind], "is not included in the list"
+      assert event.errors.of_kind?(:kind, :inclusion)
     end
   end
 
