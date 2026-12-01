@@ -27,7 +27,7 @@ class ProjectTest < ActiveSupport::TestCase
   test "destroys its dependent records" do
     project = Project.create!(title: "Achat appartement")
     project.contacts.create!(address: "notaire@etude.fr")
-    project.events.create!(kind: "milestone", title: "Signature")
+    project.events.create!(kind: "event", title: "Signature")
 
     assert_difference -> { Contact.count + Event.count }, -2 do
       project.destroy

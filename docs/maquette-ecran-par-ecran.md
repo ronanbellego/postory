@@ -69,7 +69,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 
 ### Actions à venir et attendues
 
-Les blocs « À faire » et « En attente », leurs alertes et les brouillons de relance sont décrits au parcours 4.
+Les actions « À faire » et « En attente » (en V1, des filtres de la frise plutôt que des blocs), leurs alertes et les brouillons de relance sont décrits au parcours 4.
 
 ## Bibliothèque
 

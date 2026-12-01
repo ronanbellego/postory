@@ -1,0 +1,22 @@
+<% today = day.date == timeline.today %>
+<li class="tl-day<%= ' tl-day--empty' if day.empty? %><%= ' tl-day--weekend' if day.weekend? %><%= ' tl-day--today' if today %>"
+    data-timeline-target="day<%= ' today' if today %>" data-date="<%= day.date.iso8601 %>" data-row="<%= row %>"
+    data-visible="<%= !day.empty? %>" style="grid-row: <%= row %>">
+  <% months.each do |marker| %>
+    <p class="tl-month tl-month--<%= marker %>"><%= timeline_month(day.date) %></p>
+  <% end %>
+  <% if today %>
+    <p class="tl-today" id="aujourdhui"><span class="tl-today-label">Aujourd'hui · <%= timeline_date(day.date, today: timeline.today) %></span></p>
+  <% end %>
+  <p class="tl-day-label" aria-hidden="true">
+    <span class="tl-day-name"><%= timeline_day_name(day.date) %></span>
+    <span class="tl-day-number"><%= day.date.day %></span>
+  </p>
+  <% if day.items.any? %>
+    <ol class="tl-day-items">
+      <% day.items.each do |item| %>
+        <%= render "events/item", item: item, timeline: timeline %>
+      <% end %>
+    </ol>
+  <% end %>
+</li>

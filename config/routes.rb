@@ -6,7 +6,7 @@ Rails.application.routes.draw do
   # Le Tableau de bord est la page du projet (projects#show) ; la Timeline, la
   # Bibliothèque et l'Annuaire sont les listes des ressources du projet.
   resources :projects, only: [:index, :show] do
-    resources :events, only: [:index]     # Timeline
+    resources :events, only: [:index, :update, :destroy] # Timeline ; cocher, reporter, supprimer une tâche
     resources :documents, only: [:index]  # Bibliothèque
     resources :contacts, only: [:index]   # Annuaire
   end
