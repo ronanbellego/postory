@@ -2,7 +2,7 @@ require "test_helper"
 
 class ProjectsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "pauline@example.com", password: "password123", confirmed_at: Time.current)
+    @user = User.create!(email: "pauline@example.com", password: "Password-123!", confirmed_at: Time.current)
     @project = Project.create!(title: "Achat appartement")
     @project.memberships.create!(user: @user, role: "owner")
     @other_project = Project.create!(title: "Succession Martin")

@@ -8,7 +8,7 @@ class SeedsTest < ActiveSupport::TestCase
   end
 
   test "creates Léa's demo project, ready to sign in" do
-    assert @lea.valid_password?("postory-demo")
+    assert @lea.valid_password?("Postory-Demo-2026!")
     assert @lea.active_for_authentication?
     assert_equal "Achat de l'appartement rue des Lilas", @project.title
     assert_equal "owner", @lea.memberships.sole.role
