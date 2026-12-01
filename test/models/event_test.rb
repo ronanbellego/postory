@@ -16,7 +16,7 @@ class EventTest < ActiveSupport::TestCase
     event = @project.events.new(kind: "meeting")
 
     assert_not event.valid?
-    assert_includes event.errors[:kind], "is not included in the list"
+    assert event.errors.of_kind?(:kind, :inclusion)
   end
 
   test "accepts only open or done as status" do

@@ -10,6 +10,10 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # Mot de passe conforme à la politique de User : 12 caractères minimum,
+    # au moins une majuscule, un chiffre et un caractère spécial.
+    VALID_PASSWORD = "Postory-Test-2026!".freeze
+
     # Add more helper methods to be used by all tests here...
   end
 end

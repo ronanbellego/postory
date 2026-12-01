@@ -2,7 +2,7 @@ require "test_helper"
 
 class ProjectEmailTest < ActiveSupport::TestCase
   setup do
-    @user = User.create!(email: "lea@example.com", password: "password123")
+    @user = User.create!(email: "lea@example.com", password: VALID_PASSWORD)
     @project = Project.create!(title: "Achat appartement")
     @email = @user.emails.create!(message_id: "<1@example.com>", from_address: "a@b.fr")
   end

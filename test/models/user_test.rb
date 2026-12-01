@@ -2,7 +2,7 @@ require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
   setup do
-    @user = User.create!(email: "lea@example.com", password: "password123")
+    @user = User.create!(email: "lea@example.com", password: VALID_PASSWORD)
   end
 
   test "requires confirmation before signing in" do
@@ -27,5 +27,19 @@ class UserTest < ActiveSupport::TestCase
 
     assert_equal [project], @user.projects
     assert_equal [@user], project.users
+  end
+
+  test "accepts a password that follows the policy" do
+    assert User.new(email: "paul@example.com", password: VALID_PASSWORD).valid?
+  end
+
+  test "rejects a password that is too short or too simple" do
+    too_short = User.new(email: "paul@example.com", password: "Court-1!")
+    too_simple = User.new(email: "paul@example.com", password: "motdepasselong")
+
+    assert_not too_short.valid?
+    assert too_short.errors.of_kind?(:password, :too_short)
+    assert_not too_simple.valid?
+    assert too_simple.errors.of_kind?(:password, :invalid)
   end
 end

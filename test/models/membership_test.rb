@@ -2,7 +2,7 @@ require "test_helper"
 
 class MembershipTest < ActiveSupport::TestCase
   setup do
-    @user = User.create!(email: "lea@example.com", password: "password123")
+    @user = User.create!(email: "lea@example.com", password: VALID_PASSWORD)
     @project = Project.create!(title: "Achat appartement")
   end
 
@@ -14,7 +14,7 @@ class MembershipTest < ActiveSupport::TestCase
     membership = Membership.new(user: @user, project: @project, role: "admin")
 
     assert_not membership.valid?
-    assert_includes membership.errors[:role], "is not included in the list"
+    assert membership.errors.of_kind?(:role, :inclusion)
   end
 
   test "links a user to a project only once" do
