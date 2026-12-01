@@ -1,0 +1,12 @@
+{
+  "ignored_warnings": [
+    {
+      "fingerprint": "b2ef9ca037e09c20a8a7b7aec14bd62b16fb830e3723adf3b6936529ed347bde",
+      "warning_type": "Remote Code Execution",
+      "check_name": "Ruby2Shell",
+      "file": ".ruby-version",
+      "message": "Ruby 3.3.5 has a critical remote code execution vulnerability (CVE-2026-132825). Upgrade to Ruby 3.3.14 or later",
+      "note": "Ruby 3.3.5 est la version installée sur les machines de l'équipe (setup Le Wagon). Alerte ignorée volontairement pour la durée du bootcamp ; à retirer en passant à Ruby 3.3.14 ou plus avant toute mise en production."
+    }
+  ]
+}
