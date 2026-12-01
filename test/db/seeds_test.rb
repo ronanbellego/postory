@@ -29,14 +29,24 @@ class SeedsTest < ActiveSupport::TestCase
     end
   end
 
-  test "converts events from the former kinds" do
+  test "converts events from a former version of the seed" do
     @project.events.find_by!(title: "Offre acceptée").update_column(:kind, "milestone")
-    @project.events.find_by!(title: "Offre de prêt définitive").update_column(:kind, "waiting")
+    @project.events.find_by!(title: "Attente : Offre de prêt définitive")
+            .update_columns(kind: "waiting", title: "Offre de prêt définitive")
 
     assert_no_difference -> { Event.count } do
       capture_io { Rails.application.load_seed }
     end
     assert_equal "event", @project.events.find_by!(title: "Offre acceptée").kind
-    assert_equal "task", @project.events.find_by!(title: "Offre de prêt définitive").kind
+    assert_equal "task", @project.events.find_by!(title: "Attente : Offre de prêt définitive").kind
+    assert_not @project.events.exists?(title: "Offre de prêt définitive")
+  end
+
+  test "fills the À faire and En attente blocks, with a late action" do
+    board = TaskBoard.new(@project, today: Date.new(2026, 12, 1))
+
+    assert_equal "Envoyer le RIB au notaire", board.actions.first.label
+    assert board.days_late(board.actions.first).positive?
+    assert_equal ["Projet d'acte de vente", "Offre de prêt définitive"], board.waitings.map(&:label)
   end
 end

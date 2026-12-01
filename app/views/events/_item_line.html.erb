@@ -1,0 +1,19 @@
+<% if item.dated? %>
+  <time class="tl-date" datetime="<%= item.date.iso8601 %>"><%= timeline_period(item, today: timeline.today) %></time>
+<% end %>
+<span class="visually-hidden"><%= TimelineHelper::FAMILY_LABELS.fetch(item.family) %> :</span>
+<span class="tl-title"><%= item.title %></span>
+<% if item.end_date %>
+  <span class="tl-until">jusqu'au <%= timeline_date(item.end_date, today: timeline.today) %></span>
+<% end %>
+<% if item.subtitle.present? %>
+  <span class="tl-subtitle-text"><%= item.subtitle %></span>
+<% end %>
+<span class="tl-badges">
+  <% timeline_badges(item).each do |badge| %>
+    <span class="tl-badge"><%= badge %></span>
+  <% end %>
+  <% if item.phase %>
+    <span class="tl-phase <%= timeline_phase_color(timeline, item.phase) %>"><%= item.phase %></span>
+  <% end %>
+</span>

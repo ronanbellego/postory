@@ -29,4 +29,23 @@ class EventTest < ActiveSupport::TestCase
     assert @project.events.new(kind: "task", status: "done").valid?
     assert @project.events.new(kind: "event", status: nil).valid?
   end
+
+  test "is a waiting when its title starts with « Attente : »" do
+    waiting = @project.events.new(kind: "task", title: "Attente : Offre de prêt définitive")
+
+    assert waiting.waiting?
+    assert_not waiting.action?
+    assert_equal "Offre de prêt définitive", waiting.label
+  end
+
+  test "is an action otherwise, and an event is neither" do
+    action = @project.events.new(kind: "task", title: "Envoyer le RIB")
+    event = @project.events.new(kind: "event", title: "Attente : signature")
+
+    assert action.action?
+    assert_not action.waiting?
+    assert_not event.action?
+    assert_not event.waiting?
+    assert_equal "Envoyer le RIB", action.label
+  end
 end

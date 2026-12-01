@@ -1,20 +1,28 @@
 <dl class="tl-facts">
-  <% if event.starts_on && event.ends_on && event.ends_on > event.starts_on %>
+  <% if event.waiting? %>
+    <% if event.starts_on %>
+      <dt>Demandé le</dt>
+      <dd><%= timeline_long_date(event.starts_on) %></dd>
+    <% end %>
+    <% if event.ends_on %>
+      <dt>Attendu le</dt>
+      <dd><%= timeline_long_date(event.ends_on) %></dd>
+    <% end %>
+  <% elsif event.starts_on && event.ends_on && event.ends_on > event.starts_on %>
     <dt>Du</dt>
     <dd><%= timeline_long_date(event.starts_on) %></dd>
-    <dt>Au</dt>
+    <dt><%= event.task? ? "Échéance" : "Au" %></dt>
     <dd><%= timeline_long_date(event.ends_on) %></dd>
   <% elsif event.starts_on %>
     <dt>Le</dt>
     <dd><%= timeline_long_date(event.starts_on) %></dd>
-  <% end %>
-  <% if event.starts_on.nil? && event.ends_on %>
+  <% elsif event.ends_on %>
     <dt>Échéance</dt>
     <dd><%= timeline_long_date(event.ends_on) %></dd>
   <% end %>
-  <% if item.family == "task" && TimelineHelper::TASK_STATUSES.key?(event.status) %>
+  <% if event.task? %>
     <dt>Statut</dt>
-    <dd><%= TimelineHelper::TASK_STATUSES.fetch(event.status) %></dd>
+    <dd><%= task_status_label(event) %></dd>
   <% end %>
   <% if event.contact %>
     <dt>Interlocuteur</dt>
@@ -27,3 +35,9 @@
     <dd><%= link_to event.email.subject.presence || "(Sans objet)", "#timeline-mail-#{event.email.id}" %></dd>
   <% end %>
 </dl>
+
+<% if event.task? %>
+  <div class="tl-detail-actions">
+    <%= render "events/task_check", task: event, with_text: true %>
+  </div>
+<% end %>

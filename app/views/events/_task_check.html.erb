@@ -1,0 +1,20 @@
+<%# Cocher ou décocher une tâche. Sans JavaScript, c'est un simple formulaire ; avec Turbo, %>
+<%# la page se met à jour sur place (morph) en gardant le défilement, les filtres et la vue. %>
+<% with_text = local_assigns.fetch(:with_text, false) %>
+<% next_status = task.done? ? "open" : "done" %>
+<% action_label = if task.done?
+                    "Rouvrir « #{task.label} »"
+                  else
+                    "Marquer « #{task.label} » comme #{task.waiting? ? 'reçue' : 'faite'}"
+                  end %>
+<%= button_to project_event_path(task.project_id, task), method: :patch,
+              params: { event: { status: next_status } },
+              class: with_text ? "tl-chip tb-check-text" : "tb-check#{' is-done' if task.done?}",
+              form_class: "tb-check-form",
+              title: action_label, aria: { label: (action_label unless with_text) } do %>
+  <% if with_text %>
+    <%= task.done? ? "Rouvrir" : "Marquer comme #{task.waiting? ? 'reçue' : 'faite'}" %>
+  <% else %>
+    <%= project_icon(:check, size: 14, stroke_width: 2.4) %>
+  <% end %>
+<% end %>

@@ -37,12 +37,14 @@ class TimelineTest < ApplicationSystemTestCase
     visit project_events_path(@project)
 
     click_button "Financement"
-    assert_no_text "Envoyer les bulletins de salaire"
-    assert_text "Signature du compromis"
+    within(".tl") do
+      assert_no_text "Envoyer les bulletins de salaire"
+      assert_text "Signature du compromis"
+    end
 
     click_button "Sans phase"
     assert_no_text "Votre offre est acceptée"
-    assert_text "1 éléments affichés sur 3"
+    assert_text "1 élément affiché sur 3"
   end
 
   test "offers to show everything again when nothing matches" do
@@ -96,14 +98,41 @@ class TimelineTest < ApplicationSystemTestCase
     assert_no_selector ".tl-bar", text: "Financement"
   end
 
-  test "unfolds the details of an element" do
+  test "checks a task from its block, keeping the filters and the view" do
     visit project_events_path(@project)
-    assert_no_text "Le vendeur accepte votre offre."
+    click_button "Mails"
+    click_button "Calendrier"
+    assert_selector ".tb-item", text: "Envoyer les bulletins de salaire"
 
-    find(".tl-item--mail summary").click
+    click_button "Marquer « Envoyer les bulletins de salaire » comme faite"
 
-    assert_text "Le vendeur accepte votre offre."
-    assert_text "agence@lilas.example"
+    assert_no_selector ".tb-item", text: "Envoyer les bulletins de salaire"
+    assert_text "Rien à faire pour le moment."
+    assert_selector ".tl-item--done .tl-title", text: "Envoyer les bulletins de salaire"
+    assert_selector "button[aria-pressed='false']", text: "Mails"
+    assert_no_text "Votre offre est acceptée"
+    assert_selector ".tl-view[aria-pressed='true']", text: "Calendrier"
+    assert_text "2 éléments affichés sur 3"
+  end
+
+  test "reopens a done task from the timeline" do
+    @project.events.find_by!(title: "Envoyer les bulletins de salaire").update!(status: "done")
+    visit project_events_path(@project)
+    assert_text "Rien à faire pour le moment."
+
+    find(".tl-item--task summary").click
+    click_button "Rouvrir"
+
+    assert_selector ".tb-item", text: "Envoyer les bulletins de salaire"
+  end
+
+  test "unfolds the details of an event" do
+    visit project_events_path(@project)
+    assert_no_selector ".tl-item--event .tl-detail dt", text: "Phase"
+
+    find(".tl-item--event summary").click
+
+    assert_selector ".tl-item--event .tl-detail dt", text: "Phase"
   end
 
   private

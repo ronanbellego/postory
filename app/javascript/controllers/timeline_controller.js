@@ -15,6 +15,7 @@ export default class extends Controller {
     this.hiddenFamilies = new Set()
     this.hiddenPhases = new Set()
     this.newestFirst = false
+    this.view = "condensed"
     this.refresh()
     this.scrollToToday()
   }
@@ -31,9 +32,24 @@ export default class extends Controller {
     const view = event.currentTarget.dataset.view
     if (!this.hasBoardTarget || this.boardTarget.dataset.view === view) return
 
-    this.boardTarget.dataset.view = view
-    this.viewToggleTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === view))
+    this.view = view
+    this.applyView()
     this.scrollToToday()
+  }
+
+  // Après une mise à jour sur place (une tâche cochée, reportée, supprimée), la page revient
+  // telle que le serveur l'envoie : on réapplique les filtres, la vue et l'ordre choisis.
+  restore() {
+    this.familyToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", !this.hiddenFamilies.has(button.dataset.family)))
+    this.phaseToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", !this.hiddenPhases.has(button.dataset.phase)))
+    this.applyView()
+    if (this.newestFirst) {
+      this.newestFirst = false
+      this.reverse()
+    }
+    this.refresh()
   }
 
   // Inverse l'ordre des jours (et des éléments d'un même jour) ; les barres de phase suivent.
@@ -72,6 +88,11 @@ export default class extends Controller {
 
   // private
 
+  applyView() {
+    if (this.hasBoardTarget) this.boardTarget.dataset.view = this.view
+    this.viewToggleTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === this.view))
+  }
+
   toggle(hiddenSet, value, button) {
     if (hiddenSet.has(value)) {
       hiddenSet.delete(value)
@@ -106,8 +127,13 @@ export default class extends Controller {
 
     const total = this.itemTargets.length
     this.statusTarget.textContent = visible === total
-      ? `${total} éléments affichés`
-      : `${visible} éléments affichés sur ${total}`
+      ? this.shown(total)
+      : `${this.shown(visible)} sur ${total}`
+  }
+
+  // « 1 élément affiché », « 0 élément affiché », « 16 éléments affichés »
+  shown(count) {
+    return count > 1 ? `${count} éléments affichés` : `${count} élément affiché`
   }
 
   // Place le repère « Aujourd'hui » au tiers de l'écran, s'il n'est pas déjà en haut de la frise

@@ -123,16 +123,26 @@ demo_document(project, name: "Annonce de l'appartement", file_type: "lien", tag:
 # Timeline : événements et tâches
 ########################################
 # Les éléments sont retrouvés par leur titre puis mis à jour : relancer le seed corrige
-# aussi les données d'une version précédente (par exemple les anciens types milestone,
-# todo et waiting, devenus event et task).
+# aussi les données d'une version précédente (anciens types milestone, todo et waiting,
+# devenus event et task ; attentes renommées avec le préfixe « Attente : »).
+# Une tâche dont le titre commence par « Attente : » est une attente (bloc « En attente ») :
+# starts_on est la date de la demande, ends_on la date à laquelle on attend la réponse.
+{
+  "Offre de prêt définitive" => "Attente : Offre de prêt définitive",
+  "Projet d'acte de vente" => "Attente : Projet d'acte de vente"
+}.each do |former, current|
+  # update_columns : l'ancien type (waiting) est corrigé juste après, par la boucle suivante
+  project.events.find_by(title: former)&.update_columns(title: current) unless project.events.exists?(title: current)
+end
+
 [
   { kind: "event", phase: "Offre et compromis", title: "Offre acceptée", starts_on: "2026-10-02",
     contact: :agence, email: :offre },
   { kind: "event", phase: "Offre et compromis", title: "Signature du compromis", starts_on: "2026-10-20",
     contact: :notaire, email: :compromis },
-  { kind: "task", phase: "Offre et compromis", title: "Délai de rétractation", starts_on: "2026-10-21",
+  { kind: "event", phase: "Offre et compromis", title: "Délai de rétractation", starts_on: "2026-10-21",
     ends_on: "2026-10-30" },
-  { kind: "task", phase: "Financement", title: "Instruction du prêt", starts_on: "2026-11-02",
+  { kind: "event", phase: "Financement", title: "Instruction du prêt", starts_on: "2026-11-02",
     ends_on: "2026-12-10", contact: :banque },
   { kind: "event", phase: "Financement", title: "Fin de la condition suspensive de prêt",
     starts_on: "2026-12-15", email: :compromis_corrige },
@@ -140,14 +150,16 @@ demo_document(project, name: "Annonce de l'appartement", file_type: "lien", tag:
     starts_on: "2027-01-15", contact: :notaire },
   { kind: "task", phase: "Offre et compromis", title: "Signer le compromis", ends_on: "2026-10-20",
     status: "done", contact: :notaire },
+  { kind: "task", phase: "Signature de l'acte", title: "Envoyer le RIB au notaire", ends_on: "2026-11-27",
+    status: "open", contact: :notaire },
   { kind: "task", phase: "Financement", title: "Envoyer les trois derniers bulletins de salaire à la banque",
     ends_on: "2026-12-05", status: "open", contact: :banque, email: :offre_pret },
   { kind: "task", phase: "Signature de l'acte", title: "Souscrire l'assurance habitation",
     ends_on: "2027-01-10", status: "open" },
-  { kind: "task", phase: "Financement", title: "Offre de prêt définitive", ends_on: "2026-12-10",
-    status: "open", contact: :banque, email: :offre_pret },
-  { kind: "task", phase: "Signature de l'acte", title: "Projet d'acte de vente", ends_on: "2026-12-20",
-    status: "open", contact: :notaire }
+  { kind: "task", phase: "Financement", title: "Attente : Offre de prêt définitive", starts_on: "2026-11-24",
+    ends_on: "2026-12-10", status: "open", contact: :banque, email: :offre_pret },
+  { kind: "task", phase: "Signature de l'acte", title: "Attente : Projet d'acte de vente", starts_on: "2026-11-16",
+    ends_on: "2026-12-20", status: "open", contact: :notaire }
 ].each do |data|
   event = project.events.find_or_initialize_by(title: data[:title])
   event.update!(

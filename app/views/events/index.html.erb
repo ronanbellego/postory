@@ -1,7 +1,15 @@
 <% timeline = @timeline %>
-<section class="ps-tile tl" aria-labelledby="timeline-title" data-controller="timeline">
+<%# Après une action (cocher, reporter, supprimer), Turbo met la page à jour sur place %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<h1 class="visually-hidden">Timeline</h1>
+
+<%= render "events/task_board", board: @task_board %>
+
+<section class="ps-tile tl" aria-labelledby="timeline-title" data-controller="timeline"
+         data-action="turbo:morph@document->timeline#restore">
   <header class="tl-header">
-    <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>
+    <h2 class="ps-tile-title" id="timeline-title">Timeline</h2>
     <p class="tl-counts">
       <%= TimelineHelper::FAMILY_PLURALS.map { |family, label| "#{label} : #{timeline.counts[family]}" }.join(" · ") %>
     </p>

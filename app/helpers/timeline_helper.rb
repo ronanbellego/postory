@@ -4,6 +4,7 @@ module TimelineHelper
   FAMILY_PLURALS = { "mail" => "Mails", "event" => "Événements", "task" => "Tâches" }.freeze
   FAMILY_ICONS = { "mail" => :mail, "event" => :calendar, "task" => :task }.freeze
   TASK_STATUSES = { "open" => "À faire", "done" => "Faite" }.freeze
+  WAITING_STATUSES = { "open" => "En attente", "done" => "Reçue" }.freeze
   PHASE_COLOR_COUNT = 5 # couleurs définies dans components/_timeline.scss
   VIEWS = { "condensed" => "Condensée", "calendar" => "Calendrier" }.freeze
 
@@ -62,8 +63,39 @@ module TimelineHelper
   # Pastilles affichées à côté du titre : « En cours », puis le statut d'une tâche.
   def timeline_badges(item)
     badges = []
-    badges << "En cours" if item.state == "ongoing"
-    badges << TASK_STATUSES[item.status] if item.family == "task" && TASK_STATUSES.key?(item.status)
+    badges << "En cours" if item.state == "ongoing" && !(item.family == "task" && item.record.waiting?)
+    badges << task_status_label(item.record) if item.family == "task"
     badges
+  end
+
+  # « À faire » ou « Faite » pour une action, « En attente » ou « Reçue » pour une attente
+  def task_status_label(task)
+    labels = task.waiting? ? WAITING_STATUSES : TASK_STATUSES
+    labels.fetch(task.done? ? "done" : "open")
+  end
+
+  # Échéance d'une action dans le bloc « À faire » : « En retard de 4 jours », « Aujourd'hui », « Pour le 5 déc. »
+  def task_due_text(board, task)
+    return "Sans échéance" unless task.due_on
+
+    late = board.days_late(task)
+    return "En retard de #{pluralize(late, 'jour')}" if late.positive?
+    return "Aujourd'hui" if task.due_on == board.today
+    return "Demain" if task.due_on == board.today + 1
+
+    "Pour le #{timeline_date(task.due_on, today: board.today)}"
+  end
+
+  # Attente dans le bloc « En attente » : « Demandé le 16 nov. · depuis 15 jours »
+  def task_waiting_text(board, task)
+    return "Date de la demande inconnue" unless task.starts_on
+
+    days = board.days_waiting(task)
+    since = days.zero? ? "aujourd'hui" : "depuis #{pluralize(days, 'jour')}"
+    "Demandé le #{timeline_date(task.starts_on, today: board.today)} · #{since}"
+  end
+
+  def task_contact(task)
+    task.contact && (task.contact.name.presence || task.contact.organization)
   end
 end

@@ -169,14 +169,6 @@ class TimelineTest < ActiveSupport::TestCase
     assert build_timeline.unphased?
   end
 
-  test "finds the documents that came with a mail" do
-    email = add_mail("Compromis", sent_at: "2026-10-14 10:30")
-    @project.documents.create!(name: "Compromis.pdf", email: email)
-    @project.documents.create!(name: "Annonce")
-
-    assert_equal ["Compromis.pdf"], build_timeline.documents_for(email).map(&:name)
-  end
-
   private
 
   def build_timeline

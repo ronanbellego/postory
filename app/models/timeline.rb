@@ -78,11 +78,6 @@ class Timeline
     items.empty?
   end
 
-  # Pièces de la Bibliothèque arrivées avec un mail, pour le détail de ce mail.
-  def documents_for(email)
-    documents_by_email.fetch(email.id, [])
-  end
-
   private
 
   def roadmap
@@ -104,7 +99,7 @@ class Timeline
       date = event.starts_on || event.ends_on
       end_date = end_date_for(event)
       Item.new(family: event.kind, record: event, date: date, end_date: end_date, time: nil,
-               title: event.title.presence || "(Sans titre)",
+               title: event.label.presence || "(Sans titre)",
                subtitle: event.contact&.name || event.contact&.organization,
                phase: event.phase.presence, status: event.status, state: state_for(date, end_date))
     end
@@ -132,9 +127,5 @@ class Timeline
 
   def family_rank(item)
     FAMILIES.index(item.family)
-  end
-
-  def documents_by_email
-    @documents_by_email ||= project.documents.where.not(email_id: nil).order(:name).group_by(&:email_id)
   end
 end

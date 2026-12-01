@@ -75,23 +75,97 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "shows the details of a mail when unfolded" do
+  test "does not unfold mails, only events and tasks" do
     email = @user.emails.create!(message_id: "<compromis@example.com>", from_address: "notaire@etude.example",
-                                 from_name: "Claire Dubois", to_addresses: ["lea@example.com"],
-                                 subject: "Projet de compromis", body_text: "Veuillez trouver ci-joint le projet.",
-                                 sent_at: Time.zone.parse("2026-10-14 10:30"))
+                                 subject: "Projet de compromis", sent_at: Time.zone.parse("2026-10-14 10:30"))
     ProjectEmail.create!(project: @project, email: email)
-    @project.documents.create!(name: "Compromis.pdf", email: email)
+    @project.events.create!(kind: "event", title: "Signature", starts_on: "2026-10-20")
     sign_in @user
 
     get project_events_path(@project)
 
-    assert_select ".tl-item--mail details .tl-detail" do
-      assert_select "dd", text: /Claire Dubois/
-      assert_select "dd", "lea@example.com"
-      assert_select ".tl-excerpt", text: /Veuillez trouver ci-joint le projet/
-      assert_select ".tl-documents li", "Compromis.pdf"
+    assert_select ".tl-item--mail .tl-title", "Projet de compromis"
+    assert_select ".tl-item--mail details", 0
+    assert_select ".tl-item--event details .tl-detail"
+  end
+
+  test "shows the À faire and En attente blocks" do
+    travel_to Date.new(2026, 12, 1) do
+      @project.events.create!(kind: "task", title: "Envoyer le RIB", ends_on: "2026-11-27", status: "open")
+      @project.events.create!(kind: "task", title: "Souscrire l'assurance", ends_on: "2026-12-05", status: "open")
+      @project.events.create!(kind: "task", title: "Signer le compromis", ends_on: "2026-10-20", status: "done")
+      @project.events.create!(kind: "task", title: "Attente : Projet d'acte", starts_on: "2026-11-16", status: "open")
+      sign_in @user
+
+      get project_events_path(@project)
+
+      assert_select "#tb-actions-title .tb-count", "2"
+      assert_select "section[aria-labelledby='tb-actions-title'] .tb-item" do |rows|
+        assert_equal ["Envoyer le RIB", "Souscrire l'assurance"], rows.map { |row| row.at_css(".tb-label").text }
+      end
+      assert_select ".tb-item.is-late .tb-when", "En retard de 4 jours"
+      assert_select "section[aria-labelledby='tb-waitings-title'] .tb-label", "Projet d'acte"
+      assert_select "section[aria-labelledby='tb-waitings-title'] .tb-when", "Demandé le 16 nov. · depuis 15 jours"
+      assert_select ".tl-item--task .tl-title", text: "Attente : Projet d'acte", count: 0
+      assert_select ".tl-item--done .tl-title", "Signer le compromis"
     end
+  end
+
+  test "checks and unchecks a task" do
+    task = @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open")
+    sign_in @user
+
+    patch project_event_path(@project, task), params: { event: { status: "done" } }
+
+    assert_redirected_to project_events_path(@project)
+    assert task.reload.done?
+
+    patch project_event_path(@project, task), params: { event: { status: "open" } }
+
+    assert_not task.reload.done?
+  end
+
+  test "postpones a task" do
+    task = @project.events.create!(kind: "task", title: "Envoyer le RIB", ends_on: "2026-11-27", status: "open")
+    sign_in @user
+
+    patch project_event_path(@project, task), params: { event: { ends_on: "2026-12-12" } }
+
+    assert_equal Date.new(2026, 12, 12), task.reload.ends_on
+  end
+
+  test "refuses an unknown status" do
+    task = @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open")
+    sign_in @user
+
+    patch project_event_path(@project, task), params: { event: { status: "late" } }
+
+    assert_redirected_to project_events_path(@project)
+    assert_equal "open", task.reload.status
+    assert_match "n'a pas pu être modifiée", flash[:alert]
+  end
+
+  test "deletes a task" do
+    task = @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open")
+    sign_in @user
+
+    assert_difference -> { @project.events.count }, -1 do
+      delete project_event_path(@project, task)
+    end
+    assert_redirected_to project_events_path(@project)
+  end
+
+  test "cannot change or delete a task of another user's project" do
+    task = @other_project.events.create!(kind: "task", title: "Inventaire", status: "open")
+    sign_in @user
+
+    patch project_event_path(@other_project, task), params: { event: { status: "done" } }
+    assert_response :not_found
+
+    sign_in @user
+    delete project_event_path(@other_project, task)
+    assert_response :not_found
+    assert_equal "open", task.reload.status
   end
 
   test "lists undated elements apart" do
