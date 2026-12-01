@@ -20,7 +20,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     get project_contacts_path(@project)
 
     assert_response :success
-    assert_select "a.nav-link.active", "Annuaire"
+    assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Annuaire"
     assert_match "Claire Dubois", response.body
   end
 
