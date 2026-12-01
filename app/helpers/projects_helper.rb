@@ -1,0 +1,80 @@
+# Gabarit commun des vues d'un projet (maquette V4) : icônes, onglets et menu Projets.
+module ProjectsHelper
+  # Icônes au trait de la maquette V4 (viewBox 24 × 24). Le contenu est fixe, écrit ici :
+  # aucune donnée de l'utilisateur n'y entre.
+  PROJECT_ICONS = {
+    home: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+    projects: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/>',
+    dashboard: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/>' \
+               '<rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    timeline: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    library: '<path d="M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>' \
+             '<path d="M14 5.5l3.8-1 3.2 14.5-3.8 1z"/>',
+    directory: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/>' \
+               '<path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    history: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4.5h4.5"/><path d="M12 8v4l3 2"/>',
+    sparkle: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/>' \
+             '<path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/>' \
+           '<path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+    upload: '<path d="M12 20V9M7 14l5-5 5 5"/><path d="M4 5h16"/>',
+    note: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/><path d="M8.5 9h7M8.5 12.5h4"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 19h16"/>'
+  }.freeze
+
+  # Entrées du menu Actions (barre de conversation). Aucune n'est encore branchée en V1.
+  PROJECT_ACTIONS = [
+    { label: "Gérer le partage", icon: :share },
+    { label: "Rattacher un mail", icon: :mail },
+    { label: "Importer un document", icon: :upload },
+    { label: "Ajouter une note", icon: :note },
+    { label: "Exporter", icon: :download }
+  ].freeze
+
+  PROJECT_KINDS = { "achat_immo" => "Achat immobilier" }.freeze
+
+  RECENT_PROJECTS_LIMIT = 5
+
+  def project_icon(name, size: 18, stroke_width: 1.8, **)
+    tag.svg(PROJECT_ICONS.fetch(name).html_safe,
+            width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+            'stroke-width': stroke_width, 'stroke-linecap': "round", 'stroke-linejoin': "round",
+            'aria-hidden': true, **)
+  end
+
+  # Onglets des vues natives. L'onglet actif se repère au contrôleur, pour rester actif
+  # sur toutes les pages d'une vue (une future page « nouvel événement » restera sur la Timeline).
+  def project_tabs(project)
+    [
+      { label: "Tableau de bord", icon: :dashboard, path: project_path(project), controller: "projects" },
+      { label: "Timeline", icon: :timeline, path: project_events_path(project), controller: "events" },
+      { label: "Bibliothèque", icon: :library, path: project_documents_path(project), controller: "documents" },
+      { label: "Annuaire", icon: :directory, path: project_contacts_path(project), controller: "contacts" }
+    ].map { |tab| tab.merge(active: controller_name == tab[:controller]) }
+  end
+
+  # Projets du menu Projets : les plus récents, le projet en cours toujours présent.
+  def recent_projects(current_project)
+    projects = current_user.projects.order(updated_at: :desc).limit(RECENT_PROJECTS_LIMIT).to_a
+    return projects if projects.include?(current_project)
+
+    [current_project, *projects.first(RECENT_PROJECTS_LIMIT - 1)]
+  end
+
+  def project_email_counts(projects)
+    ProjectEmail.where(project: projects).group(:project_id).count
+  end
+
+  def project_kind_label(project)
+    PROJECT_KINDS.fetch(project.kind) { project.kind&.humanize }
+  end
+
+  def user_initial(user)
+    (user.first_name.presence || user.email).first.upcase
+  end
+end

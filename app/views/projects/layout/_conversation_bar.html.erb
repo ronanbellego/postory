@@ -1,0 +1,34 @@
+<%# Barre de conversation de la maquette V4. Les questions à l'agent arrivent en V2 : la barre est inactive. %>
+<div class="ps-convbar">
+  <span class="ps-glass ps-round" role="button" aria-disabled="true"
+        aria-label="Conversations passées (bientôt disponible)" title="Conversations passées, bientôt disponible">
+    <%= project_icon(:history, size: 22) %>
+  </span>
+
+  <div class="ps-glass ps-askbar">
+    <%= project_icon(:sparkle, size: 20, stroke_width: 1.7) %>
+    <label for="project-question" class="visually-hidden">Poser une question sur le projet</label>
+    <input id="project-question" type="text" class="ps-ask" disabled
+           placeholder="Bientôt : posez une question sur votre projet">
+    <button type="button" class="ps-ask-send" disabled aria-label="Envoyer la question">
+      <%= project_icon(:send, size: 20, stroke_width: 2) %>
+    </button>
+  </div>
+
+  <div class="dropup">
+    <button type="button" class="ps-round ps-actions-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="Actions" title="Actions">
+      <%= project_icon(:plus, size: 24, stroke_width: 2, class: "ps-icon-closed") %>
+      <%= project_icon(:close, size: 22, stroke_width: 2, class: "ps-icon-open") %>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end ps-actions-menu" aria-label="Actions">
+      <% ProjectsHelper::PROJECT_ACTIONS.each do |action| %>
+        <li>
+          <button type="button" class="ps-glass ps-pill" aria-disabled="true" title="Bientôt disponible">
+            <%= project_icon(action[:icon]) %><%= action[:label] %><span class="ps-soon">Bientôt</span>
+          </button>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

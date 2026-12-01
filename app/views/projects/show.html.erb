@@ -1,0 +1,8 @@
+<section class="ps-tile">
+  <h1 class="ps-tile-title">Tableau de bord</h1>
+  <ul>
+    <li><%= pluralize(@project.events.count, "événement") %> dans la Timeline</li>
+    <li><%= pluralize(@project.documents.count, "pièce") %> dans la Bibliothèque</li>
+    <li><%= pluralize(@project.contacts.count, "contact") %> dans l'Annuaire</li>
+  </ul>
+</section>
