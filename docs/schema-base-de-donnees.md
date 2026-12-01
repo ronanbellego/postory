@@ -1,0 +1,331 @@
+# Postory — Schéma de base de données
+
+*Version du 1er décembre 2026, rédigée par Ronan. Ce schéma est celui de `db/schema.rb`, mis en place par la pull request #89 (issue #5). En cas d'écart, `db/schema.rb` fait foi et cette page doit être corrigée.*
+
+Schéma de la base de Postory (Rails 8.1, PostgreSQL). Il couvre toute la V1 et prépare la V2 et la V3 sans refonte. Les tables techniques de Rails (Active Storage, Solid Queue, Solid Cache, Solid Cable) ne sont pas décrites ici.
+
+## Schéma de la V1
+
+Neuf tables suffisent pour la V1. Les noms suivent les conventions Rails : tables en anglais au pluriel, clés étrangères en `_id`. Chaque table a aussi `id`, `created_at` et `updated_at`, omis ici.
+
+```mermaid
+erDiagram
+  USERS ||--o{ MEMBERSHIPS : a
+  PROJECTS ||--o{ MEMBERSHIPS : partage
+  USERS ||--o{ EMAILS : importe
+  USERS ||--o{ MAIL_ACCOUNTS : connecte
+  MAIL_ACCOUNTS |o--o{ EMAILS : alimente
+  PROJECTS ||--o{ PROJECT_EMAILS : contient
+  EMAILS ||--o{ PROJECT_EMAILS : rattache
+  EMAILS }o..o{ CONTACTS : "meme adresse"
+  PROJECTS ||--o{ CONTACTS : connait
+  PROJECTS ||--o{ DOCUMENTS : range
+  EMAILS ||--o{ DOCUMENTS : joint
+  DOCUMENTS |o--o{ DOCUMENTS : "version de"
+  PROJECTS ||--o{ EVENTS : suit
+  EMAILS ||--o{ EVENTS : source
+  CONTACTS ||--o{ EVENTS : concerne
+  USERS {
+    string email UK
+    string encrypted_password
+    string first_name
+    integer failed_attempts
+    datetime locked_at
+  }
+  MAIL_ACCOUNTS {
+    bigint user_id FK
+    string provider
+    string address
+    text access_token
+    text refresh_token
+    datetime token_expires_at
+    string scopes
+    string sync_cursor
+    datetime last_synced_at
+    string status
+  }
+  PROJECTS {
+    string title
+    string kind
+    string inbound_token UK
+    string status
+  }
+  MEMBERSHIPS {
+    bigint user_id FK
+    bigint project_id FK
+    string role
+  }
+  EMAILS {
+    bigint user_id FK
+    bigint mail_account_id FK
+    string message_id UK
+    string from_address
+    string from_name
+    string_array to_addresses
+    string_array cc_addresses
+    string subject
+    text body_text
+    datetime sent_at
+    string in_reply_to
+    datetime ignored_at
+  }
+  PROJECT_EMAILS {
+    bigint project_id FK
+    bigint email_id FK
+    bigint added_by_id FK
+  }
+  CONTACTS {
+    bigint project_id FK
+    string address
+    string name
+    string organization
+    string phone
+    string role
+    string tag
+    datetime reviewed_at
+  }
+  DOCUMENTS {
+    bigint project_id FK
+    bigint email_id FK
+    bigint original_id FK
+    string name
+    string file_type
+    string tag
+    string checksum
+    string url
+    datetime received_at
+    text note
+  }
+  EVENTS {
+    bigint project_id FK
+    bigint contact_id FK
+    bigint email_id FK
+    string kind
+    string phase
+    string title
+    date starts_on
+    date ends_on
+    string status
+  }
+```
+
+### Pipeline d'un mail
+
+Le pipeline suit le trajet d'un mail, de sa réception jusqu'aux vues. En V1, les données enregistrées alimentent directement les vues. En V2, l'agent s'intercale et chaque mise à jour passe par la validation de l'utilisateur.
+
+```mermaid
+flowchart TD
+  A["Réception<br/>Action Mailbox, adresse du projet"] --> B["Lecture<br/>en-têtes, corps, pièces jointes"]
+  B --> C["Enregistrement<br/>mails, adresses, documents"]
+  C --> D["Extraction par l'agent<br/>suggestions en base (V2)"]
+  D --> E["Validation<br/>accepter, modifier, refuser (V2)"]
+  E --> F["Vues<br/>Timeline, Bibliothèque, Annuaire"]
+  C -. "en V1" .-> F
+```
+
+### Schéma en flocon de neige
+
+Le flocon place le mail au centre, comme table de faits, avec les tables qui le décrivent autour, elles-mêmes détaillées par d'autres. Ce sont les mêmes tables que dans le schéma relationnel, disposées pour l'analyse : indicateurs de la Timeline (fréquence des mails, délai de réponse) et toile des échanges.
+
+```mermaid
+flowchart LR
+  M(("Mails<br/>emails<br/>from_address · to_addresses · cc_addresses · sent_at"))
+
+  CON["Contacts<br/>contacts<br/>address · organization · role"]
+
+  RAT["Rattachements<br/>project_emails<br/>added_by_id"]
+  PRO["Projets<br/>projects<br/>title · kind · status"]
+  MEM["Membres<br/>memberships<br/>role"]
+  USR["Utilisateurs<br/>users<br/>email · first_name"]
+  ACC["Comptes mail<br/>mail_accounts<br/>provider · address · status"]
+
+  DOC["Documents<br/>documents<br/>name · checksum · original_id"]
+  EVT["Événements et actions<br/>events<br/>kind · phase · status"]
+
+  M -.-|"adresse (texte)"| CON
+
+  M ---|email_id| RAT
+  RAT ---|project_id| PRO
+  PRO ---|project_id| MEM
+  MEM ---|user_id| USR
+  M ---|"user_id (import)"| USR
+  M ---|mail_account_id| ACC
+  ACC ---|user_id| USR
+
+  M ---|email_id| DOC
+  DOC ---|original_id| DOC
+
+  M ---|email_id| EVT
+  EVT ---|contact_id| CON
+
+  classDef fait stroke-width:3px
+  class M fait
+```
+
+Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens directs vers le projet (`project_id` sur `contacts`, `documents` et `events`) sont omis pour garder le dessin lisible : le projet d'un mail se lit par `project_emails`.
+
+## Choix de conception
+
+- **Un mail n'est stocké qu'une fois.** La table de jointure `project_emails` permet de le rattacher à plusieurs projets (parcours 3), et l'index unique sur `message_id` écarte les doublons (#15). Un mail importé par un utilisateur mais rattaché à aucun projet figure dans ses « mails à trier » ; un mail ignoré garde une date dans `ignored_at`.
+- **Les adresses d'un mail sont stockées dans `emails` même** : l'expéditeur dans `from_address` (avec son nom affiché dans `from_name`), les destinataires et les copies dans deux tableaux PostgreSQL, `to_addresses` et `cc_addresses`. Toutes les adresses sont en minuscules et sans espaces ; une méthode de normalisation dans les modèles s'en charge avant chaque enregistrement. Les mails d'un contact se trouvent par `from_address = :a OR to_addresses @> ARRAY[:a] OR cc_addresses @> ARRAY[:a]`, rapide grâce aux index GIN sur les deux tableaux. Le nombre de mails par interlocuteur et la toile des échanges demandent du SQL écrit à la main, qui déplie les tableaux avec `unnest` ; ces requêtes sont à regrouper dans des méthodes des modèles `Email` et `Contact`.
+- **Les contacts appartiennent à un projet.** La même adresse peut ainsi correspondre à un contact différent d'un dossier à l'autre, avec son propre rôle et sa propre étiquette. Un contact jamais revu par l'utilisateur (`reviewed_at` vide) est signalé comme nouveau.
+- **L'organisation d'un contact est un texte libre** (`contacts.organization`), prérempli à partir du domaine de son adresse : `etude-martin.fr` donne « Étude Martin ». L'Annuaire regroupe les contacts sur ce texte. Une table `organizations` ne deviendra utile que pour stocker des informations propres à l'organisation (adresse, téléphone, note).
+- **Une seule table `events` pour la Timeline et les actions.** `kind` vaut `task`, `milestone` ou `event` pour la Timeline, `todo` ou `waiting` pour les blocs « À faire » et « En attente », et `status` (`open` ou `done`) ne sert qu'à ces deux derniers. Pour une action, `ends_on` est l'échéance ; pour une attente, `starts_on` est la date de la demande.
+- **La phase d'un événement est un texte libre** (`events.phase`). Une phase existe dès qu'un événement la porte. Le formulaire propose les phases déjà utilisées dans le projet et celles par défaut de son type (pour un achat immobilier : recherche, offre, compromis, financement, acte), mais accepte toute nouvelle saisie. Les phases sont triées par la date de leur premier événement, et un renommage se fait en une requête.
+- **La réception d'un mail n'est pas recopiée en événement.** Sa date vit dans `emails.sent_at`, et la Timeline affiche ensemble les mails du projet et ses `events`. Recopier chaque mail dans `events` créerait deux sources pour la même date. En revanche, un événement ou une action tirés d'un mail (une signature annoncée, une pièce demandée) gardent le lien vers ce mail par `events.email_id`.
+- **Chaque version d'une pièce est une ligne de `documents`**, avec son fichier (Active Storage), le mail d'où elle vient et une empreinte (`checksum`) qui repère les envois en double. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce ; la première version a un `original_id` vide. Toutes les versions d'une pièce se lisent en une requête, sans parcourir une chaîne de versions, et la version en vigueur est la plus récente. Le rattachement se propose à partir du nom du fichier et se corrige à la main.
+- **Les droits passent par `memberships` dès la V1**, avec un rôle `owner` pour le créateur. Le partage de la V2 n'ajoutera que les rôles `reader` et `contributor`, sans refonte.
+- **L'adresse de réception d'un projet** se construit à partir de `inbound_token`, par exemple `p-3f9a2c@in.postory.app`. Action Mailbox retrouve le projet grâce à ce jeton.
+- **Les boîtes mail reliées à Postory sont dans `mail_accounts`.** Un utilisateur peut en connecter plusieurs, Gmail d'abord, Outlook ensuite. Chaque compte garde son fournisseur, son adresse, les jetons OAuth chiffrés par Rails (`encrypts :access_token, :refresh_token`), les droits accordés (`scopes`), le point de reprise de la synchronisation (`sync_cursor`, par exemple l'`historyId` de Gmail) et un statut (`active`, `revoked` ou `error`). Un mail importé depuis une boîte connectée garde son compte dans `emails.mail_account_id`, qui reste vide pour un mail transféré ou importé en fichier. Révoquer l'accès (parcours 1) efface les jetons et passe le statut à `revoked`, sans toucher aux mails déjà importés. Cette table existe déjà mais ne sert qu'aux lignes « Plus tard » des parcours 1 et 2 (module Gmail).
+
+## Tables de la V1
+
+| Table | Rôle | Index et contraintes | Parcours |
+| --- | --- | --- | --- |
+| `users` | Comptes, gérés par Devise (confirmation et verrouillage activés) | `email` unique | 1 |
+| `mail_accounts` | Boîtes mail reliées par l'utilisateur, avec les jetons OAuth chiffrés et l'état de la synchronisation | (`user_id`, `provider`, `address`) unique | 1, 2 (Plus tard) |
+| `projects` | Les dossiers suivis | `inbound_token` unique | tous |
+| `memberships` | Qui accède à quel projet, avec quel rôle (`owner` en V1) | (`user_id`, `project_id`) unique | 1, 9 |
+| `emails` | Les mails reçus ou importés, une seule fois chacun, avec leur expéditeur, leurs destinataires et leurs copies ; le fichier .eml d'origine est attaché par Active Storage | `message_id` unique, index sur `from_address`, index GIN sur `to_addresses` et `cc_addresses` | 2, 3, 6 |
+| `project_emails` | Rattachement d'un mail à un ou plusieurs projets | (`project_id`, `email_id`) unique | 3 |
+| `contacts` | Interlocuteurs d'un projet, avec adresse, organisation, rôle et étiquette | (`project_id`, `address`) unique, index sur (`project_id`, `organization`) | 6 |
+| `documents` | Pièces de la Bibliothèque, une ligne par version, reliées à la première version par `original_id` | index sur `original_id`, (`project_id`, `checksum`) unique | 5 |
+| `events` | Tâches, jalons, événements, actions à faire et attentes (`kind` : `task`, `milestone`, `event`, `todo`, `waiting`), avec leur phase et le mail dont ils viennent | index sur (`project_id`, `kind`, `starts_on`) et (`project_id`, `phase`) | 4 |
+
+## Ajouts prévus en V2 et en V3
+
+Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles de la V1.
+
+| Version | Table ou colonne | Contenu | Parcours |
+| --- | --- | --- | --- |
+| V2 | `suggestions` | `project_id`, `email_id`, `target_type` (event, document, contact), `payload` en jsonb, `status` (pending, accepted, edited, rejected), `decided_by_id`, `decided_at` | 3, 4, 7 |
+| V2 | `conversations` et `messages` | Questions posées à l'agent ; chaque message a un `role`, un `content` et ses `sources` en jsonb | 8 |
+| V2 | `notifications` | `user_id`, `project_id`, `kind`, une cible polymorphe, `read_at` | 10 |
+| V2 | `memberships.inbound_token` | Adresse de réception propre à chaque contributeur | 9 |
+| V3 | `origin` et `author_id` | Sur `events`, `contacts` et `documents` : `email`, `agent` ou `user`, et l'auteur de la saisie | 12, 13 |
+| V3 | `project_views` | `project_id`, `template` (par exemple `budget_immo`), `data` en jsonb | 14 |
+
+Les colonnes `origin` et `author_id` gagnent à être créées dès la V1, avec la valeur `email` par défaut : elles ne coûtent rien et évitent une migration de données en V3.
+
+## Décisions prises
+
+- **Phases** : pas de table `phases`. La phase est un texte libre dans `events`, et un événement peut exister sans phase ; `events` porte donc directement un `project_id`.
+- **Organisations** : pas de table `organizations`. L'organisation est un texte libre dans `contacts`, prérempli à partir du domaine de l'adresse.
+- **Adresses et participants** : pas de table `email_addresses` ni `email_participants`. L'expéditeur, les destinataires et les copies sont stockés dans `emails`, en texte et en tableaux PostgreSQL normalisés, et un contact se relie à ses mails par son adresse.
+- **Événements et actions** : une seule table `events`, distinguée par `kind`.
+- **Versions des pièces** : pas de table `document_versions`. Chaque version est une ligne de `documents`, rattachée à la première version par `original_id`.
+
+## Code DBML pour dbdiagram.io
+
+À coller dans [dbdiagram.io](https://dbdiagram.io) pour obtenir un diagramme dont on peut déplacer les tables. Les colonnes `created_at` et `updated_at`, ajoutées par Rails, sont omises.
+
+```text
+Table users {
+  id bigint [pk]
+  email varchar [unique, not null]
+  encrypted_password varchar [not null]
+  first_name varchar
+  failed_attempts integer [default: 0]
+  locked_at timestamp
+}
+
+Table mail_accounts {
+  id bigint [pk]
+  user_id bigint [ref: > users.id, not null]
+  provider varchar [not null, note: 'gmail, outlook']
+  address varchar [not null, note: 'en minuscules']
+  access_token text [note: 'chiffré par Rails']
+  refresh_token text [note: 'chiffré par Rails']
+  token_expires_at timestamp
+  scopes varchar
+  sync_cursor varchar [note: 'historyId Gmail, deltaLink Outlook']
+  last_synced_at timestamp
+  status varchar [not null, note: 'active, revoked, error']
+  indexes { (user_id, provider, address) [unique] }
+}
+
+Table projects {
+  id bigint [pk]
+  title varchar [not null]
+  kind varchar
+  inbound_token varchar [unique, not null]
+  status varchar
+}
+
+Table memberships {
+  id bigint [pk]
+  user_id bigint [ref: > users.id, not null]
+  project_id bigint [ref: > projects.id, not null]
+  role varchar [not null, note: 'owner en V1']
+  indexes { (user_id, project_id) [unique] }
+}
+
+Table emails {
+  id bigint [pk]
+  user_id bigint [ref: > users.id, not null]
+  mail_account_id bigint [ref: > mail_accounts.id, note: 'vide si transféré ou importé en fichier']
+  message_id varchar [unique, not null]
+  from_address varchar [not null, note: 'en minuscules']
+  from_name varchar
+  to_addresses "varchar[]" [default: `'{}'`, note: 'en minuscules, index GIN']
+  cc_addresses "varchar[]" [default: `'{}'`, note: 'en minuscules, index GIN']
+  subject varchar
+  body_text text
+  sent_at timestamp
+  in_reply_to varchar
+  ignored_at timestamp
+  indexes { from_address }
+}
+
+Table project_emails {
+  id bigint [pk]
+  project_id bigint [ref: > projects.id, not null]
+  email_id bigint [ref: > emails.id, not null]
+  added_by_id bigint [ref: > users.id]
+  indexes { (project_id, email_id) [unique] }
+}
+
+Table contacts {
+  id bigint [pk]
+  project_id bigint [ref: > projects.id, not null]
+  address varchar [note: 'en minuscules']
+  name varchar
+  organization varchar
+  phone varchar
+  role varchar
+  tag varchar
+  reviewed_at timestamp
+  indexes { (project_id, address) [unique] }
+}
+
+Table documents {
+  id bigint [pk]
+  project_id bigint [ref: > projects.id, not null]
+  email_id bigint [ref: > emails.id]
+  original_id bigint [ref: > documents.id, note: 'première version ; vide pour elle-même']
+  name varchar
+  file_type varchar
+  tag varchar
+  checksum varchar
+  url varchar
+  received_at timestamp
+  note text
+  indexes {
+    original_id
+    (project_id, checksum) [unique]
+  }
+}
+
+Table events {
+  id bigint [pk]
+  project_id bigint [ref: > projects.id, not null]
+  contact_id bigint [ref: > contacts.id]
+  email_id bigint [ref: > emails.id]
+  kind varchar [not null, note: 'task, milestone, event, todo, waiting']
+  phase varchar
+  title varchar
+  starts_on date
+  ends_on date [note: 'échéance pour todo et waiting']
+  status varchar [note: 'open, done pour todo et waiting']
+}
+```
