@@ -28,4 +28,15 @@ class SeedsTest < ActiveSupport::TestCase
       capture_io { Rails.application.load_seed }
     end
   end
+
+  test "converts events from the former kinds" do
+    @project.events.find_by!(title: "Offre acceptée").update_column(:kind, "milestone")
+    @project.events.find_by!(title: "Offre de prêt définitive").update_column(:kind, "waiting")
+
+    assert_no_difference -> { Event.count } do
+      capture_io { Rails.application.load_seed }
+    end
+    assert_equal "event", @project.events.find_by!(title: "Offre acceptée").kind
+    assert_equal "task", @project.events.find_by!(title: "Offre de prêt définitive").kind
+  end
 end

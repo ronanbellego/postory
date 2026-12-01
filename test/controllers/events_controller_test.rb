@@ -15,7 +15,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "lists the events of the project" do
-    @project.events.create!(kind: "milestone", title: "Signature chez le notaire")
+    @project.events.create!(kind: "event", title: "Signature chez le notaire")
     sign_in @user
     get project_events_path(@project)
 

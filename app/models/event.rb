@@ -1,5 +1,5 @@
 class Event < ApplicationRecord
-  KINDS = %w[task milestone event todo waiting].freeze
+  KINDS = %w[event task].freeze
   STATUSES = %w[open done].freeze
 
   belongs_to :project

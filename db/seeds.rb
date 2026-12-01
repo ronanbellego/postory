@@ -118,10 +118,13 @@ demo_document(project, name: "Accord de principe de prêt.pdf", file_type: "pdf"
 demo_document(project, name: "Annonce de l'appartement", file_type: "lien", tag: "plans et photos",
                        url: "https://agence-lilas.example/annonces/rue-des-lilas")
 
-# Timeline, À faire et En attente
+# Timeline : événements et tâches
 ########################################
+# Les éléments sont retrouvés par leur titre puis mis à jour : relancer le seed corrige
+# aussi les données d'une version précédente (par exemple les anciens types milestone,
+# todo et waiting, devenus event et task).
 [
-  { kind: "milestone", phase: "Offre et compromis", title: "Offre acceptée", starts_on: "2026-10-02",
+  { kind: "event", phase: "Offre et compromis", title: "Offre acceptée", starts_on: "2026-10-02",
     contact: :agence, email: :offre },
   { kind: "event", phase: "Offre et compromis", title: "Signature du compromis", starts_on: "2026-10-20",
     contact: :notaire, email: :compromis },
@@ -129,31 +132,31 @@ demo_document(project, name: "Annonce de l'appartement", file_type: "lien", tag:
     ends_on: "2026-10-30" },
   { kind: "task", phase: "Financement", title: "Instruction du prêt", starts_on: "2026-11-02",
     ends_on: "2026-12-10", contact: :banque },
-  { kind: "milestone", phase: "Financement", title: "Fin de la condition suspensive de prêt",
+  { kind: "event", phase: "Financement", title: "Fin de la condition suspensive de prêt",
     starts_on: "2026-12-15", email: :compromis_corrige },
-  { kind: "milestone", phase: "Signature de l'acte", title: "Signature de l'acte authentique",
+  { kind: "event", phase: "Signature de l'acte", title: "Signature de l'acte authentique",
     starts_on: "2027-01-15", contact: :notaire },
-  { kind: "todo", phase: "Offre et compromis", title: "Signer le compromis", ends_on: "2026-10-20",
+  { kind: "task", phase: "Offre et compromis", title: "Signer le compromis", ends_on: "2026-10-20",
     status: "done", contact: :notaire },
-  { kind: "todo", phase: "Financement", title: "Envoyer les trois derniers bulletins de salaire à la banque",
+  { kind: "task", phase: "Financement", title: "Envoyer les trois derniers bulletins de salaire à la banque",
     ends_on: "2026-12-05", status: "open", contact: :banque, email: :offre_pret },
-  { kind: "todo", phase: "Signature de l'acte", title: "Souscrire l'assurance habitation",
+  { kind: "task", phase: "Signature de l'acte", title: "Souscrire l'assurance habitation",
     ends_on: "2027-01-10", status: "open" },
-  { kind: "waiting", phase: "Financement", title: "Offre de prêt définitive", ends_on: "2026-12-10",
+  { kind: "task", phase: "Financement", title: "Offre de prêt définitive", ends_on: "2026-12-10",
     status: "open", contact: :banque, email: :offre_pret },
-  { kind: "waiting", phase: "Signature de l'acte", title: "Projet d'acte de vente", ends_on: "2026-12-20",
+  { kind: "task", phase: "Signature de l'acte", title: "Projet d'acte de vente", ends_on: "2026-12-20",
     status: "open", contact: :notaire }
 ].each do |data|
-  project.events.find_or_create_by!(kind: data[:kind], title: data[:title]) do |event|
-    event.assign_attributes(
-      phase: data[:phase],
-      starts_on: data[:starts_on],
-      ends_on: data[:ends_on],
-      status: data[:status],
-      contact: data[:contact] && contacts.fetch(data[:contact]),
-      email: data[:email] && emails.fetch(data[:email])
-    )
-  end
+  event = project.events.find_or_initialize_by(title: data[:title])
+  event.update!(
+    kind: data[:kind],
+    phase: data[:phase],
+    starts_on: data[:starts_on],
+    ends_on: data[:ends_on],
+    status: data[:status],
+    contact: data[:contact] && contacts.fetch(data[:contact]),
+    email: data[:email] && emails.fetch(data[:email])
+  )
 end
 
 puts "  Connexion : lea@postory.example / postory-demo"
