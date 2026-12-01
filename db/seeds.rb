@@ -9,7 +9,7 @@ puts "Seed : projet de démonstration de Léa"
 ########################################
 lea = User.find_or_initialize_by(email: "lea@postory.example")
 if lea.new_record?
-  lea.assign_attributes(first_name: "Léa", password: "postory-demo")
+  lea.assign_attributes(first_name: "Léa", password: "Postory-Demo-2026!")
   lea.skip_confirmation!
   lea.save!
 end
@@ -156,6 +156,6 @@ demo_document(project, name: "Annonce de l'appartement", file_type: "lien", tag:
   end
 end
 
-puts "  Connexion : lea@postory.example / postory-demo"
+puts "  Connexion : lea@postory.example / Postory-Demo-2026!"
 puts "  #{project.contacts.count} contacts, #{project.emails.count} mails, " \
      "#{project.documents.count} pièces, #{project.events.count} événements"
