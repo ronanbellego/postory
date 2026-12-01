@@ -2,10 +2,9 @@ require "test_helper"
 
 class ProjectsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "pauline@example.com", password: "password123", confirmed_at: Time.current)
-    @project = Project.create!(title: "Achat appartement")
-    @project.memberships.create!(user: @user, role: "owner")
-    @other_project = Project.create!(title: "Succession Martin")
+    @user = users(:pauline)
+    @project = projects(:achat_maison)
+    @other_project = projects(:succession_martin)
   end
 
   test "redirects to sign in when logged out" do
@@ -19,8 +18,28 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get projects_path
 
     assert_response :success
-    assert_match "Achat appartement", response.body
+    assert_match "Achat de la maison", response.body
     assert_no_match "Succession Martin", response.body
+  end
+
+  test "sends a signed-in user from the root to their projects" do
+    sign_in @user
+    get root_path
+
+    assert_response :success
+    assert_select "h1", "Mes projets"
+  end
+
+  test "lists the most recently active project first" do
+    newer = Project.create!(title: "Projet plus récent")
+    newer.memberships.create!(user: @user, role: "owner")
+    travel 1.minute do
+      @project.events.create!(kind: "task", title: "Relancer la banque")
+    end
+    sign_in @user
+    get projects_path
+
+    assert_operator response.body.index("Achat de la maison"), :<, response.body.index("Projet plus récent")
   end
 
   test "shows the dashboard of a project" do
@@ -29,7 +48,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Tableau de bord"
-    assert_select ".ps-menu-item[aria-current='page'] .ps-menu-title", "Achat appartement"
+    assert_select ".ps-menu-item[aria-current='page'] .ps-menu-title", "Achat de la maison"
     assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Tableau de bord"
   end
 

@@ -1,5 +1,5 @@
 class Document < ApplicationRecord
-  belongs_to :project
+  belongs_to :project, touch: true
   belongs_to :email, optional: true
   belongs_to :original, class_name: "Document", optional: true, inverse_of: :versions
 

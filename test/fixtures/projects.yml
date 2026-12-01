@@ -1,0 +1,11 @@
+# inbound_token est obligatoire et unique : chaque projet a le sien.
+achat_maison:
+  title: Achat de la maison
+  kind: achat_immo
+  status: active
+  inbound_token: fixture-token-achat-maison
+
+succession_martin:
+  title: Succession Martin
+  status: active
+  inbound_token: fixture-token-succession-martin

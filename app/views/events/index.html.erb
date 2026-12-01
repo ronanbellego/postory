@@ -4,8 +4,8 @@
     <ul class="list-group">
       <% @events.each do |event| %>
         <li class="list-group-item">
-          <strong><%= event.title %></strong>
-          <span class="text-muted">· <%= event.kind %><%= " · #{l(event.starts_on)}" if event.starts_on %></span>
+          <strong><%= event.title.presence || "Sans titre" %></strong>
+          <span class="text-muted">· <%= event_kind_label(event) %><%= " · #{french_date(event.starts_on)}" if event.starts_on %></span>
         </li>
       <% end %>
     </ul>

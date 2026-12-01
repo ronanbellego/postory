@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
   devise_for :users
+
+  # Un utilisateur connecté arrive directement sur ses projets ; les autres voient la page d'accueil.
+  authenticated :user do
+    root "projects#index", as: :authenticated_root
+  end
   root to: "pages#home"
 
   # Un projet et ses vues natives.

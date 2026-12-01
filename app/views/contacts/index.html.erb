@@ -4,8 +4,10 @@
     <ul class="list-group">
       <% @contacts.each do |contact| %>
         <li class="list-group-item">
-          <strong><%= contact.name || contact.address %></strong>
-          <span class="text-muted"><%= "· #{contact.organization}" if contact.organization %></span>
+          <strong><%= contact.name.presence || contact.address %></strong>
+          <% if contact.organization.present? %>
+            <span class="text-muted">· <%= contact.organization %></span>
+          <% end %>
         </li>
       <% end %>
     </ul>

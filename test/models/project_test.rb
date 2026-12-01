@@ -33,4 +33,14 @@ class ProjectTest < ActiveSupport::TestCase
       project.destroy
     end
   end
+
+  test "is touched when a record is added to it" do
+    project = Project.create!(title: "Achat appartement")
+
+    assert_changes -> { project.reload.updated_at } do
+      travel 1.minute do
+        project.documents.create!(name: "Compromis.pdf")
+      end
+    end
+  end
 end

@@ -1,0 +1,22 @@
+# Traductions françaises écrites à la main (sans la gem rails-i18n).
+# La locale par défaut reste :en ; les helpers qui affichent du texte en français
+# passent explicitement locale: :fr.
+fr:
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      long: "%-d %B %Y"
+    day_names: [dimanche, lundi, mardi, mercredi, jeudi, vendredi, samedi]
+    abbr_day_names: [dim, lun, mar, mer, jeu, ven, sam]
+    month_names: [~, janvier, février, mars, avril, mai, juin, juillet, août, septembre, octobre, novembre, décembre]
+    abbr_month_names: [~, janv., févr., mars, avr., mai, juin, juil., août, sept., oct., nov., déc.]
+    order: [:day, :month, :year]
+
+  # Types d'événement de la Timeline (Event::KINDS), avec les termes du glossaire.
+  events:
+    kinds:
+      task: Tâche
+      milestone: Jalon
+      event: Événement
+      todo: Action à faire
+      waiting: Action attendue

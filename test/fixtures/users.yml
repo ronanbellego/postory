@@ -1,0 +1,14 @@
+# Utilisateurs de test. Mot de passe commun : password123.
+# Attention : fixtures :all charge ces lignes dans TOUS les tests. Éviter les adresses
+# déjà créées ailleurs (lea@example.com, lea@postory.example).
+pauline:
+  email: pauline@example.com
+  first_name: Pauline
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  confirmed_at: <%= Time.current %>
+
+ronan:
+  email: ronan@example.com
+  first_name: Ronan
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  confirmed_at: <%= Time.current %>

@@ -1,0 +1,10 @@
+# Pauline possède l'achat de la maison, Ronan la succession Martin.
+pauline_achat_maison:
+  user: pauline
+  project: achat_maison
+  role: owner
+
+ronan_succession_martin:
+  user: ronan
+  project: succession_martin
+  role: owner
