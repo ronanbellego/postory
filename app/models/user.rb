@@ -1,4 +1,3 @@
-
 class User < ApplicationRecord
   PASSWORD_COMPLEXITY = /\A(?=.*\p{Lu})(?=.*\p{N})(?=.*[\p{P}\p{S}]).+\z/
 

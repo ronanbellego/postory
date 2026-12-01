@@ -61,6 +61,8 @@ emails_data = {
 }
 
 emails = {}
+
+# rubocop:disable-next Metrics/BlockLength
 emails_data.each do |key, data|
   sender = contacts.fetch(data[:contact])
   message_id = "<#{key.to_s.dasherize}@postory.example>"
