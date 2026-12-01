@@ -4,12 +4,15 @@ Postory transforme les mails rattachés à un projet (un achat immobilier, une s
 
 ## Documentation fonctionnelle
 
-Le [wiki](https://github.com/ronanbellego/postory/wiki) fait foi. Avant de coder une fonctionnalité, lire la page qui la décrit :
+La documentation est dans le dossier [`docs/`](docs/README.md), versionné avec le code ; le [wiki](https://github.com/ronanbellego/postory/wiki) en est la version publiée. Avant de coder une fonctionnalité, lire la page qui la décrit :
 
-- [User stories](https://github.com/ronanbellego/postory/wiki/User-stories) : mode d'emploi, [glossaire](https://github.com/ronanbellego/postory/wiki/User-stories#glossaire) et sommaire des quatorze parcours ;
-- [Priorisation](https://github.com/ronanbellego/postory/wiki/Priorisation) : ce qui est livré en V1, V2 et V3 ;
-- [Parcours utilisateurs](https://github.com/ronanbellego/postory/wiki/Parcours-utilisateurs) : le détail ligne par ligne (une ligne = une issue, étiquettes `P1` à `P14`) ;
-- [Maquette écran par écran](https://github.com/ronanbellego/postory/wiki/Maquette-ecran-par-ecran).
+- [`docs/user-stories.md`](docs/user-stories.md) : mode d'emploi, glossaire et sommaire des quatorze parcours ;
+- [`docs/priorisation.md`](docs/priorisation.md) : ce qui est livré en V1, V2 et V3 ;
+- [`docs/parcours-utilisateurs.md`](docs/parcours-utilisateurs.md) : le détail ligne par ligne (une ligne = une issue, étiquettes `P1` à `P14`) ;
+- [`docs/maquette-ecran-par-ecran.md`](docs/maquette-ecran-par-ecran.md) : chaque écran de la maquette V4 ;
+- [`docs/schema-base-de-donnees.md`](docs/schema-base-de-donnees.md) : les tables, les choix de conception et les ajouts prévus en V2 et V3.
+
+Une pull request qui change un comportement décrit dans `docs/` met la page à jour dans la même pull request. Après la fusion, reporter le changement dans le wiki.
 
 Utiliser les termes du glossaire, dans le code comme dans l'interface : projet, mail rattaché, agent, suggestion, vue native (Timeline, Bibliothèque, Annuaire), vue complémentaire, membre invité, lien de partage, marqueur d'origine, journal d'audit. En cas de doute sur le sens d'un terme, le glossaire tranche.
 
@@ -30,6 +33,20 @@ Application générée avec le [template Le Wagon devise](https://github.com/lew
 | Déploiement | Kamal |
 
 Ne pas changer de version de Ruby ni ajouter de gem ou de dépendance JavaScript sans en parler à l'équipe : chaque changement doit être installé sur toutes les machines.
+
+## Modèle de données
+
+Le schéma complet et ses justifications sont dans [`docs/schema-base-de-donnees.md`](docs/schema-base-de-donnees.md) ; `db/schema.rb` fait foi en cas d'écart. Les règles à connaître avant d'y toucher :
+
+- **Neuf tables métier** : `users`, `mail_accounts`, `projects`, `memberships`, `emails`, `project_emails`, `contacts`, `documents`, `events`.
+- **Accès aux projets** : uniquement par `memberships` (rôle `owner` en V1). Charger un projet par `current_user.projects`, jamais par `Project.find`.
+- **Un mail n'est stocké qu'une fois** (`message_id` unique) et se rattache à un ou plusieurs projets par `project_emails`. Un mail sans rattachement fait partie des « mails à trier » de son utilisateur.
+- **Adresses** : pas de table d'adresses ni de participants. L'expéditeur est dans `emails.from_address`, les destinataires et les copies dans les tableaux PostgreSQL `to_addresses` et `cc_addresses` (index GIN). Toutes les adresses passent par `normalizes` (minuscules, sans espaces). Les mails d'un contact se cherchent par `from_address = :a OR to_addresses @> ARRAY[:a]::varchar[] OR cc_addresses @> ARRAY[:a]::varchar[]` ; regrouper ces requêtes, et celles qui utilisent `unnest`, dans des méthodes des modèles `Email` et `Contact`.
+- **Contacts** : propres à chaque projet, retrouvés par leur adresse ; l'organisation est un texte libre (`contacts.organization`).
+- **`events`** porte à la fois la Timeline (`kind` : `task`, `milestone`, `event`) et les blocs « À faire » et « En attente » (`kind` : `todo`, `waiting`, avec `status` : `open` ou `done`). La phase est un texte libre. Pour une action, `ends_on` est l'échéance ; pour une attente, `starts_on` est la date de la demande. La réception d'un mail n'est jamais recopiée dans `events` : la Timeline affiche ensemble les mails et les événements.
+- **`documents`** : une ligne par version. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce (jamais celui de la version précédente) ; la première version a un `original_id` vide. La version en vigueur est la plus récente (`received_at`).
+- **`mail_accounts`** sert au module Gmail, prévu plus tard ; les jetons sont chiffrés par `encrypts`.
+- Les valeurs autorisées sont des constantes des modèles (`Event::KINDS`, `MailAccount::STATUSES`…) ; les réutiliser plutôt que de réécrire les chaînes.
 
 ## Commandes utiles
 
@@ -80,6 +97,6 @@ La CI (`.github/workflows/ci.yml`) lance Brakeman, bundler-audit, `importmap aud
 
 - **Ne jamais pousser sur `master`.** Tout passe par une pull request relue, et la CI doit être verte avant la fusion.
 - **Une branche par issue**, nommée `<numéro>-<description>` (par exemple `23-import-eml`). La pull request mentionne l'issue (`Closes #23`).
-- **Pas de migration sans prévenir l'équipe.** Annoncer la migration avant de la pousser : elle modifie la base de tout le monde et peut entrer en conflit avec celles des autres. Ne jamais modifier une migration déjà fusionnée ; en créer une nouvelle.
+- **Pas de migration sans prévenir l'équipe.** Annoncer la migration avant de la pousser : elle modifie la base de tout le monde et peut entrer en conflit avec celles des autres. Ne jamais modifier une migration déjà fusionnée ; en créer une nouvelle. Une migration met à jour `docs/schema-base-de-donnees.md` dans la même pull request.
 - Ne jamais versionner `config/master.key` ni `.env`.
 - Le suivi se fait dans les [issues](https://github.com/ronanbellego/postory/issues) et sur le board du projet (Backlog, Ready, In progress, In review, Done).
