@@ -20,18 +20,21 @@ class Email < ApplicationRecord
   # son message_id sert de clé, pour que deux réponses au même mail restent dans le même fil.
   def self.thread_keys(emails)
     by_message_id = emails.index_by(&:message_id)
-    emails.to_h do |email|
-      current = email
-      seen = Set.new
-      while current.in_reply_to.present? && seen.add?(current.in_reply_to)
-        parent = by_message_id[current.in_reply_to]
-        break unless parent
-
-        current = parent
-      end
-      [email.id, current.in_reply_to.presence || current.message_id]
-    end
+    emails.to_h { |email| [email.id, thread_key(email, by_message_id)] }
   end
+
+  def self.thread_key(email, by_message_id)
+    current = email
+    seen = Set.new
+    while current.in_reply_to.present? && seen.add?(current.in_reply_to)
+      parent = by_message_id[current.in_reply_to]
+      break unless parent
+
+      current = parent
+    end
+    current.in_reply_to.presence || current.message_id
+  end
+  private_class_method :thread_key
 
   # Toutes les adresses du mail : expéditeur, destinataires et copies, sans doublon
   def addresses
