@@ -90,7 +90,7 @@ Les actions « À faire » et « En attente » (en V1, des filtres de la frise p
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| voir comment circulent les échanges | une toile où chaque personne est un nœud et chaque trait relie deux personnes qui ont échangé, l'épaisseur suivant le nombre de mails |
+| voir comment circulent les échanges | une toile où chaque personne est un nœud et chaque trait relie deux personnes qui ont échangé, l'épaisseur suivant le nombre de mails (copies comprises : un mail relie son expéditeur à chacun de ses destinataires, pas les destinataires entre eux) ; la personne la plus reliée au centre, les autres autour, groupées par organisation ; les 12 contacts les plus actifs au plus ; un clic sur une personne ouvre sa fiche |
 | repérer un destinataire inattendu | l'adresse en cause signalée en pointillé rouge sur la toile |
 | savoir qui intervient dans le dossier | une liste des contacts avec le nom, le rôle, l'organisation, le nombre de mails et la date du dernier échange |
 | regrouper les interlocuteurs | un carrousel de cartes par organisation (étude du notaire, banque, agence, autres), 4 à 5 sur la largeur, avec un petit tableau de quatre indicateurs (fils de conversation, mails, pièces, contacts ; libellés et valeurs centrés, séparés par un filet), et un lien vers le site web quand il se déduit des adresses ; un clic sur une carte filtre la liste des contacts |

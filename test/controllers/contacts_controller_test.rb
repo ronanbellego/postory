@@ -214,4 +214,33 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     get project_contact_path(@other_project, stranger)
     assert_response :not_found
   end
+
+  test "draws the exchange web, each person linking to its sheet" do
+    claire = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example", role: "Notaire")
+    me = @project.contacts.create!(name: "Pauline", address: @user.email)
+    other = @project.contacts.create!(name: "Marc", address: "marc@banque.example")
+    [["claire@etude.example", @user.email], [@user.email, "marc@banque.example"]].each_with_index do |(from, to), index|
+      email = @user.emails.create!(message_id: "<#{index}@example.com>", from_address: from, to_addresses: [to])
+      ProjectEmail.create!(project: @project, email: email)
+    end
+    sign_in @user
+
+    get project_contacts_path(@project)
+
+    assert_select ".dir-web line", 2
+    assert_select "a.dir-web-node[href=?]", project_contact_path(@project, other)
+    assert_select "a.dir-web-node--center[href=?]", project_contact_path(@project, me), text: /Pauline\s+vous/
+    assert_select "a.dir-web-node[href=?]", project_contact_path(@project, claire), text: /Claire Dubois\s+Notaire/
+    assert_select ".visually-hidden li", /Pauline et Claire Dubois : 1 mail|Claire Dubois et Pauline : 1 mail/
+  end
+
+  test "explains the exchange web while no mail links two contacts" do
+    @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example")
+    sign_in @user
+
+    get project_contacts_path(@project)
+
+    assert_select ".dir-web", 0
+    assert_select ".dir-empty", "La toile se dessine dès qu'un mail du projet relie deux contacts."
+  end
 end

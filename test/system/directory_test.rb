@@ -149,6 +149,20 @@ class DirectoryTest < ApplicationSystemTestCase
     assert_field "q", with: "Projet d'acte.pdf"
   end
 
+  test "opens the sheet of a person from the exchange web" do
+    @project.contacts.create!(name: "Léa", address: @user.email)
+    marc = @project.contacts.create!(name: "Marc Lefèvre", address: "marc@banque.fr", role: "Conseiller")
+    email = @user.emails.create!(message_id: "<pret@example.com>", from_address: "marc@banque.fr",
+                                 to_addresses: [@user.email], subject: "Offre de prêt", sent_at: 2.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    visit project_contacts_path(@project)
+
+    within(".dir-web") { click_link "Marc Lefèvre" }
+
+    assert_current_path project_contact_path(@project, marc)
+    assert_selector "h1", text: "Marc Lefèvre"
+  end
+
   private
 
   # Les champs d'une ligne de l'Annuaire n'ont pas de <label> visible : ils sont nommés par aria-label

@@ -1,0 +1,46 @@
+<%# Toile des échanges (#30), d'après la maquette V4 : les traits sont dessinés en SVG, les nœuds sont des liens %>
+<%# vers la fiche de chaque contact, posés par-dessus en pourcentage de la surface. %>
+<%# locals: (web:) %>
+<section class="dir-section" aria-labelledby="directory-web">
+  <div class="dir-section-header">
+    <h2 class="dir-section-title" id="directory-web">Toile des échanges</h2>
+    <% if web.truncated? %>
+      <p class="dir-web-note">Les <%= web.nodes.size %> contacts les plus actifs, sur <%= web.active_contact_count %></p>
+    <% end %>
+  </div>
+
+  <% if web.empty? %>
+    <p class="dir-empty">La toile se dessine dès qu'un mail du projet relie deux contacts.</p>
+  <% else %>
+    <div class="dir-web-scroll">
+      <div class="dir-web">
+        <svg class="dir-web-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <% web.links.reverse_each do |link| %>
+            <line x1="<%= link.source.x %>" y1="<%= link.source.y %>" x2="<%= link.target.x %>" y2="<%= link.target.y %>"
+                  vector-effect="non-scaling-stroke" style="stroke-width: <%= web.stroke_width(link) %>px"></line>
+          <% end %>
+        </svg>
+        <% web.nodes.each do |node| %>
+          <% contact = node.contact %>
+          <%= link_to project_contact_path(contact.project_id, contact),
+                      class: ["dir-web-node", { "dir-web-node--center": node.center? }],
+                      style: "left: #{node.x}%; top: #{node.y}%",
+                      title: "#{contact.display_name} : #{directory_count(node.mail_count, 'mail')} échangés ; ouvrir sa fiche" do %>
+            <span class="dir-web-name"><%= contact.display_name %></span>
+            <% if (subtitle = exchange_web_subtitle(contact)) %>
+              <span class="dir-web-role"><%= subtitle %></span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+    <p class="dir-web-legend">L'épaisseur d'un trait suit le nombre de mails échangés, copies comprises. Un clic sur une personne ouvre sa fiche.</p>
+
+    <%# Les mêmes échanges en texte, pour les lecteurs d'écran %>
+    <ul class="visually-hidden">
+      <% web.links.each do |link| %>
+        <li><%= link.source.contact.display_name %> et <%= link.target.contact.display_name %> : <%= directory_count(link.mail_count, "mail") %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
