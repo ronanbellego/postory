@@ -58,7 +58,8 @@ class AddTaskTest < ApplicationSystemTestCase
 
     open_add_task_window
     find("dialog[open]").send_keys(:escape)
-    assert_no_selector "dialog[open]"
+    # Le cadre est vidé à l'événement « close », juste après la fermeture : on l'attend avant de rouvrir
+    assert_no_selector "turbo-frame#modal dialog"
 
     open_add_task_window
     assert_selector "dialog[open]", text: "Ajouter une tâche"
