@@ -1,8 +1,34 @@
 <section class="ps-tile">
   <h1 class="ps-tile-title">Tableau de bord</h1>
+
   <ul>
     <li><%= pluralize(@project.events.count, "événement") %> dans la Timeline</li>
     <li><%= pluralize(@project.documents.count, "pièce") %> dans la Bibliothèque</li>
     <li><%= pluralize(@project.contacts.count, "contact") %> dans l'Annuaire</li>
   </ul>
 </section>
+
+<% if @project.memberships.exists?(user: current_user, role: "owner") %>
+  <section class="ps-tile">
+    <h2 class="ps-tile-title">Inviter un membre</h2>
+
+    <p>
+      Invitez une personne à rejoindre ce projet.
+      Elle pourra créer un compte si elle n'en possède pas encore.
+    </p>
+
+    <%= form_with url: project_invitations_path(@project),
+                  scope: :invitation,
+                  method: :post do |form| %>
+      <div>
+        <%= form.label :email, "Adresse email" %>
+        <%= form.email_field :email,
+                             required: true,
+                             placeholder: "nom@exemple.fr",
+                             autocomplete: "email" %>
+      </div>
+
+      <%= form.submit "Envoyer l'invitation" %>
+    <% end %>
+  </section>
+<% end %>

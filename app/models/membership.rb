@@ -1,5 +1,5 @@
 class Membership < ApplicationRecord
-  ROLES = %w[owner].freeze
+  ROLES = %w[owner member].freeze
 
   belongs_to :user
   belongs_to :project
