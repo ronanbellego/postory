@@ -1,0 +1,342 @@
+// Annuaire d'un projet (#28) : cartes par organisation et liste des contacts.
+
+$dir-ink: #14201b;
+$dir-ink-muted: #4a5751;
+$dir-line: rgba(20, 32, 27, 0.1);
+
+body.project-shell {
+  .dir-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 21px;
+    margin-bottom: 8px;
+
+    .ps-tile-title {
+      margin: 0;
+    }
+  }
+
+  .dir-counts,
+  .dir-empty {
+    margin: 0;
+    color: $dir-ink-muted;
+    font-size: 14px;
+  }
+
+  .dir-section {
+    margin-top: 21px;
+  }
+
+  .dir-section-title {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $dir-ink-muted;
+  }
+
+  .dir-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 13px;
+    margin-bottom: 10px;
+
+    .dir-section-title {
+      margin: 0;
+    }
+  }
+
+  // Carrousel des organisations : 4,5 cartes sur la largeur, la demi-carte annonce la suite
+  .dir-orgs {
+    --dir-gap: 13px;
+    --dir-visible: 4.5;
+    display: flex;
+    gap: var(--dir-gap);
+    margin: 0;
+    padding: 2px 2px 8px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    scrollbar-width: thin;
+  }
+
+  .dir-org {
+    position: relative;
+    flex: 0 0 calc((100% - (var(--dir-visible) - 0.5) * var(--dir-gap)) / var(--dir-visible));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 16px;
+    border: 1px solid $dir-line;
+    border-radius: 21px;
+    background: rgba(255, 255, 255, 0.75);
+    color: $dir-ink;
+    scroll-snap-align: start;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:hover {
+      border-color: rgba(20, 32, 27, 0.3);
+    }
+
+    &:has(.dir-org-filter[aria-pressed="true"]) {
+      border-color: $dir-ink;
+      box-shadow: inset 0 0 0 1px $dir-ink;
+      background: #ffffff;
+    }
+  }
+
+  .dir-org--others {
+    background: rgba(255, 255, 255, 0.45);
+    border-style: dashed;
+  }
+
+  // Toute la carte est cliquable : le bouton s'étend sur elle ; le lien du site reste au-dessus
+  .dir-org-filter {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 3px solid rgba(20, 32, 27, 0.35);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .dir-org-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  // Compteurs sur deux colonnes : « 2 fils · 3 mails », puis « 1 pièce · 2 interlocuteurs »
+  .dir-org-stats {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 13px;
+    margin: 0;
+    font-size: 13px;
+
+    div {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    dt {
+      font-weight: 400;
+      color: $dir-ink-muted;
+    }
+  }
+
+  .dir-org-site {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 12px;
+    color: $dir-ink-muted;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+
+    &:hover {
+      color: $dir-ink;
+    }
+  }
+
+  .dir-carousel-nav {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dir-carousel-button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid $dir-line;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    color: $dir-ink;
+
+    &:disabled {
+      opacity: 0.35;
+    }
+  }
+
+  .dir-filter-status {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 0;
+    font-size: 13px;
+    color: $dir-ink-muted;
+  }
+
+  .dir-filter-reset {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $dir-ink;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 1080px) {
+    .dir-orgs {
+      --dir-visible: 3.5;
+    }
+  }
+
+  // Le tableau défile dans sa tuile sur un petit écran, jamais la page
+  .dir-table-wrap {
+    overflow-x: auto;
+  }
+
+  .dir-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 14px;
+    color: $dir-ink;
+
+    th,
+    td {
+      padding: 10px 13px;
+      border-bottom: 1px solid $dir-line;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      font-size: 12px;
+      font-weight: 600;
+      color: $dir-ink-muted;
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    .dir-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .dir-contact {
+    font-weight: 400;
+  }
+
+  .dir-name {
+    display: block;
+    font-weight: 600;
+  }
+
+  .dir-address {
+    display: block;
+    font-size: 13px;
+    color: $dir-ink-muted;
+    overflow-wrap: anywhere;
+  }
+
+  // Téléphone : chaque contact devient une fiche, chaque cellule une ligne libellée
+  @media (max-width: 640px) {
+    .dir-orgs {
+      --dir-visible: 1.5;
+    }
+
+    .dir-table {
+      min-width: 0;
+
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      tr {
+        padding: 10px 0;
+        border-bottom: 1px solid $dir-line;
+      }
+
+      tbody tr:last-child {
+        border-bottom: 0;
+      }
+
+      th,
+      td {
+        padding: 2px 0;
+        border-bottom: 0;
+      }
+
+      td {
+        display: flex;
+        gap: 8px;
+
+        &::before {
+          content: attr(data-label);
+          flex: 0 0 130px;
+          color: $dir-ink-muted;
+          font-size: 13px;
+        }
+      }
+
+      .dir-num {
+        text-align: left;
+      }
+    }
+  }
+}

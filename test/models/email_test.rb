@@ -49,4 +49,24 @@ class EmailTest < ActiveSupport::TestCase
     assert_equal [first, second], email.projects.order(:id)
     assert_equal 1, @user.added_project_emails.count
   end
+
+  test "lists every address once, sender first" do
+    email = @user.emails.new(from_address: "a@etude.fr", to_addresses: ["lea@example.com", "a@etude.fr"],
+                             cc_addresses: ["b@banque.fr"])
+
+    assert_equal ["a@etude.fr", "lea@example.com", "b@banque.fr"], email.addresses
+  end
+
+  test "keys each mail by the first mail of its thread" do
+    first = @user.emails.create!(message_id: "<a@x>", from_address: "a@etude.fr")
+    reply = @user.emails.create!(message_id: "<b@x>", from_address: "lea@example.com", in_reply_to: "<a@x>")
+    reply_to_reply = @user.emails.create!(message_id: "<c@x>", from_address: "a@etude.fr", in_reply_to: "<b@x>")
+    orphan = @user.emails.create!(message_id: "<d@x>", from_address: "a@etude.fr", in_reply_to: "<absent@x>")
+    other_orphan = @user.emails.create!(message_id: "<e@x>", from_address: "a@etude.fr", in_reply_to: "<absent@x>")
+
+    keys = Email.thread_keys([first, reply, reply_to_reply, orphan, other_orphan])
+
+    assert_equal ["<a@x>"] * 3, keys.values_at(first.id, reply.id, reply_to_reply.id)
+    assert_equal ["<absent@x>"] * 2, keys.values_at(orphan.id, other_orphan.id), "replies to a missing mail share a thread"
+  end
 end

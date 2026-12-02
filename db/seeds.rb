@@ -7,12 +7,15 @@ puts "Seed : projet de démonstration de Léa"
 
 # Utilisatrice
 ########################################
+# Le mot de passe de démo est remis à chaque passage : une base créée avec un ancien seed
+# (mot de passe « postory-demo ») permet ainsi de se connecter. Le compte est confirmé et déverrouillé.
+DEMO_PASSWORD = "Postory-Demo-2026!".freeze
 lea = User.find_or_initialize_by(email: "lea@postory.example")
-if lea.new_record?
-  lea.assign_attributes(first_name: "Léa", password: "Postory-Demo-2026!")
-  lea.skip_confirmation!
-  lea.save!
-end
+lea.first_name ||= "Léa"
+lea.password = DEMO_PASSWORD unless lea.persisted? && lea.valid_password?(DEMO_PASSWORD)
+lea.skip_confirmation! unless lea.confirmed?
+lea.unlock_access! if lea.access_locked?
+lea.save! if lea.changed?
 
 # Projet
 ########################################

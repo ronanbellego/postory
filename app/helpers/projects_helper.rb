@@ -28,6 +28,10 @@ module ProjectsHelper
     calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     task: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
     task_open: '<rect x="4" y="4" width="16" height="16" rx="4"/>',
+    chevron_left: '<path d="m15 6-6 6 6 6"/>',
+    chevron_right: '<path d="m9 6 6 6-6 6"/>',
+    external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/>' \
+              '<path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'
   }.freeze
 

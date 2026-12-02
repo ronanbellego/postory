@@ -93,7 +93,7 @@ Les actions « À faire » et « En attente » (en V1, des filtres de la frise p
 | voir comment circulent les échanges | une toile où chaque personne est un nœud et chaque trait relie deux personnes qui ont échangé, l'épaisseur suivant le nombre de mails |
 | repérer un destinataire inattendu | l'adresse en cause signalée en pointillé rouge sur la toile |
 | savoir qui intervient dans le dossier | une liste des contacts avec le nom, le rôle, l'organisation, le nombre de mails et la date du dernier échange |
-| regrouper les interlocuteurs | des cartes par organisation (étude du notaire, banque, agence, autres) avec le nombre de personnes, de mails et les sujets traités |
+| regrouper les interlocuteurs | un carrousel de cartes par organisation (étude du notaire, banque, agence, autres), 4 à 5 sur la largeur, avec le nombre de fils de conversation, de mails, de pièces et d'interlocuteurs, et un lien vers le site web quand il se déduit des adresses ; un clic sur une carte filtre la liste des contacts |
 | retrouver une coordonnée sans fouiller ses mails | un tableau de données clés repérées automatiquement : téléphones, adresses mail, adresses postales, IBAN, BIC, numéros de sécurité sociale, SIRET, références de dossier |
 | savoir d'où vient chaque donnée | pour chacune, la personne ou l'organisation rattachée, l'endroit où elle a été trouvée (signature, en-têtes, pièce jointe), la date et le nombre de mails où elle apparaît |
 | protéger les données sensibles | les IBAN et numéros de sécurité sociale masqués par défaut, un bouton « Afficher » ligne par ligne et une alerte quand une donnée a circulé en clair |

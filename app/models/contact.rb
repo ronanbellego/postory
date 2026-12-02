@@ -1,8 +1,65 @@
 class Contact < ApplicationRecord
+  # Messageries grand public : leur domaine ne dit rien de l'organisation
+  PERSONAL_DOMAINS = %w[
+    gmail.com googlemail.com outlook.com outlook.fr hotmail.com hotmail.fr live.com live.fr msn.com
+    yahoo.com yahoo.fr icloud.com me.com orange.fr wanadoo.fr free.fr sfr.fr neuf.fr laposte.net
+    bbox.fr aol.com proton.me protonmail.com gmx.fr gmx.com
+  ].freeze
+  # Suffixes de deuxième niveau : « banque.co.uk » donne « Banque »
+  SECOND_LEVEL_SUFFIXES = %w[co com gouv asso org net].freeze
+  # Mots du domaine qui reprennent leurs accents, et petits mots laissés en minuscules
+  DOMAIN_WORDS = {
+    "etude" => "Étude", "associes" => "Associés", "societe" => "Société", "credit" => "Crédit",
+    "generale" => "Générale", "immobiliere" => "Immobilière", "immobilier" => "Immobilier"
+  }.freeze
+  SMALL_WORDS = %w[et de des du la le les en].freeze
+  # Domaines réservés aux exemples et aux tests (RFC 2606) : aucun site derrière
+  RESERVED_TOP_LEVELS = %w[example test invalid localhost].freeze
+
   belongs_to :project
   has_many :events, dependent: :nullify
 
   normalizes :address, with: ->(address) { address.strip.downcase }
 
   validates :address, uniqueness: { scope: :project_id }, allow_nil: true
+
+  # Organisation déduite du domaine de l'adresse : « etude-martin.fr » donne « Étude Martin ».
+  # Rien pour une messagerie grand public.
+  def self.organization_for(address)
+    domain = address.to_s.split("@", 2).last.to_s.downcase
+    return if domain.blank? || PERSONAL_DOMAINS.include?(domain)
+
+    labels = domain.split(".")
+    labels.pop if labels.size > 1
+    labels.pop if labels.size > 1 && SECOND_LEVEL_SUFFIXES.include?(labels.last)
+    words = labels.last.to_s.split(/[-_]+/).compact_blank
+    words.each_with_index.map { |word, index| domain_word(word, first: index.zero?) }.join(" ").presence
+  end
+
+  def self.domain_word(word, first:)
+    return word if !first && SMALL_WORDS.include?(word)
+
+    DOMAIN_WORDS.fetch(word) { word.capitalize }
+  end
+  private_class_method :domain_word
+
+  # Domaine dont le site web est probablement celui de l'organisation : ni messagerie grand public,
+  # ni domaine réservé. Le sous-domaine de messagerie est retiré (« mail.banque.fr » donne « banque.fr »).
+  def self.website_domain_for(address)
+    domain = address.to_s.split("@", 2).last.to_s.downcase
+    labels = domain.split(".")
+    return if labels.size < 2 || PERSONAL_DOMAINS.include?(domain) || RESERVED_TOP_LEVELS.include?(labels.last)
+
+    keep = SECOND_LEVEL_SUFFIXES.include?(labels[-2]) && labels.size > 2 ? 3 : 2
+    labels.last(keep).join(".")
+  end
+
+  # Nom affiché : le nom s'il est connu, sinon l'adresse
+  def display_name
+    name.presence || address
+  end
+
+  def new?
+    reviewed_at.nil?
+  end
 end
