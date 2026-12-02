@@ -1,0 +1,30 @@
+<%# Bande de raccourcis : le nombre de pièces par type de fichier ou par étiquette. %>
+<%# Un clic ajoute le filtre, un second clic le retire ; plusieurs raccourcis se combinent. %>
+<div class="lib-shortcuts">
+  <nav class="lib-groups" aria-label="Classer les raccourcis par">
+    <% Library::GROUPS.each do |column| %>
+      <%= link_to t(column, scope: "documents.groups"), library_filter_path(library, group: column),
+                  class: ["lib-group", { "lib-group--active": column == library.group }],
+                  aria: { current: (column == library.group ? "true" : nil) } %>
+    <% end %>
+  </nav>
+
+  <% if library.shortcuts.any? %>
+    <ul class="lib-shortcut-list" aria-label="Raccourcis par <%= t(library.group, scope: "documents.groups").downcase %>">
+      <% library.shortcuts.each do |value, count| %>
+        <% active = library.selected(library.group).include?(value) %>
+        <li>
+          <%= link_to library_toggle_path(library, library.group, value),
+                      class: ["tl-chip", "lib-shortcut", { "lib-chip--active": active }],
+                      title: active ? "Retirer ce filtre" : "Filtrer sur ce raccourci" do %>
+            <%= library_label(library.group, value) %>
+            <span class="tl-chip-count"><%= count %></span>
+            <% if active %><span class="visually-hidden">(filtre actif)</span><% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="lib-empty">Aucune pièce n'a encore de <%= t(library.group, scope: "documents.groups").downcase %>.</p>
+  <% end %>
+</div>

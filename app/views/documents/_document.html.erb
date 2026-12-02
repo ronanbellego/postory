@@ -1,0 +1,14 @@
+<li class="lib-item">
+  <span class="lib-name"><%= document.name.presence || "Pièce sans nom" %></span>
+  <span class="lib-meta">
+    <% if document.file_type.present? %>
+      <span class="lib-badge"><%= library_label("file_type", document.file_type) %></span>
+    <% end %>
+    <% if document.tag.present? %>
+      <span class="lib-badge lib-badge--tag"><%= library_label("tag", document.tag) %></span>
+    <% end %>
+    <% if document.received_at %>
+      <time datetime="<%= document.received_at.to_date.iso8601 %>"><%= l(document.received_at.to_date) %></time>
+    <% end %>
+  </span>
+</li>

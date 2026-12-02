@@ -1,0 +1,19 @@
+<%# Filtres en cours, quel que soit le groupe de raccourcis affiché : chacun se retire d'un clic. %>
+<div class="lib-active" role="group" aria-label="Filtres actifs">
+  <% if library.query.present? %>
+    <%= link_to library_filter_path(library, q: nil), class: "tl-chip lib-chip--active lib-remove",
+                                                     title: "Retirer la recherche" do %>
+      « <%= library.query %> » <span aria-hidden="true">×</span><span class="visually-hidden">Retirer</span>
+    <% end %>
+  <% end %>
+  <% Library::GROUPS.each do |column| %>
+    <% library.selected(column).each do |value| %>
+      <%= link_to library_toggle_path(library, column, value), class: "tl-chip lib-chip--active lib-remove",
+                                                              title: "Retirer ce filtre" do %>
+        <%= library_label(column, value) %> <span aria-hidden="true">×</span><span class="visually-hidden">Retirer</span>
+      <% end %>
+    <% end %>
+  <% end %>
+  <%= link_to "Effacer les filtres", project_documents_path(library.project, group: library.group),
+              class: "tl-link lib-clear" %>
+</div>

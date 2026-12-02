@@ -1,15 +1,39 @@
-<section class="ps-tile">
-  <h1 class="ps-tile-title">Bibliothèque</h1>
-  <% if @documents.any? %>
-    <ul class="list-group">
-      <% @documents.each do |document| %>
-        <li class="list-group-item">
-          <strong><%= document.name %></strong>
-          <span class="text-muted"><%= "· #{document.tag}" if document.tag %></span>
-        </li>
-      <% end %>
-    </ul>
+<% library = @library %>
+<% documents = library.documents.to_a %>
+
+<section class="ps-tile lib" aria-labelledby="library-title">
+  <header class="lib-header">
+    <h1 class="ps-tile-title" id="library-title">Bibliothèque</h1>
+    <p class="lib-total"><%= pluralize(library.total, "pièce", plural: "pièces") %></p>
+  </header>
+
+  <% if library.total.zero? %>
+    <p class="lib-empty">La Bibliothèque est vide pour le moment.</p>
   <% else %>
-    <p>La Bibliothèque est vide pour le moment.</p>
+    <%= render "documents/shortcuts", library: library %>
+    <%= render "documents/search", library: library %>
+
+    <% if library.filtered? %>
+      <%= render "documents/active_filters", library: library %>
+    <% end %>
+
+    <p class="lib-status" role="status">
+      <% if library.filtered? %>
+        <%= pluralize(documents.size, "pièce trouvée", plural: "pièces trouvées") %> sur <%= library.total %>
+      <% end %>
+    </p>
+
+    <% if documents.any? %>
+      <ul class="lib-list">
+        <% documents.each do |document| %>
+          <%= render "documents/document", document: document %>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="lib-empty">
+        Aucune pièce ne correspond à la recherche ou aux filtres.
+        <%= link_to "Effacer les filtres", project_documents_path(library.project, group: library.group), class: "tl-link" %>
+      </p>
+    <% end %>
   <% end %>
 </section>

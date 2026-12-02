@@ -1,0 +1,15 @@
+<%# Recherche par nom. Les filtres déjà choisis voyagent dans des champs cachés pour se combiner à la recherche. %>
+<%= form_with url: project_documents_path(library.project), method: :get, class: "lib-search", role: "search" do |form| %>
+  <%= form.label :q, "Rechercher une pièce par son nom", class: "visually-hidden" %>
+  <%= project_icon(:search, size: 16) %>
+  <%= form.search_field :q, value: library.query, placeholder: "Rechercher une pièce par son nom…",
+                            class: "tl-search-input", autocomplete: "off" %>
+  <%= hidden_field_tag :group, library.group, id: nil %>
+  <% library.file_types.each do |file_type| %>
+    <%= hidden_field_tag "file_types[]", file_type, id: nil %>
+  <% end %>
+  <% library.tags.each do |tag| %>
+    <%= hidden_field_tag "tags[]", tag, id: nil %>
+  <% end %>
+  <%= form.submit "Rechercher", name: nil, class: "tl-chip lib-search-submit" %>
+<% end %>
