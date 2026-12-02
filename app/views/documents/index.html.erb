@@ -43,11 +43,10 @@
               <th scope="col" class="lib-num">Taille</th>
             </tr>
           </thead>
-          <tbody>
-            <% documents.each do |document| %>
-              <%= render "documents/document", document: document %>
-            <% end %>
-          </tbody>
+          <%# Un <tbody> par pièce : sa ligne et ses versions repliées %>
+          <% documents.each do |document| %>
+            <%= render "documents/document", document: document %>
+          <% end %>
         </table>
       </div>
     <% else %>

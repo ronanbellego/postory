@@ -19,7 +19,8 @@ module LibraryHelper
              '<path d="M5.8 16c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3M14.5 10h4M14.5 13.5h3"/>',
     people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/>' \
             '<path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    chevron: '<path d="M9 6l6 6-6 6"/>'
   }.freeze
 
   # Icône de chaque type de fichier et de chaque étiquette de la maquette ; les autres prennent :file
@@ -63,6 +64,34 @@ module LibraryHelper
   # Options d'une liste déroulante de la barre de filtres
   def library_options(library, column)
     library.values(column).map { |value| [library_label(column, value), value] }
+  end
+
+  # « v1 », « v2 »… : le rang d'une version, la pièce d'origine étant la v1
+  def library_version_label(rank)
+    "v#{rank}"
+  end
+
+  # Expéditeur du mail d'où vient une version, ou un tiret
+  def library_sender(email)
+    return "—" unless email
+
+    email.from_name.presence || email.from_address
+  end
+
+  # Objet du mail source, qui ouvre le mail dans une fenêtre sans quitter la Bibliothèque
+  def library_mail_link(project, email)
+    return "—" unless email
+
+    link_to email.subject.presence || "(Sans objet)", project_email_path(project, email),
+            class: "lib-mail", data: { turbo_frame: "modal" }
+  end
+
+  # Date de réception d'une version, ou un tiret
+  def library_date(document)
+    return "—" unless document.received_at
+
+    tag.time(l(document.received_at.to_date, format: :timeline_with_year),
+             datetime: document.received_at.to_date.iso8601)
   end
 
   # Taille du fichier de la version en vigueur, ou un tiret pour un lien, une note ou une pièce sans fichier

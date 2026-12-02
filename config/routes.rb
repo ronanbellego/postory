@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   resources :projects, only: [:index, :show] do
     resources :events, only: %i[index new create update destroy] # Timeline ; ajouter, cocher, reporter, supprimer une tâche
     resources :documents, only: [:index]  # Bibliothèque
+    resources :emails, only: [:show]      # Mail source d'une pièce, ouvert dans une fenêtre
     resources :contacts, only: [:index]   # Annuaire
   end
 

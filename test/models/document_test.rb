@@ -27,6 +27,7 @@ class DocumentTest < ActiveSupport::TestCase
 
     assert_equal latest, original.reload.current_version
     assert_equal 3, original.version_count
+    assert_equal ["Compromis v1", "Compromis v2", "Compromis v3"], original.history.map(&:name)
   end
 
   test "is its own current version when it has no other version" do

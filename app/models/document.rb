@@ -25,9 +25,15 @@ class Document < ApplicationRecord
     SQL
   }
 
-  # Version en vigueur : la plus récente des versions de la pièce, ou la pièce elle-même
+  # Toutes les versions de la pièce, la pièce d'origine comprise, de la plus ancienne à la plus récente :
+  # la première est la v1.
+  def history
+    [self, *versions].sort_by { |document| [document.received_at || document.created_at, document.id] }
+  end
+
+  # Version en vigueur : la plus récente, celle qui fait foi
   def current_version
-    [self, *versions].max_by { |document| document.received_at || document.created_at }
+    history.last
   end
 
   # Nombre de versions, la pièce d'origine comprise

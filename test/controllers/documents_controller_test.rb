@@ -130,6 +130,33 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".lib-row .lib-name", "Compromis de vente.pdf"
   end
 
+  test "unfolds the versions of a piece, the current one first" do
+    create_pieces
+    @project.documents.create!(name: "Compromis signé.pdf", file_type: "pdf", original: @compromis,
+                               note: "Version signée", received_at: 1.hour.ago,
+                               email: create_email("Compromis signé", "Me Bernard"))
+    sign_in @user
+    get project_documents_path(@project)
+
+    assert_select "tbody.lib-piece[data-controller='library-versions']", 1
+    assert_select "button.lib-toggle[aria-expanded='false']", 1
+    assert_select "tr.lib-versions[hidden] .lib-version", 2
+    assert_select "tr.lib-versions .lib-version:first-child", text: /v2\s+en vigueur.*Version signée.*Me Bernard/m
+    assert_select "tr.lib-versions .lib-version:last-child", text: /v1/
+    assert_select "tr.lib-versions .lib-version:last-child .lib-current", 0
+  end
+
+  test "opens the source mail of a piece in a window" do
+    create_pieces
+    email = create_email("Compromis signé", "Me Bernard")
+    @compromis.update!(email: email)
+    sign_in @user
+    get project_documents_path(@project)
+
+    assert_select "a.lib-mail[data-turbo-frame='modal'][href=?]", project_email_path(@project, email),
+                  text: "Compromis signé"
+  end
+
   test "returns 404 for a project of another user" do
     sign_in @user
     get project_documents_path(@other_project)
