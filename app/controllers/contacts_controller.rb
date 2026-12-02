@@ -3,6 +3,6 @@ class ContactsController < ApplicationController
   include ProjectScoped
 
   def index
-    @contacts = @project.contacts.order(:name)
+    @directory = Directory.new(@project)
   end
 end
