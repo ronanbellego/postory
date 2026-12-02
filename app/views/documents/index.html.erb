@@ -1,15 +1,56 @@
-<section class="ps-tile">
-  <h1 class="ps-tile-title">Bibliothèque</h1>
-  <% if @documents.any? %>
-    <ul class="list-group">
-      <% @documents.each do |document| %>
-        <li class="list-group-item">
-          <strong><%= document.name %></strong>
-          <span class="text-muted"><%= "· #{document.tag}" if document.tag %></span>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p>La Bibliothèque est vide pour le moment.</p>
-  <% end %>
-</section>
+<%# Bibliothèque (maquette V4) : une tuile de raccourcis, puis la tuile des pièces avec ses filtres. %>
+<% library = @library %>
+<% documents = library.documents.to_a %>
+
+<h1 class="visually-hidden">Bibliothèque</h1>
+
+<% if library.total.zero? %>
+  <section class="ps-tile lib-pieces" aria-labelledby="library-pieces">
+    <h2 class="lib-title" id="library-pieces">Pièces</h2>
+    <p class="lib-empty">La Bibliothèque est vide pour le moment.</p>
+  </section>
+<% else %>
+  <%= render "documents/shortcuts", library: library %>
+
+  <section class="ps-tile lib-pieces" aria-labelledby="library-pieces">
+    <div class="lib-pieces-header">
+      <h2 class="lib-title" id="library-pieces">Pièces</h2>
+      <div class="lib-pieces-status">
+        <% if library.filtered? %>
+          <%= link_to "Effacer les filtres", project_documents_path(library.project, group: library.group),
+                      class: "lib-clear" %>
+        <% end %>
+        <span class="lib-count" role="status">
+          <%= pluralize(documents.size, "pièce", plural: "pièces") %> sur <%= library.total %>
+        </span>
+      </div>
+    </div>
+
+    <%= render "documents/search", library: library %>
+
+    <% if documents.any? %>
+      <div class="lib-table-wrap">
+        <table class="lib-table" aria-label="Pièces du projet">
+          <thead>
+            <tr>
+              <th scope="col">Document</th>
+              <th scope="col">Type</th>
+              <th scope="col">Étiquette</th>
+              <th scope="col">Version</th>
+              <th scope="col">Expéditeur</th>
+              <th scope="col">Mail source</th>
+              <th scope="col">Reçu le</th>
+              <th scope="col" class="lib-num">Taille</th>
+            </tr>
+          </thead>
+          <%# Un <tbody> par pièce : sa ligne et ses versions repliées %>
+          <% documents.each do |document| %>
+            <%= render "documents/document", document: document %>
+          <% end %>
+        </table>
+      </div>
+    <% else %>
+      <p class="lib-empty">Aucune pièce ne correspond à ces filtres.</p>
+    <% end %>
+  </section>
+<% end %>

@@ -1,0 +1,61 @@
+<%# Une pièce du tableau, dans son propre <tbody> : sa ligne, puis ses versions repliées (maquette V4). %>
+<%# Type, étiquette et nom sont ceux de la pièce ; expéditeur, mail source, date et taille ceux de la version en vigueur. %>
+<% history = document.history %>
+<% current = history.last %>
+<% multi = history.size > 1 %>
+<% versions_id = dom_id(document, :versions) %>
+<tbody class="lib-piece" <%= tag.attributes(data: { controller: ("library-versions" if multi) }) %>>
+  <tr class="lib-row" <%= tag.attributes(data: { action: ("click->library-versions#toggle" if multi) }) %>>
+    <th scope="row" class="lib-name">
+      <span class="lib-name-cell">
+        <% if multi %>
+          <button type="button" class="lib-toggle" aria-expanded="false" aria-controls="<%= versions_id %>"
+                  aria-label="Afficher les versions de « <%= document.name %> »"
+                  data-library-versions-target="button">
+            <%= library_icon(:chevron, size: 15) %>
+          </button>
+        <% else %>
+          <span class="lib-toggle-space" aria-hidden="true"></span>
+        <% end %>
+        <%= document.name.presence || "Pièce sans nom" %>
+      </span>
+    </th>
+    <td><%= document.file_type.present? ? library_label("file_type", document.file_type) : "—" %></td>
+    <td>
+      <% if document.tag.present? %>
+        <span class="lib-badge"><%= library_label("tag", document.tag) %></span>
+      <% else %>
+        —
+      <% end %>
+    </td>
+    <td>
+      <strong><%= library_version_label(history.size) %></strong>
+      <span class="lib-sub"><%= pluralize(history.size, "version", plural: "versions") %></span>
+    </td>
+    <td><%= library_sender(current.email) %></td>
+    <td><%= library_mail_link(document.project, current.email) %></td>
+    <td class="lib-date"><%= library_date(current) %></td>
+    <td class="lib-num"><%= library_size(current) %></td>
+  </tr>
+
+  <% if multi %>
+    <tr class="lib-versions" id="<%= versions_id %>" hidden data-library-versions-target="panel">
+      <td colspan="8">
+        <ol class="lib-version-list" aria-label="Versions de « <%= document.name %> », de la plus récente à la plus ancienne">
+          <% history.each_with_index.reverse_each do |version, index| %>
+            <li class="lib-version">
+              <span class="lib-version-label">
+                <strong><%= library_version_label(index + 1) %></strong>
+                <% if version == current %><span class="lib-current">en vigueur</span><% end %>
+              </span>
+              <span class="lib-date"><%= library_date(version) %></span>
+              <span><%= version.note.presence || version.name %></span>
+              <span><%= library_sender(version.email) %></span>
+              <span><%= library_mail_link(document.project, version.email) %></span>
+            </li>
+          <% end %>
+        </ol>
+      </td>
+    </tr>
+  <% end %>
+</tbody>

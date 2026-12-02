@@ -1,0 +1,31 @@
+<%# Barre de filtres de la tuile Pièces : recherche par nom, type et étiquette. %>
+<%# Changer de type ou d'étiquette applique le filtre tout de suite (contrôleur Stimulus library-filters) ; %>
+<%# sans JavaScript, le bouton Rechercher envoie le formulaire. %>
+<%= form_with url: project_documents_path(library.project), method: :get, class: "lib-filters", role: "search",
+              data: { controller: "library-filters" } do |form| %>
+  <%= hidden_field_tag :group, library.group, id: nil %>
+
+  <label class="lib-field lib-field--search">
+    Rechercher
+    <span class="lib-input">
+      <%= library_icon(:search, size: 16) %>
+      <%= form.search_field :q, value: library.query, placeholder: "Nom de la pièce…", autocomplete: "off" %>
+    </span>
+  </label>
+
+  <label class="lib-field">
+    Type
+    <%= form.select :file_type, library_options(library, "file_type"),
+                    { selected: library.file_type, include_blank: "Tous les types" },
+                    class: "lib-select", data: { action: "change->library-filters#submit" } %>
+  </label>
+
+  <label class="lib-field">
+    Étiquette
+    <%= form.select :tag, library_options(library, "tag"),
+                    { selected: library.tag, include_blank: "Toutes les étiquettes" },
+                    class: "lib-select", data: { action: "change->library-filters#submit" } %>
+  </label>
+
+  <%= form.submit "Rechercher", name: nil, class: "lib-submit" %>
+<% end %>
