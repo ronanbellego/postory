@@ -5,6 +5,13 @@ class Directory
   Row = Data.define(:contact, :emails) do
     def mail_count = emails.size
     def last_exchange_at = emails.filter_map(&:sent_at).max
+
+    # Apparition dans le projet : le premier mail où figure l'adresse du contact
+    def first_email = emails.select(&:sent_at).min_by(&:sent_at) || emails.first
+    def last_email = emails.select(&:sent_at).max_by(&:sent_at)
+
+    # Les mails du contact, du plus récent au plus ancien ; ceux sans date à la fin
+    def recent_emails = emails.sort_by { |email| [email.sent_at ? 0 : 1, -email.sent_at.to_i] }
   end
 
   # Une organisation : ses contacts, les mails échangés avec eux (sans doublon), le nombre de fils

@@ -7,15 +7,26 @@
           data-action="directory#filter" aria-describedby="<%= stats_id %>">
     <span class="dir-org-name"><%= name %></span>
   </button>
-  <dl class="dir-org-stats" id="<%= stats_id %>">
-    <% [[organization.thread_count, "fil", "fils"], [organization.mail_count, "mail", "mails"],
-        [organization.piece_count, "pièce", "pièces"], [organization.people_count, "interlocuteur", "interlocuteurs"]].each do |count, singular, plural| %>
-      <div>
-        <dt><%= count > 1 ? plural : singular %></dt>
-        <dd><%= count %></dd>
-      </div>
-    <% end %>
-  </dl>
+  <%# Petit tableau des indicateurs : les libellés sur une ligne, les valeurs dessous %>
+  <% stats = { "Fils" => organization.thread_count, "Mails" => organization.mail_count,
+               "Pièces" => organization.piece_count, "Contacts" => organization.people_count } %>
+  <table class="dir-org-stats" id="<%= stats_id %>">
+    <caption class="visually-hidden">Indicateurs de <%= name %></caption>
+    <thead>
+      <tr>
+        <% stats.each_key do |label| %>
+          <th scope="col"><%= label %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <% stats.each_value do |count| %>
+          <td><%= count %></td>
+        <% end %>
+      </tr>
+    </tbody>
+  </table>
   <% if organization.website %>
     <%= link_to organization.website, class: "dir-org-site", target: "_blank", rel: "noopener noreferrer" do %>
       <%= organization.website.delete_prefix("https://") %>
