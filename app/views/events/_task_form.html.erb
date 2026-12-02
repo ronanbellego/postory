@@ -1,0 +1,68 @@
+<%# Formulaire d'ajout d'une tâche (#23). Le choix « Attente » pose le préfixe « Attente : » du titre. %>
+<%# Les champs propres à une attente s'affichent par CSS (:has), sans JavaScript. %>
+<%= form_with model: [project, event], class: "tf" do |form| %>
+  <% if event.errors.any? %>
+    <div class="tf-errors" role="alert">
+      <p>La tâche n'a pas pu être ajoutée :</p>
+      <ul>
+        <% event.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <fieldset class="tf-kind">
+    <legend class="tf-label">Type de tâche</legend>
+    <label class="tf-choice">
+      <%= form.radio_button :waiting, "0", checked: !event.waiting? %>
+      <span><strong>Action à faire</strong> Ce que je dois faire moi-même</span>
+    </label>
+    <label class="tf-choice">
+      <%= form.radio_button :waiting, "1", checked: event.waiting? %>
+      <span><strong>Attente</strong> Ce que j'attends de quelqu'un : une réponse, une pièce, une signature</span>
+    </label>
+  </fieldset>
+
+  <div class="tf-field">
+    <%= form.label :title, "Intitulé", class: "tf-label" %>
+    <%= form.text_field :title, value: event.label, required: true, autofocus: true, class: "tf-input",
+                                placeholder: "Envoyer le RIB au notaire" %>
+  </div>
+
+  <div class="tf-row">
+    <div class="tf-field tf-waiting-only">
+      <%= form.label :starts_on, "Demandé le", class: "tf-label" %>
+      <%= form.date_field :starts_on, value: event.starts_on || Date.current, class: "tf-input" %>
+    </div>
+    <div class="tf-field">
+      <%= form.label :ends_on, class: "tf-label" do %>
+        <span class="tf-action-only">Échéance</span><span class="tf-waiting-only">Réponse attendue le</span>
+      <% end %>
+      <%= form.date_field :ends_on, class: "tf-input" %>
+    </div>
+  </div>
+
+  <div class="tf-row">
+    <div class="tf-field">
+      <%= form.label :contact_id, "Interlocuteur", class: "tf-label" %>
+      <%= form.select :contact_id,
+                      project.contacts.order(:name).map { |contact| [[contact.name, contact.organization].compact_blank.join(" · "), contact.id] },
+                      { include_blank: "Aucun" }, class: "tf-input" %>
+    </div>
+    <div class="tf-field">
+      <%= form.label :phase, "Phase", class: "tf-label" %>
+      <%= form.text_field :phase, list: "task-phases", class: "tf-input", placeholder: "Financement" %>
+      <datalist id="task-phases">
+        <% project.phase_names.each do |phase| %>
+          <option value="<%= phase %>"></option>
+        <% end %>
+      </datalist>
+    </div>
+  </div>
+
+  <div class="tf-actions">
+    <%= link_to "Annuler", project_events_path(project), class: "tl-link", data: { action: "modal#close" } %>
+    <%= form.submit "Ajouter la tâche", class: "ps-pill ps-pill--dark tf-submit" %>
+  </div>
+<% end %>

@@ -18,3 +18,11 @@ fr:
     formats:
       default: "%d/%m/%Y %H:%M"
       hour: "%H h %M"
+  activerecord:
+    attributes:
+      event:
+        title: Intitulé
+        contact: Interlocuteur
+        starts_on: Date de début
+        ends_on: Échéance
+        phase: Phase

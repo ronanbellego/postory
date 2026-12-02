@@ -4,7 +4,8 @@ module ProjectScoped
   extend ActiveSupport::Concern
 
   included do
-    layout "project"
+    # Une page chargée dans un Turbo Frame (la fenêtre d'ajout) n'a besoin que de son cadre
+    layout -> { turbo_frame_request? ? "turbo_rails/frame" : "project" }
     before_action :set_project
   end
 

@@ -36,9 +36,11 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     sign_in @lea
     get project_events_path(@project)
 
-    assert_select ".ps-actions-menu .ps-pill", 5
+    assert_select ".ps-actions-menu .ps-pill", 6
+    assert_select ".ps-actions-menu a.ps-pill[href='#{new_project_event_path(@project)}'][data-turbo-frame='modal']",
+                  text: /Ajouter une tâche/
     ["Gérer le partage", "Rattacher un mail", "Importer un document", "Ajouter une note", "Exporter"].each do |label|
-      assert_select ".ps-actions-menu .ps-pill", text: /#{label}/
+      assert_select ".ps-actions-menu .ps-pill[aria-disabled='true']", text: /#{label}/
     end
   end
 

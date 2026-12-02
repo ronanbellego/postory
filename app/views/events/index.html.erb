@@ -2,7 +2,7 @@
 <%# Après une action sur une tâche (cocher, reporter, supprimer), Turbo met la page à jour sur place %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
-<section class="ps-tile tl" aria-labelledby="timeline-title" data-controller="timeline"
+<section class="ps-tile tl" id="timeline" aria-labelledby="timeline-title" data-controller="timeline"
          data-action="turbo:morph@document->timeline#restore">
   <header class="tl-header">
     <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>

@@ -22,6 +22,11 @@
       <%= project_icon(:close, size: 22, stroke_width: 2, class: "ps-icon-open") %>
     </button>
     <ul class="dropdown-menu dropdown-menu-end ps-actions-menu" aria-label="Actions">
+      <li>
+        <%= link_to new_project_event_path(project), class: "ps-glass ps-pill", data: { turbo_frame: "modal" } do %>
+          <%= project_icon(:task) %>Ajouter une tâche
+        <% end %>
+      </li>
       <% ProjectsHelper::PROJECT_ACTIONS.each do |action| %>
         <li>
           <button type="button" class="ps-glass ps-pill" aria-disabled="true" title="Bientôt disponible">

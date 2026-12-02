@@ -8,6 +8,26 @@ class EventsController < ApplicationController
     @timeline = Timeline.new(@project, today: Date.current)
   end
 
+  # Formulaire d'ajout d'une tâche, ouvert dans une fenêtre depuis le menu « + »
+  def new
+    @event = @project.events.new(kind: "task", status: "open")
+  end
+
+  def create
+    @event = @project.events.new(task_params.merge(kind: "task", status: "open"))
+    if @event.save
+      flash[:notice] = "« #{@event.label} » a été ajoutée à la Timeline."
+      respond_to do |format|
+        # Depuis la fenêtre : la page ouverte se met à jour sur place, ce qui ferme la fenêtre.
+        # request_id: nil, sinon Turbo ignore un rafraîchissement venu de sa propre requête.
+        format.turbo_stream { render turbo_stream: turbo_stream.refresh(request_id: nil) }
+        format.html { redirect_to project_events_path(@project), status: :see_other }
+      end
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
   # Cocher ou décocher une tâche (status), la reporter (ends_on)
   def update
     if @event.update(event_params)
@@ -31,5 +51,9 @@ class EventsController < ApplicationController
 
   def event_params
     params.expect(event: %i[status ends_on])
+  end
+
+  def task_params
+    params.expect(event: %i[title waiting starts_on ends_on contact_id phase])
   end
 end
