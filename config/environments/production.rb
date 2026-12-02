@@ -59,7 +59,7 @@ Rails.application.configure do
 
   # Host used to generate links in emails.
   config.action_mailer.default_url_options = {
-    host: ENV.fetch("APP_HOST"),
+    host: ENV.fetch("APP_HOST", "https://www.emailia.me"),
     protocol: "https"
   }
 
