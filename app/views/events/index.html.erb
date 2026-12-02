@@ -1,15 +1,60 @@
-<section class="ps-tile">
-  <h1 class="ps-tile-title">Timeline</h1>
-  <% if @events.any? %>
-    <ul class="list-group">
-      <% @events.each do |event| %>
-        <li class="list-group-item">
-          <strong><%= event.title %></strong>
-          <span class="text-muted">· <%= event.kind %><%= " · #{l(event.starts_on)}" if event.starts_on %></span>
-        </li>
-      <% end %>
-    </ul>
+<% timeline = @timeline %>
+<%# Après une action sur une tâche (cocher, reporter, supprimer), Turbo met la page à jour sur place %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<section class="ps-tile tl" id="timeline" aria-labelledby="timeline-title" data-controller="timeline"
+         data-action="turbo:morph@document->timeline#restore">
+  <header class="tl-header">
+    <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>
+    <p class="tl-counts">
+      <%= TimelineHelper::FAMILY_PLURALS.map { |family, label| "#{label} : #{timeline.counts[family]}" }.join(" · ") %>
+    </p>
+  </header>
+
+  <% if timeline.empty? %>
+    <p class="tl-empty">La Timeline est vide pour le moment. Les mails rattachés au projet, les événements et les tâches s'afficheront ici.</p>
   <% else %>
-    <p>La Timeline est vide pour le moment.</p>
+    <%= render "events/filters", timeline: timeline %>
+
+    <p class="tl-empty" data-timeline-target="noMatch" hidden>
+      Aucun élément ne correspond à la recherche ou aux filtres.
+      <button type="button" class="tl-link" data-action="timeline#reset">Tout afficher</button>
+    </p>
+
+    <% if timeline.days.any? %>
+      <%# Une rangée de grille par jour ; les barres de phase couvrent les rangées de leurs jours. %>
+      <div class="tl-board" data-timeline-target="board" data-view="condensed" data-order="asc"
+           style="grid-template-columns: <%= timeline_columns(timeline) %>">
+        <% timeline.phase_spans.each do |span| %>
+          <% row_start = timeline.row_of(span.starts_on) %>
+          <% row_end = timeline.row_of(span.ends_on) %>
+          <div class="tl-bar <%= timeline_phase_color(timeline, span.name) %>" aria-hidden="true"
+               data-timeline-target="bar" data-phase="<%= span.name %>"
+               data-row-start="<%= row_start %>" data-row-end="<%= row_end %>"
+               style="grid-column: <%= span.lane + 1 %>; grid-row: <%= row_start %> / <%= row_end + 1 %>">
+            <span class="tl-bar-label"><%= span.name %></span>
+          </div>
+        <% end %>
+
+        <ol class="tl-days" role="list" data-timeline-target="list">
+          <% last_index = timeline.days.size - 1 %>
+          <% timeline.days.each_with_index do |day, index| %>
+            <%= render "events/day", day: day, timeline: timeline, row: index + 1,
+                                     months: timeline_month_markers(day, first: index.zero?, last: index == last_index) %>
+          <% end %>
+        </ol>
+      </div>
+    <% end %>
+
+    <% if timeline.undated_items.any? %>
+      <div class="tl-undated" data-timeline-target="undated">
+        <h2 class="tl-subtitle">Non daté</h2>
+        <ol class="tl-day-items">
+          <% timeline.undated_items.each do |item| %>
+            <%= render "events/item", item: item, timeline: timeline %>
+          <% end %>
+        </ol>
+      </div>
+    <% end %>
   <% end %>
 </section>

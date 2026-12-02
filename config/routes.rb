@@ -6,8 +6,8 @@ Rails.application.routes.draw do
   root to: "pages#home"
 
   # Un projet et ses vues natives.
-  resources :projects, only: %i[index show] do
-    resources :events, only: [:index]
+  resources :projects, only: [:index, :show] do
+    resources :events, only: [:index, :new, :create, :update, :destroy] # Timeline ; ajouter, cocher, reporter, supprimer une tâche
     resources :documents, only: [:index]
     resources :contacts, only: [:index]
     resources :invitations, only: [:create]

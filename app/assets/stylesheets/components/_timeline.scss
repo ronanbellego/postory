@@ -1,0 +1,661 @@
+// Timeline verticale d'un projet : un rail, une pastille par élément, le repère « Aujourd'hui ».
+// Couleurs des familles reprises des tuiles pastel de la maquette V4.
+
+$tl-ink: #14201b;
+$tl-ink-muted: #34423c;
+$tl-today: #a3321f;
+$tl-family-colors: (
+  mail: rgb(182, 193, 216),   // pervenche
+  event: rgb(213, 187, 137),  // ocre
+  task: rgb(186, 202, 163)    // sauge
+);
+// Phases : les autres tons pastel de la maquette (vieux rose, bleu-vert, lilas, sable, menthe)
+$tl-phase-colors: (
+  0: rgb(220, 187, 178),
+  1: rgb(162, 194, 200),
+  2: rgb(198, 186, 220),
+  3: rgb(226, 206, 160),
+  4: rgb(170, 208, 190)
+);
+
+body.project-shell {
+  .tl-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 21px;
+    margin-bottom: 13px;
+
+    .ps-tile-title {
+      margin: 0;
+    }
+  }
+
+  .tl-counts,
+  .tl-empty {
+    margin: 0;
+    font-size: 14px;
+    color: $tl-ink-muted;
+  }
+
+  .tl-subtitle {
+    margin: 21px 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: $tl-ink-muted;
+  }
+
+  // Recherche
+  .tl-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 13px;
+
+    svg {
+      position: absolute;
+      left: 16px;
+      color: $tl-ink-muted;
+      pointer-events: none;
+    }
+  }
+
+  .tl-search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 44px;
+    border: 1px solid rgba(20, 32, 27, 0.12);
+    border-radius: 999px;
+    background: #ffffff;
+    font: 400 15px "Hanken Grotesk", system-ui, sans-serif;
+    color: $tl-ink;
+
+    &::placeholder {
+      color: $tl-ink-muted;
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline-offset: 2px;
+    }
+  }
+
+  // Barre de filtres et de tri
+  .tl-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 21px;
+    margin-bottom: 8px;
+  }
+
+  .tl-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tl-filter-label {
+    margin-right: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: $tl-ink-muted;
+  }
+
+  // Pastille active : pleine ; désactivée : contour pointillé et texte barré
+  .tl-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid rgba(20, 32, 27, 0.12);
+    border-radius: 999px;
+    background: #ffffff;
+    font: 600 13px "Hanken Grotesk", system-ui, sans-serif;
+    color: $tl-ink;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed="false"]:not(.tl-sort, .tl-view) {
+      border-style: dashed;
+      background: transparent;
+      color: $tl-ink-muted;
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+  }
+
+  @each $family, $color in $tl-family-colors {
+    .tl-chip--#{$family}[aria-pressed="true"] {
+      background: $color;
+      border-color: transparent;
+    }
+  }
+
+  .tl-chip-count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+  }
+
+  // Choix de la vue : un sélecteur à deux positions, la vue active en encre
+  .tl-toolbar-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .tl-views {
+    gap: 0;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(20, 32, 27, 0.06);
+
+    .tl-chip {
+      height: 30px;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .tl-chip[aria-pressed="true"] {
+      background: $tl-ink;
+      color: #ffffff;
+    }
+  }
+
+  .tl-status {
+    margin: 0 0 13px;
+    font-size: 13px;
+    color: $tl-ink-muted;
+  }
+
+  .tl-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    color: $tl-ink;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // Roadmap : une rangée de grille par jour, les colonnes de phases à gauche
+  .tl-board {
+    --tl-label-w: 0px;
+    display: grid;
+    column-gap: 8px;
+    row-gap: 0;
+
+    &[data-view="calendar"] {
+      --tl-label-w: 64px;
+    }
+  }
+
+  .tl-bar {
+    position: relative;
+    width: 24px;
+    margin: 4px 0;
+    border-radius: 999px;
+    overflow: clip; // pas hidden : le nom de la phase doit pouvoir rester collé en haut de l'écran
+  }
+
+  // Le nom reste visible en haut de l'écran le long d'une barre longue
+  .tl-bar-label {
+    position: sticky;
+    top: 110px;
+    display: block;
+    padding: 10px 0;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 24px;
+    white-space: nowrap;
+    color: $tl-ink;
+  }
+
+  .tl-days {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl-day {
+    position: relative;
+    grid-column: -2 / -1;
+    display: grid;
+    grid-template-columns: var(--tl-label-w) minmax(0, 1fr);
+
+    // Le rail vertical, derrière les pastilles des éléments
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--tl-label-w) + 13px);
+      width: 2px;
+      background: rgba(20, 32, 27, 0.12);
+    }
+  }
+
+  .tl-month,
+  .tl-today {
+    grid-column: 1 / -1;
+  }
+
+  .tl-day-label {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 24px;
+    margin: 0;
+    padding-left: 5px;
+    font-size: 12px;
+    color: $tl-ink-muted;
+  }
+
+  .tl-day-number {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tl-day-items {
+    grid-column: 2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl-month {
+    position: relative;
+    z-index: 1;
+    margin: 13px 0 5px;
+    font-family: Fraunces, Georgia, serif;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  // Vue condensée : seulement les jours qui ont des éléments visibles, lignes collées
+  .tl-board[data-view="condensed"] {
+    .tl-day[data-visible="false"]:not(.tl-day--today),
+    .tl-day-label,
+    .tl-month,
+    .tl-until {
+      display: none;
+    }
+  }
+
+  // Vue calendrier : un jour par ligne, la date dans la marge, un intertitre par mois
+  .tl-board[data-view="calendar"] {
+    .tl-day {
+      border-top: 1px solid rgba(20, 32, 27, 0.06);
+    }
+
+    .tl-day--weekend {
+      background: rgba(20, 32, 27, 0.035);
+    }
+
+    .tl-day--today {
+      background: rgba(163, 50, 31, 0.06);
+    }
+
+    .tl-date {
+      display: none;
+    }
+  }
+
+  .tl-board[data-order="asc"] .tl-month--end,
+  .tl-board[data-order="desc"] .tl-month--start {
+    display: none;
+  }
+
+  .tl-undated {
+    margin-top: 13px;
+  }
+
+  .tl-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 2px 0;
+  }
+
+  .tl-dot {
+    position: relative;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    margin-top: 3px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $tl-ink;
+  }
+
+  @each $family, $color in $tl-family-colors {
+    .tl-item--#{$family} .tl-dot {
+      background: $color;
+    }
+  }
+
+  // Pastille d'une tâche : un bouton qui la coche ou la rouvre
+  .tl-dot-form {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 28px;
+    margin: 0;
+  }
+
+  .tl-dot--check {
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s, color 0.15s;
+
+    &:hover {
+      transform: scale(1.12);
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed="true"] {
+      background: rgb(108, 140, 86);
+      color: #ffffff;
+    }
+  }
+
+  // Tâche faite : barrée ; en retard : la date en rouge
+  .tl-item--done .tl-title {
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  .tl-item--late .tl-date,
+  .tl-item--late .tl-until {
+    font-weight: 600;
+    color: $tl-today;
+  }
+
+  // Passé : un peu en retrait ; en cours : cerné d'encre
+  .tl-item--past .tl-card {
+    opacity: 0.82;
+  }
+
+  .tl-item--ongoing .tl-dot {
+    box-shadow: 0 0 0 2px $tl-ink;
+  }
+
+  .tl-card {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    transition: background 0.15s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    &[open] {
+      opacity: 1;
+      background: #ffffff;
+      border-color: rgba(20, 32, 27, 0.08);
+    }
+  }
+
+  .tl-summary-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 13px;
+    padding: 6px 10px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline-offset: 2px;
+      border-radius: 13px;
+    }
+  }
+
+  .tl-date {
+    flex: 0 0 auto;
+    min-width: 72px;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: $tl-ink-muted;
+  }
+
+  .tl-title {
+    font-weight: 600;
+  }
+
+  .tl-until,
+  .tl-subtitle-text {
+    font-size: 14px;
+    color: $tl-ink-muted;
+  }
+
+  .tl-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-left: auto;
+  }
+
+  .tl-badge,
+  .tl-phase {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tl-badge {
+    background: $tl-ink;
+    color: #ffffff;
+  }
+
+  .tl-phase {
+    background: rgba(20, 32, 27, 0.08);
+    color: $tl-ink;
+  }
+
+  // Couleurs des phases : la barre, la pastille du filtre et le badge de chaque élément
+  @each $index, $color in $tl-phase-colors {
+    .tl-bar.tl-c#{$index} {
+      background: rgba($color, 0.85);
+    }
+
+    .tl-phase.tl-c#{$index} {
+      background: rgba($color, 0.6);
+    }
+
+    .tl-chip--phase.tl-c#{$index}[aria-pressed="true"] {
+      background: rgba($color, 0.85);
+      border-color: transparent;
+    }
+  }
+
+  // Détail déplié
+  .tl-detail {
+    padding: 0 13px 13px;
+    font-size: 14px;
+  }
+
+  .tl-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 13px;
+    margin: 0 0 8px;
+
+    dt {
+      font-weight: 600;
+      color: $tl-ink-muted;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .tl-excerpt {
+    margin: 8px 0;
+    padding: 8px 13px;
+    border-left: 3px solid rgba(20, 32, 27, 0.15);
+    color: $tl-ink-muted;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .tl-detail-label {
+    margin: 8px 0 4px;
+    font-weight: 600;
+    color: $tl-ink-muted;
+  }
+
+  .tl-documents {
+    margin: 0 0 8px;
+    padding-left: 21px;
+  }
+
+  // Reporter ou supprimer une tâche, dans son détail
+  .tl-task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 21px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(20, 32, 27, 0.08);
+
+    form {
+      margin: 0;
+    }
+  }
+
+  .tl-report {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    label {
+      font-weight: 600;
+      color: $tl-ink-muted;
+    }
+  }
+
+  .tl-date-input {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid rgba(20, 32, 27, 0.2);
+    border-radius: 13px;
+    font: inherit;
+    color: $tl-ink;
+  }
+
+  .tl-delete {
+    color: $tl-today;
+  }
+
+  // Repère « Aujourd'hui » : un trait rouge en travers du rail
+  .tl-today {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+
+    &::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      margin-left: calc(var(--tl-label-w) + 8px);
+      flex: 0 0 12px;
+      border-radius: 999px;
+      background: $tl-today;
+      box-shadow: 0 0 0 4px rgba(163, 50, 31, 0.18);
+    }
+
+    &::after {
+      content: "";
+      flex: 1 1 auto;
+      height: 2px;
+      background: $tl-today;
+      order: 2;
+    }
+  }
+
+  .tl-today-label {
+    order: 1;
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: $tl-today;
+  }
+
+  @media (max-width: 640px) {
+    .tl-board {
+      column-gap: 5px;
+    }
+
+    .tl-board[data-view="calendar"] {
+      --tl-label-w: 44px;
+    }
+
+    .tl-day-name {
+      display: none;
+    }
+
+    .tl-badges {
+      margin-left: 0;
+    }
+
+    .tl-facts {
+      grid-template-columns: 1fr;
+
+      dd {
+        margin-bottom: 5px;
+      }
+    }
+  }
+}

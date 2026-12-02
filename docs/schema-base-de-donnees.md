@@ -168,9 +168,9 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 
 - **Un mail n'est stocké qu'une fois.** La table de jointure `project_emails` permet de le rattacher à plusieurs projets (parcours 3), et l'index unique sur `message_id` écarte les doublons (#15). Un mail importé par un utilisateur mais rattaché à aucun projet figure dans ses « mails à trier » ; un mail ignoré garde une date dans `ignored_at`.
 - **Les adresses d'un mail sont stockées dans `emails` même** : l'expéditeur dans `from_address` (avec son nom affiché dans `from_name`), les destinataires et les copies dans deux tableaux PostgreSQL, `to_addresses` et `cc_addresses`. Toutes les adresses sont en minuscules et sans espaces ; une méthode de normalisation dans les modèles s'en charge avant chaque enregistrement. Les mails d'un contact se trouvent par `from_address = :a OR to_addresses @> ARRAY[:a] OR cc_addresses @> ARRAY[:a]`, rapide grâce aux index GIN sur les deux tableaux. Le nombre de mails par interlocuteur et la toile des échanges demandent du SQL écrit à la main, qui déplie les tableaux avec `unnest` ; ces requêtes sont à regrouper dans des méthodes des modèles `Email` et `Contact`.
-- **Les contacts appartiennent à un projet.** La même adresse peut ainsi correspondre à un contact différent d'un dossier à l'autre, avec son propre rôle et sa propre étiquette. Un contact jamais revu par l'utilisateur (`reviewed_at` vide) est signalé comme nouveau.
+- **Les contacts appartiennent à un projet.** La même adresse peut ainsi correspondre à un contact différent d'un dossier à l'autre, avec son propre rôle et sa propre étiquette. Un contact jamais revu par l'utilisateur (`reviewed_at` vide) est signalé comme nouveau. Chaque mail rattaché à un projet crée les contacts qui manquent (expéditeur, destinataires et copies, hors membres du projet) : c'est le rôle du service `ContactExtractor`, appelé à la création d'un `project_emails`. Un contact existant n'est pas modifié. Le nombre de mails et la date du dernier échange affichés dans l'Annuaire ne sont pas stockés : ils sont recalculés à chaque affichage.
 - **L'organisation d'un contact est un texte libre** (`contacts.organization`), prérempli à partir du domaine de son adresse : `etude-martin.fr` donne « Étude Martin ». L'Annuaire regroupe les contacts sur ce texte. Une table `organizations` ne deviendra utile que pour stocker des informations propres à l'organisation (adresse, téléphone, note).
-- **Une seule table `events` pour la Timeline et les actions.** `kind` vaut `task`, `milestone` ou `event` pour la Timeline, `todo` ou `waiting` pour les blocs « À faire » et « En attente », et `status` (`open` ou `done`) ne sert qu'à ces deux derniers. Pour une action, `ends_on` est l'échéance ; pour une attente, `starts_on` est la date de la demande.
+- **Une seule table `events` pour la Timeline et les actions.** `kind` vaut `event` (un fait daté ou une période : une signature, un délai de rétractation) ou `task` (une tâche, avec `status` : `open` ou `done`). Une tâche dont le titre commence par « Attente : » est une attente envers quelqu'un d'autre (statut « En attente » dans la Timeline) ; les autres tâches sont des actions (« À faire »). C'est une convention de nommage, sans colonne dédiée ; des sous-types pourront venir plus tard. Pour une action, `ends_on` est l'échéance ; pour une attente, `starts_on` est la date de la demande et `ends_on` la date de réponse attendue.
 - **La phase d'un événement est un texte libre** (`events.phase`). Une phase existe dès qu'un événement la porte. Le formulaire propose les phases déjà utilisées dans le projet et celles par défaut de son type (pour un achat immobilier : recherche, offre, compromis, financement, acte), mais accepte toute nouvelle saisie. Les phases sont triées par la date de leur premier événement, et un renommage se fait en une requête.
 - **La réception d'un mail n'est pas recopiée en événement.** Sa date vit dans `emails.sent_at`, et la Timeline affiche ensemble les mails du projet et ses `events`. Recopier chaque mail dans `events` créerait deux sources pour la même date. En revanche, un événement ou une action tirés d'un mail (une signature annoncée, une pièce demandée) gardent le lien vers ce mail par `events.email_id`.
 - **Chaque version d'une pièce est une ligne de `documents`**, avec son fichier (Active Storage), le mail d'où elle vient et une empreinte (`checksum`) qui repère les envois en double. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce ; la première version a un `original_id` vide. Toutes les versions d'une pièce se lisent en une requête, sans parcourir une chaîne de versions, et la version en vigueur est la plus récente. Le rattachement se propose à partir du nom du fichier et se corrige à la main.
@@ -190,7 +190,7 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 | `project_emails` | Rattachement d'un mail à un ou plusieurs projets | (`project_id`, `email_id`) unique | 3 |
 | `contacts` | Interlocuteurs d'un projet, avec adresse, organisation, rôle et étiquette | (`project_id`, `address`) unique, index sur (`project_id`, `organization`) | 6 |
 | `documents` | Pièces de la Bibliothèque, une ligne par version, reliées à la première version par `original_id` | index sur `original_id`, (`project_id`, `checksum`) unique | 5 |
-| `events` | Tâches, jalons, événements, actions à faire et attentes (`kind` : `task`, `milestone`, `event`, `todo`, `waiting`), avec leur phase et le mail dont ils viennent | index sur (`project_id`, `kind`, `starts_on`) et (`project_id`, `phase`) | 4 |
+| `events` | Événements et tâches (`kind` : `event`, `task`) ; une tâche intitulée « Attente : … » est une attente. Avec leur phase et le mail dont ils viennent | index sur (`project_id`, `kind`, `starts_on`) et (`project_id`, `phase`) | 4 |
 
 ## Ajouts prévus en V2 et en V3
 
@@ -321,11 +321,11 @@ Table events {
   project_id bigint [ref: > projects.id, not null]
   contact_id bigint [ref: > contacts.id]
   email_id bigint [ref: > emails.id]
-  kind varchar [not null, note: 'task, milestone, event, todo, waiting']
+  kind varchar [not null, note: 'event, task']
   phase varchar
   title varchar
   starts_on date
-  ends_on date [note: 'échéance pour todo et waiting']
-  status varchar [note: 'open, done pour todo et waiting']
+  ends_on date [note: 'fin d\'une période, échéance d\'une action, réponse attendue pour une attente']
+  status varchar [note: 'open, done pour une tâche']
 }
 ```

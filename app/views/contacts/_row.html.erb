@@ -1,0 +1,13 @@
+<% contact = row.contact %>
+<tr data-directory-target="row" data-organization="<%= contact.organization.presence %>">
+  <th scope="row" class="dir-contact">
+    <span class="dir-name"><%= contact.display_name %></span>
+    <% if contact.name.present? && contact.address %>
+      <span class="dir-address"><%= contact.address %></span>
+    <% end %>
+  </th>
+  <td data-label="Rôle"><%= contact.role.presence || "—" %></td>
+  <td data-label="Organisation"><%= contact.organization.presence || "—" %></td>
+  <td data-label="Mails" class="dir-num"><%= row.mail_count %></td>
+  <td data-label="Dernier échange"><%= directory_date(row.last_exchange_at) %></td>
+</tr>

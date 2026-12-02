@@ -1,0 +1,13 @@
+<%# Pastille d'une tâche sur la frise : un bouton qui la coche ou la rouvre. Sans JavaScript, c'est un %>
+<%# simple formulaire ; avec Turbo, la page se met à jour sur place en gardant filtres, recherche et vue. %>
+<% action_label = if task.done?
+                    "Rouvrir « #{task.label} »"
+                  else
+                    "Marquer « #{task.label} » comme #{task.waiting? ? 'reçue' : 'faite'}"
+                  end %>
+<%= button_to project_event_path(task.project_id, task), method: :patch,
+              params: { event: { status: task.done? ? "open" : "done" } },
+              form_class: "tl-dot-form", class: "tl-dot tl-dot--check",
+              title: action_label, aria: { label: action_label, pressed: task.done? } do %>
+  <%= project_icon(task.done? ? :task : :task_open, size: 16) %>
+<% end %>

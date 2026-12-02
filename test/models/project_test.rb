@@ -13,7 +13,7 @@ class ProjectTest < ActiveSupport::TestCase
     project = Project.new
 
     assert_not project.valid?
-    assert_includes project.errors[:title], "can't be blank"
+    assert project.errors.of_kind?(:title, :blank)
   end
 
   test "rejects a duplicate inbound token" do
@@ -21,13 +21,13 @@ class ProjectTest < ActiveSupport::TestCase
     duplicate = Project.new(title: "Autre", inbound_token: first.inbound_token)
 
     assert_not duplicate.valid?
-    assert_includes duplicate.errors[:inbound_token], "has already been taken"
+    assert duplicate.errors.of_kind?(:inbound_token, :taken)
   end
 
   test "destroys its dependent records" do
     project = Project.create!(title: "Achat appartement")
     project.contacts.create!(address: "notaire@etude.fr")
-    project.events.create!(kind: "milestone", title: "Signature")
+    project.events.create!(kind: "event", title: "Signature")
 
     assert_difference -> { Contact.count + Event.count }, -2 do
       project.destroy

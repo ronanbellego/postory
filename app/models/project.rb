@@ -12,4 +12,9 @@ class Project < ApplicationRecord
 
   validates :title, presence: true
   validates :inbound_token, uniqueness: true
+
+  # Phases déjà utilisées dans le projet, proposées dans le formulaire d'ajout
+  def phase_names
+    events.where.not(phase: [nil, ""]).distinct.order(:phase).pluck(:phase)
+  end
 end

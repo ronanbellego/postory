@@ -6,21 +6,71 @@ class EventTest < ActiveSupport::TestCase
   end
 
   test "does not require a contact or an email" do
-    event = @project.events.create!(kind: "todo", title: "Envoyer le RIB", ends_on: Date.new(2026, 12, 10), status: "open")
+    event = @project.events.create!(kind: "task", title: "Envoyer le RIB", ends_on: Date.new(2026, 12, 10), status: "open")
 
     assert_nil event.contact
     assert_nil event.email
   end
 
-  test "accepts only known kinds" do
-    event = @project.events.new(kind: "meeting")
+  test "is either an event or a task" do
+    assert @project.events.new(kind: "event", title: "Signature").valid?
+    assert @project.events.new(kind: "task", title: "Envoyer le RIB").valid?
 
-    assert_not event.valid?
-    assert_includes event.errors[:kind], "is not included in the list"
+    %w[milestone todo waiting meeting].each do |kind|
+      event = @project.events.new(kind: kind, title: "Signature")
+
+      assert_not event.valid?, "#{kind} should be rejected"
+      assert event.errors.of_kind?(:kind, :inclusion)
+    end
   end
 
   test "accepts only open or done as status" do
-    assert_not @project.events.new(kind: "todo", status: "late").valid?
-    assert @project.events.new(kind: "milestone", status: nil).valid?
+    assert_not @project.events.new(kind: "task", title: "Envoyer le RIB", status: "late").valid?
+    assert @project.events.new(kind: "task", title: "Envoyer le RIB", status: "done").valid?
+    assert @project.events.new(kind: "event", title: "Signature", status: nil).valid?
+  end
+
+  test "requires a title, the « Attente : » prefix aside" do
+    assert @project.events.new(kind: "task", title: "").invalid?
+    assert @project.events.new(kind: "task", title: "Attente : ").invalid?
+  end
+
+  test "adds or removes the « Attente : » prefix from the form choice" do
+    waiting = @project.events.create!(kind: "task", title: "Offre de prêt", waiting: "1")
+    assert_equal "Attente : Offre de prêt", waiting.title
+
+    waiting.update!(waiting: "0")
+    assert_equal "Offre de prêt", waiting.title
+
+    kept = @project.events.create!(kind: "task", title: "Attente : Projet d'acte")
+    assert kept.waiting?, "no choice in the form keeps the title as typed"
+  end
+
+  test "only takes a contact of the same project" do
+    other = Project.create!(title: "Succession")
+    stranger = other.contacts.create!(name: "Paul", address: "paul@example.com")
+    event = @project.events.new(kind: "task", title: "Appeler Paul", contact: stranger)
+
+    assert_not event.valid?
+    assert event.errors.of_kind?(:contact, :invalid)
+  end
+
+  test "is a waiting when its title starts with « Attente : »" do
+    waiting = @project.events.new(kind: "task", title: "Attente : Offre de prêt définitive")
+
+    assert waiting.waiting?
+    assert_not waiting.action?
+    assert_equal "Offre de prêt définitive", waiting.label
+  end
+
+  test "is an action otherwise, and an event is neither" do
+    action = @project.events.new(kind: "task", title: "Envoyer le RIB")
+    event = @project.events.new(kind: "event", title: "Attente : signature")
+
+    assert action.action?
+    assert_not action.waiting?
+    assert_not event.action?
+    assert_not event.waiting?
+    assert_equal "Envoyer le RIB", action.label
   end
 end

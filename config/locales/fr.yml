@@ -1,0 +1,28 @@
+# Formats de date en français, utilisés par la Timeline (l(date, locale: :fr)).
+# Le français est la langue par défaut (config/application.rb) ; Rails n'en fournit pas les formats de date.
+fr:
+  date:
+    abbr_day_names: [dim., lun., mar., mer., jeu., ven., sam.]
+    day_names: [dimanche, lundi, mardi, mercredi, jeudi, vendredi, samedi]
+    abbr_month_names: [~, janv., févr., mars, avr., mai, juin, juil., août, sept., oct., nov., déc.]
+    month_names: [~, janvier, février, mars, avril, mai, juin, juillet, août, septembre, octobre, novembre, décembre]
+    order: [day, month, year]
+    formats:
+      default: "%d/%m/%Y"
+      timeline: "%-d %b"
+      timeline_with_year: "%-d %b %Y"
+      long: "%A %-d %B %Y"
+  time:
+    am: am
+    pm: pm
+    formats:
+      default: "%d/%m/%Y %H:%M"
+      hour: "%H h %M"
+  activerecord:
+    attributes:
+      event:
+        title: Intitulé
+        contact: Interlocuteur
+        starts_on: Date de début
+        ends_on: Échéance
+        phase: Phase
