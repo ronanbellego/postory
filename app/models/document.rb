@@ -9,4 +9,23 @@ class Document < ApplicationRecord
   has_one_attached :file
 
   validates :checksum, uniqueness: { scope: :project_id }, allow_nil: true
+
+  # Une pièce est un document d'origine ; ses versions successives pointent vers elle par original_id.
+  scope :pieces, -> { where(original_id: nil) }
+
+  # Recherche par nom, sans tenir compte des majuscules. Une pièce est aussi trouvée par le nom
+  # de l'une de ses versions. sanitize_sql_like neutralise % et _ tapés par l'utilisateur.
+  scope :search, lambda { |query|
+    next all if query.blank?
+
+    where(<<~SQL.squish, pattern: "%#{sanitize_sql_like(query.strip)}%")
+      documents.name ILIKE :pattern
+      OR EXISTS (SELECT 1 FROM documents versions
+                 WHERE versions.original_id = documents.id AND versions.name ILIKE :pattern)
+    SQL
+  }
+
+  # Sans valeur choisie, le filtre ne restreint rien.
+  scope :with_file_types, ->(types) { types.present? ? where(file_type: types) : all }
+  scope :with_tags, ->(tags) { tags.present? ? where(tag: tags) : all }
 end
