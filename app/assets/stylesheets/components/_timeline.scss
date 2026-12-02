@@ -1,21 +1,20 @@
 // Timeline verticale d'un projet : un rail, une pastille par élément, le repère « Aujourd'hui ».
-// Couleurs des familles reprises des tuiles pastel de la maquette V4.
+// Couleurs des familles et des phases : les couleurs système d'Apple (config/_apple.scss). Leur teinte
+// sert de fond ; le texte posé dessus reste en couleur de label pour garder le contraste.
 
-$tl-ink: #14201b;
-$tl-ink-muted: #34423c;
-$tl-today: #a3321f;
+// Familles : une couleur chacune, que l'accent bleu n'utilise pas
 $tl-family-colors: (
-  mail: rgb(182, 193, 216),   // pervenche
-  event: rgb(213, 187, 137),  // ocre
-  task: rgb(186, 202, 163)    // sauge
+  mail: indigo,
+  event: orange,
+  task: green
 );
-// Phases : les autres tons pastel de la maquette (vieux rose, bleu-vert, lilas, sable, menthe)
+// Phases : cinq couleurs système bien distinctes de celles des familles
 $tl-phase-colors: (
-  0: rgb(220, 187, 178),
-  1: rgb(162, 194, 200),
-  2: rgb(198, 186, 220),
-  3: rgb(226, 206, 160),
-  4: rgb(170, 208, 190)
+  0: teal,
+  1: purple,
+  2: brown,
+  3: mint,
+  4: pink
 );
 
 body.project-shell {
@@ -36,16 +35,14 @@ body.project-shell {
   .tl-empty {
     margin: 0;
     font-size: 14px;
-    color: $tl-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .tl-subtitle {
     margin: 21px 0 8px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: $tl-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   // Recherche
@@ -58,7 +55,7 @@ body.project-shell {
     svg {
       position: absolute;
       left: 16px;
-      color: $tl-ink-muted;
+      color: var(--ps-label-secondary);
       pointer-events: none;
     }
   }
@@ -67,18 +64,18 @@ body.project-shell {
     width: 100%;
     height: 44px;
     padding: 0 16px 0 44px;
-    border: 1px solid rgba(20, 32, 27, 0.12);
-    border-radius: 999px;
-    background: #ffffff;
-    font: 400 15px "Hanken Grotesk", system-ui, sans-serif;
-    color: $tl-ink;
+    border: 1px solid var(--ps-control-border);
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg);
+    font: 400 16px var(--ps-font);
+    color: var(--ps-label);
 
     &::placeholder {
-      color: $tl-ink-muted;
+      color: var(--ps-label-secondary);
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
   }
@@ -101,11 +98,9 @@ body.project-shell {
 
   .tl-filter-label {
     margin-right: 3px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: $tl-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   // Pastille active : pleine ; désactivée : contour pointillé et texte barré
@@ -115,42 +110,40 @@ body.project-shell {
     gap: 6px;
     height: 34px;
     padding: 0 13px;
-    border: 1px solid rgba(20, 32, 27, 0.12);
+    border: 1px solid transparent;
     border-radius: 999px;
-    background: #ffffff;
-    font: 600 13px "Hanken Grotesk", system-ui, sans-serif;
-    color: $tl-ink;
+    background: var(--ps-fill-tertiary);
+    font: 500 14px var(--ps-font);
+    color: var(--ps-label);
     cursor: pointer;
     transition: background 0.15s, opacity 0.15s;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.7);
+      background: var(--ps-fill-secondary);
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
 
     &[aria-pressed="false"]:not(.tl-sort, .tl-view) {
-      border-style: dashed;
+      border: 1px dashed var(--ps-control-border);
       background: transparent;
-      color: $tl-ink-muted;
+      color: var(--ps-label-secondary);
       text-decoration: line-through;
-      opacity: 0.75;
     }
   }
 
   @each $family, $color in $tl-family-colors {
     .tl-chip--#{$family}[aria-pressed="true"] {
-      background: $color;
-      border-color: transparent;
+      background: ps-color($color, 16%);
     }
   }
 
   .tl-chip-count {
     font-variant-numeric: tabular-nums;
-    opacity: 0.7;
+    color: var(--ps-label-secondary);
   }
 
   // Choix de la vue : un sélecteur à deux positions, la vue active en encre
@@ -164,9 +157,9 @@ body.project-shell {
 
   .tl-views {
     gap: 0;
-    padding: 3px;
+    padding: 2px;
     border-radius: 999px;
-    background: rgba(20, 32, 27, 0.06);
+    background: var(--ps-fill-tertiary);
 
     .tl-chip {
       height: 30px;
@@ -175,15 +168,16 @@ body.project-shell {
     }
 
     .tl-chip[aria-pressed="true"] {
-      background: $tl-ink;
-      color: #ffffff;
+      background: var(--ps-bg);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+      font-weight: 600;
     }
   }
 
   .tl-status {
     margin: 0 0 13px;
     font-size: 13px;
-    color: $tl-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .tl-link {
@@ -191,7 +185,7 @@ body.project-shell {
     border: 0;
     background: none;
     font-weight: 600;
-    color: $tl-ink;
+    color: var(--ps-accent-strong);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -228,7 +222,7 @@ body.project-shell {
     font-weight: 600;
     line-height: 24px;
     white-space: nowrap;
-    color: $tl-ink;
+    color: var(--ps-label);
   }
 
   .tl-days {
@@ -252,7 +246,7 @@ body.project-shell {
       bottom: 0;
       left: calc(var(--tl-label-w) + 13px);
       width: 2px;
-      background: rgba(20, 32, 27, 0.12);
+      background: var(--ps-fill-secondary);
     }
   }
 
@@ -270,7 +264,7 @@ body.project-shell {
     margin: 0;
     padding-left: 5px;
     font-size: 12px;
-    color: $tl-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .tl-day-number {
@@ -288,10 +282,9 @@ body.project-shell {
   .tl-month {
     position: relative;
     z-index: 1;
-    margin: 13px 0 5px;
-    font-family: Fraunces, Georgia, serif;
-    font-size: 16px;
-    font-weight: 500;
+    margin: 16px 0 6px;
+    font-size: 17px;
+    font-weight: 700;
   }
 
   // Vue condensée : seulement les jours qui ont des éléments visibles, lignes collées
@@ -307,15 +300,15 @@ body.project-shell {
   // Vue calendrier : un jour par ligne, la date dans la marge, un intertitre par mois
   .tl-board[data-view="calendar"] {
     .tl-day {
-      border-top: 1px solid rgba(20, 32, 27, 0.06);
+      border-top: 1px solid var(--ps-fill-quaternary);
     }
 
     .tl-day--weekend {
-      background: rgba(20, 32, 27, 0.035);
+      background: var(--ps-fill-quaternary);
     }
 
     .tl-day--today {
-      background: rgba(163, 50, 31, 0.06);
+      background: ps-color(red, 6%);
     }
 
     .tl-date {
@@ -348,16 +341,18 @@ body.project-shell {
     flex: 0 0 28px;
     margin-top: 3px;
     border-radius: 999px;
-    border: 2px solid rgba(255, 255, 255, 0.9);
+    border: 2px solid var(--ps-bg);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $tl-ink;
+    color: var(--ps-label);
   }
 
+  // Une pastille opaque (le rail ne doit pas se voir au travers), teintée de la couleur de sa famille
   @each $family, $color in $tl-family-colors {
     .tl-item--#{$family} .tl-dot {
-      background: $color;
+      background: linear-gradient(ps-color($color, 18%), ps-color($color, 18%)), var(--ps-bg);
+      color: ps-color(#{$color}-text);
     }
   }
 
@@ -379,13 +374,13 @@ body.project-shell {
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
 
     &[aria-pressed="true"] {
-      background: rgb(108, 140, 86);
-      color: #ffffff;
+      background: var(--ps-success);
+      color: var(--ps-on-accent);
     }
   }
 
@@ -398,7 +393,7 @@ body.project-shell {
   .tl-item--late .tl-date,
   .tl-item--late .tl-until {
     font-weight: 600;
-    color: $tl-today;
+    color: var(--ps-danger);
   }
 
   // Passé : un peu en retrait ; en cours : cerné d'encre
@@ -406,25 +401,24 @@ body.project-shell {
     opacity: 0.82;
   }
 
+  // En cours : un anneau gris ; le bleu reste réservé à ce qui se clique
   .tl-item--ongoing .tl-dot {
-    box-shadow: 0 0 0 2px $tl-ink;
+    box-shadow: 0 0 0 2px var(--ps-label-secondary);
   }
 
   .tl-card {
     flex: 1 1 auto;
     min-width: 0;
-    border-radius: 13px;
-    border: 1px solid transparent;
+    border-radius: var(--ps-radius-m);
     transition: background 0.15s;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.9);
+      background: var(--ps-fill-quaternary);
     }
 
     &[open] {
       opacity: 1;
-      background: #ffffff;
-      border-color: rgba(20, 32, 27, 0.08);
+      background: var(--ps-bg-secondary);
     }
   }
 
@@ -442,9 +436,9 @@ body.project-shell {
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
-      border-radius: 13px;
+      border-radius: var(--ps-radius-m);
     }
   }
 
@@ -454,7 +448,7 @@ body.project-shell {
     font-size: 14px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: $tl-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .tl-title {
@@ -464,7 +458,7 @@ body.project-shell {
   .tl-until,
   .tl-subtitle-text {
     font-size: 14px;
-    color: $tl-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .tl-badges {
@@ -487,28 +481,24 @@ body.project-shell {
   }
 
   .tl-badge {
-    background: $tl-ink;
-    color: #ffffff;
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-label);
   }
 
   .tl-phase {
-    background: rgba(20, 32, 27, 0.08);
-    color: $tl-ink;
+    background: var(--ps-fill-quaternary);
+    color: var(--ps-label);
   }
 
   // Couleurs des phases : la barre, la pastille du filtre et le badge de chaque élément
   @each $index, $color in $tl-phase-colors {
     .tl-bar.tl-c#{$index} {
-      background: rgba($color, 0.85);
+      background: ps-color($color, 24%);
     }
 
-    .tl-phase.tl-c#{$index} {
-      background: rgba($color, 0.6);
-    }
-
+    .tl-phase.tl-c#{$index},
     .tl-chip--phase.tl-c#{$index}[aria-pressed="true"] {
-      background: rgba($color, 0.85);
-      border-color: transparent;
+      background: ps-color($color, 16%);
     }
   }
 
@@ -526,7 +516,7 @@ body.project-shell {
 
     dt {
       font-weight: 600;
-      color: $tl-ink-muted;
+      color: var(--ps-label-secondary);
     }
 
     dd {
@@ -538,8 +528,8 @@ body.project-shell {
   .tl-excerpt {
     margin: 8px 0;
     padding: 8px 13px;
-    border-left: 3px solid rgba(20, 32, 27, 0.15);
-    color: $tl-ink-muted;
+    border-left: 3px solid var(--ps-fill);
+    color: var(--ps-label-secondary);
 
     p:last-child {
       margin-bottom: 0;
@@ -549,7 +539,7 @@ body.project-shell {
   .tl-detail-label {
     margin: 8px 0 4px;
     font-weight: 600;
-    color: $tl-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .tl-documents {
@@ -564,7 +554,7 @@ body.project-shell {
     align-items: center;
     gap: 8px 21px;
     padding-top: 8px;
-    border-top: 1px solid rgba(20, 32, 27, 0.08);
+    border-top: 1px solid var(--ps-separator);
 
     form {
       margin: 0;
@@ -579,21 +569,22 @@ body.project-shell {
 
     label {
       font-weight: 600;
-      color: $tl-ink-muted;
+      color: var(--ps-label-secondary);
     }
   }
 
   .tl-date-input {
     height: 34px;
     padding: 0 10px;
-    border: 1px solid rgba(20, 32, 27, 0.2);
-    border-radius: 13px;
+    border: 1px solid var(--ps-control-border);
+    border-radius: var(--ps-radius-s);
+    background: var(--ps-bg);
     font: inherit;
-    color: $tl-ink;
+    color: var(--ps-label);
   }
 
   .tl-delete {
-    color: $tl-today;
+    color: var(--ps-danger);
   }
 
   // Repère « Aujourd'hui » : un trait rouge en travers du rail
@@ -612,15 +603,15 @@ body.project-shell {
       margin-left: calc(var(--tl-label-w) + 8px);
       flex: 0 0 12px;
       border-radius: 999px;
-      background: $tl-today;
-      box-shadow: 0 0 0 4px rgba(163, 50, 31, 0.18);
+      background: var(--ps-danger);
+      box-shadow: 0 0 0 4px ps-color(red, 18%);
     }
 
     &::after {
       content: "";
       flex: 1 1 auto;
       height: 2px;
-      background: $tl-today;
+      background: var(--ps-danger);
       order: 2;
     }
   }
@@ -630,7 +621,7 @@ body.project-shell {
     flex: 0 0 auto;
     font-size: 13px;
     font-weight: 600;
-    color: $tl-today;
+    color: var(--ps-danger);
   }
 
   @media (max-width: 640px) {

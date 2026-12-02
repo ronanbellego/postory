@@ -1,27 +1,19 @@
-// Fenêtre d'ajout d'une tâche (#23), dans le style « Liquid Glass » de la maquette V4.
-
-$tf-ink: #14201b;
-$tf-ink-muted: #34423c;
-$tf-error: #a3321f;
+// Fenêtre d'ajout d'une tâche (#23) : une feuille opaque au-dessus de la page, à la manière d'Apple.
 
 body.project-shell {
   .ps-dialog {
     width: 560px;
     max-width: calc(100vw - 26px);
     max-height: calc(100vh - 42px);
-    padding: 21px;
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    border-radius: 34px;
-    background: rgba(255, 255, 255, 0.92);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-    box-shadow: 0 24px 64px rgba(20, 32, 27, 0.25);
-    color: $tf-ink;
+    padding: 20px 24px 24px;
+    border: 0;
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-bg);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+    color: var(--ps-label);
 
     &::backdrop {
-      background: rgba(20, 32, 27, 0.25);
-      -webkit-backdrop-filter: blur(4px);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.25);
     }
   }
 
@@ -33,23 +25,24 @@ body.project-shell {
 
     .ps-tile-title {
       margin: 0;
+      font-size: 22px;
     }
   }
 
   .ps-dialog-close {
-    width: 40px;
-    height: 40px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 0;
     border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(20, 32, 27, 0.06);
-    color: $tf-ink;
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-label-secondary);
 
     &:hover {
-      background: rgba(20, 32, 27, 0.12);
+      background: var(--ps-fill);
     }
   }
 
@@ -71,9 +64,9 @@ body.project-shell {
   .tf-label {
     display: block;
     margin-bottom: 5px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    color: $tf-ink-muted;
+    color: var(--ps-label);
   }
 
   .tf-kind legend {
@@ -86,28 +79,29 @@ body.project-shell {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    padding: 10px 13px;
-    border: 1px solid rgba(20, 32, 27, 0.12);
-    border-radius: 21px;
-    background: #ffffff;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
     font-size: 13px;
-    color: $tf-ink-muted;
+    color: var(--ps-label-secondary);
     cursor: pointer;
 
     strong {
       display: block;
       font-size: 14px;
-      color: $tf-ink;
+      color: var(--ps-label);
     }
 
     input {
       margin-top: 3px;
-      accent-color: $tf-ink;
+      accent-color: var(--ps-accent-strong);
     }
 
     &:has(input:checked) {
-      border-color: $tf-ink;
-      box-shadow: inset 0 0 0 1px $tf-ink;
+      background: ps-color(blue, 10%);
+      border-color: var(--ps-accent-strong);
+      box-shadow: inset 0 0 0 1px var(--ps-accent-strong);
     }
   }
 
@@ -121,14 +115,14 @@ body.project-shell {
     width: 100%;
     height: 42px;
     padding: 0 13px;
-    border: 1px solid rgba(20, 32, 27, 0.18);
-    border-radius: 13px;
-    background: #ffffff;
-    font: 400 15px "Hanken Grotesk", system-ui, sans-serif;
-    color: $tf-ink;
+    border: 1px solid var(--ps-control-border);
+    border-radius: var(--ps-radius-s);
+    background: var(--ps-bg);
+    font: 400 16px var(--ps-font);
+    color: var(--ps-label);
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 1px;
     }
   }
@@ -154,9 +148,9 @@ body.project-shell {
 
   .tf-errors {
     padding: 10px 13px;
-    border-radius: 13px;
-    background: rgba(163, 50, 31, 0.08);
-    color: $tf-error;
+    border-radius: var(--ps-radius-m);
+    background: ps-color(red, 8%);
+    color: var(--ps-danger);
     font-size: 14px;
 
     p,

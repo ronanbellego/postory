@@ -86,6 +86,14 @@ La CI (`.github/workflows/ci.yml`) lance Brakeman, bundler-audit, `importmap aud
 - Un service fait une seule chose, porte un nom qui dit ce qu'il fait (`EmailImporter`, `SuggestionBuilder`) et expose une méthode publique `call`.
 - Les traitements longs (lecture d'un mail par l'agent, import) passent par un job Active Job, exécuté par Solid Queue, qui appelle le service.
 
+### Styles
+
+- Le design suit les [Human Interface Guidelines d'Apple](https://developer.apple.com/design/human-interface-guidelines/color) : une seule page de fond blanche, le contenu posé directement dessus (pas de tuiles ni de cadres superflus), et le Liquid Glass réservé aux éléments de navigation qui flottent au-dessus (barre du haut, barre de conversation, bouton « + », menus).
+- Couleurs, police et rayons sont des variables CSS définies dans `app/assets/stylesheets/config/_apple.scss`, nommées par rôle comme chez Apple (`--ps-label`, `--ps-label-secondary`, `--ps-separator`, `--ps-fill-*`, `--ps-accent-strong`, `--ps-danger`…). Ne jamais écrire de couleur en dur dans un composant ; pour une couleur système ou sa teinte, utiliser `ps-color(blue)` ou `ps-color(blue, 12%)`.
+- Texte et petits éléments colorés : la variante « contraste renforcé » (`ps-color(red-text)`), pour un contraste d'au moins 4,5:1. Le bleu (accent) est réservé à ce qui se clique.
+- Police système (`var(--ps-font)` : SF Pro sur les appareils Apple), aucune police externe. Mode clair seulement : le mode sombre redéfinira les variables.
+- sassc ne lit pas la syntaxe `rgb(0 0 0 / 12%)` dans une déclaration : écrire `rgba(0, 0, 0, 0.12)`.
+
 ### Tests
 
 - Minitest, pas RSpec. Les générateurs ne créent pas de fixtures automatiquement (`fixture: false`) : écrire les fixtures utiles à la main dans `test/fixtures`.
