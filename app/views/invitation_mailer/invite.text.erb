@@ -1,0 +1,12 @@
+Vous êtes invité sur Postory
+
+<%= @invitation.invited_by.first_name.presence || @invitation.invited_by.email %>
+vous invite à rejoindre le projet :
+<%= @invitation.project.title %>
+
+Cette invitation est valable pendant 7 jours.
+
+Consulter votre invitation :
+<%= invitation_url(@token) %>
+
+Vous pourrez créer un compte avec cette adresse email si vous n'en possédez pas encore.
