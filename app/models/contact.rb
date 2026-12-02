@@ -56,6 +56,21 @@ class Contact < ApplicationRecord
     labels.last(keep).join(".")
   end
 
+  # Mails du projet où figure l'adresse du contact (hors mails ignorés), du plus récent au plus ancien
+  def emails
+    return Email.none if address.blank?
+
+    project.emails.where(ignored_at: nil).involving(address).order(Arel.sql("emails.sent_at DESC NULLS LAST"))
+  end
+
+  # Pièces arrivées par un mail du projet que le contact a envoyé, de la plus récente à la plus ancienne
+  def sent_documents
+    return Document.none if address.blank?
+
+    project.documents.joins(:email).where(emails: { from_address: address, ignored_at: nil })
+           .includes(:email).order(Arel.sql("documents.received_at DESC NULLS LAST"))
+  end
+
   # Nom affiché : le nom s'il est connu, sinon l'adresse
   def display_name
     name.presence || address

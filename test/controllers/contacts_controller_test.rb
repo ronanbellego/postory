@@ -156,4 +156,62 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "shows the sheet of a contact with its mails, pieces and tasks, each linking to its view" do
+    contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example", role: "Notaire",
+                                        organization: "Étude Dubois")
+    email = @user.emails.create!(message_id: "<1@example.com>", from_address: "claire@etude.example",
+                                 to_addresses: [@user.email], subject: "Projet d'acte",
+                                 sent_at: Time.zone.local(Date.current.year, 3, 12, 9))
+    ProjectEmail.create!(project: @project, email: email)
+    document = @project.documents.create!(name: "Projet d'acte.pdf", email: email, received_at: email.sent_at)
+    task = @project.events.create!(kind: "task", title: "Attente : signer le compromis", contact: contact, status: "open")
+    sign_in @user
+
+    get project_contact_path(@project, contact)
+
+    assert_response :success
+    assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Annuaire"
+    assert_select "h1", "Claire Dubois"
+    assert_select ".dir-sheet-subtitle", "Notaire · Étude Dubois"
+    assert_select "a[href=?]", "mailto:claire@etude.example"
+    assert_select "#contact-mails", "Mails · 1"
+    assert_select "a[href=?]", project_events_path(@project, anchor: "timeline-mail-#{email.id}"), text: /Projet d'acte\s+Expéditeur · 12 mars/
+    assert_select "a[href=?]", project_documents_path(@project, q: document.name), text: /Projet d'acte\.pdf/
+    assert_select "a[href=?]", project_events_path(@project, anchor: "timeline-task-#{task.id}"),
+                  text: /signer le compromis\s+En attente/
+  end
+
+  test "shows empty sections for a contact without mails" do
+    contact = @project.contacts.create!(name: "Paul Henry")
+    sign_in @user
+
+    get project_contact_path(@project, contact)
+
+    assert_select ".dir-empty", 3
+    assert_select ".dir-sheet-subtitle", "Rôle et organisation à préciser"
+  end
+
+  test "links each contact of the directory to its sheet, by its address when it has no name" do
+    named = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example")
+    unnamed = @project.contacts.create!(address: "inconnu@example.com")
+    sign_in @user
+
+    get project_contacts_path(@project)
+
+    assert_select "a.dir-contact-link[href=?]", project_contact_path(@project, named), text: "Claire Dubois"
+    assert_select "a.dir-contact-link[href=?]", project_contact_path(@project, unnamed), text: "inconnu@example.com"
+  end
+
+  test "returns 404 for the sheet of a contact of another project" do
+    stranger = @other_project.contacts.create!(name: "Inconnu")
+    sign_in @user
+
+    get project_contact_path(@project, stranger)
+    assert_response :not_found
+
+    sign_in @user
+    get project_contact_path(@other_project, stranger)
+    assert_response :not_found
+  end
 end

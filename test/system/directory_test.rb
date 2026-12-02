@@ -125,6 +125,30 @@ class DirectoryTest < ApplicationSystemTestCase
     assert evaluate_script("document.getElementById('timeline-mail-#{old.id}').getBoundingClientRect().top > 0")
   end
 
+  test "opens the sheet of a contact, then a task and a piece in their own views" do
+    contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", role: "Notaire")
+    email = @user.emails.create!(message_id: "<acte@example.com>", from_address: "claire@etude-dubois.fr",
+                                 to_addresses: [@user.email], subject: "Projet d'acte", sent_at: 5.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    @project.documents.create!(name: "Projet d'acte.pdf", file_type: "pdf", email: email, received_at: email.sent_at)
+    task = @project.events.create!(kind: "task", title: "Relire le projet d'acte", contact: contact,
+                                   ends_on: 3.days.from_now.to_date, status: "open")
+    visit project_contacts_path(@project)
+
+    click_link "Claire Dubois"
+    assert_selector "h1", text: "Claire Dubois"
+    assert_selector "#contact-mails", text: "MAILS · 1" # en capitales par le style
+
+    click_link "Relire le projet d'acte"
+    assert_current_path project_events_path(@project)
+    assert_selector "#timeline-task-#{task.id}.tl-item--targeted", text: "Relire le projet d'acte"
+
+    go_back
+    click_link "Projet d'acte.pdf"
+    assert_selector ".lib-name", text: "Projet d'acte.pdf"
+    assert_field "q", with: "Projet d'acte.pdf"
+  end
+
   private
 
   # Les champs d'une ligne de l'Annuaire n'ont pas de <label> visible : ils sont nommés par aria-label

@@ -69,4 +69,15 @@ class EmailTest < ActiveSupport::TestCase
     assert_equal ["<a@x>"] * 3, keys.values_at(first.id, reply.id, reply_to_reply.id)
     assert_equal ["<absent@x>"] * 2, keys.values_at(orphan.id, other_orphan.id), "replies to a missing mail share a thread"
   end
+
+  test "finds the mails where an address is sender, recipient or copy" do
+    sent = @user.emails.create!(message_id: "<1@x>", from_address: "claire@etude.fr", to_addresses: ["lea@example.com"])
+    received = @user.emails.create!(message_id: "<2@x>", from_address: "lea@example.com", to_addresses: ["claire@etude.fr"])
+    copied = @user.emails.create!(message_id: "<3@x>", from_address: "banque@credit.fr", cc_addresses: ["claire@etude.fr"])
+    @user.emails.create!(message_id: "<4@x>", from_address: "banque@credit.fr", to_addresses: ["lea@example.com"])
+
+    assert_equal [sent, received, copied].sort_by(&:id), Email.involving("claire@etude.fr").order(:id).to_a
+    assert_equal %w[from to cc], [sent, received, copied].map { |email| email.position_of("claire@etude.fr") }
+    assert_nil sent.position_of("inconnu@example.com")
+  end
 end
