@@ -25,7 +25,13 @@ class Document < ApplicationRecord
     SQL
   }
 
-  # Sans valeur choisie, le filtre ne restreint rien.
-  scope :with_file_types, ->(types) { types.present? ? where(file_type: types) : all }
-  scope :with_tags, ->(tags) { tags.present? ? where(tag: tags) : all }
+  # Version en vigueur : la plus récente des versions de la pièce, ou la pièce elle-même
+  def current_version
+    [self, *versions].max_by { |document| document.received_at || document.created_at }
+  end
+
+  # Nombre de versions, la pièce d'origine comprise
+  def version_count
+    versions.size + 1
+  end
 end

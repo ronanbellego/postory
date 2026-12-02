@@ -33,11 +33,10 @@ class LibraryTest < ActiveSupport::TestCase
     assert_empty Library.new(@project, query: "_").documents
   end
 
-  test "combines values of a group with OR, and groups and search with AND" do
-    filters = { file_types: %w[pdf lien], tags: ["diagnostic", "plans et photos"] }
-
-    assert_equal [@diagnostic, @annonce], Library.new(@project, **filters).documents.to_a
-    assert_equal [@annonce], Library.new(@project, **filters, query: "annonce").documents.to_a
+  test "combines a file type, a tag and the search" do
+    assert_equal [@diagnostic], Library.new(@project, file_type: "pdf", tag: "diagnostic").documents.to_a
+    assert_equal [@pret], Library.new(@project, file_type: "pdf", query: "prêt").documents.to_a
+    assert_empty Library.new(@project, file_type: "lien", tag: "diagnostic").documents
   end
 
   test "counts pieces by file type and by tag, versions and other projects aside" do
@@ -49,10 +48,17 @@ class LibraryTest < ActiveSupport::TestCase
     assert_equal 4, library.total
   end
 
-  test "keeps the shortcut counts whatever the filters" do
-    library = Library.new(@project, file_types: ["lien"], query: "annonce")
+  test "counts each shortcut with the search and the filter of the other group" do
+    library = Library.new(@project, tag: "plans et photos", file_type: "pdf")
 
-    assert_equal({ "pdf" => 3, "lien" => 1 }, library.shortcuts)
+    assert_equal({ "pdf" => 0, "lien" => 1 }, library.counts("file_type"))
+    assert_equal({ "contrat et acte" => 1, "diagnostic" => 1, "offre de prêt" => 1, "plans et photos" => 0 },
+                 library.counts("tag"))
+    assert_equal({ "pdf" => 1, "lien" => 0 }, Library.new(@project, query: "dossier").counts("file_type"))
+  end
+
+  test "lists the values of a group, the most frequent first" do
+    assert_equal %w[pdf lien], Library.new(@project).values("file_type")
   end
 
   test "shows the tag shortcuts on demand and falls back to file types otherwise" do
@@ -62,7 +68,7 @@ class LibraryTest < ActiveSupport::TestCase
   end
 
   test "ignores blank filters" do
-    library = Library.new(@project, query: " ", file_types: [""], tags: nil)
+    library = Library.new(@project, query: " ", file_type: "", tag: nil)
 
     assert_not library.filtered?
     assert_equal 4, library.documents.size

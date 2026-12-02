@@ -1,53 +1,60 @@
-# Bibliothèque d'un projet : ses pièces, filtrées par nom, type de fichier et étiquette.
+# Bibliothèque d'un projet : ses pièces, filtrées par nom, type de fichier et étiquette (maquette V4).
 #
-#   library = Library.new(project, query: "prêt", file_types: ["pdf"], tags: [], group: "tag")
+#   library = Library.new(project, query: "prêt", file_type: "pdf", tag: nil, group: "tag")
 #   library.documents   # pièces filtrées, les plus récentes d'abord, les non datées à la fin
-#   library.shortcuts   # { "pdf" => 4, "lien" => 1 } : nombre de pièces par valeur du groupe affiché
+#   library.shortcuts   # { "contrat et acte" => 2, "diagnostic" => 0 } pour le groupe affiché
 #   library.filtered?   # une recherche ou un filtre est-il actif ?
 #
-# Les filtres se combinent : un OU à l'intérieur d'un groupe (PDF ou lien), un ET entre les
-# groupes et la recherche (PDF ou lien, ET étiquette « diagnostic », ET nom contenant « dossier »).
-# Les compteurs des raccourcis portent sur toutes les pièces du projet, sans tenir compte des filtres.
+# Un seul filtre par groupe : un type de fichier ET une étiquette ET une recherche par nom.
+# Le compteur d'un raccourci dit combien de pièces il afficherait, compte tenu de la recherche
+# et du filtre de l'autre groupe.
 class Library
   # Groupes de raccourcis (colonnes de documents), le premier étant affiché par défaut
   GROUPS = %w[file_type tag].freeze
-  # Paramètre d'URL de chaque groupe
-  FILTERS = { "file_type" => :file_types, "tag" => :tags }.freeze
 
-  attr_reader :project, :query, :file_types, :tags, :group
+  attr_reader :project, :query, :file_type, :tag, :group
 
-  def initialize(project, query: nil, file_types: nil, tags: nil, group: nil)
+  def initialize(project, query: nil, file_type: nil, tag: nil, group: nil)
     @project = project
     @query = query.to_s.strip
-    @file_types = Array(file_types).compact_blank.uniq
-    @tags = Array(tags).compact_blank.uniq
+    @file_type = file_type.presence
+    @tag = tag.presence
     @group = GROUPS.include?(group) ? group : GROUPS.first
   end
 
   def documents
-    @documents ||= pieces.search(query).with_file_types(file_types).with_tags(tags)
-                         .order(Document.arel_table[:received_at].desc.nulls_last, :name)
+    @documents ||= filtered_pieces
+                   .includes(:email, file_attachment: :blob, versions: [:email, { file_attachment: :blob }])
+                   .order(Document.arel_table[:received_at].desc.nulls_last, :name)
   end
 
   def shortcuts
     counts(group)
   end
 
-  # Nombre de pièces par valeur d'un groupe, les plus nombreuses d'abord
+  # Chaque valeur d'un groupe et le nombre de pièces qu'elle afficherait avec les autres filtres
   def counts(column)
     return {} unless GROUPS.include?(column)
 
-    pieces.where.not(column => [nil, ""]).group(column).count
-          .sort_by { |value, count| [-count, value] }.to_h
+    matching = filtered_pieces(except: column).group(column).count
+    values(column).index_with { |value| matching.fetch(value, 0) }
   end
 
-  # Valeurs choisies dans un groupe
+  # Valeurs d'un groupe présentes dans le projet, les plus fréquentes d'abord
+  def values(column)
+    return [] unless GROUPS.include?(column)
+
+    pieces.where.not(column => [nil, ""]).group(column).count
+          .sort_by { |value, count| [-count, value] }.map(&:first)
+  end
+
+  # Valeur choisie dans un groupe, ou nil
   def selected(column)
-    column == "file_type" ? file_types : tags
+    column == "file_type" ? file_type : tag
   end
 
   def filtered?
-    query.present? || file_types.any? || tags.any?
+    query.present? || file_type.present? || tag.present?
   end
 
   def total
@@ -58,5 +65,13 @@ class Library
 
   def pieces
     project.documents.pieces
+  end
+
+  # Pièces qui passent la recherche et les filtres, sauf éventuellement celui d'un groupe
+  def filtered_pieces(except: nil)
+    scope = pieces.search(query)
+    scope = scope.where(file_type: file_type) if file_type && except != "file_type"
+    scope = scope.where(tag: tag) if tag && except != "tag"
+    scope
   end
 end
