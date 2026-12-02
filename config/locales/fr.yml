@@ -26,6 +26,9 @@ fr:
         starts_on: Date de début
         ends_on: Échéance
         phase: Phase
+      contact:
+        role: Rôle
+        organization: Organisation
   # Bibliothèque : libellés des types de fichier et des groupes de raccourcis
   documents:
     file_types:
@@ -38,6 +41,3 @@ fr:
     groups:
       file_type: Type de fichier
       tag: Étiquette
-      contact:
-        role: Rôle
-        organization: Organisation
