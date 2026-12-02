@@ -1,0 +1,567 @@
+// Accueil de l'application (#115), d'après la maquette V4 « Liquid Glass » (planche Projets-v4).
+
+$home-ink: #14201b;
+$home-ink-muted: #34423c;
+$home-alert: #a3321f;
+$home-tints: (
+  lilac: rgba(206, 191, 212, 0.7),
+  sage: rgba(186, 202, 163, 0.7),
+  peri: rgba(182, 193, 216, 0.7),
+  blush: rgba(220, 187, 178, 0.7),
+  mint: rgba(177, 209, 192, 0.7),
+  teal: rgba(162, 194, 200, 0.7),
+  ochre: rgba(213, 187, 137, 0.7)
+);
+
+body.project-shell {
+  // En-tête : Postory, la salutation au centre, puis Nouveau projet, Notifications et le compte
+  .home-topbar {
+    position: sticky;
+    top: 16px;
+  }
+
+  .home-brand {
+    flex: 0 0 auto;
+    padding: 0 8px;
+    font-size: 26px;
+    font-style: italic;
+    font-weight: 600;
+    color: $home-ink;
+    text-decoration: none;
+  }
+
+  .home-greeting {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    font-size: 26px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .home-new {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 45px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $home-ink;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  // Bloc d'accueil : signature, repères et mascotte
+  .home-hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 230px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+    gap: 34px;
+    align-items: center;
+    padding: 34px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  // Deux halos de couleur derrière la signature
+  .home-hero-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    span {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(10px);
+    }
+
+    span:first-child {
+      right: -6%;
+      top: -60%;
+      width: 55%;
+      height: 220%;
+      background: radial-gradient(closest-side, rgba(206, 191, 212, 0.35), rgba(206, 191, 212, 0));
+    }
+
+    span:last-child {
+      left: 25%;
+      bottom: -90%;
+      width: 45%;
+      height: 180%;
+      background: radial-gradient(closest-side, rgba(213, 187, 137, 0.25), rgba(213, 187, 137, 0));
+    }
+  }
+
+  .home-hero-text,
+  .home-hero-art {
+    position: relative;
+  }
+
+  .home-hero-text {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+    min-width: 0;
+  }
+
+  .home-tagline {
+    max-width: 680px;
+    margin: 0;
+    font-size: 42px;
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -1px;
+
+    em {
+      font-style: italic;
+      font-weight: 400;
+    }
+  }
+
+  .home-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .home-chip-alert {
+    color: $home-alert;
+  }
+
+  .home-hero-art {
+    height: 166px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    svg {
+      width: 100%;
+      max-width: 340px;
+      height: 100%;
+      overflow: visible;
+    }
+  }
+
+  // Mascotte : vol, battement d'ailes et lettre qui se balance
+  .mascot {
+    animation: home-stork-float 4.2s ease-in-out infinite;
+  }
+
+  .mascot-wing {
+    transform-box: view-box;
+    transform-origin: 160px 82px;
+    animation: home-stork-flap 1.6s ease-in-out infinite alternate;
+  }
+
+  .mascot-wing-back {
+    transform-box: view-box;
+    transform-origin: 165px 78px;
+    animation: home-stork-flap 1.6s ease-in-out infinite alternate-reverse;
+  }
+
+  .mascot-letter {
+    transform-box: view-box;
+    transform-origin: 282px 64px;
+    animation: home-stork-swing 2.1s ease-in-out infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mascot,
+    .mascot-wing,
+    .mascot-wing-back,
+    .mascot-letter {
+      animation: none;
+    }
+  }
+
+  // « Vos projets » et les filtres
+  .home-projects {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    padding-bottom: 55px;
+  }
+
+  .home-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 13px;
+    padding: 13px 8px 0;
+  }
+
+  .home-heading-title {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1.05;
+  }
+
+  .home-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .home-filter {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid rgba(20, 32, 27, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    font-size: 14px;
+    font-weight: 600;
+    color: $home-ink;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+      border-color: $home-ink;
+      background: $home-ink;
+      color: #ffffff;
+    }
+  }
+
+  .home-filter-empty {
+    margin: 0;
+    padding: 0 8px;
+    color: $home-ink-muted;
+  }
+
+  // Cartes de projet, teintées, dépliables
+  .home-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-card {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  @each $name, $color in $home-tints {
+    .home-card--#{$name} {
+      background: $color;
+    }
+  }
+
+  .home-card-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 13px;
+  }
+
+  .home-card-toggle {
+    flex: 1 1 320px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 5px;
+    border: 0;
+    background: transparent;
+    color: $home-ink;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .home-card-chevron {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: transform 0.2s;
+  }
+
+  .home-card-toggle[aria-expanded="true"] .home-card-chevron {
+    transform: rotate(180deg);
+  }
+
+  .home-card-title {
+    min-width: 0;
+    font-size: 34px;
+    font-weight: 500;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .home-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 45px;
+    padding: 0 21px;
+    border-radius: 999px;
+    background: $home-ink;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      color: #ffffff;
+    }
+  }
+
+  // Détails d'une carte : Vues, Partage, Paramétrage
+  .home-card-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(20, 32, 27, 0.12);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .home-card-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 13px;
+  }
+
+  .home-card-label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: $home-ink-muted;
+  }
+
+  .home-card-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .home-card-meta {
+    margin: 0;
+    font-size: 14px;
+    color: $home-ink-muted;
+  }
+
+  .home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 42px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    font-size: 14px;
+    font-weight: 600;
+    color: $home-ink;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.6;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.75);
+      }
+    }
+  }
+
+  .home-share {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    border-radius: 21px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .home-avatars {
+    display: flex;
+  }
+
+  .home-avatar {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 999px;
+    background: $home-ink;
+    font-size: 12px;
+    color: #ffffff;
+
+    & + & {
+      margin-left: -8px;
+    }
+  }
+
+  .home-share-summary {
+    flex: 1 1 140px;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  // Carte « Créer un projet », en pointillés
+  .home-create {
+    display: flex;
+    align-items: center;
+    gap: 21px;
+    padding: 21px 34px;
+    border: 2px dashed rgba(20, 32, 27, 0.3);
+    border-radius: 34px;
+    background: rgba(255, 255, 255, 0.4);
+    color: $home-ink;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, 0.6);
+      color: $home-ink;
+    }
+  }
+
+  .home-create-icon {
+    width: 55px;
+    height: 55px;
+    flex: 0 0 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: $home-ink;
+    color: #ffffff;
+  }
+
+  .home-create-text {
+    min-width: 0;
+  }
+
+  .home-create-title {
+    display: block;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .home-create-hint {
+    display: block;
+    margin-top: 5px;
+    font-size: 16px;
+    line-height: 1.618;
+    color: $home-ink-muted;
+  }
+
+  // Tablette : la salutation passe sous la barre, les détails d'une carte sur une colonne
+  @media (max-width: 1080px) {
+    .home-topbar {
+      flex-wrap: wrap;
+    }
+
+    .home-greeting {
+      order: 3;
+      flex-basis: 100%;
+      text-align: left;
+      padding: 0 8px;
+    }
+
+    .home-card-details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Téléphone : bouton Nouveau projet en icône, mascotte sous la signature
+  @media (max-width: 640px) {
+    .home-brand,
+    .home-greeting {
+      font-size: 22px;
+    }
+
+    .home-new {
+      width: 45px;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .home-new-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 13px;
+      padding: 21px;
+    }
+
+    .home-tagline {
+      font-size: 30px;
+    }
+
+    .home-hero-art {
+      height: 120px;
+    }
+
+    .home-heading-title,
+    .home-card-title {
+      font-size: 26px;
+    }
+
+    .home-create {
+      padding: 21px;
+    }
+
+    .home-create-title {
+      font-size: 22px;
+    }
+  }
+}

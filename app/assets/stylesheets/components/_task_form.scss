@@ -169,6 +169,12 @@ body.project-shell {
     }
   }
 
+  .tf-hint {
+    margin: -5px 0 0;
+    font-size: 14px;
+    color: $tf-ink-muted;
+  }
+
   .tf-actions {
     display: flex;
     align-items: center;

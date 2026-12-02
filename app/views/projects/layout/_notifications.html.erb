@@ -1,0 +1,11 @@
+<%# Notifications, en haut à droite de l'accueil et des vues d'un projet. Aucune n'est encore produite en V1. %>
+    <div class="dropdown">
+      <button type="button" class="ps-glass ps-round" data-bs-toggle="dropdown" aria-expanded="false"
+              aria-label="Notifications, aucune non lue" title="Notifications">
+        <%= project_icon(:bell, size: 22) %>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end ps-popover" aria-label="Notifications">
+        <p class="ps-popover-title">Notifications</p>
+        <p class="ps-popover-empty">Aucune notification pour le moment.</p>
+      </div>
+    </div>

@@ -1,16 +1,58 @@
-<div class="container py-4">
-  <h1>Mes projets</h1>
+<%# Accueil (maquette V4) : bloc d'accueil, puis les projets en cartes dépliables et la carte « Créer un projet » %>
+<% content_for :title, "Accueil · Postory" %>
 
-  <% if @projects.any? %>
-    <ul class="list-group">
-      <% @projects.each do |project| %>
-        <li class="list-group-item d-flex justify-content-between align-items-center">
-          <%= project.title %>
-          <%= link_to "Ouvrir le projet", project_path(project), class: "btn btn-sm btn-primary" %>
-        </li>
+<section class="ps-tile home-hero" aria-label="Postory">
+  <div class="home-hero-glow" aria-hidden="true"><span></span><span></span></div>
+  <div class="home-hero-text">
+    <p class="home-tagline ps-serif">Vous écrivez des mails, <em>Postory</em> écrit l'histoire.</p>
+    <ul class="home-chips">
+      <% if @projects.any? %>
+        <li class="home-chip"><%= project_icon(:projects, size: 16) %><%= pluralize(@projects.size, "projet") %></li>
+        <%# TODO #38 : compter les suggestions de l'agent en attente, tous projets confondus (« 15 suggestions à %>
+        <%# examiner »). Pastille fixe en attendant : l'agent ne produit encore aucune suggestion. %>
+        <li class="home-chip"><%= project_icon(:sparkle, size: 16) %>Aucune suggestion à examiner</li>
+        <%# TODO #52 : compter les alertes non traitées, comme un RIB repéré dans un mail (« 1 point à vérifier »). %>
+        <%# Pastille fixe en attendant : aucune alerte n'est encore produite. %>
+        <li class="home-chip"><%= project_icon(:warning, size: 16, class: "home-chip-alert") %>Aucun point à vérifier</li>
+      <% else %>
+        <li class="home-chip"><%= project_icon(:projects, size: 16) %>Aucun projet pour l'instant</li>
+        <li class="home-chip"><%= project_icon(:sparkle, size: 16) %>Rattachez vos mails à un projet</li>
       <% end %>
     </ul>
-  <% else %>
-    <p>Aucun projet pour le moment.</p>
-  <% end %>
+  </div>
+  <div class="home-hero-art">
+    <%= render "projects/mascot" %>
+  </div>
+</section>
+
+<div class="home-projects" data-controller="home">
+  <section class="home-heading" aria-labelledby="projects-title">
+    <h2 class="home-heading-title ps-serif" id="projects-title">Vos projets</h2>
+    <% if @projects.any? %>
+      <div class="home-filters" role="group" aria-label="Filtrer les projets">
+        <% { "all" => "Tous", "active" => "En cours", "shared" => "Partagés", "archived" => "Archivés" }.each do |key, label| %>
+          <button type="button" class="home-filter" aria-pressed="<%= key == 'all' %>"
+                  data-home-target="filter" data-filter="<%= key %>" data-action="home#filter"><%= label %></button>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <ul class="home-list" aria-labelledby="projects-title">
+    <% @projects.each_with_index do |project, index| %>
+      <%= render "projects/card", project: project, tint: home_tint(index), last_mail_at: @last_mail_dates[project.id] %>
+    <% end %>
+    <li class="home-create-item">
+      <%= link_to new_project_path, class: "home-create", data: { turbo_frame: "modal" } do %>
+        <span class="home-create-icon" aria-hidden="true"><%= project_icon(:plus, size: 24, stroke_width: 2) %></span>
+        <span class="home-create-text">
+          <span class="home-create-title ps-serif">Créer un projet</span>
+          <span class="home-create-hint">
+            Donnez-lui un nom, puis rattachez-lui vos premiers mails : Postory en tire la Timeline, la Bibliothèque et l'Annuaire.
+          </span>
+        </span>
+      <% end %>
+    </li>
+  </ul>
+  <p class="home-filter-empty" data-home-target="empty" hidden>Aucun projet dans cette catégorie.</p>
 </div>
