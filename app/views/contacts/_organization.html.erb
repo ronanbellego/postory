@@ -1,19 +1,26 @@
+<%# Carte d'une organisation : un filtre de la liste des contacts, et le lien vers son site s'il se déduit des adresses %>
+<% name = directory_organization_name(organization) %>
+<% stats_id = "organization-stats-#{index}" %>
 <li class="dir-org<%= ' dir-org--others' unless organization.name %>">
-  <h3 class="dir-org-name"><%= directory_organization_name(organization) %></h3>
-  <p class="dir-org-stats">
-    <%= directory_count(organization.people_count, "personne") %> ·
-    <%= directory_count(organization.mail_count, "mail") %>
-    <% if organization.last_exchange_at %>
-      · <span class="dir-nowrap">dernier le <%= directory_date(organization.last_exchange_at) %></span>
+  <button type="button" class="dir-org-filter" aria-pressed="false"
+          data-directory-target="filter" data-organization="<%= organization.name %>" data-label="<%= name %>"
+          data-action="directory#filter" aria-describedby="<%= stats_id %>">
+    <span class="dir-org-name"><%= name %></span>
+  </button>
+  <dl class="dir-org-stats" id="<%= stats_id %>">
+    <% [[organization.thread_count, "fil", "fils"], [organization.mail_count, "mail", "mails"],
+        [organization.piece_count, "pièce", "pièces"], [organization.people_count, "interlocuteur", "interlocuteurs"]].each do |count, singular, plural| %>
+      <div>
+        <dt><%= count > 1 ? plural : singular %></dt>
+        <dd><%= count %></dd>
+      </div>
     <% end %>
-  </p>
-  <p class="dir-org-people"><%= organization.rows.map { |row| row.contact.display_name }.to_sentence %></p>
-  <% if organization.topics.any? %>
-    <h4 class="visually-hidden">Sujets récents</h4>
-    <ul class="dir-org-topics" role="list">
-      <% organization.topics.each do |topic| %>
-        <li><%= topic %></li>
-      <% end %>
-    </ul>
+  </dl>
+  <% if organization.website %>
+    <%= link_to organization.website, class: "dir-org-site", target: "_blank", rel: "noopener noreferrer" do %>
+      <%= organization.website.delete_prefix("https://") %>
+      <%= project_icon(:external, size: 14, stroke_width: 2) %>
+      <span class="visually-hidden">(site web de <%= name %>, nouvel onglet)</span>
+    <% end %>
   <% end %>
 </li>

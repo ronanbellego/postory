@@ -38,18 +38,24 @@ class DirectoryTest < ActiveSupport::TestCase
                  Directory.new(@project).rows.map { |row| row.contact.display_name }
   end
 
-  test "groups contacts by organization, without counting a mail twice" do
-    add_mail("Compromis", from: "claire@etude-dubois.fr", cc: ["clerc@etude-dubois.fr"], sent_at: "2026-10-14 10:30")
-    add_mail("TR: Compromis", from: "clerc@etude-dubois.fr", sent_at: "2026-10-15 10:30")
+  test "groups contacts by organization, counting mails, threads and pieces once" do
+    first = add_mail("Compromis", from: "claire@etude-dubois.fr", cc: ["clerc@etude-dubois.fr"], sent_at: "2026-10-14 10:30")
+    reply = add_mail("TR: Compromis", from: "clerc@etude-dubois.fr", sent_at: "2026-10-15 10:30", in_reply_to: first)
+    add_mail("Pièces d'identité", from: "clerc@mail.etude-dubois.fr", sent_at: "2026-10-16 10:30")
     add_mail("Assurance", from: "voisin@gmail.com", sent_at: "2026-10-16 10:30")
+    compromis = @project.documents.create!(name: "compromis.pdf", email: first)
+    @project.documents.create!(name: "compromis-v2.pdf", email: reply, original: compromis)
+    @project.documents.create!(name: "dpe.pdf", email: reply)
 
     organizations = Directory.new(@project).organizations
 
     assert_equal ["Étude Dubois", nil], organizations.map(&:name)
     notary = organizations.first
-    assert_equal [2, 2], [notary.people_count, notary.mail_count]
-    assert_equal ["Compromis"], notary.topics
+    assert_equal({ people: 3, mails: 3, threads: 2, pieces: 2 },
+                 { people: notary.people_count, mails: notary.mail_count, threads: notary.thread_count, pieces: notary.piece_count })
+    assert_equal "https://etude-dubois.fr", notary.website
     assert_equal ["voisin@gmail.com"], organizations.last.rows.map { |row| row.contact.address }
+    assert_nil organizations.last.website
   end
 
   test "is empty without contacts" do
@@ -58,10 +64,12 @@ class DirectoryTest < ActiveSupport::TestCase
 
   private
 
-  def add_mail(subject, from:, sent_at:, cc: [], ignored_at: nil)
+  def add_mail(subject, from:, sent_at:, cc: [], ignored_at: nil, in_reply_to: nil)
     email = @lea.emails.create!(message_id: "<#{SecureRandom.hex(4)}@example.com>", from_address: from,
                                 to_addresses: ["lea@example.com"], cc_addresses: cc, subject: subject,
-                                sent_at: Time.zone.parse(sent_at), ignored_at: ignored_at)
+                                sent_at: Time.zone.parse(sent_at), ignored_at: ignored_at,
+                                in_reply_to: in_reply_to&.message_id)
     ProjectEmail.create!(project: @project, email: email)
+    email
   end
 end

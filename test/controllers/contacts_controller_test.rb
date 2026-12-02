@@ -37,9 +37,15 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".dir-counts", /2 contacts\s+·\s+1 organisation/
     assert_select ".dir-org", 2
-    assert_select ".dir-org", text: /Étude Dubois\s+1 personne · 1 mail · dernier le 14 oct/
+    assert_select ".dir-org:first-child button.dir-org-filter[aria-pressed='false'][data-organization='Étude Dubois']",
+                  "Étude Dubois"
+    stats = css_select(".dir-org:first-child .dir-org-stats div").map { |stat| stat.text.squish }
+    assert_equal ["fil 1", "mail 1", "pièce 0", "interlocuteur 1"], stats
+    assert_select ".dir-org:first-child a.dir-org-site[href='https://etude-dubois.fr'][target='_blank'][rel~='noopener']"
     assert_select ".dir-org--others .dir-org-name", "Autres interlocuteurs"
-    assert_select ".dir-org-topics li", "Projet de compromis"
+    assert_select ".dir-org--others button[data-organization='']"
+    assert_select ".dir-org--others a.dir-org-site", 0
+    assert_select "tbody tr[data-organization='Étude Dubois']", 1
     assert_select "table.dir-table tbody tr", 2
     assert_select "tbody tr:first-child th .dir-name", "Claire Dubois"
     cells = css_select("tbody tr:first-child td").map { |cell| cell.text.strip }

@@ -15,13 +15,26 @@ class Email < ApplicationRecord
   validates :message_id, presence: true, uniqueness: true
   validates :from_address, presence: true
 
+  # Clé du fil de conversation de chaque mail, par identifiant : le message_id du premier mail du fil.
+  # On remonte les in_reply_to parmi les mails donnés ; si le mail d'origine n'en fait pas partie,
+  # son message_id sert de clé, pour que deux réponses au même mail restent dans le même fil.
+  def self.thread_keys(emails)
+    by_message_id = emails.index_by(&:message_id)
+    emails.to_h do |email|
+      current = email
+      seen = Set.new
+      while current.in_reply_to.present? && seen.add?(current.in_reply_to)
+        parent = by_message_id[current.in_reply_to]
+        break unless parent
+
+        current = parent
+      end
+      [email.id, current.in_reply_to.presence || current.message_id]
+    end
+  end
+
   # Toutes les adresses du mail : expéditeur, destinataires et copies, sans doublon
   def addresses
     [from_address, *to_addresses, *cc_addresses].compact_blank.uniq
-  end
-
-  # Objet sans les préfixes de réponse et de transfert (« Re : », « TR: », « Fwd: »)
-  def topic
-    subject.to_s.sub(/\A\s*((re|tr|fwd?)\s*:\s*)+/i, "").strip
   end
 end

@@ -1,4 +1,4 @@
-<section class="ps-tile dir" aria-labelledby="directory-title">
+<section class="ps-tile dir" aria-labelledby="directory-title" data-controller="directory">
   <header class="dir-header">
     <h1 class="ps-tile-title" id="directory-title">Annuaire</h1>
     <% unless @directory.empty? %>
@@ -15,17 +15,37 @@
       des mails rattachés au projet.
     </p>
   <% else %>
-    <section class="dir-section" aria-labelledby="directory-organizations">
-      <h2 class="dir-section-title" id="directory-organizations">Organisations</h2>
-      <ul class="dir-orgs" role="list">
-        <% @directory.organizations.each do |organization| %>
-          <%= render "contacts/organization", organization: organization %>
+    <section class="dir-section" aria-labelledby="directory-organizations" data-controller="carousel">
+      <div class="dir-section-header">
+        <h2 class="dir-section-title" id="directory-organizations">Organisations</h2>
+        <div class="dir-carousel-nav" data-carousel-target="nav" hidden>
+          <button type="button" class="dir-carousel-button" data-carousel-target="previous"
+                  data-action="carousel#previous" aria-label="Organisations précédentes">
+            <%= project_icon(:chevron_left, size: 18, stroke_width: 2) %>
+          </button>
+          <button type="button" class="dir-carousel-button" data-carousel-target="next"
+                  data-action="carousel#next" aria-label="Organisations suivantes">
+            <%= project_icon(:chevron_right, size: 18, stroke_width: 2) %>
+          </button>
+        </div>
+      </div>
+      <ul class="dir-orgs" role="list" data-carousel-target="track" data-action="scroll->carousel#update">
+        <% @directory.organizations.each_with_index do |organization, index| %>
+          <%= render "contacts/organization", organization: organization, index: index %>
         <% end %>
       </ul>
     </section>
 
     <section class="dir-section" aria-labelledby="directory-contacts">
-      <h2 class="dir-section-title" id="directory-contacts">Contacts</h2>
+      <div class="dir-section-header">
+        <h2 class="dir-section-title" id="directory-contacts">Contacts</h2>
+        <p class="dir-filter-status" role="status">
+          <span data-directory-target="status"></span>
+          <button type="button" class="dir-filter-reset" data-directory-target="reset" data-action="directory#reset" hidden>
+            Tout afficher
+          </button>
+        </p>
+      </div>
       <div class="dir-table-wrap">
         <table class="dir-table">
           <thead>

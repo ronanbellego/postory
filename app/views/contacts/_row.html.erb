@@ -1,5 +1,5 @@
 <% contact = row.contact %>
-<tr>
+<tr data-directory-target="row" data-organization="<%= contact.organization.presence %>">
   <th scope="row" class="dir-contact">
     <span class="dir-name"><%= contact.display_name %></span>
     <% if contact.name.present? && contact.address %>

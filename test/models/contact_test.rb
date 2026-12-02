@@ -46,4 +46,12 @@ class ContactTest < ActiveSupport::TestCase
     assert_equal "Claire Dubois", @project.contacts.new(name: "Claire Dubois", address: "c@etude.fr").display_name
     assert_equal "c@etude.fr", @project.contacts.new(address: "c@etude.fr").display_name
   end
+
+  test "guesses the website domain of an organization from an address" do
+    assert_equal "banque-horizon.fr", Contact.website_domain_for("a@mail.banque-horizon.fr")
+    assert_equal "etude.co.uk", Contact.website_domain_for("a@etude.co.uk")
+    assert_nil Contact.website_domain_for("a@gmail.com")
+    assert_nil Contact.website_domain_for("claire@etude-dubois.example")
+    assert_nil Contact.website_domain_for(nil)
+  end
 end

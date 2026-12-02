@@ -57,9 +57,16 @@ class EmailTest < ActiveSupport::TestCase
     assert_equal ["a@etude.fr", "lea@example.com", "b@banque.fr"], email.addresses
   end
 
-  test "has a topic without reply or forward prefixes" do
-    assert_equal "Compromis corrigé", @user.emails.new(subject: "RE: TR : Compromis corrigé").topic
-    assert_equal "Offre de prêt", @user.emails.new(subject: "Fwd: Offre de prêt").topic
-    assert_equal "Relevé", @user.emails.new(subject: "Relevé").topic
+  test "keys each mail by the first mail of its thread" do
+    first = @user.emails.create!(message_id: "<a@x>", from_address: "a@etude.fr")
+    reply = @user.emails.create!(message_id: "<b@x>", from_address: "lea@example.com", in_reply_to: "<a@x>")
+    reply_to_reply = @user.emails.create!(message_id: "<c@x>", from_address: "a@etude.fr", in_reply_to: "<b@x>")
+    orphan = @user.emails.create!(message_id: "<d@x>", from_address: "a@etude.fr", in_reply_to: "<absent@x>")
+    other_orphan = @user.emails.create!(message_id: "<e@x>", from_address: "a@etude.fr", in_reply_to: "<absent@x>")
+
+    keys = Email.thread_keys([first, reply, reply_to_reply, orphan, other_orphan])
+
+    assert_equal ["<a@x>"] * 3, keys.values_at(first.id, reply.id, reply_to_reply.id)
+    assert_equal ["<absent@x>"] * 2, keys.values_at(orphan.id, other_orphan.id), "replies to a missing mail share a thread"
   end
 end

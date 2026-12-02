@@ -2,23 +2,17 @@
 # échange, et leurs organisations. Les compteurs sont calculés à chaque affichage, à partir des
 # mails rattachés au projet (hors mails ignorés) : ils suivent donc chaque nouveau mail.
 class Directory
-  # Nombre de sujets récents montrés sur la carte d'une organisation
-  TOPICS_PER_ORGANIZATION = 3
-
   Row = Data.define(:contact, :emails) do
     def mail_count = emails.size
     def last_exchange_at = emails.filter_map(&:sent_at).max
   end
 
-  Organization = Data.define(:name, :rows, :emails) do
+  # Une organisation : ses contacts, les mails échangés avec eux (sans doublon), le nombre de fils
+  # de conversation et de pièces reçues par ces mails, et son site web s'il se déduit des adresses.
+  Organization = Data.define(:name, :rows, :emails, :thread_count, :piece_count, :website) do
     def mail_count = emails.size
     def people_count = rows.size
     def last_exchange_at = emails.filter_map(&:sent_at).max
-
-    def topics
-      emails.sort_by { |email| email.sent_at || Time.zone.at(0) }.reverse
-            .map(&:topic).compact_blank.uniq.first(TOPICS_PER_ORGANIZATION)
-    end
   end
 
   attr_reader :project
@@ -52,18 +46,45 @@ class Directory
   end
 
   def organization(name, org_rows)
-    Organization.new(name: name, rows: org_rows, emails: org_rows.flat_map(&:emails).uniq)
+    emails = org_rows.flat_map(&:emails).uniq
+    Organization.new(
+      name: name, rows: org_rows, emails: emails,
+      thread_count: emails.map { |email| thread_keys[email.id] }.uniq.size,
+      piece_count: emails.flat_map { |email| pieces_by_email.fetch(email.id, []) }.uniq.size,
+      website: name && website_of(org_rows)
+    )
+  end
+
+  # Le domaine le plus fréquent parmi les adresses de l'organisation, s'il peut avoir un site
+  def website_of(org_rows)
+    domain = org_rows.filter_map { |row| Contact.website_domain_for(row.contact.address) }.tally.max_by(&:last)&.first
+    "https://#{domain}" if domain
   end
 
   def emails_of(contact)
     contact.address ? emails_by_address.fetch(contact.address, []) : []
   end
 
+  def project_emails
+    @project_emails ||= project.emails.where(ignored_at: nil)
+                               .select(:id, :message_id, :in_reply_to, :subject, :sent_at,
+                                       :from_address, :to_addresses, :cc_addresses).to_a
+  end
+
   def emails_by_address
-    @emails_by_address ||= project.emails.where(ignored_at: nil)
-                                  .select(:id, :subject, :sent_at, :from_address, :to_addresses, :cc_addresses)
-                                  .each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |email, index|
-                                    email.addresses.each { |address| index[address] << email }
-                                  end
+    @emails_by_address ||= project_emails.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |email, index|
+      email.addresses.each { |address| index[address] << email }
+    end
+  end
+
+  def thread_keys
+    @thread_keys ||= Email.thread_keys(project_emails)
+  end
+
+  # Pièces arrivées par chaque mail ; les versions d'une même pièce comptent pour une
+  def pieces_by_email
+    @pieces_by_email ||= project.documents.where.not(email_id: nil)
+                                .pluck(:email_id, Arel.sql("COALESCE(original_id, id)"))
+                                .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
   end
 end

@@ -31,4 +31,29 @@ class DirectoryTest < ApplicationSystemTestCase
       assert_selector "th", text: "julien.morel@agence-lilas.fr"
     end
   end
+
+  test "filters the contacts by organization from its card" do
+    @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", organization: "Étude Dubois")
+    @project.contacts.create!(name: "Clerc", address: "clerc@etude-dubois.fr", organization: "Étude Dubois")
+    @project.contacts.create!(name: "Sophie Bernard", address: "sophie@banque-horizon.fr", organization: "Banque Horizon")
+    @project.contacts.create!(name: "Voisin", address: "voisin@gmail.com")
+    visit project_contacts_path(@project)
+    assert_text "4 contacts"
+
+    find(".dir-org-filter", text: "Étude Dubois").click
+
+    assert_selector ".dir-org-filter[aria-pressed='true']", text: "Étude Dubois"
+    assert_text "2 contacts · Étude Dubois"
+    within("tbody") do
+      assert_selector "tr", count: 2
+      assert_no_text "Sophie Bernard"
+    end
+
+    find(".dir-org-filter", text: "Autres interlocuteurs").click
+    within("tbody") { assert_selector "tr", count: 1, text: "Voisin" }
+
+    click_button "Tout afficher"
+    assert_selector "tbody tr", count: 4
+    assert_no_selector ".dir-org-filter[aria-pressed='true']"
+  end
 end
