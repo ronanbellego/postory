@@ -1,0 +1,23 @@
+<section class="ps-tile">
+  <h1 class="ps-tile-title">Invitation à rejoindre Postory</h1>
+
+  <p>
+    <strong>
+      <%= @invitation.invited_by.first_name.presence || @invitation.invited_by.email %>
+    </strong>
+    vous invite à rejoindre le projet
+    <strong><%= @invitation.project.title %></strong>.
+  </p>
+
+  <p>
+    Invitation destinée à : <%= @invitation.email %>
+  </p>
+
+  <p>
+    Valable jusqu'au <%= @invitation.expires_at.strftime("%d/%m/%Y à %H:%M") %>.
+  </p>
+
+  <%= button_to "Accepter l'invitation",
+                accept_invitation_path(params[:token]),
+                method: :post %>
+</section>

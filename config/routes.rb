@@ -1,21 +1,33 @@
 Rails.application.routes.draw do
-  devise_for :users
+  devise_for :users, controllers: {
+    confirmations: "users/confirmations"
+  }
+
   root to: "pages#home"
 
   # Un projet et ses vues natives.
-  # Le Tableau de bord est la page du projet (projects#show) ; la Timeline, la
-  # Bibliothèque et l'Annuaire sont les listes des ressources du projet.
   resources :projects, only: [:index, :show] do
-    resources :events, only: %i[index new create update destroy] # Timeline ; ajouter, cocher, reporter, supprimer une tâche
-    resources :documents, only: [:index]  # Bibliothèque
-    resources :contacts, only: [:index]   # Annuaire
+    resources :events, only: [:index, :new, :create, :update, :destroy] # Timeline ; ajouter, cocher, reporter, supprimer une tâche
+    resources :documents, only: [:index]
+    resources :contacts, only: [:index]
+    resources :invitations, only: [:create]
   end
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "up" => "rails/health#show", as: :rails_health_check
+  # Confirmation explicite de l'adresse email.
+  devise_scope :user do
+    post "users/confirmation/confirm",
+         to: "users/confirmations#confirm",
+         as: :confirm_user_email
+  end
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # Invitations de projets.
+  get "invitations/:token", to: "invitations#show", as: :invitation
+  post "invitations/:token/accept",
+       to: "invitations#accept",
+       as: :accept_invitation
+  post "invitations/:token/register",
+       to: "invitations#register",
+       as: :register_invitation
+
+  get "up" => "rails/health#show", as: :rails_health_check
 end

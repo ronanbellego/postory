@@ -12,6 +12,10 @@ class User < ApplicationRecord
             },
             if: -> { password.present? }
 
+  has_many :sent_invitations, class_name: "Invitation", foreign_key: :invited_by_id, inverse_of: :invited_by,
+                              dependent: :destroy
+  has_many :accepted_invitations, class_name: "Invitation", foreign_key: :accepted_by_id, inverse_of: :accepted_by,
+                                  dependent: :nullify
   has_many :memberships, dependent: :destroy
   has_many :projects, through: :memberships
   has_many :mail_accounts, dependent: :destroy
