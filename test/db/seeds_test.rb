@@ -29,6 +29,25 @@ class SeedsTest < ActiveSupport::TestCase
     end
   end
 
+  test "resets Léa's demo password on a database made by a former seed" do
+    # Ancien mot de passe, refusé par les règles actuelles : écrit tel qu'une vieille base le contient
+    @lea.update_columns(encrypted_password: Devise::Encryptor.digest(User, "postory-demo"))
+    @lea.lock_access!(send_instructions: false)
+
+    capture_io { Rails.application.load_seed }
+
+    @lea.reload
+    assert @lea.valid_password?("Postory-Demo-2026!")
+    assert_not @lea.access_locked?
+    assert @lea.confirmed?
+  end
+
+  test "leaves Léa unchanged on an up-to-date database" do
+    assert_no_changes -> { @lea.reload.updated_at } do
+      capture_io { Rails.application.load_seed }
+    end
+  end
+
   test "converts events from a former version of the seed" do
     @project.events.find_by!(title: "Offre acceptée").update_column(:kind, "milestone")
     @project.events.find_by!(title: "Attente : Offre de prêt définitive")
