@@ -1,0 +1,168 @@
+// Bibliothèque d'un projet : bande de raccourcis, recherche, filtres actifs et liste des pièces.
+// Les pastilles (.tl-chip) et le champ de recherche (.tl-search-input) viennent de _timeline.scss.
+
+$lib-ink: #14201b;
+$lib-ink-muted: #34423c;
+$lib-line: rgba(20, 32, 27, 0.12);
+$lib-active: rgb(186, 202, 163); // sauge, comme les tâches de la Timeline
+
+body.project-shell {
+  .lib-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 21px;
+    margin-bottom: 13px;
+
+    .ps-tile-title {
+      margin: 0;
+    }
+  }
+
+  .lib-total,
+  .lib-empty,
+  .lib-status {
+    margin: 0;
+    font-size: 14px;
+    color: $lib-ink-muted;
+  }
+
+  .lib-status {
+    min-height: 1em;
+    margin-bottom: 8px;
+  }
+
+  // Bande de raccourcis et sélecteur « Type de fichier / Étiquette »
+  .lib-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 13px;
+    margin-bottom: 13px;
+  }
+
+  .lib-groups {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(20, 32, 27, 0.06);
+  }
+
+  .lib-group {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font: 600 13px "Hanken Grotesk", system-ui, sans-serif;
+    color: $lib-ink;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline-offset: 2px;
+    }
+  }
+
+  .lib-group--active {
+    background: $lib-ink;
+    color: #ffffff;
+  }
+
+  .lib-shortcut-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lib-shortcut,
+  .lib-remove {
+    text-decoration: none;
+  }
+
+  .lib-chip--active {
+    background: $lib-active;
+    border-color: transparent;
+  }
+
+  // Recherche par nom
+  .lib-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 13px;
+
+    svg {
+      position: absolute;
+      left: 16px;
+      color: $lib-ink-muted;
+      pointer-events: none;
+    }
+  }
+
+  .lib-search-submit {
+    flex-shrink: 0;
+  }
+
+  // Filtres actifs, chacun retirable d'un clic
+  .lib-active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+    margin-bottom: 8px;
+  }
+
+  .lib-clear {
+    margin-left: 5px;
+    font-size: 13px;
+  }
+
+  // Liste des pièces
+  .lib-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid $lib-line;
+  }
+
+  .lib-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px 13px;
+    padding: 10px 0;
+    border-bottom: 1px solid $lib-line;
+  }
+
+  .lib-name {
+    font-weight: 600;
+    color: $lib-ink;
+  }
+
+  .lib-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+    font-size: 13px;
+    color: $lib-ink-muted;
+  }
+
+  .lib-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(20, 32, 27, 0.06);
+    font-weight: 600;
+  }
+
+  .lib-badge--tag {
+    background: rgba(162, 194, 200, 0.45);
+  }
+}
