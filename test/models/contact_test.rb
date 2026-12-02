@@ -54,4 +54,11 @@ class ContactTest < ActiveSupport::TestCase
     assert_nil Contact.website_domain_for("claire@etude-dubois.example")
     assert_nil Contact.website_domain_for(nil)
   end
+
+  test "keeps the role short" do
+    contact = @project.contacts.new(address: "c@etude.fr", role: "x" * 61)
+
+    assert_not contact.valid?
+    assert contact.errors.of_kind?(:role, :too_long)
+  end
 end

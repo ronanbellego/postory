@@ -13,6 +13,15 @@ class Project < ApplicationRecord
   validates :title, presence: true
   validates :inbound_token, uniqueness: true
 
+  # Rôles et organisations déjà donnés aux contacts du projet, proposés quand on modifie un contact
+  def contact_roles
+    contacts.where.not(role: [nil, ""]).distinct.order(:role).pluck(:role)
+  end
+
+  def contact_organizations
+    contacts.where.not(organization: [nil, ""]).distinct.order(:organization).pluck(:organization)
+  end
+
   # Phases déjà utilisées dans le projet, proposées dans le formulaire d'ajout
   def phase_names
     events.where.not(phase: [nil, ""]).distinct.order(:phase).pluck(:phase)

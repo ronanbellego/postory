@@ -24,11 +24,11 @@ class DirectoryTest < ApplicationSystemTestCase
       assert_selector ".dir-org", text: "Étude Dubois"
       assert_selector ".dir-org", text: "Agence Lilas"
     end
-    within("table") do
+    within(".dir-table") do
       assert_selector "tbody tr", count: 2
       assert_selector "th", text: "Claire Dubois"
-      assert_selector "td", text: "julien.morel@agence-lilas.fr", count: 0
-      assert_selector "th", text: "julien.morel@agence-lilas.fr"
+      assert_selector "td[data-label='Rôle'], td[data-label='Organisation']", text: "julien.morel@agence-lilas.fr", count: 0
+      assert_selector "tr", text: "julien.morel@agence-lilas.fr", count: 1
     end
   end
 
@@ -44,16 +44,91 @@ class DirectoryTest < ApplicationSystemTestCase
 
     assert_selector ".dir-org-filter[aria-pressed='true']", text: "Étude Dubois"
     assert_text "2 contacts · Étude Dubois"
-    within("tbody") do
+    within(".dir-table tbody") do
       assert_selector "tr", count: 2
       assert_no_text "Sophie Bernard"
     end
 
     find(".dir-org-filter", text: "Autres interlocuteurs").click
-    within("tbody") { assert_selector "tr", count: 1, text: "Voisin" }
+    within(".dir-table tbody") { assert_selector "tr", count: 1, text: "Voisin" }
 
     click_button "Tout afficher"
-    assert_selector "tbody tr", count: 4
+    assert_selector ".dir-table tbody tr", count: 4
     assert_no_selector ".dir-org-filter[aria-pressed='true']"
+  end
+
+  test "edits the role and the organization in the row, keeping the organization filter" do
+    email = @user.emails.create!(message_id: "<pret@example.com>", from_address: "sophie@banque-horizon.fr",
+                                 from_name: "Sophie Bernard", to_addresses: [@user.email], subject: "Votre offre de prêt",
+                                 sent_at: 2.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", organization: "Étude Dubois")
+    visit project_contacts_path(@project)
+
+    find(".dir-org-filter", text: "Banque Horizon").click
+    assert_text "1 contact · Banque Horizon"
+
+    click_button "Modifier Sophie Bernard"
+    assert_no_selector "dialog"
+    row_field("Rôle de Sophie Bernard").set("Conseillère crédit")
+    click_button "Enregistrer Sophie Bernard"
+
+    within("tr", text: "Sophie Bernard") do
+      assert_text "Conseillère crédit"
+      assert_selector "td", text: "sophie@banque-horizon.fr"
+      assert_no_selector "input[aria-label='Rôle de Sophie Bernard']"
+    end
+    assert_text "1 contact · Banque Horizon"
+
+    click_button "Modifier Sophie Bernard"
+    row_field("Organisation de Sophie Bernard").set("Banque Horizon Lyon")
+    click_button "Enregistrer Sophie Bernard"
+    assert_selector ".dir-org", text: "Banque Horizon Lyon"
+  end
+
+  test "cancels an edit with Escape, restoring the values" do
+    @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", role: "Notaire")
+    visit project_contacts_path(@project)
+
+    click_button "Modifier Claire Dubois"
+    row_field("Rôle de Claire Dubois").set("Clerc")
+    row_field("Rôle de Claire Dubois").send_keys(:escape)
+
+    assert_no_selector "input[aria-label='Rôle de Claire Dubois']"
+    within("tr", text: "Claire Dubois") { assert_text "Notaire" }
+    click_button "Modifier Claire Dubois"
+    assert_equal "Notaire", row_field("Rôle de Claire Dubois").value
+  end
+
+  test "opens the mails of a contact from its mail count, then the Timeline on one of them" do
+    old = @user.emails.create!(message_id: "<diag@example.com>", from_address: "marc@diag-habitat.fr",
+                               to_addresses: [@user.email], subject: "Dossier de diagnostics", sent_at: 40.days.ago)
+    recent = @user.emails.create!(message_id: "<diag2@example.com>", from_address: "marc@diag-habitat.fr",
+                                  to_addresses: [@user.email], subject: "Facture", sent_at: 3.days.ago)
+    [old, recent].each { |email| ProjectEmail.create!(project: @project, email: email) }
+    visit project_contacts_path(@project)
+    assert_no_link "Dossier de diagnostics"
+
+    click_button "voir les mails échangés avec marc@diag-habitat.fr"
+    within(".dir-mails-panel:popover-open") do
+      assert_selector "li", count: 2
+      assert_selector "li:first-child", text: "Facture"
+    end
+    find("body").send_keys(:escape)
+    assert_no_selector ".dir-mails-panel:popover-open"
+
+    click_button "voir le mail où marc@diag-habitat.fr est apparu"
+    within(".dir-mails-panel:popover-open") { click_link "Dossier de diagnostics" }
+
+    assert_current_path project_events_path(@project)
+    assert_selector "#timeline-mail-#{old.id}.tl-item--targeted", text: "Dossier de diagnostics"
+    assert evaluate_script("document.getElementById('timeline-mail-#{old.id}').getBoundingClientRect().top > 0")
+  end
+
+  private
+
+  # Les champs d'une ligne de l'Annuaire n'ont pas de <label> visible : ils sont nommés par aria-label
+  def row_field(label)
+    find("input[aria-label='#{label}']")
   end
 end

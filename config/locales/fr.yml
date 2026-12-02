@@ -26,3 +26,6 @@ fr:
         starts_on: Date de début
         ends_on: Échéance
         phase: Phase
+      contact:
+        role: Rôle
+        organization: Organisation
