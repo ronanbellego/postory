@@ -20,7 +20,7 @@ export default class extends Controller {
     this.newestFirst = false
     this.view = "condensed"
     this.refresh()
-    this.scrollToToday()
+    if (!this.scrollToTarget()) this.scrollToToday()
   }
 
   toggleFamily(event) {
@@ -169,6 +169,18 @@ export default class extends Controller {
   // « 1 élément affiché », « 0 élément affiché », « 16 éléments affichés »
   shown(count) {
     return count > 1 ? `${count} éléments affichés` : `${count} élément affiché`
+  }
+
+  // Un lien vers un élément précis (depuis l'Annuaire : « Apparu dans … ») l'amène au centre de l'écran
+  // et le met en évidence. Une classe plutôt que :target, que Turbo ne déclenche pas en changeant d'adresse.
+  scrollToTarget() {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    const item = id && this.itemTargets.find((element) => element.id === id)
+    if (!item || item.hidden) return false
+
+    this.itemTargets.forEach((element) => element.classList.toggle("tl-item--targeted", element === item))
+    item.scrollIntoView({ block: "center", behavior: "instant" })
+    return true
   }
 
   // Place le repère « Aujourd'hui » au tiers de l'écran, s'il n'est pas déjà en haut de la frise

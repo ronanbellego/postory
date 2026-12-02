@@ -133,33 +133,34 @@ body.project-shell {
     font-weight: 600;
   }
 
-  // Compteurs sur deux colonnes : « 2 fils · 3 mails », puis « 1 pièce · 2 interlocuteurs »
+  // Petit tableau des indicateurs : libellés et valeurs centrés, séparés par un filet comme l'en-tête
+  // du tableau des contacts. Ni fond ni cadre, pour rester léger dans la carte.
   .dir-org-stats {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 2px 13px;
-    margin: 0;
-    font-size: 13px;
+    width: 100%;
+    border-collapse: collapse;
 
-    div {
-      display: flex;
-      flex-direction: row-reverse;
-      justify-content: flex-end;
-      align-items: baseline;
-      gap: 4px;
-      min-width: 0;
+    th,
+    td {
+      padding: 0 4px;
+      text-align: center;
       white-space: nowrap;
     }
 
-    dd {
-      margin: 0;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    dt {
+    // Colonnes égales quand la carte le permet ; un libellé n'est jamais coupé
+    th {
+      width: 25%;
+      padding-bottom: 4px;
+      border-bottom: 1px solid $dir-line;
+      font-size: 11px;
       font-weight: 400;
       color: $dir-ink-muted;
+    }
+
+    td {
+      padding-top: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
   }
 
@@ -225,9 +226,16 @@ body.project-shell {
     text-underline-offset: 2px;
   }
 
-  @media (max-width: 1080px) {
+  // Moins de cartes à la fois quand la largeur baisse, pour que le tableau des indicateurs y tienne
+  @media (max-width: 1240px) {
     .dir-orgs {
       --dir-visible: 3.5;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .dir-orgs {
+      --dir-visible: 2.5;
     }
   }
 
@@ -267,20 +275,19 @@ body.project-shell {
     }
   }
 
-  .dir-contact {
-    font-weight: 400;
+  // Noms, adresses et intitulés de colonnes sur une ligne : le tableau défile plutôt que de les couper
+  .dir-contact,
+  .dir-address,
+  .dir-table thead th {
+    white-space: nowrap;
   }
 
-  .dir-name {
-    display: block;
+  .dir-contact {
     font-weight: 600;
   }
 
   .dir-address {
-    display: block;
-    font-size: 13px;
     color: $dir-ink-muted;
-    overflow-wrap: anywhere;
   }
 
   // Téléphone : chaque contact devient une fiche, chaque cellule une ligne libellée
@@ -338,5 +345,176 @@ body.project-shell {
         text-align: left;
       }
     }
+  }
+
+  // Nombre de mails et dates : un clic ouvre la liste des mails correspondants
+  .dir-mails-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(20, 32, 27, 0.3);
+    text-underline-offset: 3px;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .dir-mails-panel {
+    position: absolute;
+    inset: auto;
+    width: max-content;
+    max-width: 360px;
+    max-height: 320px;
+    margin: 0;
+    padding: 13px 0 8px;
+    overflow-y: auto;
+    border: 1px solid rgba(20, 32, 27, 0.12);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(20, 32, 27, 0.16);
+    color: $dir-ink;
+    text-align: left;
+  }
+
+  .dir-mails-title {
+    margin: 0 0 4px;
+    padding: 0 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $dir-ink-muted;
+  }
+
+  .dir-mails-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dir-mails-link {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    padding: 6px 16px;
+    font-size: 14px;
+    color: $dir-ink;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(20, 32, 27, 0.05);
+    }
+  }
+
+  .dir-mails-subject {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dir-mails-date {
+    flex-shrink: 0;
+    color: $dir-ink-muted;
+  }
+
+  .dir-actions {
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  // Modification sur place : la ligne montre ses champs à la place du texte
+  .dir-edit {
+    display: none;
+  }
+
+  .dir-row--editing {
+    > * {
+      background: rgba(20, 32, 27, 0.035);
+    }
+
+    .dir-view {
+      display: none;
+    }
+
+    .dir-edit {
+      display: block;
+    }
+
+    .dir-edit-form {
+      display: inline-flex;
+      gap: 13px;
+    }
+  }
+
+  .dir-edit-form {
+    margin: 0;
+  }
+
+  .dir-input {
+    width: 100%;
+    min-width: 120px;
+    height: 34px;
+    margin-top: 4px;
+    padding: 0 10px;
+    border: 1px solid rgba(20, 32, 27, 0.25);
+    border-radius: 10px;
+    background: #ffffff;
+    font: inherit;
+    font-weight: 400;
+    color: $dir-ink;
+
+    &:focus-visible {
+      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline-offset: 1px;
+    }
+  }
+
+  td > .dir-input {
+    margin-top: 0;
+  }
+
+  .dir-action--primary {
+    font-weight: 700;
+  }
+
+  .dir-action {
+    margin-left: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $dir-ink;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .dir-table .dir-actions {
+      padding-top: 6px;
+      text-align: left;
+
+      &::before {
+        content: none;
+      }
+    }
+
+    .dir-action {
+      margin-left: 0;
+    }
+
+    .dir-mails-panel {
+      max-width: calc(100vw - 32px);
+    }
+
+    .dir-table .dir-address {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
   }
 }

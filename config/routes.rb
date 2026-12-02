@@ -10,7 +10,7 @@ Rails.application.routes.draw do
     resources :events, only: [:index, :new, :create, :update, :destroy] # Timeline ; ajouter, cocher, reporter, supprimer une tâche
     resources :documents, only: [:index]
     resources :emails, only: [:show] # Mail source d'une pièce, ouvert dans une fenêtre depuis la Bibliothèque
-    resources :contacts, only: [:index]
+    resources :contacts, only: %i[index update] # Annuaire ; rôle et organisation, modifiés dans la liste
     resources :invitations, only: [:create]
   end
 

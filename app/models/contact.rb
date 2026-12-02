@@ -22,6 +22,8 @@ class Contact < ApplicationRecord
   normalizes :address, with: ->(address) { address.strip.downcase }
 
   validates :address, uniqueness: { scope: :project_id }, allow_nil: true
+  validates :role, length: { maximum: 60 }
+  validates :organization, length: { maximum: 100 }
 
   # Organisation déduite du domaine de l'adresse : « etude-martin.fr » donne « Étude Martin ».
   # Rien pour une messagerie grand public.

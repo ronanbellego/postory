@@ -38,3 +38,6 @@ fr:
     groups:
       file_type: Type de fichier
       tag: Étiquette
+      contact:
+        role: Rôle
+        organization: Organisation

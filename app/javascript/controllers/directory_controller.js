@@ -6,8 +6,13 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["filter", "row", "status", "reset"]
 
-  connect() {
+  // L'état vit dans initialize, appelé une seule fois : lors d'une mise à jour sur place, Stimulus
+  // reconnecte le même contrôleur (connect est rappelé) et la sélection doit survivre
+  initialize() {
     this.selected = null
+  }
+
+  connect() {
     this.refresh()
   }
 
@@ -19,6 +24,12 @@ export default class extends Controller {
 
   reset() {
     this.selected = null
+    this.refresh()
+  }
+
+  // Après une mise à jour sur place (un contact modifié), la page revient telle que le serveur
+  // l'envoie : on réapplique l'organisation choisie
+  restore() {
     this.refresh()
   }
 
