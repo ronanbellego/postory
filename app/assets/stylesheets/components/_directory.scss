@@ -1,0 +1,203 @@
+// Annuaire d'un projet (#28) : cartes par organisation et liste des contacts.
+
+$dir-ink: #14201b;
+$dir-ink-muted: #4a5751;
+$dir-line: rgba(20, 32, 27, 0.1);
+
+body.project-shell {
+  .dir-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 21px;
+    margin-bottom: 8px;
+
+    .ps-tile-title {
+      margin: 0;
+    }
+  }
+
+  .dir-counts,
+  .dir-empty {
+    margin: 0;
+    color: $dir-ink-muted;
+    font-size: 14px;
+  }
+
+  .dir-section {
+    margin-top: 21px;
+  }
+
+  .dir-section-title {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $dir-ink-muted;
+  }
+
+  .dir-orgs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dir-org {
+    padding: 16px;
+    border: 1px solid $dir-line;
+    border-radius: 21px;
+    background: rgba(255, 255, 255, 0.75);
+    color: $dir-ink;
+  }
+
+  .dir-org--others {
+    background: rgba(255, 255, 255, 0.45);
+    border-style: dashed;
+  }
+
+  .dir-org-name {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .dir-org-stats,
+  .dir-org-people {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: $dir-ink-muted;
+  }
+
+  .dir-org-people {
+    color: $dir-ink;
+  }
+
+  .dir-org-topics {
+    margin: 8px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid $dir-line;
+    list-style: none;
+    font-size: 13px;
+    color: $dir-ink-muted;
+
+    li {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // Le tableau défile dans sa tuile sur un petit écran, jamais la page
+  .dir-table-wrap {
+    overflow-x: auto;
+  }
+
+  .dir-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 14px;
+    color: $dir-ink;
+
+    th,
+    td {
+      padding: 10px 13px;
+      border-bottom: 1px solid $dir-line;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      font-size: 12px;
+      font-weight: 600;
+      color: $dir-ink-muted;
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    .dir-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .dir-contact {
+    font-weight: 400;
+  }
+
+  .dir-name {
+    display: block;
+    font-weight: 600;
+  }
+
+  .dir-address {
+    display: block;
+    font-size: 13px;
+    color: $dir-ink-muted;
+    overflow-wrap: anywhere;
+  }
+
+  .dir-nowrap {
+    white-space: nowrap;
+  }
+
+  // Téléphone : chaque contact devient une fiche, chaque cellule une ligne libellée
+  @media (max-width: 640px) {
+    .dir-table {
+      min-width: 0;
+
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      tr {
+        padding: 10px 0;
+        border-bottom: 1px solid $dir-line;
+      }
+
+      tbody tr:last-child {
+        border-bottom: 0;
+      }
+
+      th,
+      td {
+        padding: 2px 0;
+        border-bottom: 0;
+      }
+
+      td {
+        display: flex;
+        gap: 8px;
+
+        &::before {
+          content: attr(data-label);
+          flex: 0 0 130px;
+          color: $dir-ink-muted;
+          font-size: 13px;
+        }
+      }
+
+      .dir-num {
+        text-align: left;
+      }
+    }
+  }
+}

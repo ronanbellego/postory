@@ -1,0 +1,19 @@
+<li class="dir-org<%= ' dir-org--others' unless organization.name %>">
+  <h3 class="dir-org-name"><%= directory_organization_name(organization) %></h3>
+  <p class="dir-org-stats">
+    <%= directory_count(organization.people_count, "personne") %> ·
+    <%= directory_count(organization.mail_count, "mail") %>
+    <% if organization.last_exchange_at %>
+      · <span class="dir-nowrap">dernier le <%= directory_date(organization.last_exchange_at) %></span>
+    <% end %>
+  </p>
+  <p class="dir-org-people"><%= organization.rows.map { |row| row.contact.display_name }.to_sentence %></p>
+  <% if organization.topics.any? %>
+    <h4 class="visually-hidden">Sujets récents</h4>
+    <ul class="dir-org-topics" role="list">
+      <% organization.topics.each do |topic| %>
+        <li><%= topic %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</li>

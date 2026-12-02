@@ -49,4 +49,17 @@ class EmailTest < ActiveSupport::TestCase
     assert_equal [first, second], email.projects.order(:id)
     assert_equal 1, @user.added_project_emails.count
   end
+
+  test "lists every address once, sender first" do
+    email = @user.emails.new(from_address: "a@etude.fr", to_addresses: ["lea@example.com", "a@etude.fr"],
+                             cc_addresses: ["b@banque.fr"])
+
+    assert_equal ["a@etude.fr", "lea@example.com", "b@banque.fr"], email.addresses
+  end
+
+  test "has a topic without reply or forward prefixes" do
+    assert_equal "Compromis corrigé", @user.emails.new(subject: "RE: TR : Compromis corrigé").topic
+    assert_equal "Offre de prêt", @user.emails.new(subject: "Fwd: Offre de prêt").topic
+    assert_equal "Relevé", @user.emails.new(subject: "Relevé").topic
+  end
 end

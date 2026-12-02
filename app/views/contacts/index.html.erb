@@ -1,15 +1,49 @@
-<section class="ps-tile">
-  <h1 class="ps-tile-title">Annuaire</h1>
-  <% if @contacts.any? %>
-    <ul class="list-group">
-      <% @contacts.each do |contact| %>
-        <li class="list-group-item">
-          <strong><%= contact.name || contact.address %></strong>
-          <span class="text-muted"><%= "· #{contact.organization}" if contact.organization %></span>
-        </li>
-      <% end %>
-    </ul>
+<section class="ps-tile dir" aria-labelledby="directory-title">
+  <header class="dir-header">
+    <h1 class="ps-tile-title" id="directory-title">Annuaire</h1>
+    <% unless @directory.empty? %>
+      <p class="dir-counts">
+        <%= directory_count(@directory.rows.size, "contact") %> ·
+        <%= directory_count(@directory.organizations.count(&:name), "organisation") %>
+      </p>
+    <% end %>
+  </header>
+
+  <% if @directory.empty? %>
+    <p class="dir-empty">
+      L'Annuaire est vide pour le moment. Il se remplit avec les expéditeurs, les destinataires et les copies
+      des mails rattachés au projet.
+    </p>
   <% else %>
-    <p>L'Annuaire est vide pour le moment.</p>
+    <section class="dir-section" aria-labelledby="directory-organizations">
+      <h2 class="dir-section-title" id="directory-organizations">Organisations</h2>
+      <ul class="dir-orgs" role="list">
+        <% @directory.organizations.each do |organization| %>
+          <%= render "contacts/organization", organization: organization %>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="dir-section" aria-labelledby="directory-contacts">
+      <h2 class="dir-section-title" id="directory-contacts">Contacts</h2>
+      <div class="dir-table-wrap">
+        <table class="dir-table">
+          <thead>
+            <tr>
+              <th scope="col">Contact</th>
+              <th scope="col">Rôle</th>
+              <th scope="col">Organisation</th>
+              <th scope="col" class="dir-num">Mails</th>
+              <th scope="col">Dernier échange</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @directory.rows.each do |row| %>
+              <%= render "contacts/row", row: row %>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
   <% end %>
 </section>
