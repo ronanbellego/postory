@@ -1,0 +1,55 @@
+<%# Carte d'un projet sur l'accueil. Le titre la déplie (une seule à la fois) : Vues, Partage, Paramétrage. %>
+<%# Le partage (#46), les vues complémentaires (#79), les données brutes et l'export ne sont pas encore branchés. %>
+<% details_id = dom_id(project, :details) %>
+<li class="ps-tile home-card home-card--<%= tint %>" data-home-target="card" data-filters="<%= home_filters(project) %>">
+  <div class="home-card-head">
+    <button type="button" class="home-card-toggle" aria-expanded="false" aria-controls="<%= details_id %>"
+            data-action="home#toggle">
+      <span class="home-card-chevron" aria-hidden="true"><%= project_icon(:chevron_down, size: 18, stroke_width: 2) %></span>
+      <span class="home-card-title ps-serif"><%= project.title %></span>
+    </button>
+    <%= link_to project_path(project), class: "home-open" do %>
+      Ouvrir le projet<span class="visually-hidden"> <%= project.title %></span><%= project_icon(:arrow_right, size: 16) %>
+    <% end %>
+  </div>
+
+  <div class="home-card-details" id="<%= details_id %>" hidden>
+    <div class="home-card-col">
+      <p class="home-card-label">Vues<% if (kind = project_kind_label(project)) %> · <%= kind %><% end %></p>
+      <div class="home-card-buttons">
+        <% project_tabs(project).drop(1).each do |tab| %>
+          <%= link_to tab[:path], class: "home-btn" do %>
+            <%= project_icon(tab[:icon], size: 15) %><%= tab[:label] %>
+          <% end %>
+        <% end %>
+      </div>
+      <p class="home-card-meta"><%= home_last_mail(last_mail_at) %></p>
+    </div>
+
+    <div class="home-card-col">
+      <p class="home-card-label">Partage</p>
+      <div class="home-share">
+        <span class="home-avatars" aria-hidden="true">
+          <% project.memberships.each do |membership| %>
+            <span class="home-avatar ps-serif"><%= user_initial(membership.user) %></span>
+          <% end %>
+        </span>
+        <span class="home-share-summary"><%= home_sharing_summary(project) %></span>
+        <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
+          <%= project_icon(:share, size: 15) %>Régler le partage
+        </span>
+      </div>
+    </div>
+
+    <div class="home-card-col">
+      <p class="home-card-label">Paramétrage</p>
+      <div class="home-card-buttons">
+        <% [[:plus, "Ajouter une vue complémentaire"], [:database, "Données brutes"], [:download, "Exporter"]].each do |icon, label| %>
+          <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
+            <%= project_icon(icon, size: 15) %><%= label %>
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</li>

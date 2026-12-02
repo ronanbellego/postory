@@ -1,0 +1,38 @@
+<%# Gabarit de l'accueil (maquette V4) : Postory, la salutation et les boutons en haut, puis la page. %>
+<%# Il reprend le fond et les styles des vues d'un projet, et s'imbrique dans layouts/application. %>
+<% content_for :body_class, "project-shell" %>
+<% content_for :hide_navbar, "true" %>
+<% content_for :head do %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<% end %>
+
+<% content_for :content do %>
+  <div class="ps-backdrop" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="ps-page">
+    <header class="ps-topbar home-topbar">
+      <%= link_to "Postory", root_path, class: "home-brand ps-serif" %>
+      <h1 class="home-greeting ps-serif">Bonjour <%= user_display_name(current_user) %></h1>
+      <div class="ps-topbar-side">
+        <%= link_to new_project_path, class: "ps-glass home-new", data: { turbo_frame: "modal" } do %>
+          <%= project_icon(:plus, size: 16, stroke_width: 2) %><span class="home-new-label">Nouveau projet</span>
+        <% end %>
+        <%= render "projects/layout/notifications" %>
+        <%= render "projects/layout/account_menu" %>
+      </div>
+    </header>
+
+    <main class="ps-main home">
+      <%= yield %>
+    </main>
+  </div>
+
+  <%# Fenêtre de création d'un projet, chargée à la demande ; une page qui l'affiche la porte elle-même %>
+  <%= turbo_frame_tag "modal" unless content_for?(:modal) %>
+<% end %>
+
+<%= render template: "layouts/application" %>

@@ -10,8 +10,22 @@ class Project < ApplicationRecord
 
   has_secure_token :inbound_token
 
-  validates :title, presence: true
+  validates :title, presence: true, length: { maximum: 120 }
   validates :inbound_token, uniqueness: true
+
+  # Date du dernier mail rattaché à chacun des projets donnés, par identifiant de projet
+  def self.last_mail_dates(projects)
+    ProjectEmail.where(project: projects).joins(:email).group(:project_id).maximum("emails.sent_at")
+  end
+
+  # Partagé dès qu'un autre membre que le propriétaire y a accès
+  def shared?
+    memberships.size > 1
+  end
+
+  def archived?
+    status == "archived"
+  end
 
   # Rôles et organisations déjà donnés aux contacts du projet, proposés quand on modifie un contact
   def contact_roles

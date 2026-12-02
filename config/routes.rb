@@ -3,10 +3,11 @@ Rails.application.routes.draw do
     confirmations: "users/confirmations"
   }
 
-  root to: "pages#home"
+  # Accueil : les projets de l'utilisateur connecté (un visiteur est envoyé vers la connexion)
+  root to: "projects#index"
 
   # Un projet et ses vues natives.
-  resources :projects, only: [:index, :show] do
+  resources :projects, only: [:index, :show, :new, :create] do
     resources :events, only: [:index, :new, :create, :update, :destroy] # Timeline ; ajouter, cocher, reporter, supprimer une tâche
     resources :documents, only: [:index]
     resources :contacts, only: %i[index update] # Annuaire ; rôle et organisation, modifiés dans la liste

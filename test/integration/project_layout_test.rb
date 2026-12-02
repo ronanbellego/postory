@@ -48,7 +48,8 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     sign_in @lea
     get project_path(@project)
 
-    assert_select "a[aria-label='Menu principal'][href=?]", projects_path
+    assert_select "a[aria-label='Menu principal'][href=?]", root_path
+    assert_select ".ps-popover a.ps-pill[href=?][data-turbo-frame='modal']", new_project_path, text: /Nouveau projet/
     assert_select "button[aria-label='Accès aux projets']"
     assert_select "button[aria-label^='Notifications']"
     assert_select "button[aria-label='Profil et paramètres']", text: "L"
@@ -72,12 +73,14 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     assert_select ".ps-menu-item[aria-current='page'] .ps-menu-title", text: "Achat appartement"
   end
 
-  test "keeps the regular layout on the projects list" do
+  test "gives the home page its own top bar, without the views of a project" do
     sign_in @lea
-    get projects_path
+    get root_path
 
     assert_response :success
-    assert_select ".ps-topbar", 0
-    assert_select "nav.navbar-lewagon"
+    assert_select ".home-topbar .home-brand", "Postory"
+    assert_select ".home-topbar button[aria-label='Profil et paramètres']"
+    assert_select "nav[aria-label='Vues du projet']", 0
+    assert_select "nav.navbar-lewagon", 0
   end
 end

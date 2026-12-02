@@ -1,6 +1,6 @@
 <header class="ps-topbar">
   <div class="ps-topbar-side">
-    <%= link_to projects_path, class: "ps-glass ps-round", "aria-label": "Menu principal", title: "Menu principal" do %>
+    <%= link_to root_path, class: "ps-glass ps-round", "aria-label": "Menu principal", title: "Menu principal" do %>
       <%= project_icon(:home, size: 22) %>
     <% end %>
 
@@ -10,9 +10,9 @@
         <%= project_icon(:projects, size: 22) %>
       </button>
       <div class="dropdown-menu ps-popover" aria-label="Accès rapide aux projets">
-        <span class="ps-pill ps-pill--dark" aria-disabled="true" title="Bientôt disponible">
+        <%= link_to new_project_path, class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } do %>
           <%= project_icon(:plus, size: 16, stroke_width: 2) %> Nouveau projet
-        </span>
+        <% end %>
         <p class="ps-eyebrow">Accès rapide</p>
         <% projects = recent_projects(project) %>
         <% email_counts = project_email_counts(projects) %>
@@ -45,28 +45,8 @@
   </nav>
 
   <div class="ps-topbar-side">
-    <div class="dropdown">
-      <button type="button" class="ps-glass ps-round" data-bs-toggle="dropdown" aria-expanded="false"
-              aria-label="Notifications, aucune non lue" title="Notifications">
-        <%= project_icon(:bell, size: 22) %>
-      </button>
-      <div class="dropdown-menu dropdown-menu-end ps-popover" aria-label="Notifications">
-        <p class="ps-popover-title">Notifications</p>
-        <p class="ps-popover-empty">Aucune notification pour le moment.</p>
-      </div>
-    </div>
+    <%= render "projects/layout/notifications" %>
 
-    <div class="dropdown">
-      <button type="button" class="ps-glass ps-round ps-serif ps-avatar" data-bs-toggle="dropdown" aria-expanded="false"
-              aria-label="Profil et paramètres" title="Profil et paramètres">
-        <%= user_initial(current_user) %>
-      </button>
-      <div class="dropdown-menu dropdown-menu-end ps-popover" aria-label="Profil et paramètres">
-        <p class="ps-popover-title"><%= current_user.first_name.presence || current_user.email %></p>
-        <%= link_to "Mon compte", edit_user_registration_path, class: "ps-menu-item" %>
-        <%= button_to "Se déconnecter", destroy_user_session_path, method: :delete,
-                                                                   class: "ps-menu-item", form_class: "ps-menu-form" %>
-      </div>
-    </div>
+    <%= render "projects/layout/account_menu" %>
   </div>
 </header>

@@ -20,6 +20,8 @@ fr:
       hour: "%H h %M"
   activerecord:
     attributes:
+      project:
+        title: Titre
       event:
         title: Intitulé
         contact: Interlocuteur

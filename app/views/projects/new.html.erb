@@ -1,0 +1,16 @@
+<%# Création d'un projet, dans une fenêtre. Ouverte directement par son adresse (ou après une erreur), %>
+<%# elle s'affiche par-dessus l'accueil. %>
+<%= render template: "projects/index" unless turbo_frame_request? %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="new-project-title" data-controller="modal"
+          data-modal-return-url-value="<%= root_path %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="new-project-title">Nouveau projet</h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+    <%= render "projects/form", project: @project %>
+  </dialog>
+<% end %>
