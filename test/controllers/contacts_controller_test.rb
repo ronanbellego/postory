@@ -177,9 +177,22 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", "mailto:claire@etude.example"
     assert_select "#contact-mails", "Mails · 1"
     assert_select "a[href=?]", project_events_path(@project, anchor: "timeline-mail-#{email.id}"), text: /Projet d'acte\s+Expéditeur · 12 mars/
-    assert_select "a[href=?]", project_documents_path(@project, q: document.name), text: /Projet d'acte\.pdf/
+    assert_select "a[href=?]", project_documents_path(@project, q: document.name, anchor: "document_#{document.id}"),
+                  text: /Projet d'acte\.pdf/
     assert_select "a[href=?]", project_events_path(@project, anchor: "timeline-task-#{task.id}"),
                   text: /signer le compromis\s+En attente/
+  end
+
+  test "shows a contact without name nor address, in the directory and on its sheet" do
+    contact = @project.contacts.create!
+    sign_in @user
+
+    get project_contacts_path(@project)
+    assert_response :success
+
+    get project_contact_path(@project, contact)
+    assert_response :success
+    assert_select "h1", "Contact sans nom"
   end
 
   test "shows empty sections for a contact without mails" do

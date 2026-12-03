@@ -4,7 +4,7 @@
 <% current = history.last %>
 <% multi = history.size > 1 %>
 <% versions_id = dom_id(document, :versions) %>
-<tbody class="lib-piece" <%= tag.attributes(data: { controller: ("library-versions" if multi) }) %>>
+<tbody id="<%= dom_id(document) %>" class="lib-piece" <%= tag.attributes(data: { controller: ("library-versions" if multi) }) %>>
   <tr class="lib-row" <%= tag.attributes(data: { action: ("click->library-versions#toggle" if multi) }) %>>
     <th scope="row" class="lib-name">
       <span class="lib-name-cell">

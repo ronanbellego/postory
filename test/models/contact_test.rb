@@ -45,6 +45,7 @@ class ContactTest < ActiveSupport::TestCase
   test "shows its name, or its address without one" do
     assert_equal "Claire Dubois", @project.contacts.new(name: "Claire Dubois", address: "c@etude.fr").display_name
     assert_equal "c@etude.fr", @project.contacts.new(address: "c@etude.fr").display_name
+    assert_equal "Contact sans nom", @project.contacts.new.display_name
   end
 
   test "guesses the website domain of an organization from an address" do
@@ -84,6 +85,7 @@ class ContactTest < ActiveSupport::TestCase
     @project.documents.create!(name: "RIB.pdf", email: to_contact)
 
     assert_equal [acte_v2, acte], contact.sent_documents.to_a
+    assert_equal [[acte.id, acte_v2, 2]], contact.sent_pieces.map { |piece| [piece.piece_id, piece.document, piece.version_count] }
   end
 
   private
