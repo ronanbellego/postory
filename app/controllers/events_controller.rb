@@ -2,11 +2,14 @@
 class EventsController < ApplicationController
   include ProjectScoped
 
-  before_action :set_event, only: %i[update destroy]
+  before_action :set_event, only: %i[show update destroy]
 
   def index
     @timeline = Timeline.new(@project, today: Date.current)
   end
+
+  # Détail d'une tâche ou d'un événement, dans une fenêtre ouverte depuis une autre vue (fiche contact)
+  def show; end
 
   # Formulaire d'ajout d'une tâche, ouvert dans une fenêtre depuis le menu « + »
   def new

@@ -76,11 +76,11 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     get project_contacts_path(@project)
 
     assert_select "thead th", "Apparition dans le projet"
-    link = ->(email) { project_events_path(@project, anchor: "timeline-mail-#{email.id}") }
+    link = ->(email) { project_email_path(@project, email) }
     dom = ->(prefix) { ActionView::RecordIdentifier.dom_id(contact, prefix) }
     assert_select "tr##{ActionView::RecordIdentifier.dom_id(contact)}" do
       assert_select "button[popovertarget='#{dom.call(:mails)}']", /2/
-      assert_select "##{dom.call(:mails)}[popover] a", 2 do |links|
+      assert_select "##{dom.call(:mails)}[popover] a[data-turbo-frame='modal']", 2 do |links|
         assert_equal [link.call(later), link.call(first)], links.pluck("href")
       end
       assert_select "button[popovertarget='#{dom.call(:first_mail)}']", /2 oct\./
@@ -176,10 +176,11 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".dir-sheet-subtitle", "Notaire · Étude Dubois"
     assert_select "a[href=?]", "mailto:claire@etude.example"
     assert_select "#contact-mails", "Mails · 1"
-    assert_select "a[href=?]", project_events_path(@project, anchor: "timeline-mail-#{email.id}"), text: /Projet d'acte\s+Expéditeur · 12 mars/
-    assert_select "a[href=?]", project_documents_path(@project, q: document.name, anchor: "document_#{document.id}"),
-                  text: /Projet d'acte\.pdf/
-    assert_select "a[href=?]", project_events_path(@project, anchor: "timeline-task-#{task.id}"),
+    # Chaque élément s'ouvre dans une fenêtre, sans quitter la fiche
+    assert_select "a[data-turbo-frame='modal'][href=?]", project_email_path(@project, email),
+                  text: /Projet d'acte\s+Expéditeur · 12 mars/
+    assert_select "a[data-turbo-frame='modal'][href=?]", project_document_path(@project, document), text: /Projet d'acte\.pdf/
+    assert_select "a[data-turbo-frame='modal'][href=?]", project_event_path(@project, task),
                   text: /signer le compromis\s+En attente/
   end
 

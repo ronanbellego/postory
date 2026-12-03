@@ -178,4 +178,34 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     @user.emails.create!(message_id: "<#{subject.parameterize}@example.com>", from_address: "notaire@etude.example",
                          from_name: sender, subject: subject)
   end
+
+  test "shows a piece and its versions in a window, each version opening its source mail in the same window" do
+    email = @user.emails.create!(message_id: "<acte@example.com>", from_address: "notaire@etude.example",
+                                 from_name: "Me Bernard", subject: "Projet d'acte")
+    piece = @project.documents.create!(name: "Projet d'acte.pdf", file_type: "pdf", tag: "contrat et acte",
+                                       received_at: 3.days.ago)
+    @project.documents.create!(name: "Projet d'acte v2.pdf", original: piece, email: email, note: "Prix corrigé",
+                               received_at: 1.day.ago)
+    sign_in @user
+
+    get project_document_path(@project, piece), headers: { "Turbo-Frame" => "modal" }
+
+    assert_response :success
+    assert_select "turbo-frame#modal dialog.ps-dialog h2", "Projet d'acte v2.pdf"
+    assert_select ".mail-facts", text: /PDF.*Contrat et acte.*2/m
+    assert_select ".dialog-list-main", 2
+    assert_select ".dialog-list-item:first-child", text: /v2 · Projet d'acte v2\.pdf\s+en vigueur.*Me Bernard.*Prix corrigé/m
+    assert_select ".dialog-list a[href=?]:not([data-turbo-frame])", project_email_path(@project, email), "Projet d'acte"
+    assert_select "a[data-turbo-frame='_top'][href=?]", project_documents_path(@project, q: piece.name, anchor: "document_#{piece.id}"),
+                  "Voir dans la Bibliothèque"
+  end
+
+  test "returns 404 for a piece of another project" do
+    piece = @other_project.documents.create!(name: "Testament.pdf")
+    sign_in @user
+
+    get project_document_path(@project, piece)
+
+    assert_response :not_found
+  end
 end

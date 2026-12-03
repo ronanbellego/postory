@@ -1,4 +1,5 @@
-# Un mail du projet, ouvert dans une fenêtre depuis la Bibliothèque (le mail source d'une pièce).
+# Un mail du projet, ouvert dans une fenêtre : mail source d'une pièce (Bibliothèque), mail d'un contact
+# (Annuaire, fiche contact), mail d'origine d'une tâche.
 class EmailsController < ApplicationController
   include ProjectScoped
 
