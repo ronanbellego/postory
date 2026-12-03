@@ -58,6 +58,7 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       assert_match(/ · Postory\z/, page.at("title").text, code)
       assert_equal heading, page.at("h1").text, code
       assert_equal "Erreur #{code}", page.at(".code").text, code
+      assert_match(/\AEmilia : « Oups, .+ »\z/, page.at(".says").text, code)
       assert page.at("a[href='/']"), code
       assert_equal "/images/emilia-emmelee.webp", page.at("img.art[alt]")["src"], code
       assert_empty page.css("script"), code
