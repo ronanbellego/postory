@@ -146,6 +146,26 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "tr.lib-versions .lib-version:last-child .lib-current", 0
   end
 
+  test "groups two documents of the same name into one piece, the latest being current" do
+    @project.documents.create!(name: "Diagnostics.pdf", file_type: "pdf", tag: "diagnostic",
+                               received_at: 20.days.ago, email: create_email("Diagnostics", "Diag Habitat"))
+    @project.documents.create!(name: "diagnostics.PDF", received_at: 2.days.ago,
+                               email: create_email("Diagnostics mis à jour", "Diag Habitat Lyon"))
+    sign_in @user
+    get project_documents_path(@project)
+
+    assert_select ".lib-row", 1
+    assert_select ".lib-row .lib-name", "Diagnostics.pdf"
+    assert_select ".lib-row", text: /v2\s+2 versions/
+    assert_select ".lib-row", text: /Diag Habitat Lyon/
+    assert_select ".lib-chip", text: /PDF\s+1/
+    assert_select ".lib-count", text: /1 pièce sur 1/
+    assert_select ".lib-version", 2
+    assert_select ".lib-version:first-child", text: /v2\s+en vigueur.*Diagnostics mis à jour/m
+    assert_select ".lib-version:last-child", text: /v1/
+    assert_select ".lib-version:last-child .lib-current", 0
+  end
+
   test "opens the source mail of a piece in a window" do
     create_pieces
     email = create_email("Compromis signé", "Me Bernard")
