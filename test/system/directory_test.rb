@@ -100,7 +100,7 @@ class DirectoryTest < ApplicationSystemTestCase
     assert_equal "Notaire", row_field("Rôle de Claire Dubois").value
   end
 
-  test "opens the mails of a contact from its mail count, then the Timeline on one of them" do
+  test "opens the mails of a contact from its mail count, then one of them in a window" do
     old = @user.emails.create!(message_id: "<diag@example.com>", from_address: "marc@diag-habitat.fr",
                                to_addresses: [@user.email], subject: "Dossier de diagnostics", sent_at: 40.days.ago)
     recent = @user.emails.create!(message_id: "<diag2@example.com>", from_address: "marc@diag-habitat.fr",
@@ -120,12 +120,66 @@ class DirectoryTest < ApplicationSystemTestCase
     click_button "voir le mail où marc@diag-habitat.fr est apparu"
     within(".dir-mails-panel:popover-open") { click_link "Dossier de diagnostics" }
 
+    within("dialog[open]") { assert_selector "h2", text: "Dossier de diagnostics" }
+    assert_no_selector ".dir-mails-panel:popover-open"
+    assert_current_path project_contacts_path(@project)
+  end
+
+  test "opens the sheet of a contact, then its mails, tasks, events and pieces in a window on the same page" do
+    contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", role: "Notaire")
+    email = @user.emails.create!(message_id: "<acte@example.com>", from_address: "claire@etude-dubois.fr",
+                                 to_addresses: [@user.email], subject: "Projet d'acte", sent_at: 5.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    @project.documents.create!(name: "Projet d'acte.pdf", file_type: "pdf", email: email, received_at: email.sent_at)
+    @project.events.create!(kind: "task", title: "Relire le projet d'acte", contact: contact,
+                                   ends_on: 3.days.from_now.to_date, status: "open")
+    meeting = @project.events.create!(kind: "event", title: "Rendez-vous chez le notaire", contact: contact,
+                                      starts_on: 10.days.from_now.to_date)
+    visit project_contacts_path(@project)
+
+    click_link "Claire Dubois"
+    assert_selector "h1", text: "Claire Dubois"
+    assert_selector "#contact-mails", text: "MAILS · 1" # en capitales par le style
+
+    sheet = current_path
+
+    within("#contact-mails + .dir-sheet-list") { click_link "Projet d'acte" }
+    within("dialog[open]") { assert_selector ".mail-facts", text: "claire@etude-dubois.fr" }
+    close_window
+
+    click_link "Relire le projet d'acte"
+    within("dialog[open]") { assert_selector ".mail-facts", text: "À faire" }
+    close_window
+
+    click_link "Rendez-vous chez le notaire"
+    within("dialog[open]") { assert_selector ".mail-facts", text: "Événement" }
+    close_window
+
+    # Le mail source d'une version s'ouvre dans la même fenêtre
+    click_link "Projet d'acte.pdf"
+    within("dialog[open]") do
+      assert_selector ".dialog-list-main", text: "v1 · Projet d'acte.pdf"
+      click_link "Projet d'acte"
+      assert_selector "h2", text: "Projet d'acte"
+      assert_selector ".mail-facts", text: "Pièces jointes"
+    end
+    close_window
+    assert_current_path sheet
+
+    # La fenêtre propose d'aller à la vue d'origine
+    click_link "Rendez-vous chez le notaire"
+    within("dialog[open]") { click_link "Voir dans la Timeline" }
     assert_current_path project_events_path(@project)
-    assert_selector "#timeline-mail-#{old.id}.tl-item--targeted", text: "Dossier de diagnostics"
-    assert evaluate_script("document.getElementById('timeline-mail-#{old.id}').getBoundingClientRect().top > 0")
+    assert_selector "#timeline-event-#{meeting.id}.tl-item--targeted", text: "Rendez-vous chez le notaire"
   end
 
   private
+
+  # Ferme la fenêtre, puis attend que son cadre soit vidé (un <dialog> fermé est invisible pour Capybara)
+  def close_window
+    within("dialog[open]") { find(".ps-dialog-close").click }
+    assert_no_selector "turbo-frame#modal dialog", visible: :all
+  end
 
   # Les champs d'une ligne de l'Annuaire n'ont pas de <label> visible : ils sont nommés par aria-label
   def row_field(label)

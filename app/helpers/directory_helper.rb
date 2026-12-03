@@ -15,6 +15,13 @@ module DirectoryHelper
     l(date, format: date.year == Date.current.year ? :timeline : :timeline_with_year)
   end
 
+  # Place du contact dans un mail : expéditeur, destinataire ou en copie
+  CONTACT_MAIL_POSITIONS = { "from" => "Expéditeur", "to" => "Destinataire", "cc" => "En copie" }.freeze
+
+  def contact_mail_position(email, address)
+    CONTACT_MAIL_POSITIONS[email.position_of(address)]
+  end
+
   def directory_organization_name(organization)
     organization.name || NO_ORGANIZATION
   end

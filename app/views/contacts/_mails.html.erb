@@ -1,5 +1,6 @@
 <%# Une valeur de la ligne (nombre de mails, date) qui, cliquée, ouvre la liste des mails correspondants. %>
 <%# Le panneau est un popover natif : il passe au-dessus du tableau, se ferme par Échap ou par un clic ailleurs. %>
+<%# Un mail de la liste s'ouvre dans une fenêtre, sans quitter l'Annuaire. %>
 <%# locals: (emails:, label:, hint:, title:, id:, project_id:) %>
 <div class="dir-mails" data-controller="mail-popover">
   <button type="button" class="dir-mails-toggle" popovertarget="<%= id %>" data-mail-popover-target="button">
@@ -11,8 +12,7 @@
     <ul class="dir-mails-list">
       <% emails.each do |email| %>
         <li>
-          <%= link_to project_events_path(project_id, anchor: "timeline-mail-#{email.id}"),
-                      class: "dir-mails-link", title: "Voir ce mail dans la Timeline" do %>
+          <%= link_to project_email_path(project_id, email), class: "dir-mails-link", data: { turbo_frame: "modal" } do %>
             <span class="dir-mails-subject"><%= email.subject.presence || "Sans objet" %></span>
             <span class="dir-mails-date"><%= directory_date(email.sent_at) %></span>
           <% end %>

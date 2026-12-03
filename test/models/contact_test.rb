@@ -45,6 +45,7 @@ class ContactTest < ActiveSupport::TestCase
   test "shows its name, or its address without one" do
     assert_equal "Claire Dubois", @project.contacts.new(name: "Claire Dubois", address: "c@etude.fr").display_name
     assert_equal "c@etude.fr", @project.contacts.new(address: "c@etude.fr").display_name
+    assert_equal "Contact sans nom", @project.contacts.new.display_name
   end
 
   test "guesses the website domain of an organization from an address" do
@@ -60,5 +61,38 @@ class ContactTest < ActiveSupport::TestCase
 
     assert_not contact.valid?
     assert contact.errors.of_kind?(:role, :too_long)
+  end
+
+  test "lists the project mails of the contact, newest first, without ignored mails or other projects" do
+    user = User.create!(email: "lea@example.com", password: "Password-123!")
+    contact = @project.contacts.create!(address: "claire@etude.fr")
+    older = attach(user, "<1@x>", from: "claire@etude.fr", sent_at: 3.days.ago)
+    newer = attach(user, "<2@x>", from: "lea@example.com", cc: ["claire@etude.fr"], sent_at: 1.day.ago)
+    attach(user, "<3@x>", from: "claire@etude.fr", sent_at: 2.days.ago).update!(ignored_at: Time.current)
+    user.emails.create!(message_id: "<4@x>", from_address: "claire@etude.fr")
+
+    assert_equal [newer, older], contact.emails.to_a
+    assert_empty @project.contacts.create!(name: "Sans adresse").emails
+  end
+
+  test "lists the pieces received in mails sent by the contact" do
+    user = User.create!(email: "lea@example.com", password: "Password-123!")
+    contact = @project.contacts.create!(address: "claire@etude.fr")
+    from_contact = attach(user, "<1@x>", from: "claire@etude.fr")
+    to_contact = attach(user, "<2@x>", from: "lea@example.com", to: ["claire@etude.fr"])
+    acte = @project.documents.create!(name: "Projet d'acte.pdf", email: from_contact, received_at: 2.days.ago)
+    acte_v2 = @project.documents.create!(name: "Projet d'acte v2.pdf", email: from_contact, original: acte, received_at: 1.day.ago)
+    @project.documents.create!(name: "RIB.pdf", email: to_contact)
+
+    assert_equal [acte_v2, acte], contact.sent_documents.to_a
+    assert_equal [[acte.id, acte_v2, 2]], contact.sent_pieces.map { |piece| [piece.piece_id, piece.document, piece.version_count] }
+  end
+
+  private
+
+  def attach(user, message_id, from:, to: [], cc: [], sent_at: nil)
+    user.emails.create!(message_id:, from_address: from, to_addresses: to, cc_addresses: cc, sent_at:).tap do |email|
+      ProjectEmail.create!(project: @project, email:)
+    end
   end
 end

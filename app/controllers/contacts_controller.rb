@@ -1,12 +1,19 @@
-# Annuaire du projet : la liste des contacts et de leurs organisations. Le rôle et l'organisation
-# d'un contact se modifient directement dans sa ligne.
+# Annuaire du projet : la liste des contacts et de leurs organisations, et la fiche de chaque contact
+# (ses mails, les pièces qu'il a envoyées, ses tâches). Le rôle et l'organisation d'un contact se
+# modifient directement dans sa ligne.
 class ContactsController < ApplicationController
   include ProjectScoped
 
-  before_action :set_contact, only: :update
+  before_action :set_contact, only: %i[show update]
 
   def index
     @directory = Directory.new(@project)
+  end
+
+  def show
+    @emails = @contact.emails.to_a
+    @pieces = @contact.sent_pieces
+    @events = @contact.events.order(Arel.sql("COALESCE(ends_on, starts_on) ASC NULLS LAST"), :created_at).to_a
   end
 
   def update

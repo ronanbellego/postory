@@ -7,15 +7,24 @@
 <% name = contact.display_name %>
 <tr id="<%= dom_id(contact) %>" data-directory-target="row" data-organization="<%= contact.organization.presence %>"
     data-controller="contact-row" data-action="keydown.esc->contact-row#cancel">
-  <%# Sans nom connu, l'en-tête de ligne garde l'adresse pour les lecteurs d'écran, qui annoncent la ligne par lui %>
+  <%# Sans nom connu, l'en-tête de ligne garde l'adresse pour les lecteurs d'écran, qui annoncent la ligne par lui ; %>
+  <%# le lien vers la fiche passe alors sur l'adresse %>
   <th scope="row" class="dir-contact">
     <% if contact.name.present? %>
-      <%= contact.name %>
+      <%= link_to contact.name, project_contact_path(contact.project_id, contact), class: "dir-contact-link",
+                  title: "Ouvrir la fiche de #{name}" %>
     <% else %>
       <span aria-hidden="true">—</span><span class="visually-hidden"><%= name %></span>
     <% end %>
   </th>
-  <td data-label="Adresse mail" class="dir-address"><%= contact.address.presence || "—" %></td>
+  <td data-label="Adresse mail" class="dir-address">
+    <% if contact.name.blank? && contact.address.present? %>
+      <%= link_to contact.address, project_contact_path(contact.project_id, contact), class: "dir-contact-link",
+                  title: "Ouvrir la fiche de #{name}" %>
+    <% else %>
+      <%= contact.address.presence || "—" %>
+    <% end %>
+  </td>
   <td data-label="Rôle">
     <span class="dir-view"><%= contact.role.presence || "—" %></span>
     <input type="text" form="<%= form_id %>" name="contact[role]" value="<%= contact.role %>" list="contact-roles"

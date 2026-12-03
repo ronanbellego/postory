@@ -16,6 +16,12 @@ class Contact < ApplicationRecord
   # Domaines réservés aux exemples et aux tests (RFC 2606) : aucun site derrière
   RESERVED_TOP_LEVELS = %w[example test invalid localhost].freeze
 
+  # Nom affiché d'un contact qui n'a ni nom ni adresse
+  UNNAMED = "Contact sans nom".freeze
+
+  # Une pièce envoyée par le contact (voir sent_pieces)
+  SentPiece = Data.define(:piece_id, :document, :version_count)
+
   belongs_to :project
   has_many :events, dependent: :nullify
 
@@ -56,9 +62,33 @@ class Contact < ApplicationRecord
     labels.last(keep).join(".")
   end
 
-  # Nom affiché : le nom s'il est connu, sinon l'adresse
+  # Mails du projet où figure l'adresse du contact (hors mails ignorés), du plus récent au plus ancien
+  def emails
+    return Email.none if address.blank?
+
+    project.emails.where(ignored_at: nil).involving(address).order(Arel.sql("emails.sent_at DESC NULLS LAST"))
+  end
+
+  # Pièces envoyées par le contact, une par pièce comme dans les cartes d'organisation : la version
+  # la plus récente qu'il a envoyée, et le nombre de versions venues de lui
+  def sent_pieces
+    versions_by_piece = sent_documents.to_a.group_by { |document| document.original_id || document.id }
+    versions_by_piece.map do |piece_id, versions|
+      SentPiece.new(piece_id:, document: versions.first, version_count: versions.size)
+    end
+  end
+
+  # Versions de pièces arrivées par un mail du projet que le contact a envoyé, de la plus récente à la plus ancienne
+  def sent_documents
+    return Document.none if address.blank?
+
+    project.documents.joins(:email).where(emails: { from_address: address, ignored_at: nil })
+           .includes(:email).order(Arel.sql("documents.received_at DESC NULLS LAST"))
+  end
+
+  # Nom affiché : le nom s'il est connu, sinon l'adresse ; rien n'impose l'un ou l'autre en base
   def display_name
-    name.presence || address
+    name.presence || address.presence || UNNAMED
   end
 
   def new?

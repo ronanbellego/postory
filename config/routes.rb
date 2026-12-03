@@ -8,10 +8,10 @@ Rails.application.routes.draw do
 
   # Un projet et ses vues natives.
   resources :projects, only: [:index, :show, :new, :create] do
-    resources :events, only: [:index, :new, :create, :update, :destroy] # Timeline ; ajouter, cocher, reporter, supprimer une tâche
-    resources :documents, only: [:index]
-    resources :emails, only: [:show] # Mail source d'une pièce, ouvert dans une fenêtre depuis la Bibliothèque
-    resources :contacts, only: %i[index update] # Annuaire ; rôle et organisation, modifiés dans la liste
+    resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter, cocher, reporter, supprimer une tâche
+    resources :documents, only: [:index, :show] # Bibliothèque ; une pièce en fenêtre
+    resources :emails, only: [:show] # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
+    resources :contacts, only: %i[index show update] # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
     resources :invitations, only: [:create]
   end
 

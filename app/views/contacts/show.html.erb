@@ -1,0 +1,97 @@
+<%# Fiche d'un contact (#31) : ses coordonnées, puis tout ce qui le concerne dans le projet. %>
+<%# Chaque élément s'ouvre dans une fenêtre, sans quitter la fiche ; la fenêtre propose d'aller à sa vue d'origine. %>
+<% name = @contact.display_name %>
+<section class="ps-tile dir-sheet" aria-labelledby="contact-title">
+  <%= link_to project_contacts_path(@project, anchor: dom_id(@contact)), class: "dir-back" do %>
+    <%= project_icon(:chevron_left, size: 16, stroke_width: 2) %>Annuaire
+  <% end %>
+
+  <header class="dir-sheet-header">
+    <span class="dir-sheet-initial" aria-hidden="true"><%= name.first.upcase %></span>
+    <div class="dir-sheet-identity">
+      <h1 class="ps-tile-title" id="contact-title"><%= name %></h1>
+      <p class="dir-sheet-subtitle"><%= [@contact.role.presence, @contact.organization.presence].compact.join(" · ").presence || "Rôle et organisation à préciser" %></p>
+    </div>
+  </header>
+
+  <dl class="dir-sheet-facts">
+    <div>
+      <dt>Adresse mail</dt>
+      <dd><%= @contact.address.present? ? mail_to(@contact.address) : "—" %></dd>
+    </div>
+    <div>
+      <dt>Rôle</dt>
+      <dd><%= @contact.role.presence || "—" %></dd>
+    </div>
+    <div>
+      <dt>Organisation</dt>
+      <dd><%= @contact.organization.presence || "—" %></dd>
+    </div>
+    <div>
+      <dt>Apparition dans le projet</dt>
+      <dd><%= directory_date(@emails.filter_map(&:sent_at).min) %></dd>
+    </div>
+  </dl>
+</section>
+
+<div class="dir-sheet-grid">
+  <section class="ps-tile dir-sheet-part" aria-labelledby="contact-mails">
+    <h2 class="dir-section-title" id="contact-mails">Mails · <%= @emails.size %></h2>
+    <% if @emails.any? %>
+      <ul class="dir-sheet-list">
+        <% @emails.each do |email| %>
+          <li>
+            <%= link_to project_email_path(@project, email), class: "dir-sheet-link", data: { turbo_frame: "modal" } do %>
+              <span class="dir-sheet-main"><%= email.subject.presence || "Sans objet" %></span>
+              <span class="dir-sheet-meta"><%= contact_mail_position(email, @contact.address) %> · <%= directory_date(email.sent_at) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="dir-empty">Aucun mail du projet ne mentionne cette adresse.</p>
+    <% end %>
+  </section>
+
+  <section class="ps-tile dir-sheet-part" aria-labelledby="contact-documents">
+    <h2 class="dir-section-title" id="contact-documents">Pièces envoyées · <%= @pieces.size %></h2>
+    <% if @pieces.any? %>
+      <ul class="dir-sheet-list">
+        <% @pieces.each do |piece| %>
+          <% document = piece.document %>
+          <li>
+            <%= link_to project_document_path(@project, piece.piece_id), class: "dir-sheet-link",
+                        data: { turbo_frame: "modal" } do %>
+              <span class="dir-sheet-main"><%= document.name.presence || "Sans nom" %></span>
+              <span class="dir-sheet-meta">
+                <%= directory_date(document.received_at || document.email&.sent_at) %><% if piece.version_count > 1 %> · <%= piece.version_count %> versions envoyées<% end %>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="dir-empty">Aucune pièce reçue de ce contact.</p>
+    <% end %>
+  </section>
+
+  <section class="ps-tile dir-sheet-part" aria-labelledby="contact-events">
+    <h2 class="dir-section-title" id="contact-events">Tâches et événements · <%= @events.size %></h2>
+    <% if @events.any? %>
+      <ul class="dir-sheet-list">
+        <% @events.each do |event| %>
+          <li>
+            <%= link_to project_event_path(@project, event), class: "dir-sheet-link", data: { turbo_frame: "modal" } do %>
+              <span class="dir-sheet-main"><%= event.label.presence || "(Sans titre)" %></span>
+              <span class="dir-sheet-meta">
+                <%= event.task? ? task_status_label(event) : "Événement" %><% if (date = event.task? ? event.due_on : event.starts_on || event.ends_on) %> · <%= directory_date(date) %><% end %>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="dir-empty">Aucune tâche ni aucun événement de la Timeline ne concerne ce contact.</p>
+    <% end %>
+  </section>
+</div>

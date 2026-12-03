@@ -15,6 +15,12 @@ class Email < ApplicationRecord
   validates :message_id, presence: true, uniqueness: true
   validates :from_address, presence: true
 
+  # Mails où figure l'adresse : en expéditeur, en destinataire ou en copie
+  scope :involving, lambda { |address|
+    where("emails.from_address = :address OR emails.to_addresses @> ARRAY[:address]::varchar[] " \
+          "OR emails.cc_addresses @> ARRAY[:address]::varchar[]", address: address)
+  }
+
   # Clé du fil de conversation de chaque mail, par identifiant : le message_id du premier mail du fil.
   # On remonte les in_reply_to parmi les mails donnés ; si le mail d'origine n'en fait pas partie,
   # son message_id sert de clé, pour que deux réponses au même mail restent dans le même fil.
@@ -35,6 +41,14 @@ class Email < ApplicationRecord
     current.in_reply_to.presence || current.message_id
   end
   private_class_method :thread_key
+
+  # Place de l'adresse dans le mail : "from", "to" ou "cc" ; rien si elle n'y figure pas
+  def position_of(address)
+    if from_address == address then "from"
+    elsif to_addresses.include?(address) then "to"
+    elsif cc_addresses.include?(address) then "cc"
+    end
+  end
 
   # Toutes les adresses du mail : expéditeur, destinataires et copies, sans doublon
   def addresses
