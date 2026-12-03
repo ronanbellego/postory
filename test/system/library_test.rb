@@ -103,4 +103,24 @@ class LibraryTest < ApplicationSystemTestCase
     assert_no_selector ".lib-version"
     assert_selector "button.lib-toggle[aria-expanded='false']"
   end
+
+  test "opens a piece in a new tab without leaving the library" do
+    plan = @project.documents.create!(name: "Plan de l'appartement.png", file_type: "image", tag: "plans et photos")
+    # Une image d'un pixel : Chrome sans interface l'affiche, alors qu'il télécharge les PDF
+    pixel = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+    plan.file.attach(io: StringIO.new(pixel), filename: "plan.png", content_type: "image/png")
+    visit project_documents_path(@project)
+
+    tab = window_opened_by do
+      within("tr.lib-row", text: "Plan de l'appartement.png") { click_link "Ouvrir" }
+    end
+    within_window(tab) do
+      assert_current_path project_document_file_path(@project, plan)
+      assert_selector "img"
+    end
+    tab.close
+
+    assert_current_path project_documents_path(@project)
+    assert_link "Télécharger", href: project_document_file_path(@project, plan, download: 1)
+  end
 end

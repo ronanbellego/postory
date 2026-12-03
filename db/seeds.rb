@@ -123,6 +123,40 @@ demo_document(project, name: "Accord de principe de prêt.pdf", file_type: "pdf"
 demo_document(project, name: "Annonce de l'appartement", file_type: "lien", tag: "plans et photos",
                        url: "https://agence-lilas.example/annonces/rue-des-lilas")
 
+# PDF d'une page, écrit à la main (sans gem) : un titre et une mention de démonstration, en Helvetica.
+# Le texte est encodé en Windows-1252 pour garder les accents.
+def demo_pdf(title)
+  lines = [[title, 18, 760], ["Document de démonstration Postory : son contenu est fictif.", 11, 730]]
+  text = lines.map do |line, size, y|
+    escaped = line.encode("Windows-1252").b.gsub(/[\\()]/) { |char| "\\#{char}" }
+    "BT /F1 #{size} Tf 56 #{y} Td (".b + escaped + ") Tj ET".b
+  end.join("\n".b)
+  objects = ["<< /Type /Catalog /Pages 2 0 R >>",
+             "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+             "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R " \
+             "/Resources << /Font << /F1 5 0 R >> >> >>",
+             "<< /Length #{text.bytesize} >>\nstream\n".b + text + "\nendstream".b,
+             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"]
+  pdf = "%PDF-1.4\n".b
+  offsets = objects.each_with_index.map do |object, index|
+    offset = pdf.bytesize
+    pdf << "#{index + 1} 0 obj\n".b << object.b << "\nendobj\n".b
+    offset
+  end
+  xref = pdf.bytesize
+  pdf << "xref\n0 #{objects.size + 1}\n0000000000 65535 f \n".b
+  offsets.each { |offset| pdf << format("%010d 00000 n \n", offset).b }
+  pdf << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R >>\nstartxref\n#{xref}\n%%EOF\n".b
+end
+
+# Chaque pièce PDF reçoit son fichier, s'il ne l'a pas déjà : on peut l'ouvrir ou la télécharger
+project.documents.where(file_type: "pdf").find_each do |document|
+  next if document.file.attached?
+
+  document.file.attach(io: StringIO.new(demo_pdf(document.name.delete_suffix(".pdf"))),
+                       filename: document.name, content_type: "application/pdf")
+end
+
 # Timeline : événements et tâches
 ########################################
 # Les éléments sont retrouvés par leur titre puis mis à jour : relancer le seed corrige

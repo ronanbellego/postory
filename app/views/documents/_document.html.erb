@@ -1,5 +1,6 @@
 <%# Une pièce du tableau, dans son propre <tbody> : sa ligne, puis ses versions repliées (maquette V4). %>
-<%# Type, étiquette et nom sont ceux de la pièce ; expéditeur, mail source, date et taille ceux de la version en vigueur. %>
+<%# Type, étiquette et nom sont ceux de la pièce ; expéditeur, mail source, date, taille et boutons Ouvrir et %>
+<%# Télécharger ceux de la version en vigueur. Chaque version dépliée a aussi ses boutons. %>
 <% history = document.history %>
 <% current = history.last %>
 <% multi = history.size > 1 %>
@@ -36,11 +37,12 @@
     <td><%= library_mail_link(document.project, current.email) %></td>
     <td class="lib-date"><%= library_date(current) %></td>
     <td class="lib-num"><%= library_size(current) %></td>
+    <td class="lib-actions"><%= library_file_links(document.project, current, label: current.name) %></td>
   </tr>
 
   <% if multi %>
     <tr class="lib-versions" id="<%= versions_id %>" hidden data-library-versions-target="panel">
-      <td colspan="8">
+      <td colspan="9">
         <ol class="lib-version-list" aria-label="Versions de « <%= document.name %> », de la plus récente à la plus ancienne">
           <% history.each_with_index.reverse_each do |version, index| %>
             <li class="lib-version">
@@ -52,6 +54,10 @@
               <span><%= version.note.presence || version.name %></span>
               <span><%= library_sender(version.email) %></span>
               <span><%= library_mail_link(document.project, version.email) %></span>
+              <span class="lib-actions">
+                <%= library_file_links(document.project, version,
+                                       label: "#{version.name.presence || document.name}, #{library_version_label(index + 1)}") %>
+              </span>
             </li>
           <% end %>
         </ol>
