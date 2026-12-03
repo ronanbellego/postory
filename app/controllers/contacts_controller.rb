@@ -8,6 +8,7 @@ class ContactsController < ApplicationController
 
   def index
     @directory = Directory.new(@project)
+    @web = ExchangeWeb.new(@project, emails: @directory.project_emails)
   end
 
   def show

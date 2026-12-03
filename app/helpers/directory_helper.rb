@@ -22,6 +22,14 @@ module DirectoryHelper
     CONTACT_MAIL_POSITIONS[email.position_of(address)]
   end
 
+  # Sous le nom d'un nœud de la toile : « vous » ou « membre » pour un membre du projet, le rôle ou
+  # l'organisation pour un contact
+  def exchange_web_subtitle(participant)
+    return participant.user == current_user ? "vous" : "membre" if participant.member?
+
+    participant.contact.role.presence || participant.contact.organization.presence
+  end
+
   def directory_organization_name(organization)
     organization.name || NO_ORGANIZATION
   end
