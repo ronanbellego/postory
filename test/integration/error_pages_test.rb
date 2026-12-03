@@ -55,7 +55,9 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
 
       assert_equal "fr", page.at("html")["lang"], code
       assert_equal "noindex, nofollow", page.at("meta[name='robots']")["content"], code
-      assert_match(/ · Postory\z/, page.at("title").text, code)
+      assert_match(/ · Emailia\.me\z/, page.at("title").text, code)
+      assert_equal "Emailia.me", page.at(".brand").text, code
+      assert_no_match(/Postory/, page.at("body").text, code)
       assert_equal heading, page.at("h1").text, code
       assert_equal "Erreur #{code}", page.at(".code").text, code
       assert_match(/\AEmilia : « Oups, .+ »\z/, page.at(".says").text, code)
