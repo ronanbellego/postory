@@ -339,21 +339,20 @@ body.project-shell {
     gap: 5px;
     padding: 4px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(20, 32, 27, 0.15);
-    background: rgba(255, 255, 255, 0.7);
-    color: $ps-ink;
+    border: 1px solid var(--ps-separator);
+    background: transparent;
+    color: var(--ps-accent-strong);
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
 
     &:hover {
-      color: $ps-ink;
-      background: #ffffff;
-      border-color: $ps-ink;
+      color: var(--ps-accent-strong);
+      background: var(--ps-fill-quaternary);
     }
 
     &:focus-visible {
-      outline: 2px solid $ps-ink;
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
   }
