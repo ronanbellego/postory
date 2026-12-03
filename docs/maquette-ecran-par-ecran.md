@@ -84,6 +84,7 @@ Les actions « À faire » et « En attente » (en V1, des filtres de la frise p
 | classer la liste comme il l'entend | un tri croissant ou décroissant sur chaque colonne, les dates et les tailles étant triées comme des valeurs |
 | retrouver l'historique d'un document | au clic sur une ligne, ses versions qui se déroulent juste en dessous, de la plus récente à la plus ancienne, la ligne restant en surbrillance |
 | savoir ce qui a changé d'une version à l'autre | pour chaque version, la date, une note sur le changement, l'expéditeur, le mail source et la mention « en vigueur » sur la dernière |
+| ouvrir ou télécharger une pièce | des boutons « Ouvrir » (nouvel onglet) et « Télécharger » en bout de ligne pour la version en vigueur, sur chaque version dépliée et dans la fenêtre de la pièce ; un lien Web s'ouvre directement dans un nouvel onglet. Le fichier passe par Postory, qui vérifie l'accès au projet ; seuls les types que le navigateur affiche sans risque (PDF, images) s'ouvrent, les autres se téléchargent. En V1, en attendant le panneau d'aperçu ci-dessous (V3) |
 | consulter une pièce | un clic sur son nom ou sur l'œil en bout de ligne, qui ouvre un panneau latéral avec l'aperçu adapté au type, les boutons Télécharger, Plein écran et Voir le mail source, et les métadonnées |
 | consulter une version ancienne | un bouton « Ouvrir cette version » sur chaque version et des pastilles pour en changer dans le panneau, avec un bandeau qui signale une version antérieure |
 
