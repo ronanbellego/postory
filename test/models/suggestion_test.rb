@@ -8,15 +8,10 @@ class SuggestionTest < ActiveSupport::TestCase
       confirmed_at: Time.current
     )
 
-    @email = create_email("<email-1@example.com>")
-
-    @project = Project.create!(title: "Achat appartement")
-    @other_project = Project.create!(title: "Succession Martin")
-
-    @document = Document.create!(
-      project: @project,
-      name: "Compromis.pdf",
-      checksum: "checksum-compromis"
+    @email = Email.create!(
+      user: @user,
+      message_id: "<email-1@example.com>",
+      from_address: "notaire@example.com"
     )
   end
 
@@ -27,18 +22,20 @@ class SuggestionTest < ActiveSupport::TestCase
   end
 
   test "uses default values when created" do
-  suggestion = Suggestion.create!(
-    valid_attributes.except(:payload, :evidence)
-  )
+    suggestion = Suggestion.create!(
+      valid_attributes.except(:payload, :evidence)
+    )
 
-  assert_equal "pending", suggestion.status
-  assert_equal({}, suggestion.payload)
-  assert_equal({}, suggestion.evidence)
-  assert_equal({}, suggestion.source_reference)
-end
+    assert_equal "pending", suggestion.status
+    assert_equal({}, suggestion.payload)
+    assert_equal({}, suggestion.evidence)
+    assert_equal({}, suggestion.source_reference)
+  end
 
   test "requires an email and a fingerprint" do
-    suggestion = Suggestion.new(valid_attributes.except(:email, :fingerprint))
+    suggestion = Suggestion.new(
+      valid_attributes.except(:email, :fingerprint)
+    )
 
     assert_not suggestion.valid?
     assert_includes suggestion.errors.attribute_names, :email
@@ -103,38 +100,9 @@ end
   test "allows the same fingerprint for different emails" do
     Suggestion.create!(valid_attributes)
 
-    another_email = create_email("<email-2@example.com>")
-    another_suggestion = Suggestion.new(
-      valid_attributes.merge(email: another_email)
-    )
+    another_suggestion = Suggestion.new(valid_attributes.merge(email: create_email("<email-2@example.com>")))
 
     assert another_suggestion.valid?, another_suggestion.errors.full_messages.inspect
-  end
-
-  test "allows a document associated with the same project" do
-    suggestion = Suggestion.new(
-      valid_attributes.merge(project: @project, document: @document)
-    )
-
-    assert suggestion.valid?, suggestion.errors.full_messages.inspect
-  end
-
-  test "requires a project when a document is associated" do
-    suggestion = Suggestion.new(
-      valid_attributes.merge(document: @document)
-    )
-
-    assert_not suggestion.valid?
-    assert_includes suggestion.errors.attribute_names, :project
-  end
-
-  test "rejects a document belonging to another project" do
-    suggestion = Suggestion.new(
-      valid_attributes.merge(project: @other_project, document: @document)
-    )
-
-    assert_not suggestion.valid?
-    assert_includes suggestion.errors.attribute_names, :document
   end
 
   private

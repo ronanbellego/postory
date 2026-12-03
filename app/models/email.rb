@@ -6,6 +6,7 @@ class Email < ApplicationRecord
   has_many :projects, through: :project_emails
   has_many :documents, dependent: :nullify
   has_many :events, dependent: :nullify
+  has_many :suggestions, dependent: :destroy
 
   has_one_attached :raw
 

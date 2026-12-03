@@ -3,6 +3,7 @@ class Document < ApplicationRecord
   belongs_to :email, optional: true
   belongs_to :original, class_name: "Document", optional: true, inverse_of: :versions
 
+  has_many :suggestions, dependent: :nullify
   has_many :versions, class_name: "Document", foreign_key: :original_id,
                       inverse_of: :original, dependent: :nullify
 
