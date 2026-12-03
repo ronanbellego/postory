@@ -441,3 +441,50 @@ body.project-shell {
     white-space: nowrap;
   }
 }
+
+// Fenêtres de détail (pièce, tâche ou événement) : liste des versions et lien vers la vue d'origine
+body.project-shell {
+  .dialog-list {
+    margin: 0 0 13px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dialog-list-item {
+    padding: 8px 0;
+    border-top: 1px solid rgba(20, 32, 27, 0.1);
+  }
+
+  .dialog-list-main,
+  .dialog-list-meta,
+  .dialog-list-note {
+    margin: 0;
+  }
+
+  .dialog-list-main {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .dialog-list-meta,
+  .dialog-list-note {
+    font-size: 13px;
+    color: $ps-ink-muted;
+  }
+
+  .dialog-list-badge {
+    margin-left: 5px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: $ps-ink;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .dialog-elsewhere {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+}

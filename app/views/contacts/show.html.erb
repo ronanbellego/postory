@@ -1,5 +1,5 @@
 <%# Fiche d'un contact (#31) : ses coordonnées, puis tout ce qui le concerne dans le projet. %>
-<%# Chaque élément renvoie vers sa vue d'origine : les mails et les tâches vers la Timeline, les pièces vers la Bibliothèque. %>
+<%# Chaque élément s'ouvre dans une fenêtre, sans quitter la fiche ; la fenêtre propose d'aller à sa vue d'origine. %>
 <% name = @contact.display_name %>
 <section class="ps-tile dir-sheet" aria-labelledby="contact-title">
   <%= link_to project_contacts_path(@project, anchor: dom_id(@contact)), class: "dir-back" do %>
@@ -41,8 +41,7 @@
       <ul class="dir-sheet-list">
         <% @emails.each do |email| %>
           <li>
-            <%= link_to project_events_path(@project, anchor: "timeline-mail-#{email.id}"), class: "dir-sheet-link",
-                        title: "Voir ce mail dans la Timeline" do %>
+            <%= link_to project_email_path(@project, email), class: "dir-sheet-link", data: { turbo_frame: "modal" } do %>
               <span class="dir-sheet-main"><%= email.subject.presence || "Sans objet" %></span>
               <span class="dir-sheet-meta"><%= contact_mail_position(email, @contact.address) %> · <%= directory_date(email.sent_at) %></span>
             <% end %>
@@ -61,9 +60,8 @@
         <% @pieces.each do |piece| %>
           <% document = piece.document %>
           <li>
-            <%# La recherche par nom réduit la liste, l'ancre vise la bonne pièce si deux portent le même nom %>
-            <%= link_to project_documents_path(@project, q: document.name, anchor: "document_#{piece.piece_id}"),
-                        class: "dir-sheet-link", title: "Voir cette pièce dans la Bibliothèque" do %>
+            <%= link_to project_document_path(@project, piece.piece_id), class: "dir-sheet-link",
+                        data: { turbo_frame: "modal" } do %>
               <span class="dir-sheet-main"><%= document.name.presence || "Sans nom" %></span>
               <span class="dir-sheet-meta">
                 <%= directory_date(document.received_at || document.email&.sent_at) %><% if piece.version_count > 1 %> · <%= piece.version_count %> versions envoyées<% end %>
@@ -83,8 +81,7 @@
       <ul class="dir-sheet-list">
         <% @events.each do |event| %>
           <li>
-            <%= link_to project_events_path(@project, anchor: "timeline-#{event.kind}-#{event.id}"), class: "dir-sheet-link",
-                        title: "Voir dans la Timeline" do %>
+            <%= link_to project_event_path(@project, event), class: "dir-sheet-link", data: { turbo_frame: "modal" } do %>
               <span class="dir-sheet-main"><%= event.label.presence || "(Sans titre)" %></span>
               <span class="dir-sheet-meta">
                 <%= event.task? ? task_status_label(event) : "Événement" %><% if (date = event.task? ? event.due_on : event.starts_on || event.ends_on) %> · <%= directory_date(date) %><% end %>
