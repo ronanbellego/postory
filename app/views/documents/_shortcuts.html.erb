@@ -1,0 +1,27 @@
+<%# Bande de raccourcis : le nombre de pièces par type de fichier ou par étiquette. %>
+<%# Un clic pose le filtre (un seul par groupe), un second clic le retire. %>
+<section class="ps-tile lib-shortcuts" aria-label="Raccourcis">
+  <ul class="lib-chips" aria-label="Raccourcis par <%= t(library.group, scope: "documents.groups").downcase %>">
+    <% library.shortcuts.each do |value, count| %>
+      <% active = library.selected(library.group) == value %>
+      <li>
+        <%= link_to library_toggle_path(library, library.group, value),
+                    class: ["lib-chip", { "lib-chip--on": active }],
+                    aria: { current: (active ? "true" : nil) },
+                    title: active ? "Retirer ce filtre" : "Filtrer sur ce raccourci" do %>
+          <%= library_value_icon(library.group, value) %>
+          <span class="lib-chip-label"><%= library_label(library.group, value) %></span>
+          <span class="lib-chip-count"><%= count %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <nav class="lib-segmented" aria-label="Raccourcis de filtre">
+    <% Library::GROUPS.each do |column| %>
+      <%= link_to t(column, scope: "documents.groups"), library_filter_path(library, group: column),
+                  class: ["lib-seg", { "lib-seg--on": column == library.group }],
+                  aria: { current: (column == library.group ? "true" : nil) } %>
+    <% end %>
+  </nav>
+</section>

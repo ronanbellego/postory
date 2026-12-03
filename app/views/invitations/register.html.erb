@@ -1,0 +1,49 @@
+
+<section class="ps-tile">
+  <h1 class="ps-tile-title">Créer mon compte Postory</h1>
+
+  <p>
+    Vous êtes invité à rejoindre le projet
+    <strong><%= @invitation.project.title %></strong>.
+  </p>
+
+  <%= form_with scope: :user,
+                url: register_invitation_path(params[:token]),
+                method: :post do |form| %>
+
+    <% if @user.errors.any? %>
+      <div>
+        <h2>Impossible de créer le compte</h2>
+        <ul>
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= form.label :email, "Adresse email" %>
+      <%= form.email_field :email,
+                           value: @invitation.email,
+                           readonly: true,
+                           autocomplete: "email" %>
+    </div>
+
+    <div>
+      <%= form.label :password, "Mot de passe" %>
+      <%= form.password_field :password,
+                              required: true,
+                              autocomplete: "new-password" %>
+    </div>
+
+    <div>
+      <%= form.label :password_confirmation, "Confirmer le mot de passe" %>
+      <%= form.password_field :password_confirmation,
+                              required: true,
+                              autocomplete: "new-password" %>
+    </div>
+
+    <%= form.submit "Créer mon compte" %>
+  <% end %>
+</section>

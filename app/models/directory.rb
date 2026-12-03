@@ -5,6 +5,13 @@ class Directory
   Row = Data.define(:contact, :emails) do
     def mail_count = emails.size
     def last_exchange_at = emails.filter_map(&:sent_at).max
+
+    # Apparition dans le projet : le premier mail où figure l'adresse du contact
+    def first_email = emails.select(&:sent_at).min_by(&:sent_at) || emails.first
+    def last_email = emails.select(&:sent_at).max_by(&:sent_at)
+
+    # Les mails du contact, du plus récent au plus ancien ; ceux sans date à la fin
+    def recent_emails = emails.sort_by { |email| [email.sent_at ? 0 : 1, -email.sent_at.to_i] }
   end
 
   # Une organisation : ses contacts, les mails échangés avec eux (sans doublon), le nombre de fils
@@ -39,6 +46,13 @@ class Directory
     rows.empty?
   end
 
+  # Les mails non ignorés du projet, chargés une fois ; la toile des échanges les reprend
+  def project_emails
+    @project_emails ||= project.emails.where(ignored_at: nil)
+                               .select(:id, :message_id, :in_reply_to, :subject, :sent_at,
+                                       :from_address, :to_addresses, :cc_addresses).to_a
+  end
+
   private
 
   def row_order(row)
@@ -63,12 +77,6 @@ class Directory
 
   def emails_of(contact)
     contact.address ? emails_by_address.fetch(contact.address, []) : []
-  end
-
-  def project_emails
-    @project_emails ||= project.emails.where(ignored_at: nil)
-                               .select(:id, :message_id, :in_reply_to, :subject, :sent_at,
-                                       :from_address, :to_addresses, :cc_addresses).to_a
   end
 
   def emails_by_address

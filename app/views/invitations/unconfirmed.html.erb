@@ -1,0 +1,18 @@
+<section class="ps-tile">
+  <h1 class="ps-tile-title">Confirmez votre adresse email</h1>
+
+  <p>
+    Votre adresse <strong><%= @invitation.email %></strong>
+    doit être confirmée avant de rejoindre ce projet.
+  </p>
+
+  <%= button_to "Renvoyer les instructions de confirmation",
+                user_confirmation_path,
+                method: :post,
+                params: { user: { email: @invitation.email } } %>
+
+  <p>
+    Après confirmation, revenez sur le lien d'invitation reçu par email
+    pour accepter votre invitation.
+  </p>
+</section>

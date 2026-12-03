@@ -32,7 +32,12 @@ module ProjectsHelper
     chevron_right: '<path d="m9 6 6 6-6 6"/>',
     external: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/>' \
               '<path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    chevron_down: '<path d="M6 9l6 6 6-6"/>',
+    warning: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    arrow_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    database: '<ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/>' \
+              '<path d="M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/>'
   }.freeze
 
   # Entrées du menu Actions (barre de conversation). Aucune n'est encore branchée en V1.
@@ -82,7 +87,12 @@ module ProjectsHelper
     PROJECT_KINDS.fetch(project.kind) { project.kind&.humanize }
   end
 
+  # Prénom, ou adresse pour un utilisateur qui n'a pas donné son prénom
+  def user_display_name(user)
+    user.first_name.presence || user.email
+  end
+
   def user_initial(user)
-    (user.first_name.presence || user.email).first.upcase
+    user_display_name(user).first.upcase
   end
 end

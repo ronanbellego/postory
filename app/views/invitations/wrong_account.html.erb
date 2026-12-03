@@ -1,0 +1,17 @@
+<section class="ps-tile">
+  <h1 class="ps-tile-title">Mauvais compte connecté</h1>
+
+  <p>
+    Cette invitation est destinée à
+    <strong><%= @invitation.email %></strong>.
+  </p>
+
+  <p>
+    Vous êtes actuellement connecté avec une autre adresse email.
+    Déconnectez-vous puis reconnectez-vous avec le compte destinataire.
+  </p>
+
+  <%= button_to "Me déconnecter",
+                destroy_user_session_path,
+                method: :delete %>
+</section>

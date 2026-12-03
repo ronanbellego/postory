@@ -207,7 +207,11 @@ Devise.setup do |config|
   # :time  = Re-enables login after a certain amount of time (see :unlock_in below)
   # :both  = Enables both strategies
   # :none  = No unlock strategy. You should handle unlocking by yourself.
-  config.unlock_strategy = :time
+  config.lock_strategy = :failed_attempts
+  config.unlock_keys = [:email]
+  config.unlock_strategy = :both
+  config.maximum_attempts = 5
+  config.unlock_in = 15.minutes
 
   # Number of authentication tries before locking an account if lock_strategy
   # is failed attempts.

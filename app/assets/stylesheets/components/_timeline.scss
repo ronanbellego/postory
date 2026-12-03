@@ -422,6 +422,12 @@ body.project-shell {
     }
   }
 
+  // Élément visé par un lien (#timeline-mail-12) : mis en évidence pour le repérer
+  .tl-item--targeted .tl-card {
+    background: #ffffff;
+    box-shadow: 0 0 0 2px var(--ps-label);
+  }
+
   .tl-summary-line {
     display: flex;
     flex-wrap: wrap;

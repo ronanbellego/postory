@@ -1,13 +1,80 @@
+<%# Une ligne de l'Annuaire. « Modifier » la passe en édition : le rôle et l'organisation deviennent %>
+<%# des champs, rattachés au formulaire de la dernière cellule par leur attribut form (un <form> ne peut pas %>
+<%# envelopper une ligne de tableau). %>
 <% contact = row.contact %>
-<tr data-directory-target="row" data-organization="<%= contact.organization.presence %>">
+<% first_email = row.first_email %>
+<% form_id = dom_id(contact, :form) %>
+<% name = contact.display_name %>
+<tr id="<%= dom_id(contact) %>" data-directory-target="row" data-organization="<%= contact.organization.presence %>"
+    data-controller="contact-row" data-action="keydown.esc->contact-row#cancel">
+  <%# Sans nom connu, l'en-tête de ligne garde l'adresse pour les lecteurs d'écran, qui annoncent la ligne par lui ; %>
+  <%# le lien vers la fiche passe alors sur l'adresse %>
   <th scope="row" class="dir-contact">
-    <span class="dir-name"><%= contact.display_name %></span>
-    <% if contact.name.present? && contact.address %>
-      <span class="dir-address"><%= contact.address %></span>
+    <% if contact.name.present? %>
+      <%= link_to contact.name, project_contact_path(contact.project_id, contact), class: "dir-contact-link",
+                  title: "Ouvrir la fiche de #{name}" %>
+    <% else %>
+      <span aria-hidden="true">—</span><span class="visually-hidden"><%= name %></span>
     <% end %>
   </th>
-  <td data-label="Rôle"><%= contact.role.presence || "—" %></td>
-  <td data-label="Organisation"><%= contact.organization.presence || "—" %></td>
-  <td data-label="Mails" class="dir-num"><%= row.mail_count %></td>
-  <td data-label="Dernier échange"><%= directory_date(row.last_exchange_at) %></td>
+  <td data-label="Adresse mail" class="dir-address">
+    <% if contact.name.blank? && contact.address.present? %>
+      <%= link_to contact.address, project_contact_path(contact.project_id, contact), class: "dir-contact-link",
+                  title: "Ouvrir la fiche de #{name}" %>
+    <% else %>
+      <%= contact.address.presence || "—" %>
+    <% end %>
+  </td>
+  <td data-label="Rôle">
+    <span class="dir-view"><%= contact.role.presence || "—" %></span>
+    <input type="text" form="<%= form_id %>" name="contact[role]" value="<%= contact.role %>" list="contact-roles"
+           maxlength="60" class="dir-input dir-edit" placeholder="Rôle" aria-label="Rôle de <%= name %>"
+           data-contact-row-target="first">
+  </td>
+  <td data-label="Organisation">
+    <span class="dir-view"><%= contact.organization.presence || "—" %></span>
+    <input type="text" form="<%= form_id %>" name="contact[organization]" value="<%= contact.organization %>"
+           list="contact-organizations" maxlength="100" class="dir-input dir-edit" placeholder="Organisation"
+           aria-label="Organisation de <%= name %>">
+  </td>
+  <td data-label="Mails" class="dir-num">
+    <% if row.mail_count.positive? %>
+      <%= render "contacts/mails", emails: row.recent_emails, label: row.mail_count, id: dom_id(contact, :mails),
+                                   hint: "voir les mails échangés avec #{name}", project_id: contact.project_id,
+                                   title: "Mails échangés avec #{name}" %>
+    <% else %>
+      0
+    <% end %>
+  </td>
+  <td data-label="Apparition dans le projet">
+    <% if first_email %>
+      <%= render "contacts/mails", emails: [first_email], label: directory_date(first_email.sent_at),
+                                   id: dom_id(contact, :first_mail), project_id: contact.project_id,
+                                   hint: "voir le mail où #{name} est apparu", title: "Premier mail du projet" %>
+    <% else %>
+      —
+    <% end %>
+  </td>
+  <td data-label="Dernier échange">
+    <% if (last_email = row.last_email) %>
+      <%= render "contacts/mails", emails: [last_email], label: directory_date(last_email.sent_at),
+                                   id: dom_id(contact, :last_mail), project_id: contact.project_id,
+                                   hint: "voir le dernier mail échangé avec #{name}", title: "Dernier échange" %>
+    <% else %>
+      —
+    <% end %>
+  </td>
+  <td class="dir-actions">
+    <button type="button" class="dir-action dir-view" data-action="contact-row#edit">
+      Modifier<span class="visually-hidden"> <%= name %></span>
+    </button>
+    <%= form_with model: [contact.project, contact], id: form_id, class: "dir-edit dir-edit-form" do |form| %>
+      <%= form.button class: "dir-action dir-action--primary" do %>
+        Enregistrer<span class="visually-hidden"> <%= name %></span>
+      <% end %>
+      <button type="button" class="dir-action" data-action="contact-row#cancel">
+        Annuler<span class="visually-hidden"> la modification de <%= name %></span>
+      </button>
+    <% end %>
+  </td>
 </tr>

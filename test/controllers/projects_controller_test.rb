@@ -2,25 +2,135 @@ require "test_helper"
 
 class ProjectsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    @user = User.create!(email: "pauline@example.com", password: "Password-123!", confirmed_at: Time.current)
+    @user = User.create!(email: "pauline@example.com", password: "Password-123!", confirmed_at: Time.current,
+                         first_name: "Pauline")
     @project = Project.create!(title: "Achat appartement")
     @project.memberships.create!(user: @user, role: "owner")
     @other_project = Project.create!(title: "Succession Martin")
   end
 
-  test "redirects to sign in when logged out" do
-    get projects_path
+  test "sends a visitor to sign in from the home page" do
+    get root_path
+    assert_redirected_to new_user_session_path
 
+    get projects_path
     assert_redirected_to new_user_session_path
   end
 
-  test "lists only the projects of the current user" do
+  test "greets the user on the home page and lists only their projects, the most recent first" do
+    recent = Project.create!(title: "Location vacances")
+    recent.memberships.create!(user: @user, role: "owner")
+    @project.update_columns(updated_at: 2.days.ago)
     sign_in @user
-    get projects_path
+
+    get root_path
 
     assert_response :success
-    assert_match "Achat appartement", response.body
+    assert_select ".home-topbar h1", "Bonjour Pauline"
+    assert_select ".home-tagline", "Vous écrivez des mails, Postory écrit l'histoire."
+    assert_select ".home-hero svg.mascot[role='img'][aria-label]"
+    assert_equal ["2 projets", "Aucune suggestion à examiner", "Aucun point à vérifier"],
+                 css_select(".home-chip").map { |chip| chip.text.strip }
+    assert_equal ["Location vacances", "Achat appartement"],
+                 css_select(".home-card .home-card-title").map { |title| title.text.strip }
+    assert_select ".home-card a.home-open[href=?]", project_path(@project)
     assert_no_match "Succession Martin", response.body
+    assert_select ".home-list > li:last-child a.home-create[href=?][data-turbo-frame='modal']", new_project_path
+    assert_select ".home-topbar a[href=?][data-turbo-frame='modal']", new_project_path, text: /Nouveau projet/
+    assert_select ".home-topbar button[aria-label^='Notifications']"
+    assert_select "nav.navbar-lewagon", 0
+  end
+
+  test "shows the views, the sharing and the settings of a project in its folded card" do
+    paul = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current, first_name: "Paul")
+    @project.memberships.create!(user: paul, role: "member")
+    @project.update!(kind: "achat_immo")
+    email = @user.emails.create!(message_id: "<1@example.com>", from_address: "notaire@etude.fr", subject: "Compromis",
+                                 sent_at: 1.day.ago.change(hour: 10))
+    ProjectEmail.create!(project: @project, email: email)
+    sign_in @user
+
+    get root_path
+
+    details_id = ActionView::RecordIdentifier.dom_id(@project, :details)
+    assert_select ".home-card[data-filters='active shared']" do
+      assert_select "button.home-card-toggle[aria-expanded='false'][aria-controls=?]", details_id
+      assert_select "##{details_id}[hidden]" do
+        assert_select ".home-card-label", "Vues · Achat immobilier"
+        assert_select "a.home-btn[href=?]", project_events_path(@project), text: "Timeline"
+        assert_select "a.home-btn[href=?]", project_documents_path(@project), text: "Bibliothèque"
+        assert_select "a.home-btn[href=?]", project_contacts_path(@project), text: "Annuaire"
+        assert_select ".home-card-meta", "Dernier mail hier"
+        assert_select ".home-avatar", 2
+        assert_select ".home-share-summary", "Partagé avec 1 personne"
+        assert_select ".home-btn[aria-disabled='true']", 4
+      end
+    end
+    assert_select ".home-filter[aria-pressed='true']", "Tous"
+    assert_select ".home-filter", 4
+  end
+
+  test "greets by address a user without first name" do
+    @user.update!(first_name: nil)
+    sign_in @user
+
+    get root_path
+
+    assert_select "h1", "Bonjour pauline@example.com"
+  end
+
+  test "shows only the create card and how to start, without projects" do
+    newcomer = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current)
+    sign_in newcomer
+
+    get root_path
+
+    assert_select ".home-card", 0
+    assert_select ".home-filter", 0
+    assert_select ".home-list > li", 1
+    assert_select ".home-create", text: /Créer un projet/
+    assert_equal ["Aucun projet pour l'instant", "Rattachez vos mails à un projet"],
+                 css_select(".home-chip").map { |chip| chip.text.strip }
+  end
+
+  test "opens the creation form in the window, or over the home page from its address" do
+    sign_in @user
+
+    get new_project_path, headers: { "Turbo-Frame" => "modal" }
+    assert_select "turbo-frame#modal dialog form[action=?][data-turbo-frame='_top'] input[name='project[title]'][required]",
+                  projects_path
+    assert_select ".home-hero", 0
+
+    get new_project_path
+    assert_select ".home-hero"
+    assert_select "turbo-frame#modal dialog form[action=?]", projects_path
+    assert_select "turbo-frame#modal", 1
+  end
+
+  test "creates a project owned by its creator and opens its dashboard" do
+    sign_in @user
+
+    assert_difference -> { @user.projects.count }, 1 do
+      post projects_path, params: { project: { title: "Succession de Jeanne" } }
+    end
+
+    project = @user.projects.find_by!(title: "Succession de Jeanne")
+    assert_redirected_to project_path(project)
+    assert_equal "owner", project.memberships.sole.role
+    assert project.inbound_token.present?, "the reception address is assigned at creation"
+    assert_equal "Le projet « Succession de Jeanne » est créé.", flash[:notice]
+  end
+
+  test "refuses a project without title, with a message in French" do
+    sign_in @user
+
+    assert_no_difference -> { Project.count } do
+      post projects_path, params: { project: { title: "  " } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "dialog .tf-errors li", "Titre doit être rempli(e)"
+    assert_select ".home-card .home-card-title", "Achat appartement"
   end
 
   test "shows the dashboard of a project" do

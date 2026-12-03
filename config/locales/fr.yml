@@ -20,9 +20,26 @@ fr:
       hour: "%H h %M"
   activerecord:
     attributes:
+      project:
+        title: Titre
       event:
         title: Intitulé
         contact: Interlocuteur
         starts_on: Date de début
         ends_on: Échéance
         phase: Phase
+      contact:
+        role: Rôle
+        organization: Organisation
+  # Bibliothèque : libellés des types de fichier et des groupes de raccourcis
+  documents:
+    file_types:
+      pdf: PDF
+      image: Image
+      tableur: Tableur
+      lien: Lien
+      invitation: Invitation
+      note: Note
+    groups:
+      file_type: Type de fichier
+      tag: Étiquette

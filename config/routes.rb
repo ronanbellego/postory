@@ -1,21 +1,35 @@
 Rails.application.routes.draw do
-  devise_for :users
-  root to: "pages#home"
+  devise_for :users, controllers: {
+    confirmations: "users/confirmations"
+  }
+
+  # Accueil : les projets de l'utilisateur connecté (un visiteur est envoyé vers la connexion)
+  root to: "projects#index"
 
   # Un projet et ses vues natives.
-  # Le Tableau de bord est la page du projet (projects#show) ; la Timeline, la
-  # Bibliothèque et l'Annuaire sont les listes des ressources du projet.
-  resources :projects, only: [:index, :show] do
-    resources :events, only: %i[index new create update destroy] # Timeline ; ajouter, cocher, reporter, supprimer une tâche
-    resources :documents, only: [:index]  # Bibliothèque
-    resources :contacts, only: [:index]   # Annuaire
+  resources :projects, only: [:index, :show, :new, :create] do
+    resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter, cocher, reporter, supprimer une tâche
+    resources :documents, only: [:index, :show] # Bibliothèque ; une pièce en fenêtre
+    resources :emails, only: [:show] # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
+    resources :contacts, only: %i[index show update] # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
+    resources :invitations, only: [:create]
   end
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
-  get "up" => "rails/health#show", as: :rails_health_check
+  # Confirmation explicite de l'adresse email.
+  devise_scope :user do
+    post "users/confirmation/confirm",
+         to: "users/confirmations#confirm",
+         as: :confirm_user_email
+  end
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  # Invitations de projets.
+  get "invitations/:token", to: "invitations#show", as: :invitation
+  post "invitations/:token/accept",
+       to: "invitations#accept",
+       as: :accept_invitation
+  post "invitations/:token/register",
+       to: "invitations#register",
+       as: :register_invitation
+
+  get "up" => "rails/health#show", as: :rails_health_check
 end

@@ -299,4 +299,30 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".tl-today", 0
     assert_select ".tl-board", 0
   end
+
+  test "shows a task in a window, its source mail opening in the same window" do
+    contact = @project.contacts.create!(name: "Claire Dubois", organization: "Étude Dubois")
+    email = @user.emails.create!(message_id: "<rib@example.com>", from_address: "claire@etude.example", subject: "RIB")
+    task = @project.events.create!(kind: "task", title: "Attente : RIB du vendeur", status: "open", contact: contact,
+                                   email: email, starts_on: Date.new(2026, 11, 2), ends_on: Date.new(2026, 11, 20))
+    sign_in @user
+
+    get project_event_path(@project, task), headers: { "Turbo-Frame" => "modal" }
+
+    assert_response :success
+    assert_select "turbo-frame#modal dialog.ps-dialog h2", "RIB du vendeur"
+    assert_select ".mail-facts", text: /Attente.*En attente.*Demandé le.*2 novembre 2026.*Attendu le.*Claire Dubois, Étude Dubois/m
+    assert_select ".mail-facts a[href=?]:not([data-turbo-frame])", project_email_path(@project, email), "RIB"
+    assert_select "a[data-turbo-frame='_top'][href=?]", project_events_path(@project, anchor: "timeline-task-#{task.id}"),
+                  "Voir dans la Timeline"
+  end
+
+  test "returns 404 for an event of another project" do
+    event = @other_project.events.create!(kind: "event", title: "Ouverture du testament")
+    sign_in @user
+
+    get project_event_path(@project, event)
+
+    assert_response :not_found
+  end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_095857) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -114,6 +114,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_095857) do
     t.index ["email_id"], name: "index_events_on_email_id"
     t.index ["project_id", "kind", "starts_on"], name: "index_events_on_project_id_and_kind_and_starts_on"
     t.index ["project_id", "phase"], name: "index_events_on_project_id_and_phase"
+  end
+
+  create_table "invitations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "project_id", null: false
+    t.bigint "invited_by_id", null: false
+    t.bigint "accepted_by_id"
+    t.string "email", null: false
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "accepted_at"
+    t.index ["accepted_by_id"], name: "index_invitations_on_accepted_by_id"
+    t.index ["invited_by_id"], name: "index_invitations_on_invited_by_id"
+    t.index ["project_id", "email"], name: "index_invitations_on_project_id_and_email"
+    t.index ["project_id"], name: "index_invitations_on_project_id"
+    t.index ["token_digest"], name: "index_invitations_on_token_digest", unique: true
   end
 
   create_table "mail_accounts", force: :cascade do |t|
@@ -348,9 +365,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_095857) do
     t.datetime "confirmed_at"
     t.datetime "confirmation_sent_at"
     t.string "unconfirmed_email"
+    t.string "unlock_token"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["unlock_token"], name: "index_users_on_unlock_token", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -364,6 +383,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_095857) do
   add_foreign_key "events", "contacts"
   add_foreign_key "events", "emails"
   add_foreign_key "events", "projects"
+  add_foreign_key "invitations", "projects"
+  add_foreign_key "invitations", "users", column: "accepted_by_id"
+  add_foreign_key "invitations", "users", column: "invited_by_id"
   add_foreign_key "mail_accounts", "users"
   add_foreign_key "memberships", "projects"
   add_foreign_key "memberships", "users"

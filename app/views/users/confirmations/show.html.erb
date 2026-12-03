@@ -1,0 +1,19 @@
+<section class="ps-tile">
+  <h1 class="ps-tile-title">Confirmer mon adresse email</h1>
+
+  <p>
+    Votre adresse email :
+    <strong><%= @confirmation_user.email %></strong>
+  </p>
+
+  <p>
+    Pour finaliser votre inscription sur Postory,
+    confirmez que vous souhaitez bien valider cette adresse.
+  </p>
+
+  <%= form_with url: confirm_user_email_path, method: :post do %>
+    <%= hidden_field_tag :confirmation_token, params[:confirmation_token] %>
+
+    <%= submit_tag "Confirmer mon adresse email" %>
+  <% end %>
+</section>

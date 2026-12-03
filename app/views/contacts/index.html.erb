@@ -1,4 +1,8 @@
-<section class="ps-tile dir" aria-labelledby="directory-title" data-controller="directory">
+<%# Après une modification (rôle, organisation), Turbo met la page à jour sur place %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<section class="ps-tile dir" id="directory" aria-labelledby="directory-title" data-controller="directory"
+         data-action="turbo:morph@document->directory#restore">
   <header class="dir-header">
     <h1 class="ps-tile-title" id="directory-title">Annuaire</h1>
     <% unless @directory.empty? %>
@@ -36,6 +40,8 @@
       </ul>
     </section>
 
+    <%= render "contacts/web", web: @web %>
+
     <section class="dir-section" aria-labelledby="directory-contacts">
       <div class="dir-section-header">
         <h2 class="dir-section-title" id="directory-contacts">Contacts</h2>
@@ -46,15 +52,27 @@
           </button>
         </p>
       </div>
+      <%# Valeurs déjà utilisées dans le projet, proposées pendant la modification d'un contact %>
+      <% { "contact-roles" => @project.contact_roles,
+           "contact-organizations" => @project.contact_organizations }.each do |id, values| %>
+        <datalist id="<%= id %>">
+          <% values.each do |value| %>
+            <option value="<%= value %>"></option>
+          <% end %>
+        </datalist>
+      <% end %>
       <div class="dir-table-wrap">
         <table class="dir-table">
           <thead>
             <tr>
               <th scope="col">Contact</th>
+              <th scope="col">Adresse mail</th>
               <th scope="col">Rôle</th>
               <th scope="col">Organisation</th>
               <th scope="col" class="dir-num">Mails</th>
+              <th scope="col">Apparition dans le projet</th>
               <th scope="col">Dernier échange</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
           </thead>
           <tbody>

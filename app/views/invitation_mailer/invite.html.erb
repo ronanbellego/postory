@@ -1,0 +1,28 @@
+<h1>Vous êtes invité sur Postory</h1>
+
+<p>
+  <strong>
+    <%= @invitation.invited_by.first_name.presence || @invitation.invited_by.email %>
+  </strong>
+  vous invite à rejoindre le projet
+  <strong><%= @invitation.project.title %></strong>.
+</p>
+
+<p>
+  Cette invitation est valable jusqu'au
+  <%= @invitation.expires_at.strftime("%d/%m/%Y à %H:%M") %>.
+</p>
+
+<p>
+  <%= link_to "Consulter mon invitation", invitation_url(@token) %>
+</p>
+
+<p>
+  Si vous ne possédez pas encore de compte Postory,
+  vous pourrez en créer un avec cette adresse :
+  <strong><%= @invitation.email %></strong>.
+</p>
+
+<p>
+  Si vous n'attendiez pas cette invitation, vous pouvez ignorer cet email.
+</p>

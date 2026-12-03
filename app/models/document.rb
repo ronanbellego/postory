@@ -9,4 +9,75 @@ class Document < ApplicationRecord
   has_one_attached :file
 
   validates :checksum, uniqueness: { scope: :project_id }, allow_nil: true
+  validate :original_is_a_piece_of_the_same_project
+
+  # Un document qui porte le nom d'une pièce du projet en devient une nouvelle version
+  before_validation :attach_to_existing_piece, on: :create, unless: :original
+
+  # Une pièce est un document d'origine ; ses versions successives pointent vers elle par original_id.
+  scope :pieces, -> { where(original_id: nil) }
+
+  # Recherche par nom, sans tenir compte des majuscules. Une pièce est aussi trouvée par le nom
+  # de l'une de ses versions. sanitize_sql_like neutralise % et _ tapés par l'utilisateur.
+  scope :search, lambda { |query|
+    next all if query.blank?
+
+    where(<<~SQL.squish, pattern: "%#{sanitize_sql_like(query.strip)}%")
+      documents.name ILIKE :pattern
+      OR EXISTS (SELECT 1 FROM documents versions
+                 WHERE versions.original_id = documents.id AND versions.name ILIKE :pattern)
+    SQL
+  }
+
+  # Clé de comparaison des noms : deux documents de même clé sont deux versions d'une même pièce.
+  # On ignore l'extension, les majuscules, les accents, et les _ ou - pris pour des espaces :
+  # « Compromis de vente.pdf » et « compromis_de_vente.PDF » ont la même clé, pas « Compromis signé.pdf ».
+  def self.name_key(name)
+    base = name.to_s.strip.delete_suffix(File.extname(name.to_s.strip))
+    I18n.transliterate(base).downcase.gsub(/[\s_-]+/, " ").strip.presence
+  end
+
+  # Toutes les versions de la pièce, la pièce d'origine comprise, de la plus ancienne à la plus récente :
+  # la première est la v1.
+  def history
+    [self, *versions].sort_by { |document| [document.received_at || document.created_at, document.id] }
+  end
+
+  # Version en vigueur : la plus récente, celle qui fait foi
+  def current_version
+    history.last
+  end
+
+  # Nombre de versions, la pièce d'origine comprise
+  def version_count
+    versions.size + 1
+  end
+
+  private
+
+  # La pièce reste la première reçue dans Postory, même si la nouvelle version est plus ancienne :
+  # history trie les versions par date, la v1 et la version en vigueur restent donc justes.
+  # Une nouvelle version sans type ni étiquette reprend ceux de sa pièce.
+  def attach_to_existing_piece
+    key = self.class.name_key(name)
+    return unless key && project
+
+    # Le nom peut être celui de la pièce ou celui de l'une de ses versions
+    match = project.documents.order(:id).find { |document| self.class.name_key(document.name) == key }
+    return unless match
+
+    piece = match.original || match
+    self.original = piece
+    self.file_type = piece.file_type if file_type.blank?
+    self.tag = piece.tag if tag.blank?
+  end
+
+  # Une version pointe vers une pièce (jamais vers une autre version) du même projet
+  def original_is_a_piece_of_the_same_project
+    return unless original
+
+    errors.add(:original, "doit appartenir au même projet") if original.project_id != project_id
+    errors.add(:original, "doit être la première version de la pièce") if original.original_id
+    errors.add(:original, "ne peut pas être le document lui-même") if persisted? && original_id == id
+  end
 end

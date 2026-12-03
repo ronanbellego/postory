@@ -58,6 +58,17 @@ class DirectoryTest < ActiveSupport::TestCase
     assert_nil organizations.last.website
   end
 
+  test "knows when each contact appeared in the project: its first mail" do
+    add_mail("Relance", from: "claire@etude-dubois.fr", sent_at: "2026-10-20 09:00")
+    first = add_mail("Projet de compromis", from: "claire@etude-dubois.fr", sent_at: "2026-10-14 10:30")
+    @project.contacts.create!(name: "Gardien")
+
+    rows = Directory.new(@project).rows.to_h { |row| [row.contact.display_name, row] }
+
+    assert_equal first, rows["claire@etude-dubois.fr"].first_email
+    assert_nil rows["Gardien"].first_email
+  end
+
   test "is empty without contacts" do
     assert Directory.new(@project).empty?
   end
