@@ -177,6 +177,58 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
                   text: "Compromis signé"
   end
 
+  test "opens or downloads the current version from its row, and each version from its line" do
+    piece = @project.documents.create!(name: "Compromis de vente.pdf", file_type: "pdf", received_at: 3.days.ago)
+    latest = @project.documents.create!(name: "Compromis signé.pdf", original: piece, received_at: 1.day.ago)
+    [piece, latest].each { |document| attach_pdf(document) }
+    sign_in @user
+    get project_documents_path(@project)
+
+    within_row = "tr.lib-row .lib-actions"
+    assert_select "#{within_row} a.lib-file-link[href=?][target=_blank][rel=noopener][data-turbo=false]",
+                  project_document_file_path(@project, latest), text: /Ouvrir/
+    assert_select "#{within_row} a.lib-file-link[href=?]:not([target])",
+                  project_document_file_path(@project, latest, download: 1), text: /Télécharger/
+    assert_select "#{within_row} a[aria-label=?]", "Ouvrir « Compromis signé.pdf » dans un nouvel onglet"
+    assert_select ".lib-version:first-child a[href=?]", project_document_file_path(@project, latest)
+    assert_select ".lib-version:last-child a[href=?][target=_blank]", project_document_file_path(@project, piece)
+    assert_select ".lib-version:last-child a[aria-label=?]", "Télécharger « Compromis de vente.pdf, v1 »"
+    assert_select "tr.lib-versions td[colspan='9']"
+  end
+
+  test "opens a web link directly in a new tab, but never a script, and shows a dash without file" do
+    @project.documents.create!(name: "Annonce", file_type: "lien", url: "https://agence.example/annonce")
+    @project.documents.create!(name: "Piège", file_type: "lien", url: "javascript:alert(1)")
+    @project.documents.create!(name: "Note du notaire", file_type: "note")
+    sign_in @user
+    get project_documents_path(@project)
+
+    assert_select "tr.lib-row", text: /Annonce/ do
+      assert_select ".lib-actions a[href='https://agence.example/annonce'][target=_blank][rel='noopener noreferrer']",
+                    text: /Ouvrir le lien/
+    end
+    assert_select "a[href^='javascript']", 0
+    assert_select "tr.lib-row", text: /Piège/ do
+      assert_select ".lib-actions", text: "—"
+    end
+    assert_select "tr.lib-row", text: /Note du notaire/ do
+      assert_select ".lib-actions", text: "—"
+    end
+  end
+
+  test "opens or downloads each version from the window of a piece" do
+    piece = @project.documents.create!(name: "Projet d'acte.pdf", received_at: 3.days.ago)
+    latest = @project.documents.create!(name: "Projet d'acte v2.pdf", original: piece, received_at: 1.day.ago)
+    [piece, latest].each { |document| attach_pdf(document) }
+    sign_in @user
+    get project_document_path(@project, piece), headers: { "Turbo-Frame" => "modal" }
+
+    assert_select ".dialog-list-item:first-child .dialog-list-actions a[href=?][target=_blank][data-turbo=false]",
+                  project_document_file_path(@project, latest)
+    assert_select ".dialog-list-item:last-child .dialog-list-actions a[href=?]",
+                  project_document_file_path(@project, piece, download: 1)
+  end
+
   test "returns 404 for a project of another user" do
     sign_in @user
     get project_documents_path(@other_project)
@@ -192,6 +244,10 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     @project.documents.create!(name: "Offre de prêt.pdf", file_type: "pdf", tag: "offre de prêt",
                                received_at: 1.day.ago)
     @project.documents.create!(name: "Annonce de l'appartement", file_type: "lien", tag: "plans et photos")
+  end
+
+  def attach_pdf(document)
+    document.file.attach(io: StringIO.new("%PDF-1.4"), filename: document.name, content_type: "application/pdf")
   end
 
   def create_email(subject, sender)
