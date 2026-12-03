@@ -9,7 +9,7 @@ La maquette complète, toutes versions confondues. Pour le détail d'un parcours
 | revenir à l'accueil de l'application en un clic | un bouton Menu (icône maison) en haut à gauche, toujours visible |
 | passer d'un projet à un autre | un bouton Projets qui ouvre un menu avec « Nouveau projet » en tête, puis les projets récents, le projet en cours mis en évidence |
 | changer de vue dans le projet | une barre de navigation centrale : Tableau de bord, Timeline, Bibliothèque, Annuaire, puis les vues complémentaires et un bouton « + » ; l'onglet actif est nettement mis en valeur |
-| être prévenu de ce qui demande son attention | un bouton Notifications avec un compteur de non-lus, qui liste les alertes, les mails rattachés, les échéances proches et les mails à trier |
+| être prévenu de ce qui demande son attention | un bouton Notifications avec un compteur de non-lus, qui liste les alertes, les mails rattachés, les échéances proches et les incidents de synchronisation avec Gmail |
 | gérer son compte | un bouton Profil et paramètres en haut à droite |
 | interroger son dossier en langage naturel | une barre de conversation fixe en bas de l'écran, qui répond en citant les mails sources |
 | retrouver une réponse de l'agent | un bouton Historique, à gauche de la barre, qui liste les conversations passées avec leur date |
@@ -32,7 +32,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 | paramétrer un projet | dans la carte dépliée, les boutons « Ajouter une vue complémentaire », « Données brutes » et « Exporter » |
 | trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste |
 | créer un projet | un bouton « Nouveau projet » discret en haut à droite et une carte « Créer un projet » en fin de liste, qui explique la marche à suivre |
-| savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à rattacher ses premiers mails |
+| savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à connecter sa boîte Gmail puis à choisir les libellés du premier projet |
 
 ## Tableau de bord du projet
 

@@ -115,7 +115,7 @@ Le pipeline suit le trajet d'un mail, de sa réception jusqu'aux vues. En V1, le
 
 ```mermaid
 flowchart TD
-  A["Réception<br/>Action Mailbox, adresse du projet"] --> B["Lecture<br/>en-têtes, corps, pièces jointes"]
+  A["Import<br/>API Gmail, libellés du projet"] --> B["Lecture<br/>en-têtes, corps, pièces jointes"]
   B --> C["Enregistrement<br/>mails, adresses, documents"]
   C --> D["Extraction par l'agent<br/>suggestions en base (V2)"]
   D --> E["Validation<br/>accepter, modifier, refuser (V2)"]
@@ -166,7 +166,7 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 
 ## Choix de conception
 
-- **Un mail n'est stocké qu'une fois.** La table de jointure `project_emails` permet de le rattacher à plusieurs projets (parcours 3), et l'index unique sur `message_id` écarte les doublons (#15). Un mail importé par un utilisateur mais rattaché à aucun projet figure dans ses « mails à trier » ; un mail ignoré garde une date dans `ignored_at`.
+- **Un mail n'est stocké qu'une fois.** La table de jointure `project_emails` permet de le rattacher à plusieurs projets (parcours 3), et l'index unique sur `message_id` écarte les doublons (#15). Le rattachement suit les libellés Gmail associés au projet (voir plus bas les changements prévus pour l'import Gmail) ; les « mails à trier » et la colonne `ignored_at` qui les servait sont abandonnés.
 - **Les adresses d'un mail sont stockées dans `emails` même** : l'expéditeur dans `from_address` (avec son nom affiché dans `from_name`), les destinataires et les copies dans deux tableaux PostgreSQL, `to_addresses` et `cc_addresses`. Toutes les adresses sont en minuscules et sans espaces ; une méthode de normalisation dans les modèles s'en charge avant chaque enregistrement. Les mails d'un contact se trouvent par `from_address = :a OR to_addresses @> ARRAY[:a] OR cc_addresses @> ARRAY[:a]`, rapide grâce aux index GIN sur les deux tableaux. Le nombre de mails par interlocuteur et la toile des échanges demandent du SQL écrit à la main, qui déplie les tableaux avec `unnest` ; ces requêtes sont à regrouper dans des méthodes des modèles `Email` et `Contact`.
 - **Les contacts appartiennent à un projet.** La même adresse peut ainsi correspondre à un contact différent d'un dossier à l'autre, avec son propre rôle et sa propre étiquette. L'Annuaire montre l'apparition de chaque contact dans le projet : la date du premier mail où figure son adresse, calculée à partir des mails. `reviewed_at` (contact revu par l'utilisateur) n'est pas encore utilisé par l'interface. Chaque mail rattaché à un projet crée les contacts qui manquent (expéditeur, destinataires et copies, hors membres du projet) : c'est le rôle du service `ContactExtractor`, appelé à la création d'un `project_emails`. Un contact existant n'est pas modifié. Le nombre de mails et la date du dernier échange affichés dans l'Annuaire ne sont pas stockés : ils sont recalculés à chaque affichage.
 - **L'organisation d'un contact est un texte libre** (`contacts.organization`), prérempli à partir du domaine de son adresse : `etude-martin.fr` donne « Étude Martin ». L'Annuaire regroupe les contacts sur ce texte. Une table `organizations` ne deviendra utile que pour stocker des informations propres à l'organisation (adresse, téléphone, note).
@@ -175,15 +175,15 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 - **La réception d'un mail n'est pas recopiée en événement.** Sa date vit dans `emails.sent_at`, et la Timeline affiche ensemble les mails du projet et ses `events`. Recopier chaque mail dans `events` créerait deux sources pour la même date. En revanche, un événement ou une action tirés d'un mail (une signature annoncée, une pièce demandée) gardent le lien vers ce mail par `events.email_id`.
 - **Chaque version d'une pièce est une ligne de `documents`**, avec son fichier (Active Storage), le mail d'où elle vient et une empreinte (`checksum`) qui repère les envois en double. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce ; la première version a un `original_id` vide. Toutes les versions d'une pièce se lisent en une requête, sans parcourir une chaîne de versions, et la version en vigueur est la plus récente. Le rattachement se fait à partir du nom (#26) : un document créé sans `original_id`, qui porte le nom d'une pièce du projet ou de l'une de ses versions, en devient une nouvelle version. Les noms sont comparés par `Document.name_key`, sans tenir compte de l'extension, des majuscules et des accents, et en prenant `_` et `-` pour des espaces. « Compromis de vente.pdf » et « compromis_de_vente.PDF » sont deux versions d'une même pièce, « Compromis signé.pdf » est une autre pièce. Une nouvelle version sans type ni étiquette reprend ceux de sa pièce. La pièce d'origine est la première reçue dans Postory : si une version plus ancienne arrive ensuite (import d'un vieux mail), elle rejoint cette pièce sans la remplacer, et le tri par date en fait la v1. Une version pointe toujours vers une pièce du même projet, jamais vers une autre version. Le rattachement ne se corrige pas encore à la main ; une issue dédiée le prévoit.
 - **Les droits passent par `memberships` dès la V1**, avec un rôle `owner` pour le créateur. Le partage de la V2 n'ajoutera que les rôles `reader` et `contributor`, sans refonte.
-- **L'adresse de réception d'un projet** se construit à partir de `inbound_token`, par exemple `p-3f9a2c@in.postory.app`. Action Mailbox retrouve le projet grâce à ce jeton.
-- **Les boîtes mail reliées à Postory sont dans `mail_accounts`.** Un utilisateur peut en connecter plusieurs, Gmail d'abord, Outlook ensuite. Chaque compte garde son fournisseur, son adresse, les jetons OAuth chiffrés par Rails (`encrypts :access_token, :refresh_token`), les droits accordés (`scopes`), le point de reprise de la synchronisation (`sync_cursor`, par exemple l'`historyId` de Gmail) et un statut (`active`, `revoked` ou `error`). Un mail importé depuis une boîte connectée garde son compte dans `emails.mail_account_id`, qui reste vide pour un mail transféré ou importé en fichier. Révoquer l'accès (parcours 1) efface les jetons et passe le statut à `revoked`, sans toucher aux mails déjà importés. Cette table existe déjà mais ne sert qu'aux lignes « Plus tard » des parcours 1 et 2 (module Gmail).
+- **L'adresse de réception d'un projet** (`inbound_token`, prévue pour Action Mailbox) est abandonnée : les mails viennent désormais de la boîte Gmail reliée, filtrés par libellé. La colonne sera supprimée par la migration de l'import Gmail.
+- **Les boîtes mail reliées à Postory sont dans `mail_accounts`.** Un utilisateur peut en connecter plusieurs, Gmail d'abord, Outlook ensuite. Chaque compte garde son fournisseur, son adresse, les jetons OAuth chiffrés par Rails (`encrypts :access_token, :refresh_token`), les droits accordés (`scopes`), le point de reprise de la synchronisation (`sync_cursor`, par exemple l'`historyId` de Gmail) et un statut (`active`, `revoked` ou `error`). Un mail importé depuis une boîte connectée garde son compte dans `emails.mail_account_id`, qui reste vide pour un mail transféré ou importé en fichier. Révoquer l'accès (parcours 1) efface les jetons et passe le statut à `revoked`, sans toucher aux mails déjà importés. Depuis l'abandon de l'adresse de réception, cette table est la source des mails dès la V1 (parcours 2).
 
 ## Tables de la V1
 
 | Table | Rôle | Index et contraintes | Parcours |
 | --- | --- | --- | --- |
 | `users` | Comptes, gérés par Devise (confirmation et verrouillage activés) | `email` unique | 1 |
-| `mail_accounts` | Boîtes mail reliées par l'utilisateur, avec les jetons OAuth chiffrés et l'état de la synchronisation | (`user_id`, `provider`, `address`) unique | 1, 2 (Plus tard) |
+| `mail_accounts` | Boîtes mail reliées par l'utilisateur, avec les jetons OAuth chiffrés et l'état de la synchronisation | (`user_id`, `provider`, `address`) unique | 1, 2 |
 | `projects` | Les dossiers suivis | `inbound_token` unique | tous |
 | `memberships` | Qui accède à quel projet, avec quel rôle (`owner` en V1) | (`user_id`, `project_id`) unique | 1, 9 |
 | `emails` | Les mails reçus ou importés, une seule fois chacun, avec leur expéditeur, leurs destinataires et leurs copies ; le fichier .eml d'origine est attaché par Active Storage | `message_id` unique, index sur `from_address`, index GIN sur `to_addresses` et `cc_addresses` | 2, 3, 6 |
@@ -191,6 +191,28 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 | `contacts` | Interlocuteurs d'un projet, avec adresse, organisation, rôle et étiquette | (`project_id`, `address`) unique, index sur (`project_id`, `organization`) | 6 |
 | `documents` | Pièces de la Bibliothèque, une ligne par version, reliées à la première version par `original_id` | index sur `original_id`, (`project_id`, `checksum`) unique | 5 |
 | `events` | Événements et tâches (`kind` : `event`, `task`) ; une tâche intitulée « Attente : … » est une attente. Avec leur phase et le mail dont ils viennent | index sur (`project_id`, `kind`, `starts_on`) et (`project_id`, `phase`) | 4 |
+
+## Changements prévus pour l'import Gmail (parcours 2 et 3)
+
+*Ajouté le 3 décembre 2026.* L'adresse de réception par projet est remplacée par une connexion à la boîte Gmail de l'utilisateur. Chaque projet est associé à un ou plusieurs libellés Gmail, un libellé pouvant servir à plusieurs projets, et Postory importe les fils de discussion qui les portent. Ces changements demandent une migration, à annoncer à l'équipe avant de la pousser (issue #7).
+
+| Table ou colonne | Changement | Contenu | Parcours |
+| --- | --- | --- | --- |
+| `project_labels` | nouvelle table | `project_id`, `mail_account_id`, `gmail_label_id` (identifiant stable, par exemple `Label_12`), `name` (nom affiché, rafraîchi à chaque synchronisation) ; (`project_id`, `mail_account_id`, `gmail_label_id`) unique | 2, 3, 9 |
+| `emails.gmail_message_id` et `emails.gmail_thread_id` | nouvelles colonnes | Identifiants Gmail du mail et de son fil ; (`mail_account_id`, `gmail_message_id`) unique | 2 |
+| `emails.label_ids` | nouvelle colonne | Tableau PostgreSQL des libellés posés sur le mail lors de la dernière synchronisation, avec un index GIN | 3 |
+| `project_emails.source` | nouvelle colonne | `label` (rattaché par un libellé) ou `file` (fichier .eml importé à la main) | 2, 3 |
+| `project_emails.removed_at` | nouvelle colonne | Date à laquelle l'utilisateur a choisi « Retirer de ce projet » ; la synchronisation ne rattache plus ce mail à ce projet | 3 |
+| `projects.inbound_token`, `emails.ignored_at` | suppression | Adresse de réception et mails à trier abandonnés | 2, 3 |
+
+Règles de rattachement :
+
+- **On identifie un libellé par son identifiant Gmail, jamais par son nom.** L'utilisateur peut renommer un libellé dans Gmail sans casser le lien avec ses projets.
+- **Le libellé appartient à une boîte reliée.** C'est ce qui permet à un contributeur (parcours 9) de relier sa propre boîte et d'associer ses propres libellés au projet partagé, ses mails étant importés à son nom.
+- **On importe des fils entiers.** Gmail peut poser des libellés différents sur les mails d'un même fil ; Postory importe tous les mails d'un fil dès que l'un d'eux porte un libellé du projet. Les réponses envoyées par l'utilisateur arrivent ainsi avec le reste de la conversation.
+- **Un mail est rattaché à un projet** quand son fil porte au moins un libellé du projet et que le rattachement n'a pas été retiré à la main (`removed_at` vide). La synchronisation recalcule ce rattachement : un libellé enlevé dans Gmail, ou retiré du projet, retire les mails qui n'étaient là que par lui ; un mail importé en fichier (`source = file`) n'est jamais retiré par la synchronisation.
+- **Le dédoublonnage reste porté par `message_id`.** Un mail reçu par deux membres du projet, ou arrivé par deux libellés, n'est stocké qu'une fois.
+- **La synchronisation repart du dernier `historyId`** de Gmail, gardé dans `mail_accounts.sync_cursor`. Si Gmail ne le connaît plus, la synchronisation relit entièrement les libellés associés aux projets.
 
 ## Ajouts prévus en V2 et en V3
 
@@ -201,7 +223,6 @@ Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles
 | V2 | `suggestions` | `project_id`, `email_id`, `target_type` (event, document, contact), `payload` en jsonb, `status` (pending, accepted, edited, rejected), `decided_by_id`, `decided_at` | 3, 4, 7 |
 | V2 | `conversations` et `messages` | Questions posées à l'agent ; chaque message a un `role`, un `content` et ses `sources` en jsonb | 8 |
 | V2 | `notifications` | `user_id`, `project_id`, `kind`, une cible polymorphe, `read_at` | 10 |
-| V2 | `memberships.inbound_token` | Adresse de réception propre à chaque contributeur | 9 |
 | V3 | `origin` et `author_id` | Sur `events`, `contacts` et `documents` : `email`, `agent` ou `user`, et l'auteur de la saisie | 12, 13 |
 | V3 | `project_views` | `project_id`, `template` (par exemple `budget_immo`), `data` en jsonb | 14 |
 
