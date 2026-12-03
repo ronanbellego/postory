@@ -1,0 +1,90 @@
+require "test_helper"
+
+class MailAccountsControllerTest < ActionDispatch::IntegrationTest
+  READONLY = "https://www.googleapis.com/auth/gmail.readonly".freeze
+
+  setup do
+    @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
+    OmniAuth.config.test_mode = true
+  end
+
+  teardown do
+    OmniAuth.config.mock_auth[:google_oauth2] = nil
+    OmniAuth.config.test_mode = false
+  end
+
+  test "asks to sign in first" do
+    get new_mail_account_path
+
+    assert_redirected_to new_user_session_path
+  end
+
+  test "offers to connect Gmail on the home page, and explains what Postory will read" do
+    sign_in @user
+    get root_path
+
+    assert_select "a.home-chip--action[href=?][data-turbo-frame='modal']", new_mail_account_path, text: /Connecter Gmail/
+
+    get new_mail_account_path
+    assert_response :success
+    assert_select "dialog h2", "Connecter Gmail"
+    assert_select ".gmail-terms", /les seuls mails qui portent les libellés choisis/
+    assert_select ".gmail-terms", /envoyer un mail en votre nom/
+    assert_select "form[action='/auth/google_oauth2'][method='post'][data-turbo='false'] button", "Continuer avec Google"
+  end
+
+  test "links the mailbox when Google comes back, then shows it on the home page" do
+    OmniAuth.config.mock_auth[:google_oauth2] = auth(scope: "email openid #{READONLY}")
+    sign_in @user
+
+    post "/auth/google_oauth2"
+    follow_redirect!
+
+    assert_redirected_to root_path
+    assert_equal "Votre boîte Gmail lea@gmail.com est reliée.", flash[:notice]
+    account = @user.mail_accounts.sole
+    assert_equal ["gmail", "active", "refresh-1"], [account.provider, account.status, account.refresh_token]
+
+    follow_redirect!
+    assert_select ".home-chip", /Gmail relié · lea@gmail.com/
+    assert_select "a.home-chip--action", 0
+  end
+
+  test "sends back to the explanation when the right to read mails was not granted" do
+    OmniAuth.config.mock_auth[:google_oauth2] = auth(scope: "email openid")
+    sign_in @user
+
+    post "/auth/google_oauth2"
+    follow_redirect!
+
+    assert_redirected_to new_mail_account_path
+    assert_match(/n'a pas reçu le droit de lire vos mails/, flash[:alert])
+    assert_empty @user.mail_accounts
+  end
+
+  test "explains a refusal on the Google screen" do
+    sign_in @user
+
+    get gmail_failure_path, params: { message: "access_denied", strategy: "google_oauth2" }
+
+    assert_response :success
+    assert_select ".gmail-failure[role='alert']", "Vous avez refusé l'accès à Gmail : aucune boîte n'a été reliée."
+  end
+
+  test "shows a generic message for any other failure, without repeating it" do
+    sign_in @user
+
+    get gmail_failure_path, params: { message: "<script>alert(1)</script>" }
+
+    assert_select ".gmail-failure", "La connexion à Gmail n'a pas abouti. Réessayez dans un instant."
+    assert_no_match "<script>alert(1)</script>", response.body
+  end
+
+  private
+
+  def auth(scope:)
+    OmniAuth::AuthHash.new(provider: "google_oauth2", uid: "123", info: { email: "lea@gmail.com" },
+                           credentials: { token: "access-1", refresh_token: "refresh-1", expires_at: 1_800_000_000,
+                                          scope: })
+  end
+end

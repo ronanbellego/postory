@@ -1,0 +1,41 @@
+<%# Connexion de Gmail, dans une fenêtre par-dessus l'accueil : ce que Postory lira et ce qu'il ne fera jamais, %>
+<%# puis le départ vers l'autorisation Google. Ouverte directement (ou au retour d'un échec), elle s'affiche %>
+<%# par-dessus l'accueil. %>
+<%= render template: "projects/index" unless turbo_frame_request? %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="gmail-title" data-controller="modal"
+          data-modal-return-url-value="<%= root_path %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="gmail-title">Connecter Gmail</h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+
+    <% if @failure %>
+      <p class="gmail-failure" role="alert"><%= @failure %></p>
+    <% end %>
+
+    <div class="gmail-terms">
+      <p>Postory lira dans votre boîte Gmail :</p>
+      <ul>
+        <li>la liste de vos libellés, pour que vous choisissiez ceux de chaque projet ;</li>
+        <li>les seuls mails qui portent les libellés choisis pour vos projets, avec leurs pièces jointes.</li>
+      </ul>
+      <p>Postory ne fera jamais :</p>
+      <ul>
+        <li>envoyer un mail en votre nom ;</li>
+        <li>modifier, déplacer ou supprimer un mail de votre boîte.</li>
+      </ul>
+      <p class="gmail-terms-note">Google vous demandera d'autoriser la lecture de vos mails. Vous pourrez retirer cet accès à tout moment depuis votre compte Google.</p>
+    </div>
+
+    <div class="tf-actions">
+      <%= link_to "Annuler", root_path, class: "tl-link", data: { action: "modal#close" } %>
+      <%# Départ vers Google : un POST protégé par le jeton CSRF, hors de Turbo (on quitte Postory) %>
+      <%= button_to "Continuer avec Google", "/auth/google_oauth2", method: :post, class: "ps-pill ps-pill--dark tf-submit",
+                                                                   form: { data: { turbo: false } } %>
+    </div>
+  </dialog>
+<% end %>

@@ -1,5 +1,7 @@
 # Accueil de l'application (la liste des projets), création d'un projet et Tableau de bord.
 class ProjectsController < ApplicationController
+  include HomeLoading
+
   layout :choose_layout
 
   def index
@@ -30,18 +32,12 @@ class ProjectsController < ApplicationController
 
   private
 
-  # Projets de l'accueil, du plus récent au plus ancien, avec leurs membres et la date de leur dernier mail
-  def load_home
-    @projects = current_user.projects.includes(memberships: :user).order(updated_at: :desc)
-    @last_mail_dates = Project.last_mail_dates(@projects)
-  end
-
   # Le Tableau de bord prend le gabarit des vues d'un projet ; l'accueil et la création ont le leur.
   # Chargé dans la fenêtre (Turbo Frame « modal »), le formulaire n'a besoin que de son cadre.
   def choose_layout
     return "project" if action_name == "show"
 
-    turbo_frame_request? ? "turbo_rails/frame" : "home"
+    home_layout
   end
 
   def project_params

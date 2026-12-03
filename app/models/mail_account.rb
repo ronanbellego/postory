@@ -10,6 +10,9 @@ class MailAccount < ApplicationRecord
 
   normalizes :address, with: ->(address) { address.strip.downcase }
 
+  scope :gmail, -> { where(provider: "gmail") }
+  scope :active, -> { where(status: "active") }
+
   validates :provider, inclusion: { in: PROVIDERS }
   validates :status, inclusion: { in: STATUSES }
   validates :address, presence: true, uniqueness: { scope: %i[user_id provider] }

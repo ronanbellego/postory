@@ -25,6 +25,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
 | comprendre qu'il est sur la page principale de Postory | le nom Postory en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
+| relier Postory à sa messagerie | une pastille « Connecter Gmail » parmi les repères du bloc d'accueil, tant qu'aucune boîte n'est reliée ; elle ouvre une fenêtre qui explique ce que Postory lira (la liste des libellés, les seuls mails portant les libellés choisis pour ses projets) et ce qu'il ne fera jamais (envoyer, modifier, déplacer ou supprimer un mail), puis « Continuer avec Google » ouvre l'autorisation ; une fois la boîte reliée, la pastille montre « Gmail relié » et son adresse |
 | voir d'un coup d'œil ses projets | des cartes en pleine largeur qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
 | accéder aux détails d'un projet sans l'ouvrir | une carte qui se déplie au clic sur son titre, une seule à la fois, avec trois colonnes : Vues, Partage, Paramétrage |
 | aller directement à une vue d'un projet | dans la carte dépliée, un bouton par vue (Timeline, Bibliothèque, Annuaire, vues complémentaires) et la date du dernier mail |
