@@ -156,11 +156,11 @@ class DirectoryTest < ApplicationSystemTestCase
   end
 
   test "opens the sheet of a person from the exchange web" do
-    @project.contacts.create!(name: "Léa", address: @user.email)
-    marc = @project.contacts.create!(name: "Marc Lefèvre", address: "marc@banque.fr", role: "Conseiller")
     email = @user.emails.create!(message_id: "<pret@example.com>", from_address: "marc@banque.fr",
-                                 to_addresses: [@user.email], subject: "Offre de prêt", sent_at: 2.days.ago)
+                                 from_name: "Marc Lefèvre", to_addresses: [@user.email], subject: "Offre de prêt",
+                                 sent_at: 2.days.ago)
     ProjectEmail.create!(project: @project, email: email)
+    marc = @project.contacts.find_by!(address: "marc@banque.fr")
     visit project_contacts_path(@project)
 
     within(".dir-web") { click_link "Marc Lefèvre" }

@@ -46,6 +46,13 @@ class Directory
     rows.empty?
   end
 
+  # Les mails non ignorés du projet, chargés une fois ; la toile des échanges les reprend
+  def project_emails
+    @project_emails ||= project.emails.where(ignored_at: nil)
+                               .select(:id, :message_id, :in_reply_to, :subject, :sent_at,
+                                       :from_address, :to_addresses, :cc_addresses).to_a
+  end
+
   private
 
   def row_order(row)
@@ -70,12 +77,6 @@ class Directory
 
   def emails_of(contact)
     contact.address ? emails_by_address.fetch(contact.address, []) : []
-  end
-
-  def project_emails
-    @project_emails ||= project.emails.where(ignored_at: nil)
-                               .select(:id, :message_id, :in_reply_to, :subject, :sent_at,
-                                       :from_address, :to_addresses, :cc_addresses).to_a
   end
 
   def emails_by_address

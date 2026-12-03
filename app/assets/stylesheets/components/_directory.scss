@@ -675,10 +675,11 @@ body.project-shell {
     overflow-x: auto;
   }
 
+  // 800 px au moins et des étiquettes de 170 px au plus : avec 12 nœuds, ceux du haut et du bas ne se touchent pas
   .dir-web {
     position: relative;
-    min-width: 640px;
-    height: 440px;
+    min-width: 800px;
+    height: 460px;
     border-radius: 21px;
     background: rgba(213, 187, 137, 0.18);
   }
@@ -702,7 +703,7 @@ body.project-shell {
     display: flex;
     flex-direction: column;
     align-items: center;
-    max-width: 200px;
+    max-width: 170px;
     padding: 8px 13px;
     border: 1px solid rgba(255, 255, 255, 0.9);
     border-radius: 999px;
@@ -713,7 +714,7 @@ body.project-shell {
     text-decoration: none;
     white-space: nowrap;
 
-    &:hover,
+    &[href]:hover,
     &:focus-visible {
       background: #ffffff;
       box-shadow: 0 6px 18px rgba(20, 32, 27, 0.18);
