@@ -6,6 +6,7 @@ La maquette complète, toutes versions confondues. Pour le détail d'un parcours
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
+| lire le contenu sans être distrait par le cadre | une seule page de fond blanche : le contenu de chaque vue s'y affiche directement ; seuls les éléments de navigation (barre du haut, barre de conversation, bouton Actions, menus) sont translucides et flottent au-dessus du contenu qui défile dessous ; couleurs, police système et contrastes repris des Human Interface Guidelines d'Apple |
 | revenir à l'accueil de l'application en un clic | un bouton Menu (icône maison) en haut à gauche, toujours visible |
 | passer d'un projet à un autre | un bouton Projets qui ouvre un menu avec « Nouveau projet » en tête, puis les projets récents, le projet en cours mis en évidence |
 | changer de vue dans le projet | une barre de navigation centrale : Tableau de bord, Timeline, Bibliothèque, Annuaire, puis les vues complémentaires et un bouton « + » ; l'onglet actif est nettement mis en valeur |
@@ -24,13 +25,13 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| comprendre qu'il est sur la page principale de Postory | le nom Postory en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
-| voir d'un coup d'œil ses projets | des cartes en pleine largeur qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
+| comprendre qu'il est sur la page principale d'Emailia.me | le nom Emailia.me en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte (Emilia, une pieuvre tricotée ; un espace réservé en attendant son illustration) et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
+| voir d'un coup d'œil ses projets | des cartes en pleine largeur, sur fond gris clair comme les listes groupées d'Apple qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
 | accéder aux détails d'un projet sans l'ouvrir | une carte qui se déplie au clic sur son titre, une seule à la fois, avec trois colonnes : Vues, Partage, Paramétrage |
 | aller directement à une vue d'un projet | dans la carte dépliée, un bouton par vue (Timeline, Bibliothèque, Annuaire, vues complémentaires) et la date du dernier mail |
 | régler le partage d'un projet | dans la carte dépliée, les avatars des personnes ayant accès, un résumé (« Partagé avec 2 personnes · lien désactivé ») et le bouton « Régler le partage » |
 | paramétrer un projet | dans la carte dépliée, les boutons « Ajouter une vue complémentaire », « Données brutes » et « Exporter » |
-| trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste |
+| trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste ; le filtre choisi est en bleu, comme dans toutes les vues |
 | créer un projet | un bouton « Nouveau projet » discret en haut à droite et une carte « Créer un projet » en fin de liste, qui explique la marche à suivre |
 | savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à rattacher ses premiers mails |
 

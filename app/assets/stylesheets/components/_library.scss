@@ -30,22 +30,22 @@ body.project-shell {
     gap: 5px;
     height: 34px;
     padding: 0 5px 0 13px;
-    border: 1px solid rgba(20, 32, 27, 0.12);
+    border: 1px solid var(--ps-separator);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.5);
-    font: 600 14px $ps-text-font;
-    color: $ps-ink;
+    background: var(--ps-bg);
+    font: 600 14px var(--ps-font);
+    color: var(--ps-label);
     text-decoration: none;
     white-space: nowrap;
     transition: background 0.15s, color 0.15s;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.85);
-      color: $ps-ink;
+      background: var(--ps-fill-quaternary);
+      color: var(--ps-label);
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
   }
@@ -56,7 +56,7 @@ body.project-shell {
     padding: 0 8px;
     box-sizing: border-box;
     border-radius: 999px;
-    background: rgba(20, 32, 27, 0.07);
+    background: var(--ps-fill-tertiary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -66,12 +66,12 @@ body.project-shell {
 
   .lib-chip--on,
   .lib-chip--on:hover {
-    background: $ps-ink;
-    border-color: $ps-ink;
-    color: #ffffff;
+    background: var(--ps-accent-strong);
+    border-color: var(--ps-accent-strong);
+    color: var(--ps-on-accent);
 
     .lib-chip-count {
-      background: rgba(255, 255, 255, 0.2);
+      background: unquote("color-mix(in srgb, var(--ps-on-accent) 20%, transparent)");
     }
   }
 
@@ -81,7 +81,7 @@ body.project-shell {
     display: inline-flex;
     padding: 3px;
     border-radius: 999px;
-    background: rgba(20, 32, 27, 0.08);
+    background: var(--ps-fill-tertiary);
   }
 
   .lib-seg {
@@ -90,22 +90,22 @@ body.project-shell {
     height: 34px;
     padding: 0 13px;
     border-radius: 999px;
-    font: 600 12px $ps-text-font;
-    color: $ps-ink;
+    font: 600 12px var(--ps-font);
+    color: var(--ps-label);
     text-decoration: none;
 
     &:hover {
-      color: $ps-ink;
+      color: var(--ps-label);
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
   }
 
   .lib-seg--on {
-    background: #ffffff;
+    background: var(--ps-bg);
   }
 
   // Tuile des pièces
@@ -127,7 +127,7 @@ body.project-shell {
 
   .lib-title {
     margin: 0;
-    font-family: $ps-serif-font;
+    font-family: var(--ps-font);
     font-size: 26px;
     line-height: 1.15;
     font-weight: 500;
@@ -141,9 +141,9 @@ body.project-shell {
 
   .lib-clear {
     padding: 8px 5px;
-    font: 600 14px $ps-text-font;
-    color: $ps-ink;
-    text-decoration: underline;
+    font: 600 14px var(--ps-font);
+    color: var(--ps-accent-strong);
+    text-decoration: none;
     text-underline-offset: 3px;
   }
 
@@ -151,7 +151,7 @@ body.project-shell {
   .lib-empty {
     margin: 0;
     font-size: 14px;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   // Barre de filtres
@@ -162,7 +162,7 @@ body.project-shell {
     gap: 13px;
     padding: 13px;
     border-radius: 21px;
-    background: rgba(239, 242, 240, 0.8);
+    background: var(--ps-bg-secondary);
   }
 
   .lib-field {
@@ -171,7 +171,7 @@ body.project-shell {
     gap: 5px;
     font-size: 12px;
     font-weight: 600;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .lib-field--search {
@@ -183,9 +183,9 @@ body.project-shell {
     height: 42px;
     box-sizing: border-box;
     border-radius: 999px;
-    border: 1px solid rgba(20, 32, 27, 0.2);
-    background: rgba(255, 255, 255, 0.85);
-    color: $ps-ink;
+    border: 1px solid var(--ps-control-border);
+    background: var(--ps-bg);
+    color: var(--ps-label);
   }
 
   .lib-input {
@@ -195,7 +195,7 @@ body.project-shell {
     padding: 0 13px;
 
     &:focus-within {
-      box-shadow: 0 0 0 3px rgba(20, 32, 27, 0.18);
+      box-shadow: 0 0 0 3px var(--ps-focus);
     }
 
     input {
@@ -203,15 +203,15 @@ body.project-shell {
       min-width: 0;
       border: 0;
       background: transparent;
-      font: 400 14px $ps-text-font;
-      color: $ps-ink;
+      font: 400 14px var(--ps-font);
+      color: var(--ps-label);
       outline: none;
     }
   }
 
   .lib-select {
     padding: 0 13px;
-    font: 600 14px $ps-text-font;
+    font: 600 14px var(--ps-font);
   }
 
   .lib-submit {
@@ -219,9 +219,9 @@ body.project-shell {
     padding: 0 21px;
     border: 0;
     border-radius: 999px;
-    background: $ps-ink;
-    color: #ffffff;
-    font: 600 14px $ps-text-font;
+    background: var(--ps-accent-strong);
+    color: var(--ps-on-accent);
+    font: 600 14px var(--ps-font);
     cursor: pointer;
   }
 
@@ -239,20 +239,20 @@ body.project-shell {
 
     th[scope="col"] {
       padding: 8px 13px;
-      border-bottom: 1px solid rgba(20, 32, 27, 0.15);
-      font-size: 12px;
+      border-bottom: 1px solid var(--ps-separator);
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: 1px;
+      letter-spacing: 0;
       text-align: left;
-      text-transform: uppercase;
+      text-transform: none;
       white-space: nowrap;
-      color: $ps-ink-muted;
+      color: var(--ps-label-secondary);
     }
 
     td,
     th[scope="row"] {
       padding: 13px;
-      border-bottom: 1px solid rgba(20, 32, 27, 0.08);
+      border-bottom: 1px solid var(--ps-separator);
       vertical-align: middle;
       text-align: left;
     }
@@ -283,8 +283,8 @@ body.project-shell {
     padding: 0;
     border: 0;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.8);
-    color: $ps-ink;
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-label);
     cursor: pointer;
 
     svg {
@@ -296,7 +296,7 @@ body.project-shell {
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
   }
@@ -308,18 +308,18 @@ body.project-shell {
   .lib-sub {
     display: block;
     font-size: 12px;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .lib-mail {
-    color: $ps-ink;
+    color: var(--ps-label);
     text-decoration: underline;
-    text-decoration-color: rgba(20, 32, 27, 0.3);
+    text-decoration-color: var(--ps-separator);
     text-underline-offset: 4px;
 
     &:hover {
-      color: $ps-ink;
-      text-decoration-color: $ps-ink;
+      color: var(--ps-label);
+      text-decoration-color: var(--ps-label);
     }
   }
 
@@ -339,28 +339,27 @@ body.project-shell {
     gap: 5px;
     padding: 4px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(20, 32, 27, 0.15);
-    background: rgba(255, 255, 255, 0.7);
-    color: $ps-ink;
+    border: 1px solid var(--ps-separator);
+    background: transparent;
+    color: var(--ps-accent-strong);
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
 
     &:hover {
-      color: $ps-ink;
-      background: #ffffff;
-      border-color: $ps-ink;
+      color: var(--ps-accent-strong);
+      background: var(--ps-fill-quaternary);
     }
 
     &:focus-visible {
-      outline: 2px solid $ps-ink;
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
   }
 
-  // Pièce dépliée : sa ligne en vieux rose, ses versions dessous avec un liseré foncé
+  // Pièce dépliée : sa ligne teintée de bleu, ses versions dessous avec un liseré bleu
   .lib-piece--open > .lib-row > * {
-    background: rgba(220, 187, 178, 0.75);
+    background: ps-color(blue, 12%);
     border-bottom-color: transparent;
   }
 
@@ -375,8 +374,8 @@ body.project-shell {
   .lib-table .lib-versions > td {
     padding: 5px 13px 13px 55px;
     border-radius: 0 0 13px 13px;
-    background: rgba(220, 187, 178, 0.4);
-    box-shadow: inset 4px 0 0 $ps-ink;
+    background: ps-color(blue, 6%);
+    box-shadow: inset 4px 0 0 var(--ps-accent-strong);
   }
 
   .lib-version-list {
@@ -395,7 +394,7 @@ body.project-shell {
     align-items: center;
     padding: 8px 13px;
     border-radius: 13px;
-    background: rgba(255, 255, 255, 0.65);
+    background: var(--ps-bg);
   }
 
   .lib-current {
@@ -403,8 +402,8 @@ body.project-shell {
     margin-left: 5px;
     padding: 0 8px;
     border-radius: 999px;
-    background: $ps-ink;
-    color: #ffffff;
+    background: var(--ps-success);
+    color: var(--ps-on-accent);
     font-size: 12px;
     font-weight: 600;
     vertical-align: middle;
@@ -419,7 +418,7 @@ body.project-shell {
     font-size: 14px;
 
     dt {
-      color: $ps-ink-muted;
+      color: var(--ps-label-secondary);
       font-weight: 600;
     }
 
@@ -430,7 +429,7 @@ body.project-shell {
 
   .mail-address {
     margin-left: 5px;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .mail-body {
@@ -438,7 +437,7 @@ body.project-shell {
     overflow-y: auto;
     padding: 13px 21px;
     border-radius: 21px;
-    background: #ffffff;
+    background: var(--ps-bg);
     font-size: 15px;
     line-height: 1.6;
 
@@ -452,7 +451,7 @@ body.project-shell {
   }
 
   .lib-muted {
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .lib-date {
@@ -469,8 +468,8 @@ body.project-shell {
     display: inline-block;
     padding: 3px 8px;
     border-radius: 999px;
-    border: 1px solid rgba(20, 32, 27, 0.15);
-    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--ps-separator);
+    background: var(--ps-bg);
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
@@ -487,7 +486,7 @@ body.project-shell {
 
   .dialog-list-item {
     padding: 8px 0;
-    border-top: 1px solid rgba(20, 32, 27, 0.1);
+    border-top: 1px solid var(--ps-separator);
   }
 
   .dialog-list-main,
@@ -509,15 +508,15 @@ body.project-shell {
   .dialog-list-meta,
   .dialog-list-note {
     font-size: 13px;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .dialog-list-badge {
     margin-left: 5px;
     padding: 1px 8px;
     border-radius: 999px;
-    background: $ps-ink;
-    color: #ffffff;
+    background: var(--ps-success);
+    color: var(--ps-on-accent);
     font-size: 12px;
     font-weight: 600;
   }

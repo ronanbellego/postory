@@ -1,9 +1,5 @@
 // Annuaire d'un projet (#28) : cartes par organisation et liste des contacts.
 
-$dir-ink: #14201b;
-$dir-ink-muted: #4a5751;
-$dir-line: rgba(20, 32, 27, 0.1);
-
 body.project-shell {
   .dir-header {
     display: flex;
@@ -21,7 +17,7 @@ body.project-shell {
   .dir-counts,
   .dir-empty {
     margin: 0;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
     font-size: 14px;
   }
 
@@ -31,11 +27,10 @@ body.project-shell {
 
   .dir-section-title {
     margin: 0 0 10px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $dir-ink-muted;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ps-label);
   }
 
   .dir-section-header {
@@ -74,28 +69,25 @@ body.project-shell {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 13px 16px;
-    border: 1px solid $dir-line;
-    border-radius: 21px;
-    background: rgba(255, 255, 255, 0.75);
-    color: $dir-ink;
+    padding: 12px 16px;
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
+    color: var(--ps-label);
     scroll-snap-align: start;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    transition: background 0.15s, box-shadow 0.15s;
 
     &:hover {
-      border-color: rgba(20, 32, 27, 0.3);
+      background: var(--ps-fill-tertiary);
     }
 
     &:has(.dir-org-filter[aria-pressed="true"]) {
-      border-color: $dir-ink;
-      box-shadow: inset 0 0 0 1px $dir-ink;
-      background: #ffffff;
+      background: ps-color(blue, 12%);
+      box-shadow: inset 0 0 0 2px var(--ps-accent-strong);
     }
   }
 
-  .dir-org--others {
-    background: rgba(255, 255, 255, 0.45);
-    border-style: dashed;
+  .dir-org--others .dir-org-name {
+    color: var(--ps-label-secondary);
   }
 
   // Toute la carte est cliquable : le bouton s'étend sur elle ; le lien du site reste au-dessus
@@ -118,7 +110,7 @@ body.project-shell {
       outline: none;
 
       &::after {
-        outline: 3px solid rgba(20, 32, 27, 0.35);
+        outline: 3px solid var(--ps-focus);
         outline-offset: 2px;
       }
     }
@@ -150,10 +142,10 @@ body.project-shell {
     th {
       width: 25%;
       padding-bottom: 4px;
-      border-bottom: 1px solid $dir-line;
+      border-bottom: 1px solid var(--ps-separator);
       font-size: 11px;
       font-weight: 400;
-      color: $dir-ink-muted;
+      color: var(--ps-label-secondary);
     }
 
     td {
@@ -173,14 +165,14 @@ body.project-shell {
     gap: 4px;
     max-width: 100%;
     overflow: hidden;
-    font-size: 12px;
-    color: $dir-ink-muted;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    font-size: 13px;
+    color: var(--ps-accent-strong);
+    text-decoration: none;
     white-space: nowrap;
 
     &:hover {
-      color: $dir-ink;
+      color: var(--ps-accent-strong);
+      text-decoration: underline;
     }
   }
 
@@ -193,16 +185,16 @@ body.project-shell {
     width: 32px;
     height: 32px;
     padding: 0;
-    border: 1px solid $dir-line;
+    border: 0;
     border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #ffffff;
-    color: $dir-ink;
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-accent-strong);
 
     &:disabled {
-      opacity: 0.35;
+      color: var(--ps-label-tertiary);
     }
   }
 
@@ -212,18 +204,16 @@ body.project-shell {
     gap: 13px;
     margin: 0;
     font-size: 13px;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .dir-filter-reset {
     padding: 0;
     border: 0;
     background: none;
-    color: $dir-ink;
+    color: var(--ps-accent-strong);
     font-size: 13px;
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
   }
 
   // Moins de cartes à la fois quand la largeur baisse, pour que le tableau des indicateurs y tienne
@@ -249,20 +239,20 @@ body.project-shell {
     min-width: 560px;
     border-collapse: collapse;
     font-size: 14px;
-    color: $dir-ink;
+    color: var(--ps-label);
 
     th,
     td {
       padding: 10px 13px;
-      border-bottom: 1px solid $dir-line;
+      border-bottom: 1px solid var(--ps-separator);
       text-align: left;
       vertical-align: top;
     }
 
     thead th {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: $dir-ink-muted;
+      color: var(--ps-label-secondary);
     }
 
     tbody tr:last-child > * {
@@ -287,7 +277,7 @@ body.project-shell {
   }
 
   .dir-address {
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   // Téléphone : chaque contact devient une fiche, chaque cellule une ligne libellée
@@ -316,7 +306,7 @@ body.project-shell {
 
       tr {
         padding: 10px 0;
-        border-bottom: 1px solid $dir-line;
+        border-bottom: 1px solid var(--ps-separator);
       }
 
       tbody tr:last-child {
@@ -336,7 +326,7 @@ body.project-shell {
         &::before {
           content: attr(data-label);
           flex: 0 0 130px;
-          color: $dir-ink-muted;
+          color: var(--ps-label-secondary);
           font-size: 13px;
         }
       }
@@ -355,7 +345,7 @@ body.project-shell {
     font: inherit;
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: rgba(20, 32, 27, 0.3);
+    text-decoration-color: var(--ps-separator);
     text-underline-offset: 3px;
     cursor: pointer;
 
@@ -373,11 +363,11 @@ body.project-shell {
     margin: 0;
     padding: 13px 0 8px;
     overflow-y: auto;
-    border: 1px solid rgba(20, 32, 27, 0.12);
+    border: 1px solid var(--ps-separator);
     border-radius: 14px;
-    background: #ffffff;
-    box-shadow: 0 12px 32px rgba(20, 32, 27, 0.16);
-    color: $dir-ink;
+    background: var(--ps-bg);
+    box-shadow: var(--ps-glass-shadow);
+    color: var(--ps-label);
     text-align: left;
   }
 
@@ -386,7 +376,7 @@ body.project-shell {
     padding: 0 16px;
     font-size: 12px;
     font-weight: 600;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .dir-mails-list {
@@ -401,12 +391,12 @@ body.project-shell {
     justify-content: space-between;
     padding: 6px 16px;
     font-size: 14px;
-    color: $dir-ink;
+    color: var(--ps-label);
     text-decoration: none;
 
     &:hover,
     &:focus-visible {
-      background: rgba(20, 32, 27, 0.05);
+      background: var(--ps-fill-quaternary);
     }
   }
 
@@ -418,7 +408,7 @@ body.project-shell {
 
   .dir-mails-date {
     flex-shrink: 0;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .dir-actions {
@@ -433,7 +423,7 @@ body.project-shell {
 
   .dir-row--editing {
     > * {
-      background: rgba(20, 32, 27, 0.035);
+      background: var(--ps-fill-quaternary);
     }
 
     .dir-view {
@@ -460,15 +450,15 @@ body.project-shell {
     height: 34px;
     margin-top: 4px;
     padding: 0 10px;
-    border: 1px solid rgba(20, 32, 27, 0.25);
+    border: 1px solid var(--ps-control-border);
     border-radius: 10px;
-    background: #ffffff;
+    background: var(--ps-bg);
     font: inherit;
     font-weight: 400;
-    color: $dir-ink;
+    color: var(--ps-label);
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 1px;
     }
   }
@@ -486,7 +476,7 @@ body.project-shell {
     padding: 0;
     border: 0;
     background: none;
-    color: $dir-ink;
+    color: var(--ps-label);
     font-size: 13px;
     font-weight: 600;
     text-decoration: underline;
@@ -524,7 +514,7 @@ body.project-shell {
   .dir-contact-link {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: rgba(20, 32, 27, 0.25);
+    text-decoration-color: var(--ps-separator);
     text-underline-offset: 3px;
 
     &:hover {
@@ -545,11 +535,11 @@ body.project-shell {
     gap: 4px;
     font-size: 14px;
     font-weight: 600;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
     text-decoration: none;
 
     &:hover {
-      color: $dir-ink;
+      color: var(--ps-label);
     }
   }
 
@@ -573,8 +563,8 @@ body.project-shell {
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: $dir-ink;
-    color: #ffffff;
+    background: var(--ps-label-secondary);
+    color: var(--ps-on-accent);
     font-size: 22px;
     font-weight: 600;
   }
@@ -585,7 +575,7 @@ body.project-shell {
 
   .dir-sheet-subtitle {
     margin: 2px 0 0;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
     font-size: 14px;
   }
 
@@ -595,12 +585,12 @@ body.project-shell {
     gap: 13px 21px;
     margin: 0;
     padding-top: 13px;
-    border-top: 1px solid $dir-line;
+    border-top: 1px solid var(--ps-separator);
 
     dt {
       font-size: 12px;
       font-weight: 600;
-      color: $dir-ink-muted;
+      color: var(--ps-label-secondary);
     }
 
     dd {
@@ -630,12 +620,12 @@ body.project-shell {
     margin: 0 -10px;
     padding: 8px 10px;
     border-radius: 12px;
-    color: $dir-ink;
+    color: var(--ps-label);
     text-decoration: none;
 
     &:hover,
     &:focus-visible {
-      background: rgba(20, 32, 27, 0.05);
+      background: var(--ps-fill-quaternary);
     }
   }
 
@@ -647,7 +637,7 @@ body.project-shell {
 
   .dir-sheet-meta {
     font-size: 13px;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   @media (max-width: 1080px) {
@@ -663,7 +653,7 @@ body.project-shell {
   .dir-web-legend {
     margin: 0;
     font-size: 13px;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .dir-web-legend {
@@ -681,7 +671,7 @@ body.project-shell {
     min-width: 800px;
     height: 460px;
     border-radius: 21px;
-    background: rgba(213, 187, 137, 0.18);
+    background: var(--ps-bg-secondary);
   }
 
   .dir-web-lines {
@@ -691,7 +681,7 @@ body.project-shell {
     height: 100%;
 
     line {
-      stroke: $dir-ink;
+      stroke: var(--ps-label);
       stroke-opacity: 0.35;
       stroke-linecap: round;
     }
@@ -705,39 +695,39 @@ body.project-shell {
     align-items: center;
     max-width: 170px;
     padding: 8px 13px;
-    border: 1px solid rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--ps-separator);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 6px 18px rgba(20, 32, 27, 0.1);
-    color: $dir-ink;
+    background: var(--ps-bg);
+    box-shadow: var(--ps-glass-shadow);
+    color: var(--ps-label);
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
 
     &[href]:hover,
     &:focus-visible {
-      background: #ffffff;
-      box-shadow: 0 6px 18px rgba(20, 32, 27, 0.18);
+      background: var(--ps-bg);
+      box-shadow: var(--ps-glass-shadow), 0 0 0 2px var(--ps-accent);
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
   }
 
   .dir-web-node--center {
-    background: $dir-ink;
-    color: #ffffff;
+    background: var(--ps-label);
+    color: var(--ps-on-accent);
 
     .dir-web-role {
-      color: #d9e0dc;
+      color: unquote("color-mix(in srgb, var(--ps-on-accent) 80%, transparent)");
     }
 
     &:hover,
     &:focus-visible {
-      background: $dir-ink;
-      color: #ffffff;
+      background: var(--ps-label);
+      color: var(--ps-on-accent);
     }
   }
 
@@ -755,6 +745,6 @@ body.project-shell {
 
   .dir-web-role {
     font-size: 12px;
-    color: $dir-ink-muted;
+    color: var(--ps-label-secondary);
   }
 }

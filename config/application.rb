@@ -17,6 +17,9 @@ module Postory
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # Nom de l'application affiché dans l'interface et les mails (le projet s'appelait Postory)
+    config.x.app_name = "Emailia.me"
+
     # Application locale.
     config.i18n.default_locale = :fr
     config.i18n.available_locales = %i[fr en]
