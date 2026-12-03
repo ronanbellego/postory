@@ -31,7 +31,9 @@ class CreateProjectTest < ApplicationSystemTestCase
     click_link "Nouveau projet"
     within("dialog[open]") { click_link "Annuler" }
 
-    assert_no_selector "dialog[open]"
+    # Le cadre est vidé à l'événement « close », juste après la fermeture : on l'attend avant de rouvrir.
+    # visible: :all, car un <dialog> fermé est invisible : sans cela, l'attente s'arrête dès la fermeture
+    assert_no_selector "turbo-frame#modal dialog", visible: :all
     assert_equal 1, @user.projects.count
     click_link "Nouveau projet"
     assert_selector "dialog[open] #project_title"
