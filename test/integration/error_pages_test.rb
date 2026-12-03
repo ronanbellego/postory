@@ -1,6 +1,6 @@
 require "test_helper"
 
-# Pages d'erreur de public/ (#106) : en français, au style de Postory, autonomes.
+# Pages d'erreur de public/ (#106) : en français, au style de la refonte visuelle (#113), autonomes.
 class ErrorPagesTest < ActionDispatch::IntegrationTest
   PAGES = {
     "404" => "Cette page n'existe pas ou n'est plus accessible",
@@ -54,8 +54,7 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       assert_equal "Erreur #{code}", page.at(".code").text, code
       assert page.at("a[href='/']"), code
       assert_empty page.css("script"), code
-      stylesheets = page.css("link[rel='stylesheet']").pluck("href")
-      assert(stylesheets.all? { |href| href.start_with?("https://fonts.googleapis.com/") }, code)
+      assert_empty page.css("link[rel='stylesheet']"), code # police système, comme la refonte #113
       assert_no_match(/assets\/|<%|exception|backtrace/i, html, code)
     end
   end
