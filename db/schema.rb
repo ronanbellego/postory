@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_151831) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -350,6 +350,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "suggestions", force: :cascade do |t|
+    t.bigint "email_id", null: false
+    t.bigint "project_id"
+    t.bigint "document_id"
+    t.string "kind", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "evidence", default: {}, null: false
+    t.decimal "confidence", precision: 5, scale: 4
+    t.string "source_type", null: false
+    t.jsonb "source_reference", default: {}, null: false
+    t.string "fingerprint", null: false
+    t.string "provider"
+    t.string "model"
+    t.string "prompt_version"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id"], name: "index_suggestions_on_document_id"
+    t.index ["email_id", "fingerprint"], name: "index_suggestions_on_email_and_fingerprint", unique: true
+    t.index ["email_id"], name: "index_suggestions_on_email_id"
+    t.index ["project_id", "status"], name: "index_suggestions_on_project_id_and_status"
+    t.index ["project_id"], name: "index_suggestions_on_project_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -400,4 +424,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "suggestions", "documents"
+  add_foreign_key "suggestions", "emails"
+  add_foreign_key "suggestions", "projects"
 end
