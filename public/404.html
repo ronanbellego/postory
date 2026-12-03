@@ -1,135 +1,120 @@
 <!doctype html>
-
-<html lang="en">
-
+<!-- Page d'erreur 404 de Postory (#106). Statique et autonome : ni layout Rails ni asset compilé, -->
+<!-- car l'erreur peut venir justement de là. Styles en ligne ; polices Google Fonts, avec un repli système. -->
+<html lang="fr">
   <head>
-
-    <title>The page you were looking for doesn't exist (404 Not found)</title>
-
     <meta charset="utf-8">
-    <meta name="viewport" content="initial-scale=1, width=device-width">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-
+    <title>Page introuvable · Postory</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,600&family=Hanken+Grotesk:wght@400;600&display=swap">
     <style>
-
-      *, *::before, *::after {
-        box-sizing: border-box;
-      }
-
-      * {
-        margin: 0;
-      }
-
-      html {
-        font-size: 16px;
-      }
-
+      *, *::before, *::after { box-sizing: border-box; }
+      html { font-size: 16px; }
       body {
-        background: #FFF;
-        color: #261B23;
+        margin: 0;
+        min-height: 100vh;
         display: grid;
-        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Aptos, Roboto, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-        font-size: clamp(1rem, 2.5vw, 2rem);
-        -webkit-font-smoothing: antialiased;
-        font-style: normal;
-        font-weight: 400;
-        letter-spacing: -0.0025em;
-        line-height: 1.4;
-        min-height: 100dvh;
         place-items: center;
-        text-rendering: optimizeLegibility;
-        -webkit-text-size-adjust: 100%;
+        padding: 24px 16px;
+        color: #14201b;
+        font-family: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+        background:
+          radial-gradient(40vw 40vw at 12% 10%, rgba(182, 193, 216, 0.55), transparent 70%),
+          radial-gradient(38vw 38vw at 90% 18%, rgba(220, 187, 178, 0.45), transparent 70%),
+          radial-gradient(45vw 45vw at 20% 95%, rgba(162, 194, 200, 0.45), transparent 70%),
+          radial-gradient(42vw 42vw at 88% 92%, rgba(213, 187, 137, 0.45), transparent 70%),
+          #eef1ee;
       }
-
-      #error-description {
-        fill: #d30001;
-      }
-
-      #error-id {
-        fill: #f0eff0;
-      }
-
-      @media (prefers-color-scheme: dark) {
-        body {
-          background: #101010;
-          color: #e0e0e0;
-        }
-
-        #error-description {
-          fill: #FF6161;
-        }
-
-        #error-id {
-          fill: #2c2c2c;
-        }
-      }
-
-      a {
-        color: inherit;
-        font-weight: 700;
-        text-decoration: underline;
-        text-underline-offset: 0.0925em;
-      }
-
-      b, strong {
-        font-weight: 700;
-      }
-
-      i, em {
-        font-style: italic;
-      }
-
       main {
-        display: grid;
-        gap: 1em;
-        padding: 2em;
-        place-items: center;
-        text-align: center;
-      }
-
-      main header {
-        width: min(100%, 12em);
-      }
-
-      main header svg {
-        height: auto;
-        max-width: 100%;
         width: 100%;
+        max-width: 560px;
+        padding: 34px;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        border-radius: 34px;
+        background: rgba(255, 255, 255, 0.82);
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+        box-shadow: 0 8px 28px rgba(20, 32, 27, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.65);
       }
-
-      main article {
-        width: min(100%, 30em);
+      .brand {
+        margin: 0 0 21px;
+        font-family: Fraunces, Georgia, "Times New Roman", serif;
+        font-size: 22px;
+        font-style: italic;
+        font-weight: 600;
       }
-
-      main article p {
-        font-size: 75%;
+      .art { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto 21px; overflow: visible; }
+      .code {
+        margin: 0 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #34423c;
       }
-
-      main article br {
-        display: none;
-
-        @media(min-width: 48em) {
-          display: inline;
-        }
+      h1 {
+        margin: 0 0 13px;
+        font-family: Fraunces, Georgia, "Times New Roman", serif;
+        font-size: 30px;
+        font-weight: 500;
+        line-height: 1.15;
       }
-
+      p { margin: 0 0 13px; color: #34423c; }
+      .home {
+        display: inline-flex;
+        align-items: center;
+        min-height: 45px;
+        margin-top: 8px;
+        padding: 0 21px;
+        border-radius: 999px;
+        background: #14201b;
+        color: #ffffff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .home:hover { background: #2a3a33; }
+      .home:focus-visible { outline: 3px solid rgba(20, 32, 27, 0.35); outline-offset: 3px; }
+      @media (max-width: 480px) {
+        main { padding: 21px; border-radius: 28px; }
+        h1 { font-size: 26px; }
+      }
     </style>
-
   </head>
-
   <body>
-
-    <!-- This file lives in public/404.html -->
-
     <main>
-      <header>
-        <svg height="172" viewBox="0 0 480 172" width="480" xmlns="http://www.w3.org/2000/svg"><path d="m124.48 3.00509-45.6889 100.02991h26.2239v-28.1168h38.119v28.1168h21.628v35.145h-21.628v30.82h-37.308v-30.82h-72.1833v-31.901l50.2851-103.27391zm115.583 168.69891c-40.822 0-64.884-35.146-64.884-85.7015 0-50.5554 24.062-85.700907 64.884-85.700907 40.823 0 64.884 35.145507 64.884 85.700907 0 50.5555-24.061 85.7015-64.884 85.7015zm0-133.2831c-17.572 0-22.709 21.8984-22.709 47.5816 0 25.6835 5.137 47.5815 22.709 47.5815 17.303 0 22.71-21.898 22.71-47.5815 0-25.6832-5.407-47.5816-22.71-47.5816zm165.328-35.41581-45.689 100.02991h26.224v-28.1168h38.119v28.1168h21.628v35.145h-21.628v30.82h-37.308v-30.82h-72.184v-31.901l50.285-103.27391z" id="error-id"/><path d="m157.758 68.9967v34.0033h-7.199l-14.233-19.8814v19.8814h-8.584v-34.0033h8.307l13.125 18.7184v-18.7184zm28.454 21.5428c0 7.6978-5.15 13.0145-12.737 13.0145-7.532 0-12.738-5.3167-12.738-13.0145s5.206-13.0143 12.738-13.0143c7.587 0 12.737 5.3165 12.737 13.0143zm-8.528 0c0-3.4336-1.496-5.8703-4.209-5.8703-2.659 0-4.154 2.4367-4.154 5.8703s1.495 5.8149 4.154 5.8149c2.713 0 4.209-2.3813 4.209-5.8149zm13.184 3.8766v-9.5807h-3.655v-6.7564h3.655v-6.8671h8.584v6.8671h5.205v6.7564h-5.205v8.307c0 1.9383.941 2.769 2.658 2.769.941 0 1.994-.2216 2.769-.5538v7.3654c-.997.443-2.88.775-4.818.775-5.87 0-9.193-2.769-9.193-9.0819zm37.027 8.5839h-8.806v-34.0033h23.924v7.6978h-15.118v6.7564h13.9v7.5316h-13.9zm41.876-12.4605c0 7.6978-5.15 13.0145-12.737 13.0145-7.532 0-12.738-5.3167-12.738-13.0145s5.206-13.0143 12.738-13.0143c7.587 0 12.737 5.3165 12.737 13.0143zm-8.529 0c0-3.4336-1.495-5.8703-4.208-5.8703-2.659 0-4.154 2.4367-4.154 5.8703s1.495 5.8149 4.154 5.8149c2.713 0 4.208-2.3813 4.208-5.8149zm35.337-12.4605v24.921h-8.695v-2.16c-1.329 1.551-3.821 2.714-6.646 2.714-5.482 0-8.75-3.5999-8.75-9.1379v-16.3371h8.64v14.288c0 2.1045.997 3.5997 3.212 3.5997 1.606 0 3.101-1.0522 3.544-2.769v-15.1187zm4.076 24.921v-24.921h8.694v2.1598c1.385-1.5506 3.822-2.7136 6.701-2.7136 5.538 0 8.806 3.5997 8.806 9.1377v16.3371h-8.639v-14.2327c0-2.049-1.053-3.5443-3.268-3.5443-1.717 0-3.156.9969-3.6 2.7136v15.0634zm44.113 0v-1.994c-1.163 1.329-3.6 2.548-6.147 2.548-7.2 0-11.132-5.8151-11.132-13.0145s3.932-13.0143 11.132-13.0143c2.547 0 4.984 1.2184 6.147 2.5475v-13.0697h8.695v35.997zm0-9.1931v-6.5902c-.665-1.3291-2.16-2.326-3.821-2.326-2.991 0-4.763 2.4368-4.763 5.6488s1.772 5.5934 4.763 5.5934c1.717 0 3.156-.9415 3.821-2.326z" id="error-description"/></svg>
-      </header>
-      <article>
-        <p><strong>The page you were looking for doesn't exist.</strong> You may have mistyped the address or the page may have moved. If you're the application owner check the logs for more information.</p>
-      </article>
+      <p class="brand">Postory</p>
+        <svg class="art" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+          <path d="M84 98 C62 112 46 92 24 108 C12 117 8 128 4 136" fill="none" stroke="#14201b" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 7"></path>
+          <g>
+            <path d="M160 80 C150 52 140 30 118 14 C140 16 172 34 186 70 Z" fill="#eef2f0" stroke="#14201b" stroke-width="2.5" stroke-linejoin="round"></path>
+            <path d="M118 14 C128 16 138 21 147 28 L140 38 C134 30 126 22 118 14 Z" fill="#14201b"></path>
+          </g>
+          <path d="M106 92 L82 84 L86 96 L80 104 L108 104 Z" fill="#ffffff" stroke="#14201b" stroke-width="2.5" stroke-linejoin="round"></path>
+          <path d="M120 110 L74 122 M126 114 L80 130" stroke="#c0785a" stroke-width="3" stroke-linecap="round"></path>
+          <path d="M104 96 C104 78 130 70 160 72 C184 74 198 84 196 98 C194 112 172 120 146 118 C122 116 104 110 104 96 Z" fill="#ffffff" stroke="#14201b" stroke-width="2.5" stroke-linejoin="round"></path>
+          <path d="M186 86 C200 76 214 66 226 56 L238 66 C226 78 210 92 196 102 Z" fill="#ffffff" stroke="#14201b" stroke-width="2.5" stroke-linejoin="round"></path>
+          <circle cx="236" cy="58" r="13" fill="#ffffff" stroke="#14201b" stroke-width="2.5"></circle>
+          <circle cx="240" cy="55" r="2.6" fill="#14201b"></circle>
+          <path d="M247 55 L298 64 L247 66 Z" fill="#cea68c" stroke="#14201b" stroke-width="2.2" stroke-linejoin="round"></path>
+          <g>
+            <path d="M150 84 C138 56 118 36 92 26 C112 22 152 30 176 66 C180 74 178 84 170 90 Z" fill="#ffffff" stroke="#14201b" stroke-width="2.5" stroke-linejoin="round"></path>
+            <path d="M92 26 C104 24 116 26 126 30 L120 42 C112 36 102 30 92 26 Z M104 40 C114 40 124 44 132 50 L126 58 C118 52 110 46 104 40 Z" fill="#14201b"></path>
+          </g>
+          <path d="M282 62 C284 76 282 88 280 98" fill="none" stroke="#14201b" stroke-width="1.8" stroke-linecap="round"></path>
+          <g>
+            <rect x="256" y="98" width="48" height="32" rx="5" fill="#dcbbb2" stroke="#14201b" stroke-width="2.5"></rect>
+            <path d="M258 101 L280 118 L302 101" fill="none" stroke="#14201b" stroke-width="2.2" stroke-linejoin="round"></path>
+          </g>
+        </svg>
+      <p class="code">Erreur 404</p>
+      <h1>Cette page n'existe pas ou n'est plus accessible</h1>
+      <p>Le lien est peut-être incomplet, ou la page appartient à un projet auquel vous n'avez pas accès.</p>
+      <a class="home" href="/">Retour à vos projets</a>
     </main>
-
   </body>
-
 </html>
