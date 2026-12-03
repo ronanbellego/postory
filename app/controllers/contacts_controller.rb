@@ -12,7 +12,7 @@ class ContactsController < ApplicationController
 
   def show
     @emails = @contact.emails.to_a
-    @documents = @contact.sent_documents.to_a
+    @pieces = @contact.sent_pieces
     @events = @contact.events.order(Arel.sql("COALESCE(ends_on, starts_on) ASC NULLS LAST"), :created_at).to_a
   end
 

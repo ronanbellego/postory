@@ -130,9 +130,11 @@ class DirectoryTest < ApplicationSystemTestCase
     email = @user.emails.create!(message_id: "<acte@example.com>", from_address: "claire@etude-dubois.fr",
                                  to_addresses: [@user.email], subject: "Projet d'acte", sent_at: 5.days.ago)
     ProjectEmail.create!(project: @project, email: email)
-    @project.documents.create!(name: "Projet d'acte.pdf", file_type: "pdf", email: email, received_at: email.sent_at)
+    piece = @project.documents.create!(name: "Projet d'acte.pdf", file_type: "pdf", email: email, received_at: email.sent_at)
     task = @project.events.create!(kind: "task", title: "Relire le projet d'acte", contact: contact,
                                    ends_on: 3.days.from_now.to_date, status: "open")
+    meeting = @project.events.create!(kind: "event", title: "Rendez-vous chez le notaire", contact: contact,
+                                      starts_on: 10.days.from_now.to_date)
     visit project_contacts_path(@project)
 
     click_link "Claire Dubois"
@@ -144,8 +146,12 @@ class DirectoryTest < ApplicationSystemTestCase
     assert_selector "#timeline-task-#{task.id}.tl-item--targeted", text: "Relire le projet d'acte"
 
     go_back
+    click_link "Rendez-vous chez le notaire"
+    assert_selector "#timeline-event-#{meeting.id}.tl-item--targeted", text: "Rendez-vous chez le notaire"
+
+    go_back
     click_link "Projet d'acte.pdf"
-    assert_selector ".lib-name", text: "Projet d'acte.pdf"
+    assert_selector "tbody#document_#{piece.id} .lib-name", text: "Projet d'acte.pdf"
     assert_field "q", with: "Projet d'acte.pdf"
   end
 

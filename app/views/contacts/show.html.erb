@@ -55,15 +55,19 @@
   </section>
 
   <section class="ps-tile dir-sheet-part" aria-labelledby="contact-documents">
-    <h2 class="dir-section-title" id="contact-documents">Pièces envoyées · <%= @documents.size %></h2>
-    <% if @documents.any? %>
+    <h2 class="dir-section-title" id="contact-documents">Pièces envoyées · <%= @pieces.size %></h2>
+    <% if @pieces.any? %>
       <ul class="dir-sheet-list">
-        <% @documents.each do |document| %>
+        <% @pieces.each do |piece| %>
+          <% document = piece.document %>
           <li>
-            <%= link_to project_documents_path(@project, q: document.name), class: "dir-sheet-link",
-                        title: "Voir cette pièce dans la Bibliothèque" do %>
+            <%# La recherche par nom réduit la liste, l'ancre vise la bonne pièce si deux portent le même nom %>
+            <%= link_to project_documents_path(@project, q: document.name, anchor: "document_#{piece.piece_id}"),
+                        class: "dir-sheet-link", title: "Voir cette pièce dans la Bibliothèque" do %>
               <span class="dir-sheet-main"><%= document.name.presence || "Sans nom" %></span>
-              <span class="dir-sheet-meta"><%= directory_date(document.received_at || document.email&.sent_at) %></span>
+              <span class="dir-sheet-meta">
+                <%= directory_date(document.received_at || document.email&.sent_at) %><% if piece.version_count > 1 %> · <%= piece.version_count %> versions envoyées<% end %>
+              </span>
             <% end %>
           </li>
         <% end %>
