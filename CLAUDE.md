@@ -40,12 +40,12 @@ Le schéma complet et ses justifications sont dans [`docs/schema-base-de-donnees
 
 - **Neuf tables métier** : `users`, `mail_accounts`, `projects`, `memberships`, `emails`, `project_emails`, `contacts`, `documents`, `events`.
 - **Accès aux projets** : uniquement par `memberships` (rôle `owner` en V1). Charger un projet par `current_user.projects`, jamais par `Project.find`.
-- **Un mail n'est stocké qu'une fois** (`message_id` unique) et se rattache à un ou plusieurs projets par `project_emails`. Un mail sans rattachement fait partie des « mails à trier » de son utilisateur.
+- **Un mail n'est stocké qu'une fois** (`message_id` unique) et se rattache à un ou plusieurs projets par `project_emails`. Le rattachement suit les libellés Gmail associés au projet (parcours 2 et 3) ; voir les changements prévus dans `docs/schema-base-de-donnees.md`.
 - **Adresses** : pas de table d'adresses ni de participants. L'expéditeur est dans `emails.from_address`, les destinataires et les copies dans les tableaux PostgreSQL `to_addresses` et `cc_addresses` (index GIN). Toutes les adresses passent par `normalizes` (minuscules, sans espaces). Les mails d'un contact se cherchent par `from_address = :a OR to_addresses @> ARRAY[:a]::varchar[] OR cc_addresses @> ARRAY[:a]::varchar[]` ; regrouper ces requêtes, et celles qui utilisent `unnest`, dans des méthodes des modèles `Email` et `Contact`.
 - **Contacts** : propres à chaque projet, retrouvés par leur adresse ; l'organisation est un texte libre (`contacts.organization`).
 - **`events`** porte deux types (`Event::KINDS`) : `event` (un fait daté ou une période) et `task` (une tâche, avec `status` : `open` ou `done`). Une tâche dont le titre commence par « Attente : » est une attente envers quelqu'un d'autre (statut « En attente » dans la Timeline) ; les autres tâches sont des actions (« À faire »). Utiliser `Event#waiting?`, `#action?` et `#label` plutôt que de tester le titre. La phase est un texte libre. Pour une action, `ends_on` est l'échéance ; pour une attente, `starts_on` est la date de la demande et `ends_on` la date de réponse attendue. La réception d'un mail n'est jamais recopiée dans `events` : la Timeline affiche ensemble les mails et les événements.
 - **`documents`** : une ligne par version. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce (jamais celui de la version précédente) ; la première version a un `original_id` vide. La version en vigueur est la plus récente (`received_at`).
-- **`mail_accounts`** sert au module Gmail, prévu plus tard ; les jetons sont chiffrés par `encrypts`.
+- **`mail_accounts`** porte la boîte Gmail reliée par l'utilisateur, source des mails depuis la V1 ; les jetons sont chiffrés par `encrypts`.
 - Les valeurs autorisées sont des constantes des modèles (`Event::KINDS`, `MailAccount::STATUSES`…) ; les réutiliser plutôt que de réécrire les chaînes.
 
 ## Commandes utiles

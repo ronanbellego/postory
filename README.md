@@ -1,6 +1,6 @@
 # Postory
 
-Postory transforme les mails rattachés à un projet en tableau de bord partageable. On y transfère les mails d'un dossier, un achat immobilier par exemple, et l'application en tire une chronologie, une bibliothèque de pièces versionnées et un annuaire des interlocuteurs. Un agent IA lit chaque nouveau mail et propose les mises à jour, que l'utilisateur accepte, modifie ou refuse.
+Postory transforme les mails rattachés à un projet en tableau de bord partageable. L'utilisateur relie sa boîte Gmail et associe à chaque projet un ou plusieurs libellés ; Postory importe les mails qui les portent, ceux d'un achat immobilier par exemple, et en tire une chronologie, une bibliothèque de pièces versionnées et un annuaire des interlocuteurs. Un agent IA lit chaque nouveau mail et propose les mises à jour, que l'utilisateur accepte, modifie ou refuse.
 
 C'est le projet final du bootcamp Web Development du Wagon. L'application a été générée avec [lewagon/rails-templates](https://github.com/lewagon/rails-templates).
 
@@ -10,7 +10,7 @@ Le périmètre est découpé en trois versions. Le détail de chaque parcours se
 
 | Version | Échéance | Contenu |
 | --- | --- | --- |
-| V1 | jeudi 3 décembre | Comptes et projets isolés, réception des mails à l'adresse de chaque projet, import de fichiers .eml, mails à trier, Timeline simple avec les blocs « À faire » et « En attente », Bibliothèque avec versions, Annuaire avec la toile des échanges. |
+| V1 | jeudi 3 décembre | Comptes et projets isolés, connexion de la boîte Gmail et import des mails selon les libellés choisis pour chaque projet, Timeline simple avec les blocs « À faire » et « En attente », Bibliothèque avec versions, Annuaire avec la toile des échanges. |
 | V2 | vendredi 4 décembre (démo) | Suggestions de l'agent IA à chaque nouveau mail, questions en langage naturel sur le projet, partage en lecture et en contribution, notifications dans l'application. |
 | V3 | semaine du 7 décembre | Brouillons de réponse, saisie manuelle, marqueur d'origine des informations, galerie de vues complémentaires avec la vue Budget achat immo, planning détaillé et journal de bord. |
 

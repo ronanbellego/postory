@@ -16,6 +16,8 @@ Ces user stories décrivent la maquette V4 de Postory, écran par écran, au for
 | --- | --- |
 | **Projet** | Un dossier suivi dans Postory (un achat immobilier, une succession, un recrutement), alimenté par les mails qui lui sont rattachés. |
 | **Mail rattaché** | Un mail importé dans Postory et affecté à un ou plusieurs projets. Son contenu n'est jamais modifié. |
+| **Libellé** | Un libellé Gmail, posé par l'utilisateur dans sa boîte. Chaque projet est associé à un ou plusieurs libellés, et un libellé peut servir à plusieurs projets. À ne pas confondre avec l'étiquette, propre à Postory. |
+| **Synchronisation** | Le passage régulier de Postory dans la boîte Gmail reliée, qui importe les mails nouvellement libellés et retire ceux dont le libellé a été enlevé. |
 | **Agent** | L'assistant IA de Postory : il lit chaque nouveau mail, propose des suggestions, répond aux questions et rédige les briefs et les brouillons. |
 | **Suggestion** | Une mise à jour proposée par l'agent (date, pièce, contact, rubrique), que l'utilisateur accepte, modifie ou refuse. |
 | **Vue native** | L'une des trois vues présentes dans tout projet : Timeline, Bibliothèque, Annuaire. |
@@ -50,8 +52,8 @@ Le document compte quatorze parcours, détaillés dans la partie suivante, puis 
 | # | Parcours | User story | Version |
 | --- | --- | --- | --- |
 | 1 | Se connecter en toute sécurité | En tant qu'utilisateur, je veux me connecter par des moyens sécurisés, afin d'avoir la certitude que personne d'autre n'accède à mes données. | V1 |
-| 2 | Importer des mails dans Postory | En tant qu'utilisateur, je veux importer dans Postory les mails utiles depuis ma messagerie ou mes fichiers, afin de réunir tout mon dossier en un seul endroit. | V1 |
-| 3 | Rattacher ses mails au bon projet | En tant qu'utilisateur, je veux rattacher chaque mail à un ou plusieurs projets et corriger un mauvais classement, afin que chaque projet ne contienne que ce qui le concerne. | V1 |
+| 2 | Importer ses mails depuis Gmail | En tant qu'utilisateur, je veux relier ma boîte Gmail à Postory pour qu'il y récupère les mails que j'ai classés sous un libellé, afin de réunir tout mon dossier sans rien transférer. | V1 |
+| 3 | Rattacher ses mails au bon projet | En tant qu'utilisateur, je veux choisir pour chaque projet les libellés Gmail qui l'alimentent et corriger un rattachement erroné, afin que chaque projet ne contienne que ce qui le concerne. | V1 |
 | 4 | Suivre la chronologie et les actions du projet | En tant qu'utilisateur, je veux voir sur une même page l'histoire de mon projet, ce qu'il me reste à faire et ce que j'attends des autres, afin de savoir où il en est et de me décharger de son suivi. | V1 |
 | 5 | Retrouver une pièce et ses versions | En tant qu'utilisateur, je veux retrouver une pièce et ses versions successives, afin de toujours m'appuyer sur le bon document. | V1 |
 | 6 | Faire le point sur ses interlocuteurs | En tant qu'utilisateur, je veux voir qui intervient dans mon projet et qui échange avec qui, afin de garder une vue d'ensemble et la maîtrise de mes interlocuteurs. | V1 |
