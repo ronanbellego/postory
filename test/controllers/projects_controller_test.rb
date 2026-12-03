@@ -117,7 +117,6 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     project = @user.projects.find_by!(title: "Succession de Jeanne")
     assert_redirected_to project_path(project)
     assert_equal "owner", project.memberships.sole.role
-    assert project.inbound_token.present?, "the reception address is assigned at creation"
     assert_equal "Le projet « Succession de Jeanne » est créé.", flash[:notice]
   end
 
