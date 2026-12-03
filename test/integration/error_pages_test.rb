@@ -42,6 +42,12 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
     assert_no_match "RecordNotFound", response.body
   end
 
+  test "serves the illustration of the error pages from public/" do
+    get "/images/emilia-emmelee.webp"
+
+    assert_response :success
+  end
+
   test "each error page is in French, not indexed, and stands alone without the asset pipeline" do
     PAGES.each do |code, heading|
       html = Rails.public_path.join("#{code}.html").read
@@ -53,6 +59,7 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       assert_equal heading, page.at("h1").text, code
       assert_equal "Erreur #{code}", page.at(".code").text, code
       assert page.at("a[href='/']"), code
+      assert_equal "/images/emilia-emmelee.webp", page.at("img.art[alt]")["src"], code
       assert_empty page.css("script"), code
       assert_empty page.css("link[rel='stylesheet']"), code # police système, comme la refonte #113
       assert_no_match(/assets\/|<%|exception|backtrace/i, html, code)
