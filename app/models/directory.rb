@@ -1,6 +1,6 @@
 # Annuaire d'un projet : ses contacts, avec le nombre de mails échangés et la date du dernier
 # échange, et leurs organisations. Les compteurs sont calculés à chaque affichage, à partir des
-# mails rattachés au projet (hors mails ignorés) : ils suivent donc chaque nouveau mail.
+# mails rattachés au projet (hors rattachements retirés) : ils suivent donc chaque nouveau mail.
 class Directory
   Row = Data.define(:contact, :emails) do
     def mail_count = emails.size
@@ -46,9 +46,9 @@ class Directory
     rows.empty?
   end
 
-  # Les mails non ignorés du projet, chargés une fois ; la toile des échanges les reprend
+  # Les mails rattachés au projet, chargés une fois ; la toile des échanges les reprend
   def project_emails
-    @project_emails ||= project.emails.where(ignored_at: nil)
+    @project_emails ||= project.emails
                                .select(:id, :message_id, :in_reply_to, :subject, :sent_at,
                                        :from_address, :to_addresses, :cc_addresses).to_a
   end

@@ -19,9 +19,9 @@ class DirectoryTest < ActiveSupport::TestCase
     assert_equal 2, rows["julien@agence-lilas.fr"].mail_count
   end
 
-  test "leaves out ignored mails and mails of other projects" do
+  test "leaves out mails removed from the project and mails of other projects" do
     add_mail("Gardé", from: "claire@etude-dubois.fr", sent_at: "2026-10-14 10:30")
-    add_mail("Ignoré", from: "claire@etude-dubois.fr", sent_at: "2026-10-15 10:30", ignored_at: Time.current)
+    add_mail("Retiré", from: "claire@etude-dubois.fr", sent_at: "2026-10-15 10:30", removed: true)
     other = Project.create!(title: "Autre")
     ProjectEmail.create!(project: other, email: @lea.emails.create!(message_id: "<x@example.com>", from_address: "claire@etude-dubois.fr",
                                                                    subject: "Autre", sent_at: Time.current))
@@ -75,12 +75,12 @@ class DirectoryTest < ActiveSupport::TestCase
 
   private
 
-  def add_mail(subject, from:, sent_at:, cc: [], ignored_at: nil, in_reply_to: nil)
+  def add_mail(subject, from:, sent_at:, cc: [], removed: false, in_reply_to: nil)
     email = @lea.emails.create!(message_id: "<#{SecureRandom.hex(4)}@example.com>", from_address: from,
                                 to_addresses: ["lea@example.com"], cc_addresses: cc, subject: subject,
-                                sent_at: Time.zone.parse(sent_at), ignored_at: ignored_at,
+                                sent_at: Time.zone.parse(sent_at),
                                 in_reply_to: in_reply_to&.message_id)
-    ProjectEmail.create!(project: @project, email: email)
+    ProjectEmail.create!(project: @project, email: email, removed_at: (Time.current if removed))
     email
   end
 end

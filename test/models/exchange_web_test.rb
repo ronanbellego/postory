@@ -28,9 +28,10 @@ class ExchangeWebTest < ActiveSupport::TestCase
     assert_equal({ ["Léa", "claire@etude.fr"] => 2, ["Léa", "marc@banque.fr"] => 1 }, pairs(ExchangeWeb.new(@project)))
   end
 
-  test "does not link two recipients of the same mail, nor count ignored mails" do
+  test "does not link two recipients of the same mail, nor count mails removed from the project" do
     attach("<1@x>", from: "lea@example.com", to: ["claire@etude.fr", "marc@banque.fr"])
-    attach("<2@x>", from: "claire@etude.fr", to: ["marc@banque.fr"]).update!(ignored_at: Time.current)
+    removed = attach("<2@x>", from: "claire@etude.fr", to: ["marc@banque.fr"])
+    @project.project_emails.find_by!(email: removed).update!(removed_at: Time.current)
 
     assert_equal({ ["Léa", "claire@etude.fr"] => 1, ["Léa", "marc@banque.fr"] => 1 }, pairs(ExchangeWeb.new(@project)))
   end
