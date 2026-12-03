@@ -44,14 +44,21 @@ class LibraryTest < ApplicationSystemTestCase
     click_button "Rechercher"
     assert_text "Aucune pièce ne correspond à ces filtres."
 
-    # Changer de type applique le filtre sans bouton (contrôleur library-filters)
+    # Chaque clic ou choix charge une nouvelle page : on l'attend avant l'action suivante. Sinon le
+    # formulaire part de l'ancienne page (l'étiquette encore choisie) et Turbo annule la navigation en cours.
     find(".lib-chip--on", text: "Offre de prêt").click
+    assert_no_selector ".lib-chip--on"
+
+    # Changer de type applique le filtre sans bouton (contrôleur library-filters). « Aucune pièce » étant
+    # déjà affiché, on attend la nouvelle page par son adresse.
     select "Lien", from: "file_type"
+    assert_current_path(/file_type=lien/)
     assert_text "Aucune pièce ne correspond à ces filtres."
     assert_equal "lien", find("select[name=file_type]").value
     assert_equal "compromis", find("input[name=q]").value
 
     select "PDF", from: "file_type"
+    assert_current_path(/file_type=pdf/)
     within(".lib-table") do
       assert_selector ".lib-row", count: 1
       assert_selector ".lib-name", text: "Compromis de vente.pdf"
