@@ -1,4 +1,4 @@
-<h1>Vous êtes invité sur Postory</h1>
+<h1>Vous êtes invité sur <%= Rails.configuration.x.app_name %></h1>
 
 <p>
   <strong>
@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  Si vous ne possédez pas encore de compte Postory,
+  Si vous ne possédez pas encore de compte <%= Rails.configuration.x.app_name %>,
   vous pourrez en créer un avec cette adresse :
   <strong><%= @invitation.email %></strong>.
 </p>

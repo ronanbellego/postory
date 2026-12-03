@@ -345,7 +345,7 @@ body.project-shell {
     font: inherit;
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: rgba(20, 32, 27, 0.3);
+    text-decoration-color: var(--ps-separator);
     text-underline-offset: 3px;
     cursor: pointer;
 
@@ -363,10 +363,10 @@ body.project-shell {
     margin: 0;
     padding: 13px 0 8px;
     overflow-y: auto;
-    border: 1px solid rgba(20, 32, 27, 0.12);
+    border: 1px solid var(--ps-separator);
     border-radius: 14px;
-    background: #ffffff;
-    box-shadow: 0 12px 32px rgba(20, 32, 27, 0.16);
+    background: var(--ps-bg);
+    box-shadow: var(--ps-glass-shadow);
     color: var(--ps-label);
     text-align: left;
   }
@@ -396,7 +396,7 @@ body.project-shell {
 
     &:hover,
     &:focus-visible {
-      background: rgba(20, 32, 27, 0.05);
+      background: var(--ps-fill-quaternary);
     }
   }
 
@@ -423,7 +423,7 @@ body.project-shell {
 
   .dir-row--editing {
     > * {
-      background: rgba(20, 32, 27, 0.035);
+      background: var(--ps-fill-quaternary);
     }
 
     .dir-view {
@@ -450,15 +450,15 @@ body.project-shell {
     height: 34px;
     margin-top: 4px;
     padding: 0 10px;
-    border: 1px solid rgba(20, 32, 27, 0.25);
+    border: 1px solid var(--ps-control-border);
     border-radius: 10px;
-    background: #ffffff;
+    background: var(--ps-bg);
     font: inherit;
     font-weight: 400;
     color: var(--ps-label);
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 1px;
     }
   }
@@ -514,7 +514,7 @@ body.project-shell {
   .dir-contact-link {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: rgba(20, 32, 27, 0.25);
+    text-decoration-color: var(--ps-separator);
     text-underline-offset: 3px;
 
     &:hover {
@@ -563,8 +563,8 @@ body.project-shell {
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: var(--ps-label);
-    color: #ffffff;
+    background: var(--ps-label-secondary);
+    color: var(--ps-on-accent);
     font-size: 22px;
     font-weight: 600;
   }
@@ -625,7 +625,7 @@ body.project-shell {
 
     &:hover,
     &:focus-visible {
-      background: rgba(20, 32, 27, 0.05);
+      background: var(--ps-fill-quaternary);
     }
   }
 
@@ -671,7 +671,7 @@ body.project-shell {
     min-width: 800px;
     height: 460px;
     border-radius: 21px;
-    background: rgba(213, 187, 137, 0.18);
+    background: var(--ps-bg-secondary);
   }
 
   .dir-web-lines {
@@ -695,10 +695,10 @@ body.project-shell {
     align-items: center;
     max-width: 170px;
     padding: 8px 13px;
-    border: 1px solid rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--ps-separator);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 6px 18px rgba(20, 32, 27, 0.1);
+    background: var(--ps-bg);
+    box-shadow: var(--ps-glass-shadow);
     color: var(--ps-label);
     text-align: center;
     text-decoration: none;
@@ -706,28 +706,28 @@ body.project-shell {
 
     &[href]:hover,
     &:focus-visible {
-      background: #ffffff;
-      box-shadow: 0 6px 18px rgba(20, 32, 27, 0.18);
+      background: var(--ps-bg);
+      box-shadow: var(--ps-glass-shadow), 0 0 0 2px var(--ps-accent);
     }
 
     &:focus-visible {
-      outline: 3px solid rgba(20, 32, 27, 0.35);
+      outline: 3px solid var(--ps-focus);
       outline-offset: 2px;
     }
   }
 
   .dir-web-node--center {
     background: var(--ps-label);
-    color: #ffffff;
+    color: var(--ps-on-accent);
 
     .dir-web-role {
-      color: #d9e0dc;
+      color: unquote("color-mix(in srgb, var(--ps-on-accent) 80%, transparent)");
     }
 
     &:hover,
     &:focus-visible {
       background: var(--ps-label);
-      color: #ffffff;
+      color: var(--ps-on-accent);
     }
   }
 

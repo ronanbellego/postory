@@ -424,7 +424,7 @@ body.project-shell {
 
   // Élément visé par un lien (#timeline-mail-12) : mis en évidence pour le repérer
   .tl-item--targeted .tl-card {
-    background: #ffffff;
+    background: var(--ps-bg);
     box-shadow: 0 0 0 2px var(--ps-label);
   }
 

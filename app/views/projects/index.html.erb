@@ -1,10 +1,9 @@
-<%# Accueil (maquette V4) : bloc d'accueil, puis les projets en cartes dépliables et la carte « Créer un projet » %>
-<% content_for :title, "Accueil · Postory" %>
+<%# Accueil : bloc d'accueil, puis les projets en cartes dépliables et la carte « Créer un projet » %>
+<% content_for :title, "Accueil · #{app_name}" %>
 
-<section class="ps-tile home-hero" aria-label="Postory">
-  <div class="home-hero-glow" aria-hidden="true"><span></span><span></span></div>
+<section class="home-hero" aria-label="<%= app_name %>">
   <div class="home-hero-text">
-    <p class="home-tagline ps-serif">Vous écrivez des mails, <em>Postory</em> écrit l'histoire.</p>
+    <p class="home-tagline">Vous écrivez des mails, <em><%= app_name %></em> écrit l'histoire.</p>
     <ul class="home-chips">
       <% if @projects.any? %>
         <li class="home-chip"><%= project_icon(:projects, size: 16) %><%= pluralize(@projects.size, "projet") %></li>
@@ -20,14 +19,13 @@
       <% end %>
     </ul>
   </div>
-  <div class="home-hero-art">
-    <%= render "projects/mascot" %>
-  </div>
+  <%# Espace réservé à l'illustration d'Emilia, la mascotte, en attendant le dessin définitif %>
+  <div class="home-hero-art" aria-hidden="true">Illustration à venir</div>
 </section>
 
 <div class="home-projects" data-controller="home">
   <section class="home-heading" aria-labelledby="projects-title">
-    <h2 class="home-heading-title ps-serif" id="projects-title">Vos projets</h2>
+    <h2 class="home-heading-title" id="projects-title">Vos projets</h2>
     <% if @projects.any? %>
       <div class="home-filters" role="group" aria-label="Filtrer les projets">
         <% { "all" => "Tous", "active" => "En cours", "shared" => "Partagés", "archived" => "Archivés" }.each do |key, label| %>
@@ -39,16 +37,16 @@
   </section>
 
   <ul class="home-list" aria-labelledby="projects-title">
-    <% @projects.each_with_index do |project, index| %>
-      <%= render "projects/card", project: project, tint: home_tint(index), last_mail_at: @last_mail_dates[project.id] %>
+    <% @projects.each do |project| %>
+      <%= render "projects/card", project: project, last_mail_at: @last_mail_dates[project.id] %>
     <% end %>
     <li class="home-create-item">
       <%= link_to new_project_path, class: "home-create", data: { turbo_frame: "modal" } do %>
         <span class="home-create-icon" aria-hidden="true"><%= project_icon(:plus, size: 24, stroke_width: 2) %></span>
         <span class="home-create-text">
-          <span class="home-create-title ps-serif">Créer un projet</span>
+          <span class="home-create-title">Créer un projet</span>
           <span class="home-create-hint">
-            Donnez-lui un nom, puis rattachez-lui vos premiers mails : Postory en tire la Timeline, la Bibliothèque et l'Annuaire.
+            Donnez-lui un nom, puis rattachez-lui vos premiers mails : <%= app_name %> en tire la Timeline, la Bibliothèque et l'Annuaire.
           </span>
         </span>
       <% end %>
