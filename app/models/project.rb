@@ -18,12 +18,17 @@ class Project < ApplicationRecord
   end
 
   # Remplace les libellés que la boîte donnée associe au projet par ceux choisis (GmailLabelLister::Label) ;
-  # les libellés des autres boîtes ne bougent pas. Le nom affiché est rafraîchi au passage.
+  # les libellés des autres boîtes ne bougent pas. Le nom affiché est rafraîchi au passage. Renvoie les
+  # libellés ajoutés, dont il faut importer les mails. Un libellé retiré arrête seulement son import : les
+  # mails déjà rattachés restent (#17).
   def choose_labels(mail_account, labels)
     transaction do
       project_labels.where(mail_account:).where.not(gmail_label_id: labels.map(&:id)).destroy_all
-      labels.each do |label|
-        project_labels.find_or_initialize_by(mail_account:, gmail_label_id: label.id).update!(name: label.name)
+      labels.filter_map do |label|
+        link = project_labels.find_or_initialize_by(mail_account:, gmail_label_id: label.id)
+        added = link.new_record?
+        link.update!(name: label.name)
+        link if added
       end
     end
   end

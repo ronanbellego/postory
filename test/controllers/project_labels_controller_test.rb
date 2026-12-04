@@ -2,6 +2,7 @@ require "test_helper"
 
 class ProjectLabelsControllerTest < ActionDispatch::IntegrationTest
   include GmailTestHelper
+  include ActiveJob::TestHelper
 
   setup do
     @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
@@ -41,11 +42,38 @@ class ProjectLabelsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to root_path
-    assert_equal "Les libellés du projet « Achat appartement » sont enregistrés.", flash[:notice]
+    assert_match(/\ALes libellés du projet « Achat appartement » sont enregistrés\./, flash[:notice])
     assert_equal [%w[Label_2 Banque]], @project.project_labels.pluck(:gmail_label_id, :name)
 
     follow_redirect!
     assert_select ".home-card-labels", /Libellés : Banque/
+  end
+
+  test "starts importing the mails of the added labels only, in the background" do
+    kept = @project.project_labels.create!(mail_account: @account, gmail_label_id: "Label_1", name: "Appartement")
+
+    with_gmail_labels(@labels) do
+      patch project_labels_path(@project), params: { label_ids: %w[Label_1 Label_2] }
+    end
+
+    added = @project.project_labels.find_by!(gmail_label_id: "Label_2")
+    assert_enqueued_jobs 1, only: GmailLabelImportJob
+    assert_enqueued_with(job: GmailLabelImportJob, args: [added])
+    assert_not_equal kept, added
+    assert_match(/L'import de leurs mails a commencé/, flash[:notice])
+  end
+
+  test "keeps the mails already attached when a label is removed" do
+    label = @project.project_labels.create!(mail_account: @account, gmail_label_id: "Label_1", name: "Appartement")
+    email = @user.emails.create!(message_id: "<1@n.fr>", from_address: "claire@notaire.fr")
+    @project.project_emails.create!(email:, source: "label")
+
+    with_gmail_labels(@labels) { patch project_labels_path(@project), params: { label_ids: [""] } }
+
+    assert_not ProjectLabel.exists?(label.id)
+    assert_equal [email], @project.emails.to_a
+    assert_no_enqueued_jobs only: GmailLabelImportJob
+    assert_no_match(/import/, flash[:notice])
   end
 
   test "unchecking every label leaves the project without any" do

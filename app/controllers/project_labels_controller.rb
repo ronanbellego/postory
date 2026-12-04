@@ -1,6 +1,6 @@
 # Libellés Gmail d'un projet (#7), choisis dans une fenêtre par-dessus l'accueil : la liste est lue dans la
 # boîte Gmail reliée de l'utilisateur, avec le nombre de fils de chaque libellé et les autres projets qui
-# s'en servent. L'import des mails des libellés choisis arrive avec la suite de #7.
+# s'en servent. Un libellé ajouté lance l'import de ses fils en arrière-plan (#13, #17).
 class ProjectLabelsController < ApplicationController
   include HomeLoading
 
@@ -19,8 +19,11 @@ class ProjectLabelsController < ApplicationController
 
     # Seuls les libellés réellement présents dans la boîte sont retenus, avec le nom que Gmail leur donne
     chosen_ids = params.permit(label_ids: [])[:label_ids].to_a
-    @project.choose_labels(@gmail_account, labels.select { |label| chosen_ids.include?(label.id) })
-    redirect_to root_path, notice: "Les libellés du projet « #{@project.title} » sont enregistrés."
+    added = @project.choose_labels(@gmail_account, labels.select { |label| chosen_ids.include?(label.id) })
+    added.each { |project_label| GmailLabelImportJob.perform_later(project_label) }
+    notice = "Les libellés du projet « #{@project.title} » sont enregistrés."
+    notice += " L'import de leurs mails a commencé : ils apparaîtront dans quelques instants." if added.any?
+    redirect_to root_path, notice:
   rescue GmailConnection::Error => e
     redirect_to edit_project_labels_path(@project), alert: e.message
   end
