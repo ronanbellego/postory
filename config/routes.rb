@@ -20,7 +20,10 @@ Rails.application.routes.draw do
 
   # Boîte Gmail reliée (#7) : explication, puis départ vers Google (POST /auth/google_oauth2, géré par OmniAuth).
   # Google revient sur la création ; un refus ou une erreur ramène sur l'explication, avec un message.
-  resources :mail_accounts, only: [:new]
+  # La fenêtre « Boîte Gmail » (#56) montre l'état de chaque boîte et lance une synchronisation à la demande.
+  resources :mail_accounts, only: %i[index new] do
+    resource :sync, only: [:create], controller: "mail_account_syncs" # « Synchroniser maintenant »
+  end
   get "auth/google_oauth2/callback", to: "mail_accounts#create", as: :gmail_callback
   get "auth/failure", to: "mail_accounts#new", as: :gmail_failure
 

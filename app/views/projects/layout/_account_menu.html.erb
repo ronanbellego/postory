@@ -7,6 +7,7 @@
       <div class="dropdown-menu dropdown-menu-end ps-popover" aria-label="Profil et paramètres">
         <p class="ps-popover-title"><%= user_display_name(current_user) %></p>
         <%= link_to "Mon compte", edit_user_registration_path, class: "ps-menu-item" %>
+        <%= link_to "Boîte Gmail", mail_accounts_path, class: "ps-menu-item", data: { turbo_frame: "modal" } %>
         <%= button_to "Se déconnecter", destroy_user_session_path, method: :delete,
                                                                    class: "ps-menu-item", form_class: "ps-menu-form" %>
       </div>
