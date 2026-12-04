@@ -1,4 +1,5 @@
-# Boîte Gmail reliée à Postory (#7). « new » explique ce que Postory lira, puis le bouton part vers Google
+# Boîte Gmail reliée à Postory (#7). « index » montre l'état des boîtes reliées (#56), dans une fenêtre
+# ouverte depuis le menu du compte. « new » explique ce que Postory lira, puis le bouton part vers Google
 # (POST /auth/google_oauth2, géré par OmniAuth). Google revient sur « create », qui enregistre la boîte ;
 # un refus ou une erreur ramène sur « new » avec un message (route auth/failure).
 class MailAccountsController < ApplicationController
@@ -11,6 +12,11 @@ class MailAccountsController < ApplicationController
     "access_denied" => "Vous avez refusé l'accès à Gmail : aucune boîte n'a été reliée."
   }.freeze
   FAILURE = "La connexion à Gmail n'a pas abouti. Réessayez dans un instant.".freeze
+
+  def index
+    load_home unless turbo_frame_request?
+    @mail_accounts = current_user.mail_accounts.gmail.order(:address)
+  end
 
   def new
     load_home unless turbo_frame_request?

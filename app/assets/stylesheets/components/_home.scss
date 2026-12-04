@@ -189,6 +189,61 @@ body.project-shell {
     border: 0;
   }
 
+  // Pastille de la boîte Gmail reliée : elle ouvre la fenêtre « Boîte Gmail » (#56)
+  .home-chip--link {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background: #ffffff;
+    }
+  }
+
+  // Fenêtre « Boîte Gmail » : une ligne par boîte reliée
+  .mailbox-list {
+    display: grid;
+    gap: 13px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mailbox {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding: 13px;
+    border: 1px solid rgba(20, 32, 27, 0.12);
+    border-radius: 21px;
+    background: #ffffff;
+
+    p {
+      margin: 0;
+    }
+
+    a.ps-pill {
+      text-decoration: none;
+    }
+  }
+
+  .mailbox-address {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+
+  .mailbox-meta {
+    font-size: 14px;
+    color: $home-ink-muted;
+  }
+
+  .gmail-notice {
+    margin: 0 0 13px;
+    font-weight: 600;
+  }
+
   .gmail-failure {
     margin: 0 0 13px;
     font-weight: 600;

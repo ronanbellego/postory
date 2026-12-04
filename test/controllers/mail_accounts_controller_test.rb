@@ -94,6 +94,44 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "<script>alert(1)</script>", response.body
   end
 
+  test "shows each linked mailbox with its last synchronization and a button to synchronize now" do
+    @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active",
+                                last_synced_at: 5.minutes.ago)
+    sign_in @user
+
+    get mail_accounts_path
+
+    assert_response :success
+    assert_select "dialog h2", "Boîte Gmail"
+    assert_select ".mailbox-address", /lea@gmail.com/
+    assert_select ".mailbox-meta", /Dernière synchronisation il y a 5 min/
+    assert_select "form[action=?] button", mail_account_sync_path(@user.mail_accounts.sole), "Synchroniser maintenant"
+  end
+
+  test "warns clearly about a mailbox Google no longer gives access to, with a button to link it again" do
+    @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "error")
+    sign_in @user
+
+    get mail_accounts_path
+
+    assert_select ".mailbox .gmail-failure[role=alert]", /Google ne donne plus accès à cette boîte/
+    assert_select ".mailbox a[href=?]", new_mail_account_path, "Relier de nouveau"
+    assert_select ".mailbox form", 0
+
+    get root_path
+    assert_select "a.home-chip--link[href=?]", mail_accounts_path, /Gmail à relier de nouveau · lea@gmail.com/
+  end
+
+  test "offers to connect Gmail when no mailbox is linked, and is reachable from the account menu" do
+    sign_in @user
+
+    get mail_accounts_path
+
+    assert_select ".tf-hint", /Aucune boîte n'est reliée/
+    assert_select "dialog a[href=?]", new_mail_account_path, "Connecter Gmail"
+    assert_select ".ps-popover a[href=?][data-turbo-frame='modal']", mail_accounts_path, "Boîte Gmail"
+  end
+
   private
 
   def auth(scope:)
