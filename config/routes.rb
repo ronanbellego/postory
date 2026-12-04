@@ -17,13 +17,13 @@ Rails.application.routes.draw do
     resources :invitations, only: [:create]
   end
 
-  # Confirmation explicite de l'adresse email.
   # Boîte Gmail reliée (#7) : explication, puis départ vers Google (POST /auth/google_oauth2, géré par OmniAuth).
   # Google revient sur la création ; un refus ou une erreur ramène sur l'explication, avec un message.
   resources :mail_accounts, only: [:new]
   get "auth/google_oauth2/callback", to: "mail_accounts#create", as: :gmail_callback
   get "auth/failure", to: "mail_accounts#new", as: :gmail_failure
 
+  # Confirmation explicite de l'adresse email.
   devise_scope :user do
     post "users/confirmation/confirm",
          to: "users/confirmations#confirm",

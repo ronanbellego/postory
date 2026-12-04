@@ -30,6 +30,7 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "dialog h2", "Connecter Gmail"
     assert_select ".gmail-terms", /les seuls mails qui portent les libellés choisis/
     assert_select ".gmail-terms", /envoyer un mail en votre nom/
+    assert_select ".gmail-terms-note", /Postory ne lira que les libellés que vous choisirez/
     assert_select "form[action='/auth/google_oauth2'][method='post'][data-turbo='false'] button", "Continuer avec Google"
   end
 
@@ -59,6 +60,19 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_mail_account_path
     assert_match(/n'a pas reçu le droit de lire vos mails/, flash[:alert])
+    assert_empty @user.mail_accounts
+  end
+
+  test "comes back to the explanation when the user cancels on the Google screen" do
+    OmniAuth.config.mock_auth[:google_oauth2] = :access_denied
+    sign_in @user
+
+    post "/auth/google_oauth2"
+    follow_redirect! # retour de Google, en échec
+    follow_redirect! # vers auth/failure
+
+    assert_response :success
+    assert_select ".gmail-failure", "Vous avez refusé l'accès à Gmail : aucune boîte n'a été reliée."
     assert_empty @user.mail_accounts
   end
 
