@@ -8,10 +8,12 @@ class SuggestionAssociationsTest < ActiveSupport::TestCase
       confirmed_at: Time.current
     )
 
-    @email = Email.create!(
-      user: @user,
-      message_id: "<email-1@example.com>",
-      from_address: "notaire@example.com"
+    @email = create_email("<email-1@example.com>")
+
+    @analysis = EmailAnalysis.create!(
+      email: @email,
+      trigger_source: "automatic",
+      status: "completed"
     )
 
     @project = Project.create!(title: "Achat appartement")
@@ -48,6 +50,17 @@ class SuggestionAssociationsTest < ActiveSupport::TestCase
 
     assert_not suggestion.valid?
     assert_includes suggestion.errors.attribute_names, :document
+  end
+
+  test "rejects an email that differs from its analysis email" do
+    another_email = create_email("<email-2@example.com>")
+
+    suggestion = Suggestion.new(
+      valid_attributes.merge(email: another_email)
+    )
+
+    assert_not suggestion.valid?
+    assert_includes suggestion.errors.attribute_names, :email
   end
 
   test "destroying an email destroys its suggestions" do
@@ -96,11 +109,20 @@ class SuggestionAssociationsTest < ActiveSupport::TestCase
   def valid_attributes
     {
       email: @email,
+      email_analysis: @analysis,
       kind: "event",
       source_type: "body",
       fingerprint: "association-test-fingerprint",
       payload: { title: "Signature du compromis" },
       evidence: { excerpt: "La signature est prévue le 20 octobre." }
     }
+  end
+
+  def create_email(message_id)
+    Email.create!(
+      user: @user,
+      message_id: message_id,
+      from_address: "notaire@example.com"
+    )
   end
 end

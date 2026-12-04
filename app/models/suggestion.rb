@@ -3,7 +3,8 @@ class Suggestion < ApplicationRecord
   STATUSES = %w[pending accepted rejected].freeze
   SOURCE_TYPES = %w[metadata body attachment combined].freeze
 
-  belongs_to :email
+  belongs_to :email, inverse_of: :suggestions
+  belongs_to :email_analysis, inverse_of: :suggestions
   belongs_to :project, optional: true
   belongs_to :document, optional: true
 
@@ -13,7 +14,7 @@ class Suggestion < ApplicationRecord
 
   validates :fingerprint,
             presence: true,
-            uniqueness: { scope: :email_id }
+            uniqueness: { scope: :email_analysis_id }
 
   validates :confidence,
             numericality: {
@@ -23,6 +24,7 @@ class Suggestion < ApplicationRecord
             allow_nil: true
 
   validate :document_belongs_to_project
+  validate :email_matches_analysis
 
   private
 
@@ -34,5 +36,12 @@ class Suggestion < ApplicationRecord
     elsif document.project_id != project_id
       errors.add(:document, "doit appartenir au projet associé")
     end
+  end
+
+  def email_matches_analysis
+    return unless email && email_analysis
+    return if email_analysis.email_id == email_id
+
+    errors.add(:email, "doit correspondre à l'analyse")
   end
 end

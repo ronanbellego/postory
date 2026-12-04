@@ -1,0 +1,123 @@
+<section class="mail-suggestions">
+  <h3>Suggestions de l'analyse</h3>
+
+  <% if suggestions.blank? %>
+    <p>Aucune suggestion détectée.</p>
+  <% else %>
+    <% suggestions.each do |suggestion| %>
+      <% payload = suggestion.payload || {} %>
+      <% evidence = suggestion.evidence || {} %>
+
+      <article class="mail-suggestion">
+        <header>
+          <div>
+            <strong><%= payload["title"].presence || payload["label"].presence || payload["filename"].presence || suggestion.kind.humanize %></strong>
+            <span><%= suggestion.kind.humanize %></span>
+          </div>
+          <span class="mail-suggestion-status"><%= suggestion.status.humanize %></span>
+        </header>
+
+        <% if payload["description"].present? %>
+          <p><%= payload["description"] %></p>
+        <% end %>
+
+        <% if payload["due_at"].present? || payload["starts_at"].present? %>
+          <p>
+            <strong>Date :</strong>
+            <%= payload["starts_at"].presence || payload["due_at"] %>
+            <% if payload["ends_at"].present? %>
+              – <%= payload["ends_at"] %>
+            <% end %>
+          </p>
+        <% end %>
+
+        <% if payload["amount"].present? %>
+          <p><strong>Montant :</strong> <%= payload["amount"] %> <%= payload["currency"] %></p>
+        <% end %>
+
+        <% if payload["responsible_party"].present? %>
+          <p><strong>Responsable :</strong> <%= payload["responsible_party"] %></p>
+        <% end %>
+
+        <% if payload["location"].present? %>
+          <p><strong>Lieu :</strong> <%= payload["location"] %></p>
+        <% end %>
+
+        <% if evidence["excerpt"].present? %>
+          <blockquote><%= evidence["excerpt"] %></blockquote>
+        <% end %>
+
+        <% if suggestion.confidence.present? %>
+          <p><small>Confiance : <%= number_to_percentage(suggestion.confidence * 100, precision: 0) %></small></p>
+        <% end %>
+
+        <% if suggestion.status == "pending" %>
+          <footer>
+            <% if %w[event task].include?(suggestion.kind) %>
+              <%= button_to "Ajouter à la Timeline",
+                            accept_project_suggestion_path(project, suggestion),
+                            method: :post,
+                            class: "ps-button" %>
+            <% end %>
+            <%= button_to "Refuser",
+                          reject_project_suggestion_path(project, suggestion),
+                          method: :post,
+                          class: "ps-button ps-button-secondary" %>
+          </footer>
+        <% end %>
+      </article>
+    <% end %>
+  <% end %>
+</section>
+
+<% if analysis_result.present? %>
+  <% sections = {
+    "Décisions identifiées" => Array(analysis_result["decisions"]),
+    "Évolutions du projet" => Array(analysis_result["project_updates"]),
+    "Questions ouvertes" => Array(analysis_result["open_questions"])
+  } %>
+
+  <% sections.each do |heading, items| %>
+    <% next if items.empty? %>
+
+    <section class="mail-analysis-results">
+      <h3><%= heading %></h3>
+
+      <% items.each do |item| %>
+        <article class="mail-suggestion">
+          <% if item["description"].present? %>
+            <p><%= item["description"] %></p>
+          <% end %>
+
+          <% if item["decision_date"].present? %>
+            <p><strong>Date :</strong> <%= item["decision_date"] %></p>
+          <% end %>
+
+          <% if item["parties"].present? %>
+            <p><strong>Parties :</strong> <%= item["parties"].join(", ") %></p>
+          <% end %>
+
+          <% if item["change_type"].present? %>
+            <p><strong>Évolution :</strong> <%= item["change_type"].humanize %></p>
+          <% end %>
+
+          <% if item["question"].present? %>
+            <p><strong>Question :</strong> <%= item["question"] %></p>
+          <% end %>
+
+          <% if item["reason_unresolved"].present? %>
+            <p><strong>Pourquoi elle reste ouverte :</strong> <%= item["reason_unresolved"] %></p>
+          <% end %>
+
+          <% if item["evidence"].present? %>
+            <blockquote><%= item["evidence"] %></blockquote>
+          <% end %>
+
+          <% if item["confidence"].present? %>
+            <p><small>Confiance : <%= number_to_percentage(item["confidence"] * 100, precision: 0) %></small></p>
+          <% end %>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>

@@ -3,28 +3,35 @@ Rails.application.routes.draw do
     confirmations: "users/confirmations"
   }
 
-  # Accueil : les projets de l'utilisateur connecté (un visiteur est envoyé vers la connexion)
+  # Accueil : les projets de l'utilisateur connecté
   root to: "projects#index"
 
-  # Un projet et ses vues natives.
-  resources :projects, only: [:index, :show, :new, :create] do
-    resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter, cocher, reporter, supprimer une tâche
-    resources :documents, only: [:index, :show] do # Bibliothèque ; une pièce en fenêtre
-      resource :file, only: [:show], controller: "document_files" # Ouvrir ou télécharger une version
+  resources :projects, only: %i[index show new create] do
+    resources :events, only: %i[index show new create update destroy]
+
+    resources :documents, only: %i[index show] do
+      resource :file, only: [:show], controller: "document_files"
     end
-    resources :emails, only: [:show] # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
-    resources :contacts, only: %i[index show update] # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
+
+    resources :emails, only: [:show] do
+      post :analyze, on: :member
+    end
+
+    resources :suggestions, only: [] do
+      post :accept, on: :member
+      post :reject, on: :member
+    end
+
+    resources :contacts, only: %i[index show update]
     resources :invitations, only: [:create]
   end
 
-  # Confirmation explicite de l'adresse email.
   devise_scope :user do
     post "users/confirmation/confirm",
          to: "users/confirmations#confirm",
          as: :confirm_user_email
   end
 
-  # Invitations de projets.
   get "invitations/:token", to: "invitations#show", as: :invitation
   post "invitations/:token/accept",
        to: "invitations#accept",

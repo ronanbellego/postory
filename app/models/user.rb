@@ -22,4 +22,9 @@ class User < ApplicationRecord
   has_many :emails, dependent: :destroy
   has_many :added_project_emails, class_name: "ProjectEmail", foreign_key: :added_by_id,
                                   inverse_of: :added_by, dependent: :nullify
+  has_many :requested_email_analyses,
+           class_name: "EmailAnalysis",
+           foreign_key: :requested_by_id,
+           inverse_of: :requested_by,
+           dependent: :nullify
 end

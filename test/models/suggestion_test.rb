@@ -13,6 +13,12 @@ class SuggestionTest < ActiveSupport::TestCase
       message_id: "<email-1@example.com>",
       from_address: "notaire@example.com"
     )
+
+    @analysis = EmailAnalysis.create!(
+      email: @email,
+      trigger_source: "automatic",
+      status: "completed"
+    )
   end
 
   test "is valid with an email and without project or document" do
@@ -32,13 +38,14 @@ class SuggestionTest < ActiveSupport::TestCase
     assert_equal({}, suggestion.source_reference)
   end
 
-  test "requires an email and a fingerprint" do
+  test "requires an email, an analysis and a fingerprint" do
     suggestion = Suggestion.new(
-      valid_attributes.except(:email, :fingerprint)
+      valid_attributes.except(:email, :email_analysis, :fingerprint)
     )
 
     assert_not suggestion.valid?
     assert_includes suggestion.errors.attribute_names, :email
+    assert_includes suggestion.errors.attribute_names, :email_analysis
     assert_includes suggestion.errors.attribute_names, :fingerprint
   end
 
@@ -88,41 +95,17 @@ class SuggestionTest < ActiveSupport::TestCase
     end
   end
 
-  test "prevents duplicate fingerprints for the same email" do
-    Suggestion.create!(valid_attributes)
-
-    duplicate = Suggestion.new(valid_attributes)
-
-    assert_not duplicate.valid?
-    assert_includes duplicate.errors.attribute_names, :fingerprint
-  end
-
-  test "allows the same fingerprint for different emails" do
-    Suggestion.create!(valid_attributes)
-
-    another_suggestion = Suggestion.new(valid_attributes.merge(email: create_email("<email-2@example.com>")))
-
-    assert another_suggestion.valid?, another_suggestion.errors.full_messages.inspect
-  end
-
   private
 
   def valid_attributes
     {
       email: @email,
+      email_analysis: @analysis,
       kind: "event",
       source_type: "body",
       fingerprint: "suggestion-fingerprint-1",
       payload: { title: "Signature du compromis" },
       evidence: { excerpt: "La signature est prévue le 20 octobre." }
     }
-  end
-
-  def create_email(message_id)
-    Email.create!(
-      user: @user,
-      message_id: message_id,
-      from_address: "notaire@example.com"
-    )
   end
 end

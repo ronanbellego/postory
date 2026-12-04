@@ -1,0 +1,121 @@
+require "digest"
+require "json"
+
+module Ai
+  class SuggestionBuilder
+    MAPPINGS = {
+      "events" => "event",
+      "deadlines" => "task",
+      "tasks" => "task",
+      "amounts" => "amount",
+      "documents" => "document"
+    }.freeze
+
+    def initialize(analysis:)
+      @analysis = analysis
+      @email = analysis.email
+    end
+
+    def call
+      project = unique_project
+
+      @analysis.with_lock do
+        MAPPINGS.each do |field, kind|
+          Array(@analysis.result[field]).each do |item|
+            create_suggestion(item, kind, project)
+          end
+        end
+      end
+    end
+
+    private
+
+    def unique_project
+      projects = @email.projects.to_a + attached_documents.map(&:project)
+      projects.uniq(&:id).one? ? projects.uniq(&:id).first : nil
+    end
+
+    def attached_documents
+      @attached_documents ||= @email.documents.includes(:project).to_a
+    end
+
+    def create_suggestion(item, kind, project)
+      attributes = suggestion_attributes(item, kind, project)
+
+      Suggestion.find_or_create_by!(
+        email_analysis: @analysis,
+        fingerprint: attributes.fetch(:fingerprint)
+      ) do |suggestion|
+        suggestion.assign_attributes(attributes)
+      end
+    end
+
+    def suggestion_attributes(item, kind, project)
+      base_attributes(item, kind, project)
+        .merge(evidence_attributes(item))
+        .merge(source_attributes(item))
+        .merge(model_attributes)
+    end
+
+    def base_attributes(item, kind, project)
+      {
+        email: @email,
+        project: project,
+        document: matching_document(item, project),
+        kind: kind,
+        status: "pending",
+        payload: item,
+        confidence: item["confidence"],
+        fingerprint: fingerprint(kind, item)
+      }
+    end
+
+    def matching_document(item, project)
+      return unless project
+      return unless item["filename"].present?
+
+      matches = attached_documents.select do |document|
+        document.project_id == project.id &&
+          document.name.to_s.casecmp?(item["filename"].to_s)
+      end
+
+      matches.one? ? matches.first : nil
+    end
+
+    def evidence_attributes(item)
+      { evidence: { excerpt: item["evidence"] } }
+    end
+
+    def source_attributes(item)
+      {
+        source_type: source_type(item["source"]),
+        source_reference: {
+          source: item["source"],
+          reference: item["source_reference"]
+        }
+      }
+    end
+
+    def model_attributes
+      {
+        provider: @analysis.provider,
+        model: @analysis.model,
+        prompt_version: @analysis.prompt_version
+      }
+    end
+
+    def source_type(source)
+      value = source.to_s.downcase
+
+      return "metadata" if value.include?("metadata")
+      return "attachment" if value.include?("attachment") || value.include?("document")
+      return "body" if value.include?("body") || value.include?("email")
+
+      "combined"
+    end
+
+    def fingerprint(kind, item)
+      Digest::SHA256.hexdigest("#{kind}:#{JSON.generate(item)}")
+    end
+  end
+end
