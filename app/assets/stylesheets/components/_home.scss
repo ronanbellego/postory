@@ -143,6 +143,47 @@ body.project-shell {
     font-weight: 600;
   }
 
+  // Pastille qui se clique : « Connecter Gmail »
+  .home-chip--action {
+    background: $home-ink;
+    color: #ffffff;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: #ffffff;
+      background: #2a3a33;
+    }
+  }
+
+  // Fenêtre « Connecter Gmail » : ce que Postory lira et ce qu'il ne fera jamais
+  .gmail-terms {
+    font-size: 15px;
+    line-height: 1.5;
+
+    p {
+      margin: 0 0 5px;
+      font-weight: 600;
+    }
+
+    ul {
+      margin: 0 0 13px;
+      padding-left: 21px;
+    }
+  }
+
+  .gmail-terms .gmail-terms-note {
+    font-size: 14px;
+    font-weight: 400;
+    color: $home-ink-muted;
+  }
+
+  .gmail-failure {
+    margin: 0 0 13px;
+    font-weight: 600;
+    color: $home-alert;
+  }
+
   .home-chip-alert {
     color: $home-alert;
   }
