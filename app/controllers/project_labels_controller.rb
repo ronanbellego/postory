@@ -21,7 +21,7 @@ class ProjectLabelsController < ApplicationController
     chosen_ids = params.permit(label_ids: [])[:label_ids].to_a
     @project.choose_labels(@gmail_account, labels.select { |label| chosen_ids.include?(label.id) })
     redirect_to root_path, notice: "Les libellés du projet « #{@project.title} » sont enregistrés."
-  rescue GmailConnection::Unavailable => e
+  rescue GmailConnection::Error => e
     redirect_to edit_project_labels_path(@project), alert: e.message
   end
 
@@ -43,11 +43,18 @@ class ProjectLabelsController < ApplicationController
   def load_labels
     @labels = labels
     @chosen_ids = @project.project_labels.where(mail_account: @gmail_account).pluck(:gmail_label_id)
-    others = @gmail_account.project_labels.where.not(project: @project).includes(:project)
-    @other_projects = others.group_by(&:gmail_label_id)
-                            .transform_values { |links| links.map { |link| link.project.title } }
+    @other_projects = other_projects_by_label
   rescue GmailConnection::Unavailable => e
     @gmail_account = nil
     @unavailable = e.message
+  rescue GmailConnection::Error => e # Google momentanément indisponible : la boîte reste reliée
+    @labels = nil
+    @unavailable = e.message
+  end
+
+  # Pour chaque libellé de la boîte, les titres des autres projets qui s'en servent
+  def other_projects_by_label
+    others = @gmail_account.project_labels.where.not(project: @project).includes(:project)
+    others.group_by(&:gmail_label_id).transform_values { |links| links.map { |link| link.project.title } }
   end
 end
