@@ -42,7 +42,7 @@ En tant qu'utilisateur, je veux choisir pour chaque projet les libellés Gmail q
 | **Création et paramétrage du projet** | choisir les mails qui alimentent le projet | la liste de ses libellés Gmail, lue dans sa boîte, avec le nombre de fils de chacun ; il en coche un ou plusieurs, et un libellé déjà choisi ailleurs indique les projets qui s'en servent. Les libellés du projet sont rappelés sur sa carte de l'Accueil | V1 |
 | **Paramétrage du projet** | faire évoluer le périmètre du projet | l'ajout d'un libellé, qui importe aussitôt ses mails, et le retrait d'un libellé, qui arrête l'import de ses nouveaux mails sans retirer ceux déjà rattachés | V1 |
 | **Toutes les vues** | classer un mail qui concerne deux dossiers | un même libellé associé à plusieurs projets, ou deux libellés posés sur le mail dans Gmail : le mail apparaît dans chacun des projets concernés et n'est stocké qu'une fois | V1 |
-| **Données brutes** | corriger un mauvais rattachement | deux moyens : retirer le libellé dans Gmail, ce qui retire le mail du projet à la synchronisation suivante, ou choisir « Retirer de ce projet » sur la fiche du mail, ce qui l'écarte durablement même si le libellé reste | V1 |
+| **Données brutes** | corriger un mauvais rattachement | « Retirer de ce projet » sur la fiche du mail, qui l'écarte durablement même si le libellé reste ; enlever le libellé dans Gmail ne retire rien de Postory | V1 |
 | **Paramétrage du projet** | repérer les mails oubliés | un lien « Chercher dans Gmail » qui ouvre sa boîte sur une recherche des mails échangés avec les interlocuteurs du projet, pour qu'il libelle lui-même ceux qui manquent | V2 |
 
 ### 4. Suivre la chronologie et les actions du projet

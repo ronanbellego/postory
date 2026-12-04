@@ -17,7 +17,7 @@ Ces user stories décrivent la maquette V4 de Postory, écran par écran, au for
 | **Projet** | Un dossier suivi dans Postory (un achat immobilier, une succession, un recrutement), alimenté par les mails qui lui sont rattachés. |
 | **Mail rattaché** | Un mail importé dans Postory et affecté à un ou plusieurs projets. Son contenu n'est jamais modifié. |
 | **Libellé** | Un libellé Gmail, posé par l'utilisateur dans sa boîte. Chaque projet est associé à un ou plusieurs libellés, et un libellé peut servir à plusieurs projets. À ne pas confondre avec l'étiquette, propre à Postory. |
-| **Synchronisation** | Le passage régulier de Postory dans la boîte Gmail reliée, qui importe les mails nouvellement libellés et retire ceux dont le libellé a été enlevé. |
+| **Synchronisation** | Le passage régulier de Postory dans la boîte Gmail reliée, qui importe les mails nouvellement libellés. Elle ne retire jamais rien : un libellé enlevé dans Gmail ou retiré du projet arrête seulement l'import de ses nouveaux mails. |
 | **Agent** | L'assistant IA de Postory : il lit chaque nouveau mail, propose des suggestions, répond aux questions et rédige les briefs et les brouillons. |
 | **Suggestion** | Une mise à jour proposée par l'agent (date, pièce, contact, rubrique), que l'utilisateur accepte, modifie ou refuse. |
 | **Vue native** | L'une des trois vues présentes dans tout projet : Timeline, Bibliothèque, Annuaire. |
