@@ -1,0 +1,58 @@
+<%# Libellés Gmail d'un projet (#7), dans une fenêtre par-dessus l'accueil. Ouverte directement (ou au retour %>
+<%# d'une erreur), elle s'affiche par-dessus l'accueil. %>
+<%= render template: "projects/index" unless turbo_frame_request? %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="labels-title" data-controller="modal"
+          data-modal-return-url-value="<%= root_path %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="labels-title">Libellés Gmail · <%= @project.title %></h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+
+    <% if (message = @unavailable || flash[:alert]) %>
+      <p class="gmail-failure" role="alert"><%= message %></p>
+    <% end %>
+
+    <% if @gmail_account.nil? %>
+      <p class="tf-hint">Les mails du projet viennent des libellés de votre boîte Gmail : reliez-la d'abord.</p>
+      <div class="tf-actions">
+        <%= link_to "Annuler", root_path, class: "tl-link", data: { action: "modal#close" } %>
+        <%= link_to "Connecter Gmail", new_mail_account_path, class: "ps-pill ps-pill--dark tf-submit" %>
+      </div>
+    <% elsif @labels.empty? %>
+      <p class="tf-hint">Votre boîte <%= @gmail_account.address %> n'a encore aucun libellé. Créez-en un dans Gmail,
+        posez-le sur les mails du projet, puis revenez ici.</p>
+      <div class="tf-actions">
+        <%= link_to "Fermer", root_path, class: "tl-link", data: { action: "modal#close" } %>
+      </div>
+    <% else %>
+      <%# Le formulaire sort de la fenêtre (_top) : l'enregistrement ramène à l'accueil %>
+      <%= form_with url: project_labels_path(@project), method: :patch, class: "tf", data: { turbo_frame: "_top" } do %>
+        <p class="tf-hint">Les fils qui portent les libellés cochés, dans <%= @gmail_account.address %>, alimentent le projet.</p>
+        <%= hidden_field_tag "label_ids[]", "", id: nil %>
+        <fieldset class="labels-list">
+          <legend class="visually-hidden">Libellés de votre boîte</legend>
+          <% @labels.each do |label| %>
+            <label class="tf-choice">
+              <%= check_box_tag "label_ids[]", label.id, @chosen_ids.include?(label.id), id: "label_#{label.id.parameterize}" %>
+              <span>
+                <strong><%= label.name %></strong>
+                <%= pluralize(label.threads_total, "fil") %>
+                <% if (others = @other_projects[label.id]) %>
+                  · aussi dans <%= others.to_sentence %>
+                <% end %>
+              </span>
+            </label>
+          <% end %>
+        </fieldset>
+        <div class="tf-actions">
+          <%= link_to "Annuler", root_path, class: "tl-link", data: { action: "modal#close" } %>
+          <%= submit_tag "Enregistrer", class: "ps-pill ps-pill--dark tf-submit" %>
+        </div>
+      <% end %>
+    <% end %>
+  </dialog>
+<% end %>

@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     resources :emails, only: [:show] # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
     resources :contacts, only: %i[index show update] # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
     resources :invitations, only: [:create]
+    resource :labels, only: %i[edit update], controller: "project_labels" # Libellés Gmail du projet (#7)
   end
 
   # Confirmation explicite de l'adresse email.
