@@ -16,3 +16,7 @@ end
 
 # Le départ vers Google ne se fait qu'en POST, protégé par le jeton CSRF (omniauth-rails_csrf_protection)
 OmniAuth.config.allowed_request_methods = %i[post]
+
+# En développement, OmniAuth lève par défaut une exception au lieu de rediriger vers /auth/failure : un refus sur
+# l'écran de Google afficherait une page d'erreur. On redirige partout, comme en production.
+OmniAuth.config.on_failure = proc { |env| OmniAuth::FailureEndpoint.new(env).redirect_to_failure }
