@@ -109,20 +109,21 @@ class EmailParser
     @received_at
   end
 
-  # Le texte du mail : sa partie texte, ou à défaut sa partie HTML débarrassée de ses balises
+  # Le texte du mail : sa partie texte, ou à défaut sa partie HTML réduite à du texte
   def body_text
     part = mail.multipart? ? (mail.text_part || mail.html_part) : mail
     return unless part
 
     text = clean(part.decoded)
-    text = ActionView::Base.full_sanitizer.sanitize(text) if part.mime_type == "text/html"
+    text = HtmlText.call(text) if part.mime_type == "text/html"
     text&.strip.presence
   rescue StandardError
     nil
   end
 
+  # Les fichiers joints au mail ; une image intégrée au corps (un logo de signature) n'est pas une pièce
   def attachments
-    mail.attachments.map do |part|
+    mail.attachments.reject(&:inline?).map do |part|
       Attachment.new(filename: clean(part.filename).presence || "pièce jointe",
                      content_type: part.mime_type.presence || "application/octet-stream", content: part.decoded)
     end

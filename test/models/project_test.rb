@@ -62,4 +62,24 @@ class ProjectTest < ActiveSupport::TestCase
   test "keeps the title short" do
     assert Project.new(title: "x" * 121).invalid?
   end
+
+  test "replaces the Gmail labels of a mailbox, leaving those of the other mailboxes, and returns the added ones" do
+    project = Project.create!(title: "Achat appartement")
+    lea = User.create!(email: "lea-labels@example.com", password: "Password-123!")
+    marc = User.create!(email: "marc-labels@example.com", password: "Password-123!")
+    mine = lea.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
+    theirs = marc.mail_accounts.create!(provider: "gmail", address: "marc@gmail.com", status: "active")
+    project.project_labels.create!(mail_account: mine, gmail_label_id: "Label_1", name: "Ancien nom")
+    project.project_labels.create!(mail_account: mine, gmail_label_id: "Label_2", name: "Banque")
+    project.project_labels.create!(mail_account: theirs, gmail_label_id: "Label_2", name: "Banque de Marc")
+
+    added = project.choose_labels(mine, [GmailLabelLister::Label.new(id: "Label_1", name: "Appartement", threads_total: 4),
+                                         GmailLabelLister::Label.new(id: "Label_3", name: "Notaire", threads_total: 1)])
+
+    assert_equal ["Label_3"], added.map(&:gmail_label_id)
+    assert_equal [["lea@gmail.com", "Label_1", "Appartement"], ["lea@gmail.com", "Label_3", "Notaire"],
+                  ["marc@gmail.com", "Label_2", "Banque de Marc"]],
+                 project.project_labels.joins(:mail_account).order(:address, :gmail_label_id)
+                        .pluck("mail_accounts.address", :gmail_label_id, :name)
+  end
 end
