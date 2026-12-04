@@ -122,6 +122,16 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.home-chip--link[href=?]", mail_accounts_path, /Gmail à relier de nouveau · lea@gmail.com/
   end
 
+  test "treats a revoked mailbox like one in error on the home page" do
+    @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "revoked")
+    sign_in @user
+
+    get root_path
+
+    assert_select "a.home-chip--link", /Gmail à relier de nouveau · lea@gmail.com/
+    assert_select "a.home-chip--action", 0
+  end
+
   test "offers to connect Gmail when no mailbox is linked, and is reachable from the account menu" do
     sign_in @user
 

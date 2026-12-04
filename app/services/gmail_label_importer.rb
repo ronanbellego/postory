@@ -17,6 +17,12 @@ class GmailLabelImporter
   def call
     threads = GmailThreadImporter.new(@account, @connection)
     thread_ids.sum { |thread_id| threads.call(thread_id) }
+  rescue Google::Apis::ClientError => e
+    raise unless [400, 404].include?(e.status_code)
+
+    # Libellé supprimé dans Gmail : il ne ramène plus rien
+    Rails.logger.warn("[GmailLabelImporter] Libellé #{@project_label.gmail_label_id} introuvable dans Gmail")
+    0
   end
 
   private

@@ -1,8 +1,9 @@
 # Importe un fil Gmail d'une boîte reliée (#13), pour l'import d'un libellé comme pour la synchronisation : le fil
 # s'importe en entier dès que l'un de ses mails porte un libellé associé à un projet, et se rattache à chaque
 # projet de la boîte dont un libellé figure sur le fil (#18). Chaque mail n'est lu dans Gmail qu'une fois par
-# boîte (mailbox_messages) et stocké une seule fois (EmailImporter, #15). Un mail mal formé (EmailParser) ou
-# disparu de Gmail est écarté sans interrompre les autres.
+# boîte (mailbox_messages) et stocké une seule fois (EmailImporter, #15). Un mail mal formé (EmailParser), un mail
+# ou un fil disparu de Gmail est écarté sans interrompre les autres. Un fil sans libellé d'un projet n'enregistre
+# rien, pas même dans mailbox_messages.
 class GmailThreadImporter
   # connection : la GmailConnection de la boîte ; chaque appel à Gmail passe par son « request »
   def initialize(account, connection)
@@ -16,14 +17,24 @@ class GmailThreadImporter
     projects = projects_for(messages.flat_map { |message| message.label_ids.to_a })
     return 0 if projects.empty?
 
-    messages.filter_map { |message| store(message) }.sum do |email, attachments|
+    attach(messages.filter_map { |message| store(message) }, projects)
+  rescue Google::Apis::ClientError => e
+    raise unless e.status_code == 404
+
+    # Fil supprimé dans Gmail depuis qu'il a été listé (historique, libellé) : rien à importer
+    Rails.logger.warn("[GmailThreadImporter] Fil #{thread_id} écarté : disparu de Gmail")
+    0
+  end
+
+  private
+
+  def attach(stored, projects)
+    stored.sum do |email, attachments|
       projects.count do |project|
         EmailAttacher.new(email, project, source: "label", added_by: @account.user, attachments:).call
       end
     end
   end
-
-  private
 
   def gmail(&)
     @connection.request(&)

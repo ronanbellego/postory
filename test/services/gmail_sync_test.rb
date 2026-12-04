@@ -98,6 +98,52 @@ class GmailSyncTest < ActiveSupport::TestCase
     assert_equal 0, Email.count
   end
 
+  test "skips a thread deleted in Gmail since it entered the history, imports the others and moves on" do
+    @account.update!(sync_cursor: "1500")
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")], "t2" => [msg("m2", ["Label_1"], "2@n.fr")])
+    service.history = [{ added: "m1" }, { added: "m2" }]
+    service.deleted_threads = ["t1"]
+    service.history_id = 1600
+
+    sync(service)
+
+    assert_equal ["<2@n.fr>"], @project.emails.pluck(:message_id)
+    assert_equal "1600", @account.reload.sync_cursor
+    assert_equal 0, service.label_reads, "un fil supprimé ne doit pas relancer la relecture des libellés"
+  end
+
+  test "imports a reply that arrived without label in a thread already imported" do
+    sync(gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")]))
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr"), msg("m2", ["INBOX"], "2@n.fr")])
+    service.history = [{ added: "m2" }]
+
+    sync(service)
+
+    assert_equal ["<1@n.fr>", "<2@n.fr>"], @project.emails.order(:message_id).pluck(:message_id)
+  end
+
+  test "leaves aside a label deleted in Gmail when reading every label again" do
+    other = @project.project_labels.create!(mail_account: @account, gmail_label_id: "Label_2", name: "Banque")
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")])
+    service.deleted_labels = ["Label_2"]
+    service.history_id = 2000
+
+    sync(service)
+
+    assert_equal ["<1@n.fr>"], @project.emails.pluck(:message_id)
+    assert_equal ["Banque", "2000"], [other.reload.name, @account.reload.sync_cursor]
+  end
+
+  test "keeps the resume point when the Gmail profile gives none" do
+    @account.update!(sync_cursor: "1500")
+    service = gmail
+    service.define_singleton_method(:get_user_profile) { |_user| Struct.new(:history_id).new(nil) }
+
+    sync(service)
+
+    assert_equal "1500", @account.reload.sync_cursor
+  end
+
   test "does not note a synchronization when the access was withdrawn" do
     assert_raises(GmailConnection::Unavailable) { sync(FakeGmailService.new({}, unauthorized: true)) }
 

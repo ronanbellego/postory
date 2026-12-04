@@ -84,6 +84,22 @@ class GmailLabelImporterTest < ActiveSupport::TestCase
     assert_equal ["<2@n.fr>"], @flat.emails.pluck(:message_id)
   end
 
+  test "skips a thread deleted in Gmail while the label is read, and imports the others" do
+    service = FakeGmailService.new("t1" => [msg("m1", ["Label_1"], "1@n.fr")], "t2" => [msg("m2", ["Label_1"], "2@n.fr")])
+    service.deleted_threads = ["t1"]
+
+    assert_equal 1, import(@label, service).call
+
+    assert_equal ["<2@n.fr>"], @flat.emails.pluck(:message_id)
+  end
+
+  test "imports nothing, without failing, for a label deleted in Gmail" do
+    service = FakeGmailService.new("t1" => [msg("m1", ["Label_1"], "1@n.fr")])
+    service.deleted_labels = ["Label_1"]
+
+    assert_equal 0, import(@label, service).call
+  end
+
   test "never brings back a mail removed by hand" do
     service = FakeGmailService.new("t1" => [msg("m1", ["Label_1"], "1@n.fr")])
     import(@label, service).call

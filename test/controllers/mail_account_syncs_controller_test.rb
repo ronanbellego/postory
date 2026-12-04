@@ -13,7 +13,7 @@ class MailAccountSyncsControllerTest < ActionDispatch::IntegrationTest
     assert_enqueued_with(job: GmailSyncJob, args: [@account]) { post mail_account_sync_path(@account) }
 
     assert_redirected_to mail_accounts_path
-    assert_match(/La synchronisation de lea@gmail.com est lancée/, flash[:notice])
+    assert_match(/La synchronisation de lea@gmail.com est lancée.*Rouvrez cette fenêtre/, flash[:notice])
   end
 
   test "asks to link again a mailbox in error instead of synchronizing it" do

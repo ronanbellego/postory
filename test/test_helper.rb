@@ -59,7 +59,7 @@ end
 # Compte les lectures de messages, pour vérifier qu'un mail déjà connu n'est pas relu.
 class FakeGmailService
   Message = Struct.new(:id, :thread_id, :label_ids, :internal_date, :raw, keyword_init: true)
-  attr_reader :message_reads
+  attr_reader :message_reads, :label_reads
   attr_accessor :authorization # posé par GmailConnection quand il renouvelle le jeton
 
   # Les fils, par identifiant : "t1" => [{ id:, label_ids:, raw: }, ...] ; page_size : fils par page de résultats
@@ -68,10 +68,14 @@ class FakeGmailService
     @page_size = page_size
     @unauthorized = unauthorized
     @message_reads = 0
+    @label_reads = 0
   end
 
   def list_user_threads(_user, label_ids:, page_token: nil)
     raise Google::Apis::AuthorizationError, "Unauthorized" if @unauthorized
+
+    @label_reads += 1
+    raise Google::Apis::ClientError.new("Invalid label", status_code: 400) if deleted_labels.to_a.include?(label_ids.first)
 
     ids = @threads.select { |_id, messages| messages.any? { |m| m[:label_ids].include?(label_ids.first) } }.keys
     start = page_token.to_i
@@ -81,6 +85,8 @@ class FakeGmailService
   end
 
   def get_user_thread(_user, id, format:)
+    raise Google::Apis::ClientError.new("Not Found", status_code: 404) if deleted_threads.to_a.include?(id)
+
     Struct.new(:messages).new(@threads.fetch(id).map { |m| message(id, m).tap { |copy| copy.raw = nil } })
   end
 
@@ -90,8 +96,9 @@ class FakeGmailService
     message(thread_id, data)
   end
 
-  # Synchronisation : historyId du profil, noms des libellés, historique et point de reprise trop ancien
-  attr_accessor :history_id, :label_names, :history, :expired_cursor
+  # Synchronisation : historyId du profil, noms des libellés, historique et point de reprise trop ancien ;
+  # fils et libellés supprimés dans Gmail
+  attr_accessor :history_id, :label_names, :history, :expired_cursor, :deleted_threads, :deleted_labels
 
   def get_user_profile(_user)
     raise Google::Apis::AuthorizationError, "Unauthorized" if @unauthorized
@@ -99,8 +106,11 @@ class FakeGmailService
     Struct.new(:history_id).new(history_id || 1000)
   end
 
+  # Par défaut, les libellés posés sur les mails des fils, nommés d'après leur identifiant
   def list_user_labels(_user)
-    Struct.new(:labels).new(label_names.to_h.map { |id, name| Struct.new(:id, :name).new(id, name) })
+    names = label_names || @threads.values.flatten.flat_map { |m| m[:label_ids] }.uniq.to_h { |id| [id, id] }
+    names = names.except(*deleted_labels.to_a)
+    Struct.new(:labels).new(names.map { |id, name| Struct.new(:id, :name).new(id, name) })
   end
 
   # history : [{ added: "m1" }, { labeled: "m2", label_ids: ["Label_1"] }] ; une seule page de résultats
