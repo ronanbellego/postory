@@ -30,7 +30,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 | accéder aux détails d'un projet sans l'ouvrir | une carte qui se déplie au clic sur son titre, une seule à la fois, avec trois colonnes : Vues, Partage, Paramétrage |
 | aller directement à une vue d'un projet | dans la carte dépliée, un bouton par vue (Timeline, Bibliothèque, Annuaire, vues complémentaires) et la date du dernier mail |
 | régler le partage d'un projet | dans la carte dépliée, les avatars des personnes ayant accès, un résumé (« Partagé avec 2 personnes · lien désactivé ») et le bouton « Régler le partage » |
-| paramétrer un projet | dans la carte dépliée, les boutons « Ajouter une vue complémentaire », « Données brutes » et « Exporter » |
+| paramétrer un projet | dans la carte dépliée, les libellés Gmail du projet, puis les boutons « Libellés Gmail », « Ajouter une vue complémentaire », « Données brutes » et « Exporter » ; « Libellés Gmail » ouvre une fenêtre qui liste les libellés créés dans la boîte reliée, avec le nombre de fils de chacun et les autres projets qui s'en servent, à cocher ; sans boîte reliée, elle propose « Connecter Gmail » |
 | trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste |
 | créer un projet | un bouton « Nouveau projet » discret en haut à droite et une carte « Créer un projet » en fin de liste, qui explique la marche à suivre |
 | savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à connecter sa boîte Gmail puis à choisir les libellés du premier projet |

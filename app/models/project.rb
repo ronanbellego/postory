@@ -17,6 +17,17 @@ class Project < ApplicationRecord
     ProjectEmail.active.where(project: projects).joins(:email).group(:project_id).maximum("emails.sent_at")
   end
 
+  # Remplace les libellés que la boîte donnée associe au projet par ceux choisis (GmailLabelLister::Label) ;
+  # les libellés des autres boîtes ne bougent pas. Le nom affiché est rafraîchi au passage.
+  def choose_labels(mail_account, labels)
+    transaction do
+      project_labels.where(mail_account:).where.not(gmail_label_id: labels.map(&:id)).destroy_all
+      labels.each do |label|
+        project_labels.find_or_initialize_by(mail_account:, gmail_label_id: label.id).update!(name: label.name)
+      end
+    end
+  end
+
   # Partagé dès qu'un autre membre que le propriétaire y a accès
   def shared?
     memberships.size > 1
