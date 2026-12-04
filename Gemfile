@@ -33,8 +33,8 @@ gem "bootsnap", require: false
 gem "kamal", require: false
 gem "thruster", require: false
 
-# Active Storage
-gem "image_processing", "~> 1.2"
+# Active Storage : pas de gem image_processing. Postory ne crée aucune variante d'image, et la version 1.x
+# portait deux failles critiques (GHSA-jm85-wxjw-3vv5, GHSA-v99p-m5vm-fqqc). La réinstaller en 2.x si besoin.
 
 # Frontend
 gem "sprockets-rails"

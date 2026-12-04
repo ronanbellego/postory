@@ -178,6 +178,17 @@ body.project-shell {
     color: $home-ink-muted;
   }
 
+  // Libellés du projet : la liste défile si la boîte en compte beaucoup
+  .labels-list {
+    display: grid;
+    gap: 8px;
+    max-height: 50vh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
   .gmail-failure {
     margin: 0 0 13px;
     font-weight: 600;

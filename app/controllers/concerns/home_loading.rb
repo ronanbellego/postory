@@ -8,7 +8,7 @@ module HomeLoading
   # Projets de l'accueil, du plus récent au plus ancien, avec leurs membres et la date de leur dernier mail,
   # et la boîte Gmail reliée s'il y en a une
   def load_home
-    @projects = current_user.projects.includes(memberships: :user).order(updated_at: :desc)
+    @projects = current_user.projects.includes(:project_labels, memberships: :user).order(updated_at: :desc)
     @last_mail_dates = Project.last_mail_dates(@projects)
     @gmail_account = current_user.mail_accounts.gmail.active.first
   end
