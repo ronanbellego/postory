@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,14 +89,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_160000) do
     t.string "in_reply_to"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "gmail_message_id"
-    t.string "gmail_thread_id"
-    t.string "label_ids", default: [], null: false, array: true
     t.index ["cc_addresses"], name: "index_emails_on_cc_addresses", using: :gin
     t.index ["from_address"], name: "index_emails_on_from_address"
-    t.index ["gmail_thread_id"], name: "index_emails_on_gmail_thread_id"
-    t.index ["label_ids"], name: "index_emails_on_label_ids", using: :gin
-    t.index ["mail_account_id", "gmail_message_id"], name: "index_emails_on_mail_account_id_and_gmail_message_id", unique: true
     t.index ["mail_account_id"], name: "index_emails_on_mail_account_id"
     t.index ["message_id"], name: "index_emails_on_message_id", unique: true
     t.index ["to_addresses"], name: "index_emails_on_to_addresses", using: :gin
@@ -152,6 +146,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_160000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "provider", "address"], name: "index_mail_accounts_on_user_id_and_provider_and_address", unique: true
+  end
+
+  create_table "mailbox_messages", force: :cascade do |t|
+    t.bigint "email_id", null: false
+    t.bigint "mail_account_id", null: false
+    t.string "gmail_message_id", null: false
+    t.string "gmail_thread_id", null: false
+    t.string "label_ids", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_id"], name: "index_mailbox_messages_on_email_id"
+    t.index ["label_ids"], name: "index_mailbox_messages_on_label_ids", using: :gin
+    t.index ["mail_account_id", "gmail_message_id"], name: "index_mailbox_messages_on_mail_account_id_and_gmail_message_id", unique: true
+    t.index ["mail_account_id", "gmail_thread_id"], name: "index_mailbox_messages_on_mail_account_id_and_gmail_thread_id"
   end
 
   create_table "memberships", force: :cascade do |t|
@@ -404,6 +412,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_160000) do
   add_foreign_key "invitations", "users", column: "accepted_by_id"
   add_foreign_key "invitations", "users", column: "invited_by_id"
   add_foreign_key "mail_accounts", "users"
+  add_foreign_key "mailbox_messages", "emails"
+  add_foreign_key "mailbox_messages", "mail_accounts"
   add_foreign_key "memberships", "projects"
   add_foreign_key "memberships", "users"
   add_foreign_key "project_emails", "emails"
