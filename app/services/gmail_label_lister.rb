@@ -4,23 +4,25 @@
 class GmailLabelLister
   Label = Data.define(:id, :name, :threads_total)
 
-  # service : le client de l'API Gmail (GmailConnection par défaut) ; les tests en passent un faux
+  # service : un client de l'API Gmail déjà prêt ; les tests en passent un faux (GmailConnection sinon)
   def initialize(account, service: nil)
     @account = account
     @service = service
   end
 
+  # Un jeton refusé est renouvelé une fois ; un accès retiré lève GmailConnection::Unavailable, une panne de
+  # Google GmailConnection::Temporary
   def call
-    user_label_ids = service.list_user_labels("me").labels.to_a.select { |label| label.type == "user" }.map(&:id)
-    read_labels(user_label_ids).sort_by { |label| label.name.downcase }
-  rescue Google::Apis::AuthorizationError
-    GmailConnection.revoke!(@account)
+    GmailConnection.new(@account, service: @service).request do |service|
+      user_label_ids = service.list_user_labels("me").labels.to_a.select { |label| label.type == "user" }.map(&:id)
+      read_labels(service, user_label_ids).sort_by { |label| label.name.downcase }
+    end
   end
 
   private
 
   # Un libellé que Gmail n'a pas pu lire est laissé de côté
-  def read_labels(ids)
+  def read_labels(service, ids)
     labels = []
     service.batch do |batch|
       ids.each do |id|
@@ -30,9 +32,5 @@ class GmailLabelLister
       end
     end
     labels
-  end
-
-  def service
-    @service ||= GmailConnection.new(@account).call
   end
 end

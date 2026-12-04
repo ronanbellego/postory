@@ -241,6 +241,14 @@ Règles de rattachement :
 - **Le dédoublonnage reste porté par `message_id`.** Un mail reçu par deux membres du projet, ou arrivé par deux libellés, n'est stocké qu'une fois.
 - **La synchronisation repart du dernier `historyId`** de Gmail, gardé dans `mail_accounts.sync_cursor`. Si Gmail ne le connaît plus, la synchronisation relit entièrement les libellés associés aux projets.
 
+Robustesse de la synchronisation (#7) :
+
+- **Une boîte, un job.** Toutes les 10 minutes, `GmailSyncAllJob` (`config/recurring.yml`) met en file un `GmailSyncJob` par boîte Gmail `active`. Une boîte en erreur, ou dont la synchronisation plante, ne retarde ni n'empêche celle des autres ; une même boîte n'est jamais synchronisée deux fois en même temps. En production, les jobs tournent dans Puma (`SOLID_QUEUE_IN_PUMA`).
+- **Un jeton expiré est renouvelé** par `GmailConnection` grâce au jeton de rafraîchissement, avant l'appel ou quand Google refuse le jeton d'accès (une seule fois par appel). Un nouveau jeton de rafraîchissement envoyé par Google remplace l'ancien.
+- **Une boîte passe en `error` seulement quand son accès est retiré** : réponse `invalid_grant` de Google (accès retiré dans le compte Google, jeton expiré au bout de 7 jours en mode test…), jeton refusé même après renouvellement, ou pas de jeton de rafraîchissement. Il faut alors la relier de nouveau ; elle n'est plus synchronisée d'ici là.
+- **Une panne de Google ou du réseau** (erreur 5xx, quota, coupure) laisse la boîte `active` : le job réessaie, de plus en plus espacé, puis la synchronisation suivante reprend. Un refus du client OAuth de Postory lui-même (`invalid_client`) est une erreur de configuration : aucune boîte ne passe en `error`.
+- **Un mail mal formé est écarté sans interrompre les autres** (`EmailParser.each_valid`) : seuls les mails illisibles ou sans expéditeur sont écartés, et notés dans le journal (identifiant Gmail et raison, jamais le contenu). Le reste est réparé : un mail sans `Message-ID` en reçoit un tiré de son identifiant Gmail (`<gmail-…@postory.invalid>`) ; un mail sans date valide prend sa date de réception dans Gmail ; un texte mal encodé est converti en UTF-8, les caractères illisibles devenant « � ».
+
 ## Ajouts prévus en V2 et en V3
 
 Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles de la V1.

@@ -80,6 +80,26 @@ class ProjectLabelsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", new_mail_account_path
   end
 
+  test "says Gmail is unavailable for now without asking to link the mailbox again" do
+    temporary = GmailConnection::Temporary.new("Gmail ne répond pas pour le moment (ServerError) : réessayez plus tard.")
+
+    with_gmail_labels(error: temporary) { get edit_project_labels_path(@project) }
+
+    assert_response :success
+    assert_select ".gmail-failure", /ne répond pas pour le moment/
+    assert_select "a[href=?]", new_mail_account_path, count: 0
+    assert_equal "active", @account.reload.status
+  end
+
+  test "keeps the checked labels when Gmail is unavailable at saving time" do
+    temporary = GmailConnection::Temporary.new("Gmail ne répond pas pour le moment (ServerError) : réessayez plus tard.")
+
+    with_gmail_labels(error: temporary) { patch project_labels_path(@project), params: { label_ids: ["Label_1"] } }
+
+    assert_redirected_to edit_project_labels_path(@project)
+    assert_equal "Gmail ne répond pas pour le moment (ServerError) : réessayez plus tard.", flash[:alert]
+  end
+
   test "keeps the projects of other users out of reach" do
     other = Project.create!(title: "Succession")
 
