@@ -6,8 +6,9 @@
 class GmailSyncJob < ApplicationJob
   queue_as :default
 
-  # Une seule synchronisation à la fois par boîte, même si la précédente déborde sur l'intervalle suivant
-  limits_concurrency to: 1, key: ->(account) { account }, duration: 15.minutes
+  # Une seule synchronisation à la fois par boîte, même si la précédente déborde sur l'intervalle suivant, et
+  # jamais en même temps que l'import d'un libellé de la même boîte (même groupe que GmailLabelImportJob)
+  limits_concurrency to: 1, key: :id.to_proc, group: "GmailAccount", duration: 15.minutes
 
   discard_on GmailConnection::Unavailable do |job, error|
     Rails.logger.warn("[GmailSyncJob] Boîte #{job.arguments.first&.id} en erreur : #{error.message}")

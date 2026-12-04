@@ -102,4 +102,21 @@ class EmailParserTest < ActiveSupport::TestCase
   def gmail_message(id, file)
     GmailMessage.new(id, file_fixture("emails/#{file}").binread, nil)
   end
+
+  test "keeps the paragraphs and line breaks of an HTML-only mail" do
+    raw = "From: agence@agence.fr\r\nTo: lea@gmail.com\r\nMessage-ID: <h@agence.fr>\r\n" \
+          "Content-Type: text/html; charset=UTF-8\r\n\r\n" \
+          "<p>Bonjour <b>Léa</b>,</p><p>la visite est confirmée<br>à 10&nbsp;h &amp; demie.</p>"
+
+    assert_equal "Bonjour Léa,\n\nla visite est confirmée\nà 10\u00A0h & demie.",
+                 EmailParser.new(raw).call.attributes[:body_text]
+  end
+
+  test "does not take an image embedded in the body for an attachment" do
+    mail = Mail.new(from: "claire@notaire.fr", to: "lea@gmail.com", message_id: "<i@n.fr>", body: "Bonjour")
+    mail.attachments["Compromis.pdf"] = "pdf"
+    mail.attachments.inline["logo.png"] = "logo"
+
+    assert_equal ["Compromis.pdf"], EmailParser.new(mail.to_s).call.attachments.map(&:filename)
+  end
 end

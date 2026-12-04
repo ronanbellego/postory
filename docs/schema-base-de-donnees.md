@@ -251,11 +251,12 @@ Robustesse de la synchronisation (#7) :
 
 Déroulé de l'import d'un libellé (#13), lancé en arrière-plan (`GmailLabelImportJob`) dès qu'un libellé est ajouté à un projet :
 
-1. `GmailLabelImporter` liste, page par page, les fils de la boîte qui portent le libellé, puis lit chaque fil.
-2. Un mail inconnu de la boîte est lu au format brut et enregistré par `EmailImporter` : en-têtes, corps en texte (la partie HTML est convertie si le mail n'a pas de partie texte) et fichier .eml d'origine. Un Message-ID déjà connu renvoie le mail existant. Sa ligne `mailbox_messages` garde ses identifiants Gmail et ses libellés. Un mail déjà connu de la boîte n'est pas relu : seuls ses libellés sont mis à jour.
+1. `GmailLabelImporter` liste, page par page, les fils de la boîte qui portent le libellé, puis lit chaque fil. Chaque appel à Gmail passe par `GmailConnection#request`, un par un : un jeton qui expire pendant un long import est renouvelé et l'appel rejoué, sans passer la boîte en `error`.
+2. Un mail inconnu de la boîte est lu au format brut par `EmailParser`, le seul lecteur de mails de Postory (la partie HTML est convertie en texte en gardant les paragraphes si le mail n'a pas de partie texte), puis enregistré par `EmailImporter` avec son fichier .eml d'origine. Un Message-ID déjà connu renvoie le mail existant. Sa ligne `mailbox_messages` garde ses identifiants Gmail et ses libellés. Un mail déjà connu de la boîte n'est pas relu : seuls ses libellés sont mis à jour.
 3. Chaque mail du fil est rattaché, par `EmailAttacher`, à tous les projets de la boîte dont un libellé figure sur le fil (`source = label`, `added_by` : le propriétaire de la boîte). Un rattachement retiré à la main n'est jamais recréé.
-4. Ses pièces jointes deviennent des documents de chaque projet, avec le versionnage par nom habituel. Une image intégrée au corps (un logo de signature) n'est pas une pièce, et un fichier déjà présent dans le projet (même empreinte SHA-256) n'est pas rangé deux fois. Les contacts suivent, par `ContactExtractor`.
-5. Un mail illisible (sans expéditeur, en-têtes mal formés) est écarté et noté dans le journal, sans interrompre les autres. Un jeton refusé passe la boîte en `error`.
+4. Ses pièces jointes deviennent des documents de chaque projet, avec le versionnage par nom habituel. Une image intégrée au corps (un logo de signature) n'est pas une pièce (`EmailParser` l'écarte), et un fichier déjà présent dans le projet (même empreinte SHA-256) n'est pas rangé deux fois. Les contacts suivent, par `ContactExtractor`.
+5. Un mail mal formé ou disparu de Gmail est écarté et noté dans le journal (identifiant Gmail et raison, jamais le contenu), sans interrompre les autres.
+6. Comme pour la synchronisation, un accès retiré arrête le job sans nouvel essai, et une panne de Google le relance, de plus en plus espacé ; l'import reprend là où il s'était arrêté, puisque les mails déjà importés ne sont ni relus ni rattachés deux fois. Un import et une synchronisation de la même boîte ne tournent jamais en même temps (`limits_concurrency`, groupe `GmailAccount`), et deux imports qui enregistrent le même mail au même moment ne s'interrompent pas.
 
 ## Ajouts prévus en V2 et en V3
 

@@ -9,10 +9,10 @@ class EmailAttacherTest < ActiveSupport::TestCase
     @project.memberships.create!(user: @user, role: "owner")
   end
 
-  test "attaches the mail, files its attachments in the library and creates its contacts" do
+  test "attaches the mail, files its attachments (not its inline logo) in the library and creates its contacts" do
     raw = raw_mail(message_id: "1@notaire.fr", attachments: { "Compromis de vente.pdf" => "%PDF-1 v1" },
                    inline_logo: true)
-    email = EmailImporter.new(raw, user: @user).call
+    email = import_raw(raw, user: @user)
 
     assert EmailAttacher.new(email, @project, source: "label", added_by: @user).call
 
@@ -26,8 +26,8 @@ class EmailAttacherTest < ActiveSupport::TestCase
   end
 
   test "makes a new version of a piece that comes again under the same name" do
-    first = EmailImporter.new(raw_mail(message_id: "1@n.fr", attachments: { "Compromis.pdf" => "v1" }), user: @user).call
-    second = EmailImporter.new(raw_mail(message_id: "2@n.fr", attachments: { "compromis.PDF" => "v2" }), user: @user).call
+    first = import_raw(raw_mail(message_id: "1@n.fr", attachments: { "Compromis.pdf" => "v1" }), user: @user)
+    second = import_raw(raw_mail(message_id: "2@n.fr", attachments: { "compromis.PDF" => "v2" }), user: @user)
 
     EmailAttacher.new(first, @project, source: "label").call
     EmailAttacher.new(second, @project, source: "label").call
@@ -38,9 +38,8 @@ class EmailAttacherTest < ActiveSupport::TestCase
 
   test "does not file twice the same file, nor attach twice the same mail" do
     raw = raw_mail(message_id: "1@n.fr", attachments: { "Plan.pdf" => "plan" })
-    email = EmailImporter.new(raw, user: @user).call
-    copy = EmailImporter.new(raw_mail(message_id: "2@n.fr", attachments: { "Plan (copie).pdf" => "plan" }),
-                             user: @user).call
+    email = import_raw(raw, user: @user)
+    copy = import_raw(raw_mail(message_id: "2@n.fr", attachments: { "Plan (copie).pdf" => "plan" }), user: @user)
 
     assert EmailAttacher.new(email, @project, source: "label").call
     assert_not EmailAttacher.new(email, @project, source: "label").call
@@ -51,7 +50,7 @@ class EmailAttacherTest < ActiveSupport::TestCase
   end
 
   test "never attaches again a mail removed by hand" do
-    email = EmailImporter.new(raw_mail(message_id: "1@n.fr"), user: @user).call
+    email = import_raw(raw_mail(message_id: "1@n.fr"), user: @user)
     @project.project_emails.create!(email:, removed_at: Time.current)
 
     assert_not EmailAttacher.new(email, @project, source: "label").call
@@ -59,7 +58,7 @@ class EmailAttacherTest < ActiveSupport::TestCase
   end
 
   test "reads the attachments from the stored .eml when no decoded mail is given" do
-    email = EmailImporter.new(raw_mail(message_id: "1@n.fr", attachments: { "Plan.pdf" => "plan" }), user: @user).call
+    email = import_raw(raw_mail(message_id: "1@n.fr", attachments: { "Plan.pdf" => "plan" }), user: @user)
 
     EmailAttacher.new(Email.find(email.id), @project, source: "file").call
 

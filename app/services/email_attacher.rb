@@ -2,13 +2,14 @@
 # rattaché une seconde fois ne bouge pas (#15), et un mail retiré à la main (« Retirer de ce projet ») n'est
 # jamais rattaché de nouveau. Les contacts suivent, par le rappel de ProjectEmail.
 class EmailAttacher
-  # mail : le mail décodé (Mail::Message), pour ne pas relire le fichier .eml quand l'import vient de le lire
-  def initialize(email, project, source:, added_by: nil, mail: nil)
+  # attachments : les pièces jointes lues par EmailParser, pour ne pas relire le fichier .eml quand l'import vient
+  # de le lire ; sinon elles sont relues dans le fichier .eml du mail
+  def initialize(email, project, source:, added_by: nil, attachments: nil)
     @email = email
     @project = project
     @source = source
     @added_by = added_by
-    @mail = mail
+    @attachments = attachments
   end
 
   # Vrai si le mail vient d'être rattaché
@@ -25,17 +26,16 @@ class EmailAttacher
 
   private
 
-  # Chaque pièce jointe devient un document du projet ; une image intégrée au corps (un logo de signature)
-  # n'en est pas une, et un fichier déjà présent dans le projet (même empreinte) n'est pas rangé deux fois
+  # Chaque pièce jointe devient un document du projet (EmailParser écarte déjà les images intégrées au corps) ;
+  # un fichier déjà présent dans le projet (même empreinte) n'est pas rangé deux fois
   def file_attachments
-    mail.attachments.reject(&:inline?).each do |part|
-      content = part.decoded
-      checksum = Digest::SHA256.hexdigest(content)
+    attachments.each do |file|
+      checksum = Digest::SHA256.hexdigest(file.content)
       next if @project.documents.exists?(checksum:)
 
-      document = @project.documents.create!(name: part.filename, file_type: file_type(part.filename),
+      document = @project.documents.create!(name: file.filename, file_type: file_type(file.filename),
                                             email: @email, received_at: @email.sent_at, checksum:)
-      document.file.attach(io: StringIO.new(content), filename: part.filename, content_type: part.mime_type)
+      document.file.attach(io: StringIO.new(file.content), filename: file.filename, content_type: file.content_type)
     end
   end
 
@@ -43,7 +43,9 @@ class EmailAttacher
     File.extname(filename.to_s).delete_prefix(".").downcase.presence
   end
 
-  def mail
-    @mail ||= @email.raw.attached? ? Mail.new(@email.raw.download) : Mail.new
+  def attachments
+    @attachments ||= @email.raw.attached? ? EmailParser.new(@email.raw.download).call.attachments : []
+  rescue EmailParser::Malformed
+    []
   end
 end

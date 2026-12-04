@@ -30,6 +30,11 @@ module GmailTestHelper
     GmailLabelLister::Label.new(id:, name:, threads_total:)
   end
 
+  # Enregistre un mail brut comme le fait l'import : lu par EmailParser, enregistré par EmailImporter
+  def import_raw(raw, user:, mail_account: nil)
+    EmailImporter.new(EmailParser.new(raw).call, raw:, user:, mail_account:).call
+  end
+
   # Texte brut d'un mail (format .eml), avec des pièces jointes { "nom" => contenu } et, si demandé, une image
   # intégrée au corps (un logo de signature)
   def raw_mail(message_id:, from: "Claire Notaire <claire@notaire.fr>", to: "lea@gmail.com", cc: nil,
@@ -55,6 +60,7 @@ end
 class FakeGmailService
   Message = Struct.new(:id, :thread_id, :label_ids, :internal_date, :raw, keyword_init: true)
   attr_reader :message_reads
+  attr_accessor :authorization # posé par GmailConnection quand il renouvelle le jeton
 
   # Les fils, par identifiant : "t1" => [{ id:, label_ids:, raw: }, ...] ; page_size : fils par page de résultats
   def initialize(threads = {}, page_size: 50, unauthorized: false, **more_threads)
