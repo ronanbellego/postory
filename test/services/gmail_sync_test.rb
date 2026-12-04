@@ -1,45 +1,121 @@
 require "test_helper"
 
 class GmailSyncTest < ActiveSupport::TestCase
-  # Fausse connexion : passe un faux client Gmail au bloc, ou lève l'erreur donnée comme le ferait GmailConnection
-  class FakeConnection
-    attr_reader :requests
-
-    def initialize(error: nil)
-      @error = error
-      @requests = []
-    end
-
-    def request
-      raise @error if @error
-
-      service = Object.new
-      requests = @requests
-      service.define_singleton_method(:get_user_profile) { |user| requests << user }
-      yield service
-    end
-  end
+  include GmailTestHelper
 
   setup do
-    user = User.create!(email: "lea@example.com", password: "Password-123!")
-    @account = user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
+    @lea = User.create!(email: "lea@gmail.com", password: "Password-123!")
+    @account = @lea.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
+    @project = Project.create!(title: "Achat appartement")
+    @project.memberships.create!(user: @lea, role: "owner")
+    @label = @project.project_labels.create!(mail_account: @account, gmail_label_id: "Label_1", name: "Appartement")
   end
 
-  test "checks the access to the mailbox through the connection and notes the date of the synchronization" do
-    connection = FakeConnection.new
+  test "imports every label of the projects on the first synchronization, then notes the date and resume point" do
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")], "t2" => [msg("m2", ["INBOX"], "2@n.fr")])
+    service.history_id = 2000
 
     freeze_time do
-      GmailSync.new(@account, connection:).call
+      sync(service)
 
-      assert_equal ["me"], connection.requests
-      assert_equal Time.current, @account.reload.last_synced_at
+      assert_equal ["<1@n.fr>"], @project.emails.pluck(:message_id)
+      assert_equal [Time.current, "2000"], [@account.reload.last_synced_at, @account.sync_cursor]
     end
+  end
+
+  test "imports the threads where a labeled mail arrived since the resume point, and only those" do
+    @account.update!(sync_cursor: "1500")
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr"), msg("m2", ["SENT"], "2@n.fr")],
+                    "t2" => [msg("m3", ["INBOX"], "3@n.fr")])
+    service.history = [{ added: "m1" }, { added: "m3" }]
+    service.history_id = 1600
+
+    sync(service)
+
+    assert_equal ["<1@n.fr>", "<2@n.fr>"], @project.emails.order(:message_id).pluck(:message_id)
+    assert_equal "1600", @account.reload.sync_cursor
+  end
+
+  test "imports the whole thread of a mail that just received a label of a project" do
+    @account.update!(sync_cursor: "1500")
+    service = gmail("t5" => [msg("m5", %w[INBOX Label_1], "5@n.fr"), msg("m6", ["INBOX"], "6@n.fr")])
+    service.history = [{ labeled: "m5", label_ids: ["Label_1"] }]
+
+    sync(service)
+
+    assert_equal 2, @project.emails.count
+  end
+
+  test "reads every labeled thread again when Gmail no longer knows the resume point" do
+    @account.update!(sync_cursor: "12")
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")])
+    service.expired_cursor = "12"
+    service.history_id = 3000
+
+    sync(service)
+
+    assert_equal 1, @project.emails.count
+    assert_equal "3000", @account.reload.sync_cursor
+  end
+
+  test "imports nothing twice when the same changes come again" do
+    @account.update!(sync_cursor: "1500")
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr", attachments: { "Plan.pdf" => "p" })])
+    service.history = [{ added: "m1" }]
+
+    2.times { sync(service) }
+
+    assert_equal [1, 1, 1], [Email.count, @project.project_emails.count, @project.documents.count]
+    assert_equal 1, service.message_reads
+  end
+
+  test "never removes a mail whose label was removed in Gmail" do
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")])
+    sync(service)
+    unlabeled = gmail("t1" => [msg("m1", ["INBOX"], "1@n.fr")])
+    unlabeled.history = [{ added: "m1" }]
+
+    sync(unlabeled)
+
+    assert_equal ["<1@n.fr>"], @project.emails.pluck(:message_id)
+  end
+
+  test "follows the name of a label renamed in Gmail" do
+    service = gmail
+    service.label_names = { "Label_1" => "Appartement rue des Lilas", "Label_7" => "Autre" }
+
+    sync(service)
+
+    assert_equal "Appartement rue des Lilas", @label.reload.name
+  end
+
+  test "only notes the date and resume point of a mailbox without any project label" do
+    @label.destroy!
+
+    sync(gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")]))
+
+    assert_equal "1000", @account.reload.sync_cursor
+    assert_equal 0, Email.count
   end
 
   test "does not note a synchronization when the access was withdrawn" do
-    connection = FakeConnection.new(error: GmailConnection::Unavailable.new("plus accessible"))
+    assert_raises(GmailConnection::Unavailable) { sync(FakeGmailService.new({}, unauthorized: true)) }
 
-    assert_raises(GmailConnection::Unavailable) { GmailSync.new(@account, connection:).call }
-    assert_nil @account.reload.last_synced_at
+    assert_equal "error", @account.reload.status
+    assert_nil @account.last_synced_at
+  end
+
+  private
+
+  def gmail(threads = {})
+    FakeGmailService.new(threads)
+  end
+
+  def sync(service)
+    GmailSync.new(@account, connection: GmailConnection.new(@account, service:)).call
+  end
+
+  def msg(id, label_ids, message_id, **)
+    { id:, label_ids:, raw: raw_mail(message_id:, **) }
   end
 end

@@ -90,7 +90,38 @@ class FakeGmailService
     message(thread_id, data)
   end
 
+  # Synchronisation : historyId du profil, noms des libellés, historique et point de reprise trop ancien
+  attr_accessor :history_id, :label_names, :history, :expired_cursor
+
+  def get_user_profile(_user)
+    raise Google::Apis::AuthorizationError, "Unauthorized" if @unauthorized
+
+    Struct.new(:history_id).new(history_id || 1000)
+  end
+
+  def list_user_labels(_user)
+    Struct.new(:labels).new(label_names.to_h.map { |id, name| Struct.new(:id, :name).new(id, name) })
+  end
+
+  # history : [{ added: "m1" }, { labeled: "m2", label_ids: ["Label_1"] }] ; une seule page de résultats
+  def list_user_histories(_user, start_history_id:, history_types:, page_token: nil)
+    raise Google::Apis::ClientError.new("Not Found", status_code: 404) if start_history_id == expired_cursor
+
+    records = history.to_a.map do |change|
+      added = change[:added] && [Struct.new(:message).new(find_message(change[:added]))]
+      labeled = change[:labeled] && [Struct.new(:message, :label_ids).new(find_message(change[:labeled]),
+                                                                          change[:label_ids])]
+      Struct.new(:messages_added, :labels_added).new(added, labeled)
+    end
+    Struct.new(:history, :history_id, :next_page_token).new(records, history_id, nil)
+  end
+
   private
+
+  def find_message(id)
+    thread_id, data = @threads.each_pair.flat_map { |tid, ms| ms.map { |m| [tid, m] } }.find { |_t, m| m[:id] == id }
+    message(thread_id, data).tap { |copy| copy.raw = nil }
+  end
 
   def message(thread_id, data)
     Message.new(id: data[:id], thread_id:, label_ids: data[:label_ids], internal_date: 1_796_000_000_000, raw: data[:raw])

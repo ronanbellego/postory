@@ -258,6 +258,16 @@ Déroulé de l'import d'un libellé (#13), lancé en arrière-plan (`GmailLabelI
 5. Un mail mal formé ou disparu de Gmail est écarté et noté dans le journal (identifiant Gmail et raison, jamais le contenu), sans interrompre les autres.
 6. Comme pour la synchronisation, un accès retiré arrête le job sans nouvel essai, et une panne de Google le relance, de plus en plus espacé ; l'import reprend là où il s'était arrêté, puisque les mails déjà importés ne sont ni relus ni rattachés deux fois. Un import et une synchronisation de la même boîte ne tournent jamais en même temps (`limits_concurrency`, groupe `GmailAccount`), et deux imports qui enregistrent le même mail au même moment ne s'interrompent pas.
 
+Déroulé d'une synchronisation (#13), toutes les 10 minutes pour chaque boîte active (`GmailSyncJob`, qui appelle `GmailSync`) :
+
+1. Le profil Gmail de la boîte donne son `historyId` du moment : ce sera le prochain point de reprise. Il est pris avant l'import, pour qu'un mail arrivé pendant l'import soit revu la fois suivante (sans doublon) plutôt que manqué.
+2. Le nom des libellés associés aux projets est rafraîchi d'après Gmail ; le lien, lui, passe toujours par leur identifiant.
+3. Avec un point de reprise (`sync_cursor`), `users.history.list` donne les mails ajoutés ou libellés depuis (`messageAdded`, `labelAdded`). Chaque fil dont un mail porte un libellé d'un projet est importé en entier, par le même service que l'import d'un libellé (`GmailThreadImporter`).
+4. Sans point de reprise (première synchronisation), ou si Gmail ne le connaît plus (réponse 404, au bout d'une semaine environ), tous les libellés associés aux projets sont relus en entier (`GmailLabelImporter`). Rien n'est importé deux fois.
+5. La date de la synchronisation (`last_synced_at`) et le nouveau point de reprise sont enregistrés. Une boîte sans libellé associé à un projet ne fait que les noter.
+
+La synchronisation ne retire jamais rien : `labelRemoved` n'est pas lu, et un mail dont le libellé a été enlevé dans Gmail reste dans ses projets.
+
 ## Ajouts prévus en V2 et en V3
 
 Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles de la V1.
