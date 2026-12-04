@@ -4,6 +4,7 @@ class MailAccount < ApplicationRecord
 
   belongs_to :user
   has_many :emails, dependent: :nullify
+  has_many :mailbox_messages, dependent: :destroy
   has_many :project_labels, dependent: :destroy
 
   encrypts :access_token, :refresh_token

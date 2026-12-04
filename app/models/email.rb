@@ -2,6 +2,8 @@ class Email < ApplicationRecord
   belongs_to :user
   belongs_to :mail_account, optional: true
 
+  # Identifiants et libellés Gmail, propres à chaque boîte qui a reçu le mail
+  has_many :mailbox_messages, dependent: :destroy
   has_many :project_emails, dependent: :destroy
   has_many :projects, through: :project_emails
   has_many :documents, dependent: :nullify
