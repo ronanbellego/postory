@@ -20,3 +20,10 @@
 .alert-warning {
   color: var(--ps-danger);
 }
+
+// Mode sombre (#134) : la croix de Bootstrap est une image noire, inversée pour rester visible
+@media (prefers-color-scheme: dark) {
+  .alert .btn-close {
+    filter: invert(1);
+  }
+}

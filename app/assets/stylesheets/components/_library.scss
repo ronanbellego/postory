@@ -66,7 +66,7 @@ body.project-shell {
 
   .lib-chip--on,
   .lib-chip--on:hover {
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     border-color: var(--ps-accent-strong);
     color: var(--ps-on-accent);
 
@@ -219,7 +219,7 @@ body.project-shell {
     padding: 0 21px;
     border: 0;
     border-radius: 999px;
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
     font: 600 14px var(--ps-font);
     cursor: pointer;
@@ -403,7 +403,7 @@ body.project-shell {
     padding: 0 8px;
     border-radius: 999px;
     background: var(--ps-success);
-    color: var(--ps-on-accent);
+    color: var(--ps-bg); // blanc sur le vert foncé en clair, noir sur le vert clair en sombre
     font-size: 12px;
     font-weight: 600;
     vertical-align: middle;
@@ -645,7 +645,7 @@ body.project-shell {
     padding: 1px 8px;
     border-radius: 999px;
     background: var(--ps-success);
-    color: var(--ps-on-accent);
+    color: var(--ps-bg); // blanc sur le vert foncé en clair, noir sur le vert clair en sombre
     font-size: 12px;
     font-weight: 600;
   }

@@ -65,7 +65,7 @@ body.auth-shell {
 
   .form-check-input:checked {
     border-color: var(--ps-accent-strong);
-    background-color: var(--ps-accent-strong);
+    background-color: var(--ps-accent-fill);
   }
 
   .form-text,
@@ -95,14 +95,14 @@ body.auth-shell {
     padding: 0 18px;
     border: 0;
     border-radius: 999px;
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     font: 500 16px var(--ps-font);
     color: var(--ps-on-accent);
     cursor: pointer;
 
     &:hover,
     &:focus-visible {
-      background: color-mix(in srgb, var(--ps-accent-strong) 88%, var(--ps-label));
+      background: color-mix(in srgb, var(--ps-accent-fill) 88%, #000000);
     }
   }
 }
