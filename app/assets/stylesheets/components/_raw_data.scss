@@ -1,0 +1,140 @@
+// Données brutes d'un projet (#19) : reprend la tuile, les raccourcis et le tableau de la Bibliothèque
+// (_library.scss), et ajoute le volet « Données brutes » et le rattachement dans la fenêtre du mail.
+
+body.project-shell {
+  .raw-data {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .raw-exports {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .ps-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      text-decoration: none;
+    }
+  }
+
+  .raw-intro {
+    max-width: 720px;
+    margin: 0;
+    font-size: 15px;
+    color: var(--ps-label-secondary);
+  }
+
+  .raw-filters {
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .raw-table {
+    td {
+      vertical-align: top;
+    }
+
+    form {
+      margin: 0;
+    }
+
+    button.ps-pill {
+      height: 32px;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+  }
+
+  .raw-date {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .raw-elements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .raw-muted {
+    font-size: 13px;
+    color: var(--ps-label-secondary);
+  }
+
+  // Fenêtre du mail : volet replié des données brutes, puis le rattachement au projet
+  .mail-raw {
+    margin-top: 21px;
+    padding-top: 13px;
+    border-top: 0.5px solid var(--ps-separator);
+
+    summary {
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mail-facts {
+      margin-top: 13px;
+    }
+
+    code {
+      font-size: 13px;
+      color: var(--ps-label);
+      word-break: break-all;
+    }
+  }
+
+  .mail-raw-label {
+    margin: 0 0 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ps-label-secondary);
+  }
+
+  .mail-raw-json {
+    max-height: 320px;
+    margin: 0;
+    padding: 13px;
+    overflow: auto;
+    border-radius: var(--ps-radius-s);
+    background: var(--ps-fill-quaternary);
+    font-size: 12px;
+
+    code {
+      word-break: normal;
+      white-space: pre;
+    }
+  }
+
+  .mail-link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 13px;
+    margin-top: 21px;
+    padding-top: 13px;
+    border-top: 0.5px solid var(--ps-separator);
+
+    p {
+      flex: 1 1 260px;
+      margin: 0;
+    }
+  }
+
+  // Retirer : une action qui écarte, en rouge
+  .mail-remove {
+    color: var(--ps-danger-on-fill);
+  }
+}

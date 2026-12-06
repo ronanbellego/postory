@@ -80,7 +80,7 @@ module ProjectsHelper
   end
 
   def project_email_counts(projects)
-    ProjectEmail.where(project: projects).group(:project_id).count
+    ProjectEmail.active.where(project: projects).group(:project_id).count # sans les mails retirés (#19)
   end
 
   def project_kind_label(project)

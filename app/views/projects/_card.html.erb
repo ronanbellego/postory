@@ -1,5 +1,5 @@
 <%# Carte d'un projet sur l'accueil. Le titre la déplie (une seule à la fois) : Vues, Partage, Paramétrage. %>
-<%# Le partage (#46), les vues complémentaires (#79), les données brutes et l'export ne sont pas encore branchés. %>
+<%# Le partage (#46), les vues complémentaires (#79) et l'export ne sont pas encore branchés. %>
 <% details_id = dom_id(project, :details) %>
 <li class="home-card" data-home-target="card" data-filters="<%= home_filters(project) %>">
   <div class="home-card-head">
@@ -55,7 +55,11 @@
         <%= link_to edit_project_labels_path(project), class: "home-btn", data: { turbo_frame: "modal" } do %>
           <%= project_icon(:mail, size: 15) %>Libellés Gmail<span class="visually-hidden"> de <%= project.title %></span>
         <% end %>
-        <% [[:plus, "Ajouter une vue complémentaire"], [:database, "Données brutes"], [:download, "Exporter"]].each do |icon, label| %>
+        <%# Données brutes : les mails lus, filtrés et exportables, d'où l'on retire un mail du projet (#19) %>
+        <%= link_to project_raw_emails_path(project), class: "home-btn" do %>
+          <%= project_icon(:database, size: 15) %>Données brutes<span class="visually-hidden"> de <%= project.title %></span>
+        <% end %>
+        <% [[:plus, "Ajouter une vue complémentaire"], [:download, "Exporter"]].each do |icon, label| %>
           <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
             <%= project_icon(icon, size: 15) %><%= label %>
           </span>
