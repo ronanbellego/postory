@@ -57,6 +57,20 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "opens a mail and the source mail of an event in the window frame" do
+    email = @user.emails.create!(message_id: "<offre@example.com>", from_address: "agence@lilas.example",
+                                 subject: "Votre offre est acceptée", sent_at: 3.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    @project.events.create!(kind: "event", title: "Offre acceptée", starts_on: 2.days.ago, email:)
+    sign_in @user
+
+    get project_events_path(@project)
+
+    assert_select ".tl-item--mail a.tl-mail-link[href=?][data-turbo-frame='modal']", project_email_path(@project, email)
+    assert_select ".tl-detail a[href=?][data-turbo-frame='modal']", project_email_path(@project, email),
+                  "Votre offre est acceptée"
+  end
+
   test "draws one bar per phase, on the left of the timeline" do
     travel_to Date.new(2026, 12, 1) do
       @project.events.create!(kind: "event", title: "Offre", starts_on: "2026-11-02", phase: "Offre et compromis")

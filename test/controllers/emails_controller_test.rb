@@ -111,4 +111,17 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "links each attachment to its window and the attached mail to the Timeline" do
+    @project.project_emails.create!(email: @email)
+    piece = @project.documents.create!(name: "Compromis.pdf", file_type: "pdf", email: @email)
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-pieces a[href=?]", project_document_path(@project, piece), "Compromis.pdf"
+    assert_select ".dialog-elsewhere a[href=?][data-turbo-frame='_top']",
+                  project_events_path(@project, anchor: "timeline-mail-#{@email.id}"), "Voir dans la Timeline"
+  end
+
 end
