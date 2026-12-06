@@ -46,7 +46,7 @@ body.project-shell {
     white-space: nowrap;
   }
 
-  // Bloc d'accueil : signature, repères et espace réservé à l'illustration
+  // Bloc d'accueil : signature, repères et illustration d'Emilia
   .home-hero {
     display: grid;
     grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
@@ -209,18 +209,15 @@ body.project-shell {
     color: var(--ps-danger-on-fill);
   }
 
-  // Espace réservé à l'illustration d'Emilia, en attendant le dessin définitif
+  // Illustration d'Emilia, posée directement sur la page (image transparente)
   .home-hero-art {
-    height: 180px;
     display: flex;
-    align-items: center;
     justify-content: center;
-    border: 2px dashed var(--ps-separator);
-    border-radius: var(--ps-radius-l);
-    background: var(--ps-fill-quaternary);
-    color: var(--ps-label-secondary);
-    font-size: 15px;
-    text-align: center;
+  }
+
+  .home-hero-img {
+    width: auto;
+    height: 240px;
   }
 
   // « Vos projets » et les filtres
@@ -573,8 +570,8 @@ body.project-shell {
       font-size: 30px;
     }
 
-    .home-hero-art {
-      height: 120px;
+    .home-hero-img {
+      height: 160px;
     }
 
     .home-heading-title {
