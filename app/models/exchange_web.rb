@@ -1,7 +1,7 @@
 # Toile des échanges d'un projet (#30) : chaque participant est un nœud, chaque paire de participants
 # qui a échangé est reliée par un trait dont l'épaisseur suit le nombre de mails. Un mail relie son
 # expéditeur à chacun de ses destinataires, copies comprises ; deux destinataires d'un même mail ne
-# sont pas reliés entre eux. Les mails ignorés ne comptent pas.
+# sont pas reliés entre eux. Les mails retirés du projet ne comptent pas.
 #
 # Les participants sont les contacts du projet et ses membres : les membres ne sont pas des contacts
 # (ContactExtractor les écarte), mais la plupart des échanges passent par eux.
@@ -29,7 +29,7 @@ class ExchangeWeb
 
   attr_reader :project
 
-  # emails : les mails non ignorés du projet, s'ils sont déjà chargés (par l'Annuaire)
+  # emails : les mails rattachés au projet, s'ils sont déjà chargés (par l'Annuaire)
   def initialize(project, emails: nil)
     @project = project
     @emails = emails
@@ -94,7 +94,7 @@ class ExchangeWeb
   end
 
   def emails
-    @emails ||= project.emails.where(ignored_at: nil).select(:id, :from_address, :to_addresses, :cc_addresses).to_a
+    @emails ||= project.emails.select(:id, :from_address, :to_addresses, :cc_addresses).to_a
   end
 
   # Nombre de mails par paire de participants (clés triées), chaque mail comptant une fois par paire

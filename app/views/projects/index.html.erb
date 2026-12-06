@@ -18,6 +18,23 @@
         <li class="home-chip"><%= project_icon(:projects, size: 16) %>Aucun projet pour l'instant</li>
         <li class="home-chip"><%= project_icon(:sparkle, size: 16) %>Rattachez vos mails à un projet</li>
       <% end %>
+      <%# Boîte Gmail (#7) : le bouton de connexion tant qu'aucune n'est reliée, puis son adresse %>
+      <li>
+        <% if @gmail_account %>
+          <%# L'état de la boîte, et la fenêtre « Boîte Gmail » (#56) au clic %>
+          <%= link_to mail_accounts_path, class: "home-chip home-chip--link", data: { turbo_frame: "modal" } do %>
+            <% if @gmail_account.status == "active" %>
+              <%= project_icon(:mail, size: 16) %>Gmail relié · <%= @gmail_account.address %>
+            <% else %>
+              <%= project_icon(:warning, size: 16, class: "home-chip-alert") %>Gmail à relier de nouveau · <%= @gmail_account.address %>
+            <% end %>
+          <% end %>
+        <% else %>
+          <%= link_to new_mail_account_path, class: "home-chip home-chip--action", data: { turbo_frame: "modal" } do %>
+            <%= project_icon(:mail, size: 16) %>Connecter Gmail
+          <% end %>
+        <% end %>
+      </li>
     </ul>
   </div>
   <div class="home-hero-art">

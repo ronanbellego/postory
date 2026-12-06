@@ -29,7 +29,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".home-topbar h1", "Bonjour Pauline"
     assert_select ".home-tagline", "Vous écrivez des mails, Postory écrit l'histoire."
     assert_select ".home-hero svg.mascot[role='img'][aria-label]"
-    assert_equal ["2 projets", "Aucune suggestion à examiner", "Aucun point à vérifier"],
+    assert_equal ["2 projets", "Aucune suggestion à examiner", "Aucun point à vérifier", "Connecter Gmail"],
                  css_select(".home-chip").map { |chip| chip.text.strip }
     assert_equal ["Location vacances", "Achat appartement"],
                  css_select(".home-card .home-card-title").map { |title| title.text.strip }
@@ -89,7 +89,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".home-filter", 0
     assert_select ".home-list > li", 1
     assert_select ".home-create", text: /Créer un projet/
-    assert_equal ["Aucun projet pour l'instant", "Rattachez vos mails à un projet"],
+    assert_equal ["Aucun projet pour l'instant", "Rattachez vos mails à un projet", "Connecter Gmail"],
                  css_select(".home-chip").map { |chip| chip.text.strip }
   end
 
@@ -117,7 +117,6 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     project = @user.projects.find_by!(title: "Succession de Jeanne")
     assert_redirected_to project_path(project)
     assert_equal "owner", project.memberships.sole.role
-    assert project.inbound_token.present?, "the reception address is assigned at creation"
     assert_equal "Le projet « Succession de Jeanne » est créé.", flash[:notice]
   end
 

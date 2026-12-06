@@ -45,8 +45,7 @@ module Ai
       return [@email] if projects.many?
 
       scope = project ? project_email_scope(project) : Email.where(user_id: @email.user_id)
-      emails = scope.where(ignored_at: nil)
-                    .order(sent_at: :desc)
+      emails = scope.order(sent_at: :desc)
                     .limit(MAX_RELATED_EMAILS)
                     .to_a
 
@@ -54,8 +53,9 @@ module Ai
       emails.uniq(&:id)
     end
 
+    # Mails en vigueur du projet (project.emails écarte les mails retirés) et mails sources de ses pièces
     def project_email_scope(project)
-      direct_email_ids = project.project_emails.select(:email_id)
+      direct_email_ids = project.emails.select(:id)
       document_email_ids = project.documents.where.not(email_id: nil).select(:email_id)
 
       Email.where(id: direct_email_ids)
