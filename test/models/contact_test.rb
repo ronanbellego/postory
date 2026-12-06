@@ -63,12 +63,13 @@ class ContactTest < ActiveSupport::TestCase
     assert contact.errors.of_kind?(:role, :too_long)
   end
 
-  test "lists the project mails of the contact, newest first, without ignored mails or other projects" do
+  test "lists the project mails of the contact, newest first, without removed mails or other projects" do
     user = User.create!(email: "lea@example.com", password: "Password-123!")
     contact = @project.contacts.create!(address: "claire@etude.fr")
     older = attach(user, "<1@x>", from: "claire@etude.fr", sent_at: 3.days.ago)
     newer = attach(user, "<2@x>", from: "lea@example.com", cc: ["claire@etude.fr"], sent_at: 1.day.ago)
-    attach(user, "<3@x>", from: "claire@etude.fr", sent_at: 2.days.ago).update!(ignored_at: Time.current)
+    removed = attach(user, "<3@x>", from: "claire@etude.fr", sent_at: 2.days.ago)
+    @project.project_emails.find_by!(email: removed).update!(removed_at: Time.current)
     user.emails.create!(message_id: "<4@x>", from_address: "claire@etude.fr")
 
     assert_equal [newer, older], contact.emails.to_a

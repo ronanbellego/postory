@@ -1,6 +1,22 @@
+// Messages flash : une bulle qui flotte au-dessus de la page, en verre comme la navigation (refonte #112)
 .alert {
   position: fixed;
   bottom: 16px;
   right: 16px;
   z-index: 1000;
+  max-width: 420px;
+  margin-left: 16px;
+  border: 0.5px solid var(--ps-glass-border);
+  border-radius: var(--ps-radius-l);
+  background: var(--ps-glass-bg-strong);
+  box-shadow: var(--ps-glass-shadow);
+  -webkit-backdrop-filter: var(--ps-glass-blur);
+  backdrop-filter: var(--ps-glass-blur);
+  font: 500 15px var(--ps-font);
+  color: var(--ps-label);
+}
+
+// Une alerte (refus, erreur) : le texte en rouge
+.alert-warning {
+  color: var(--ps-danger);
 }

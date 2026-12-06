@@ -1,6 +1,6 @@
 <%# Une pièce et ses versions, dans la fenêtre (<dialog>) du Turbo Frame « modal ». Le mail source d'une version %>
 <%# s'ouvre dans la même fenêtre. Ouverte directement par son adresse, elle ramène à la Bibliothèque à la fermeture. %>
-<%# Fenêtre minimale en attendant l'aperçu de la pièce (#27, #62). %>
+<%# Chaque version s'ouvre dans un nouvel onglet ou se télécharge (#27) ; l'aperçu dans la fenêtre viendra avec #62. %>
 <% content_for :modal, "true" %>
 <% history = @piece.history %>
 <%= turbo_frame_tag "modal" do %>
@@ -36,6 +36,10 @@
             <% end %>
           </p>
           <% if version.note.present? %><p class="dialog-list-note"><%= version.note %></p><% end %>
+          <p class="dialog-list-actions">
+            <%= library_file_links(@project, version,
+                                   label: "#{version.name.presence || @piece.name}, #{library_version_label(index + 1)}") %>
+          </p>
         </li>
       <% end %>
     </ol>

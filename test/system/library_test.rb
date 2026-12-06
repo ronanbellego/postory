@@ -44,14 +44,21 @@ class LibraryTest < ApplicationSystemTestCase
     click_button "Rechercher"
     assert_text "Aucune pièce ne correspond à ces filtres."
 
-    # Changer de type applique le filtre sans bouton (contrôleur library-filters)
+    # Chaque clic ou choix charge une nouvelle page : on l'attend avant l'action suivante. Sinon le
+    # formulaire part de l'ancienne page (l'étiquette encore choisie) et Turbo annule la navigation en cours.
     find(".lib-chip--on", text: "Offre de prêt").click
+    assert_no_selector ".lib-chip--on"
+
+    # Changer de type applique le filtre sans bouton (contrôleur library-filters). « Aucune pièce » étant
+    # déjà affiché, on attend la nouvelle page par son adresse.
     select "Lien", from: "file_type"
+    assert_current_path(/file_type=lien/)
     assert_text "Aucune pièce ne correspond à ces filtres."
     assert_equal "lien", find("select[name=file_type]").value
     assert_equal "compromis", find("input[name=q]").value
 
     select "PDF", from: "file_type"
+    assert_current_path(/file_type=pdf/)
     within(".lib-table") do
       assert_selector ".lib-row", count: 1
       assert_selector ".lib-name", text: "Compromis de vente.pdf"
@@ -95,5 +102,25 @@ class LibraryTest < ApplicationSystemTestCase
     find(".lib-row .lib-name", text: "Compromis de vente.pdf").click
     assert_no_selector ".lib-version"
     assert_selector "button.lib-toggle[aria-expanded='false']"
+  end
+
+  test "opens a piece in a new tab without leaving the library" do
+    plan = @project.documents.create!(name: "Plan de l'appartement.png", file_type: "image", tag: "plans et photos")
+    # Une image d'un pixel : Chrome sans interface l'affiche, alors qu'il télécharge les PDF
+    pixel = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+    plan.file.attach(io: StringIO.new(pixel), filename: "plan.png", content_type: "image/png")
+    visit project_documents_path(@project)
+
+    tab = window_opened_by do
+      within("tr.lib-row", text: "Plan de l'appartement.png") { click_link "Ouvrir" }
+    end
+    within_window(tab) do
+      assert_current_path project_document_file_path(@project, plan)
+      assert_selector "img"
+    end
+    tab.close
+
+    assert_current_path project_documents_path(@project)
+    assert_link "Télécharger", href: project_document_file_path(@project, plan, download: 1)
   end
 end

@@ -38,14 +38,15 @@ Ne pas changer de version de Ruby ni ajouter de gem ou de dépendance JavaScript
 
 Le schéma complet et ses justifications sont dans [`docs/schema-base-de-donnees.md`](docs/schema-base-de-donnees.md) ; `db/schema.rb` fait foi en cas d'écart. Les règles à connaître avant d'y toucher :
 
-- **Neuf tables métier** : `users`, `mail_accounts`, `projects`, `memberships`, `emails`, `project_emails`, `contacts`, `documents`, `events`.
+- **Onze tables métier** : `users`, `mail_accounts`, `projects`, `memberships`, `emails`, `mailbox_messages`, `project_emails`, `project_labels`, `contacts`, `documents`, `events`. L'agent (V2) ajoute `email_analyses`, `suggestions` et `thread_readings`.
+- **L'agent lit des fils de conversation, pas des mails** : rattacher un mail ne lance aucune analyse. Passer par `ProjectReading` (fils à lire d'un projet, lecture initiale ou au fil de l'eau) ; une analyse porte le projet qui lui sert de contexte (`email_analyses.project_id`). Voir « Lecture des conversations par l'agent » dans `docs/schema-base-de-donnees.md`.
 - **Accès aux projets** : uniquement par `memberships` (rôle `owner` en V1). Charger un projet par `current_user.projects`, jamais par `Project.find`.
-- **Un mail n'est stocké qu'une fois** (`message_id` unique) et se rattache à un ou plusieurs projets par `project_emails`. Un mail sans rattachement fait partie des « mails à trier » de son utilisateur.
+- **Un mail n'est stocké qu'une fois** (`message_id` unique) et se rattache à un ou plusieurs projets par `project_emails`. Le rattachement suit les libellés Gmail associés au projet (`project_labels`, identifiés par leur identifiant Gmail, jamais par leur nom) ; voir « Import Gmail par libellés » dans `docs/schema-base-de-donnees.md`. Un rattachement retiré à la main garde sa ligne avec `project_emails.removed_at` : `project.emails` ne renvoie que les rattachements en vigueur, ne pas refiltrer. `project_emails.source` vaut `label` (import Gmail) ou `file` (par défaut). Les identifiants Gmail d'un mail et ses libellés sont propres à chaque boîte : ils vivent dans `mailbox_messages` (une ligne par couple mail / boîte), jamais dans `emails`. La synchronisation ne retire jamais de mail : retirer un libellé d'un projet, ou l'enlever dans Gmail, arrête seulement l'import de ses nouveaux mails ; seul « Retirer de ce projet » (`removed_at`) écarte un mail. `emails.mail_account_id` n'est que la boîte qui a importé le mail en premier : ne pas s'en servir pour savoir quelles boîtes l'ont reçu.
 - **Adresses** : pas de table d'adresses ni de participants. L'expéditeur est dans `emails.from_address`, les destinataires et les copies dans les tableaux PostgreSQL `to_addresses` et `cc_addresses` (index GIN). Toutes les adresses passent par `normalizes` (minuscules, sans espaces). Les mails d'un contact se cherchent par `from_address = :a OR to_addresses @> ARRAY[:a]::varchar[] OR cc_addresses @> ARRAY[:a]::varchar[]` ; regrouper ces requêtes, et celles qui utilisent `unnest`, dans des méthodes des modèles `Email` et `Contact`.
 - **Contacts** : propres à chaque projet, retrouvés par leur adresse ; l'organisation est un texte libre (`contacts.organization`).
 - **`events`** porte deux types (`Event::KINDS`) : `event` (un fait daté ou une période) et `task` (une tâche, avec `status` : `open` ou `done`). Une tâche dont le titre commence par « Attente : » est une attente envers quelqu'un d'autre (statut « En attente » dans la Timeline) ; les autres tâches sont des actions (« À faire »). Utiliser `Event#waiting?`, `#action?` et `#label` plutôt que de tester le titre. La phase est un texte libre. Pour une action, `ends_on` est l'échéance ; pour une attente, `starts_on` est la date de la demande et `ends_on` la date de réponse attendue. La réception d'un mail n'est jamais recopiée dans `events` : la Timeline affiche ensemble les mails et les événements.
 - **`documents`** : une ligne par version. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce (jamais celui de la version précédente) ; la première version a un `original_id` vide. La version en vigueur est la plus récente (`received_at`).
-- **`mail_accounts`** sert au module Gmail, prévu plus tard ; les jetons sont chiffrés par `encrypts`.
+- **`mail_accounts`** porte la boîte Gmail reliée par l'utilisateur, source des mails depuis la V1 ; les jetons sont chiffrés par `encrypts`.
 - Les valeurs autorisées sont des constantes des modèles (`Event::KINDS`, `MailAccount::STATUSES`…) ; les réutiliser plutôt que de réécrire les chaînes.
 
 ## Commandes utiles
@@ -85,6 +86,14 @@ La CI (`.github/workflows/ci.yml`) lance Brakeman, bundler-audit, `importmap aud
 - La logique qui dépasse un modèle (analyse d'un mail, appel à l'agent IA, import d'un fichier .eml) va dans `app/services`.
 - Un service fait une seule chose, porte un nom qui dit ce qu'il fait (`EmailImporter`, `SuggestionBuilder`) et expose une méthode publique `call`.
 - Les traitements longs (lecture d'un mail par l'agent, import) passent par un job Active Job, exécuté par Solid Queue, qui appelle le service.
+
+### Styles
+
+- Le design suit les [Human Interface Guidelines d'Apple](https://developer.apple.com/design/human-interface-guidelines/color) : une seule page de fond blanche, le contenu posé directement dessus (pas de tuiles ni de cadres superflus), et le Liquid Glass réservé aux éléments de navigation qui flottent au-dessus (barre du haut, barre de conversation, bouton « + », menus).
+- Couleurs, police et rayons sont des variables CSS définies dans `app/assets/stylesheets/config/_apple.scss`, nommées par rôle comme chez Apple (`--ps-label`, `--ps-label-secondary`, `--ps-separator`, `--ps-fill-*`, `--ps-accent-strong`, `--ps-danger`…). Ne jamais écrire de couleur en dur dans un composant ; pour une couleur système ou sa teinte, utiliser `ps-color(blue)` ou `ps-color(blue, 12%)`.
+- Texte et petits éléments colorés : la variante « contraste renforcé » (`ps-color(red-text)`), pour un contraste d'au moins 4,5:1. Le bleu (accent) est réservé à ce qui se clique.
+- Police système (`var(--ps-font)` : SF Pro sur les appareils Apple), aucune police externe. Mode clair seulement : le mode sombre redéfinira les variables.
+- sassc ne lit pas la syntaxe `rgb(0 0 0 / 12%)` dans une déclaration : écrire `rgba(0, 0, 0, 0.12)`.
 
 ### Tests
 

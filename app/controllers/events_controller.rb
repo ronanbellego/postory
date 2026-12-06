@@ -6,6 +6,7 @@ class EventsController < ApplicationController
 
   def index
     @timeline = Timeline.new(@project, today: Date.current)
+    @reading = ProjectReading.new(@project)
   end
 
   # Détail d'une tâche ou d'un événement, dans une fenêtre ouverte depuis une autre vue (fiche contact)

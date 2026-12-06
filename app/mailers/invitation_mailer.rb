@@ -5,7 +5,7 @@ class InvitationMailer < ApplicationMailer
 
     mail(
       to: @invitation.email,
-      subject: "Invitation à rejoindre #{@invitation.project.title} sur Postory"
+      subject: "Invitation à rejoindre #{@invitation.project.title} sur #{Rails.configuration.x.app_name}"
     )
   end
 end

@@ -1,0 +1,90 @@
+{
+  "events": [
+    {
+      "title": "Signature du compromis",
+      "starts_at": "2026-10-20T10:00:00",
+      "ends_at": null,
+      "location": null,
+      "description": "Signature prévue chez le notaire",
+      "urgency": "high",
+      "source": "email_body",
+      "source_reference": "email-42",
+      "evidence": "La signature est prévue le 20 octobre.",
+      "confidence": 0.95
+    }
+  ],
+  "deadlines": [
+    {
+      "title": "Transmettre les justificatifs",
+      "due_at": "2026-10-15",
+      "urgency": "medium",
+      "consequence": null,
+      "source": "email_body",
+      "source_reference": "email-42",
+      "evidence": "Merci de transmettre les justificatifs.",
+      "confidence": 0.9
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Envoyer le dossier",
+      "description": "Envoyer les documents demandés",
+      "due_at": null,
+      "responsible_party": "Client",
+      "priority": "medium",
+      "status": "pending",
+      "source": "email_body",
+      "source_reference": "email-42",
+      "evidence": "Vous devez envoyer le dossier.",
+      "confidence": 0.9
+    }
+  ],
+  "amounts": [
+    {
+      "label": "Acompte",
+      "amount": 5000,
+      "currency": "EUR",
+      "amount_type": "deposit",
+      "payment_status": "due",
+      "due_at": null,
+      "description": "Acompte demandé",
+      "source": "email_body",
+      "source_reference": "email-42",
+      "evidence": "Un acompte de 5 000 euros est demandé.",
+      "confidence": 0.98
+    }
+  ],
+  "documents": [
+    {
+      "filename": "compromis.pdf",
+      "document_type": "compromis",
+      "description": "Projet de compromis",
+      "reference_numbers": [],
+      "relevant_pages": [1],
+      "source": "attachment",
+      "source_reference": "document-12",
+      "evidence": "Le document contient le projet de compromis.",
+      "confidence": 0.92
+    }
+  ],
+  "participants": [
+    {
+      "name": "Notaire"
+    }
+  ],
+  "decisions": [
+    {
+      "description": "Décision conservée dans le résultat"
+    }
+  ],
+  "project_updates": [
+    {
+      "description": "Mise à jour conservée"
+    }
+  ],
+  "open_questions": [
+    {
+      "question": "Question conservée"
+    }
+  ]
+}

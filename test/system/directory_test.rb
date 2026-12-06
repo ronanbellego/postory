@@ -139,7 +139,7 @@ class DirectoryTest < ApplicationSystemTestCase
 
     click_link "Claire Dubois"
     assert_selector "h1", text: "Claire Dubois"
-    assert_selector "#contact-mails", text: "MAILS · 1" # en capitales par le style
+    assert_selector "#contact-mails", text: /Mails · 1/i # la casse dépend du style
 
     sheet = current_path
 
@@ -171,6 +171,20 @@ class DirectoryTest < ApplicationSystemTestCase
     within("dialog[open]") { click_link "Voir dans la Timeline" }
     assert_current_path project_events_path(@project)
     assert_selector "#timeline-event-#{meeting.id}.tl-item--targeted", text: "Rendez-vous chez le notaire"
+  end
+
+  test "opens the sheet of a person from the exchange web" do
+    email = @user.emails.create!(message_id: "<pret@example.com>", from_address: "marc@banque.fr",
+                                 from_name: "Marc Lefèvre", to_addresses: [@user.email], subject: "Offre de prêt",
+                                 sent_at: 2.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    marc = @project.contacts.find_by!(address: "marc@banque.fr")
+    visit project_contacts_path(@project)
+
+    within(".dir-web") { click_link "Marc Lefèvre" }
+
+    assert_current_path project_contact_path(@project, marc)
+    assert_selector "h1", text: "Marc Lefèvre"
   end
 
   private

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -75,6 +75,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
     t.index ["project_id", "checksum"], name: "index_documents_on_project_id_and_checksum", unique: true
   end
 
+  create_table "email_analyses", force: :cascade do |t|
+    t.bigint "email_id", null: false
+    t.bigint "requested_by_id"
+    t.string "trigger_source", null: false
+    t.string "status", default: "queued", null: false
+    t.text "summary"
+    t.jsonb "result", default: {}, null: false
+    t.jsonb "context_snapshot", default: {}, null: false
+    t.string "provider"
+    t.string "model"
+    t.string "prompt_version"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "project_id"
+    t.index ["email_id"], name: "index_email_analyses_on_email_id"
+    t.index ["project_id"], name: "index_email_analyses_on_project_id"
+    t.index ["requested_by_id"], name: "index_email_analyses_on_requested_by_id"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'completed'::character varying, 'failed'::character varying]::text[])", name: "email_analyses_valid_status"
+    t.check_constraint "trigger_source::text = ANY (ARRAY['automatic'::character varying, 'manual'::character varying]::text[])", name: "email_analyses_valid_trigger_source"
+  end
+
   create_table "emails", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "mail_account_id"
@@ -87,7 +111,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
     t.text "body_text"
     t.datetime "sent_at"
     t.string "in_reply_to"
-    t.datetime "ignored_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["cc_addresses"], name: "index_emails_on_cc_addresses", using: :gin
@@ -149,6 +172,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
     t.index ["user_id", "provider", "address"], name: "index_mail_accounts_on_user_id_and_provider_and_address", unique: true
   end
 
+  create_table "mailbox_messages", force: :cascade do |t|
+    t.bigint "email_id", null: false
+    t.bigint "mail_account_id", null: false
+    t.string "gmail_message_id", null: false
+    t.string "gmail_thread_id", null: false
+    t.string "label_ids", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_id"], name: "index_mailbox_messages_on_email_id"
+    t.index ["label_ids"], name: "index_mailbox_messages_on_label_ids", using: :gin
+    t.index ["mail_account_id", "gmail_message_id"], name: "index_mailbox_messages_on_mail_account_id_and_gmail_message_id", unique: true
+    t.index ["mail_account_id", "gmail_thread_id"], name: "index_mailbox_messages_on_mail_account_id_and_gmail_thread_id"
+  end
+
   create_table "memberships", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "project_id", null: false
@@ -165,19 +202,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
     t.bigint "added_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", default: "file", null: false
+    t.datetime "removed_at"
     t.index ["added_by_id"], name: "index_project_emails_on_added_by_id"
     t.index ["email_id"], name: "index_project_emails_on_email_id"
     t.index ["project_id", "email_id"], name: "index_project_emails_on_project_id_and_email_id", unique: true
   end
 
+  create_table "project_labels", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "mail_account_id", null: false
+    t.string "gmail_label_id", null: false
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mail_account_id"], name: "index_project_labels_on_mail_account_id"
+    t.index ["project_id", "mail_account_id", "gmail_label_id"], name: "index_project_labels_uniqueness", unique: true
+    t.index ["project_id"], name: "index_project_labels_on_project_id"
+  end
+
   create_table "projects", force: :cascade do |t|
     t.string "title", null: false
     t.string "kind"
-    t.string "inbound_token", null: false
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["inbound_token"], name: "index_projects_on_inbound_token", unique: true
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -350,6 +399,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "suggestions", force: :cascade do |t|
+    t.bigint "email_id", null: false
+    t.bigint "project_id"
+    t.bigint "document_id"
+    t.string "kind", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "evidence", default: {}, null: false
+    t.decimal "confidence", precision: 5, scale: 4
+    t.string "source_type", null: false
+    t.jsonb "source_reference", default: {}, null: false
+    t.string "fingerprint", null: false
+    t.string "provider"
+    t.string "model"
+    t.string "prompt_version"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "email_analysis_id", null: false
+    t.index ["document_id"], name: "index_suggestions_on_document_id"
+    t.index ["email_analysis_id", "fingerprint"], name: "index_suggestions_on_analysis_and_fingerprint", unique: true
+    t.index ["email_id"], name: "index_suggestions_on_email_id"
+    t.index ["project_id", "status"], name: "index_suggestions_on_project_id_and_status"
+    t.index ["project_id"], name: "index_suggestions_on_project_id"
+  end
+
+  create_table "thread_readings", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "thread_key", null: false
+    t.bigint "email_id", null: false
+    t.bigint "email_analysis_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_analysis_id"], name: "index_thread_readings_on_email_analysis_id"
+    t.index ["email_id"], name: "index_thread_readings_on_email_id"
+    t.index ["project_id", "thread_key"], name: "index_thread_readings_on_project_id_and_thread_key", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -378,6 +464,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
   add_foreign_key "documents", "documents", column: "original_id"
   add_foreign_key "documents", "emails"
   add_foreign_key "documents", "projects"
+  add_foreign_key "email_analyses", "emails"
+  add_foreign_key "email_analyses", "projects"
+  add_foreign_key "email_analyses", "users", column: "requested_by_id"
   add_foreign_key "emails", "mail_accounts"
   add_foreign_key "emails", "users"
   add_foreign_key "events", "contacts"
@@ -387,11 +476,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
   add_foreign_key "invitations", "users", column: "accepted_by_id"
   add_foreign_key "invitations", "users", column: "invited_by_id"
   add_foreign_key "mail_accounts", "users"
+  add_foreign_key "mailbox_messages", "emails"
+  add_foreign_key "mailbox_messages", "mail_accounts"
   add_foreign_key "memberships", "projects"
   add_foreign_key "memberships", "users"
   add_foreign_key "project_emails", "emails"
   add_foreign_key "project_emails", "projects"
   add_foreign_key "project_emails", "users", column: "added_by_id"
+  add_foreign_key "project_labels", "mail_accounts"
+  add_foreign_key "project_labels", "projects"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -400,4 +493,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_114727) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "suggestions", "documents"
+  add_foreign_key "suggestions", "email_analyses"
+  add_foreign_key "suggestions", "emails"
+  add_foreign_key "suggestions", "projects"
+  add_foreign_key "thread_readings", "email_analyses"
+  add_foreign_key "thread_readings", "emails"
+  add_foreign_key "thread_readings", "projects"
 end

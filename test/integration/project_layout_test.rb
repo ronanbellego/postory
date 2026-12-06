@@ -78,7 +78,7 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select ".home-topbar .home-brand", "Postory"
+    assert_select ".home-topbar .home-brand", "Emailia.me"
     assert_select ".home-topbar button[aria-label='Profil et paramètres']"
     assert_select "nav[aria-label='Vues du projet']", 0
     assert_select "nav.navbar-lewagon", 0

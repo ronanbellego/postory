@@ -1,12 +1,5 @@
 # Accueil de l'application : cartes des projets
 module HomeHelper
-  # Teintes des cartes de projet, dans l'ordre de la maquette V4
-  HOME_TINTS = %w[lilac sage peri blush mint teal ochre].freeze
-
-  def home_tint(index)
-    HOME_TINTS[index % HOME_TINTS.size]
-  end
-
   # « Dernier mail il y a 5 h », « hier », « le 4 nov. »
   def home_last_mail(time)
     return "Aucun mail rattaché pour l'instant" unless time

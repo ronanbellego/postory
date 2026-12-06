@@ -1,12 +1,23 @@
 <%# Mail source d'une pièce, dans la fenêtre (<dialog>) du Turbo Frame « modal ». %>
 <%# Ouvert directement par son adresse, il s'affiche sur la Bibliothèque et y ramène à la fermeture. %>
 <% content_for :modal, "true" %>
+
 <%= turbo_frame_tag "modal" do %>
-  <dialog class="ps-dialog mail-dialog" aria-labelledby="mail-title" data-controller="modal"
-          data-modal-return-url-value="<%= project_documents_path(@project) %>" data-action="close->modal#clear">
+  <dialog class="ps-dialog mail-dialog"
+          aria-labelledby="mail-title"
+          data-controller="modal"
+          data-modal-return-url-value="<%= project_documents_path(@project) %>"
+          data-action="close->modal#clear">
+
     <header class="ps-dialog-header">
-      <h2 class="ps-tile-title" id="mail-title"><%= @email.subject.presence || "(Sans objet)" %></h2>
-      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+      <h2 class="ps-tile-title" id="mail-title">
+        <%= @email.subject.presence || "(Sans objet)" %>
+      </h2>
+
+      <button type="button"
+              class="ps-dialog-close"
+              data-action="modal#close"
+              aria-label="Fermer">
         <%= project_icon(:close, size: 20, stroke_width: 2) %>
       </button>
     </header>
@@ -15,24 +26,35 @@
       <dt>De</dt>
       <dd>
         <%= @email.from_name.presence || @email.from_address %>
-        <% if @email.from_name.present? %><span class="mail-address">&lt;<%= @email.from_address %>&gt;</span><% end %>
+        <% if @email.from_name.present? %>
+          <span class="mail-address">&lt;<%= @email.from_address %>&gt;</span>
+        <% end %>
       </dd>
+
       <% if @email.to_addresses.any? %>
         <dt>À</dt>
         <dd><%= @email.to_addresses.join(", ") %></dd>
       <% end %>
+
       <% if @email.cc_addresses.any? %>
         <dt>Copie</dt>
         <dd><%= @email.cc_addresses.join(", ") %></dd>
       <% end %>
+
       <% if @email.sent_at %>
         <dt>Envoyé le</dt>
-        <dd><%= l(@email.sent_at.to_date, format: :long) %> à <%= l(@email.sent_at, format: :hour) %></dd>
+        <dd>
+          <%= l(@email.sent_at.to_date, format: :long) %>
+          à <%= l(@email.sent_at, format: :hour) %>
+        </dd>
       <% end %>
+
       <% pieces = @email.documents.where(project: @project).order(:name) %>
       <% if pieces.any? %>
         <dt>Pièces jointes</dt>
-        <dd><%= pieces.map { |piece| piece.name.presence || "Pièce sans nom" }.join(", ") %></dd>
+        <dd>
+          <%= pieces.map { |piece| piece.name.presence || "Pièce sans nom" }.join(", ") %>
+        </dd>
       <% end %>
     </dl>
 
@@ -43,5 +65,34 @@
         <p class="lib-empty">Ce mail n'a pas de texte.</p>
       <% end %>
     </div>
+
+    <section class="mail-analysis">
+      <header class="mail-analysis-header">
+        <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
+        <%= button_to @analysis ? "Relire" : "Faire lire par l'agent",
+                      analyze_project_email_path(@project, @email),
+                      method: :post,
+                      class: "ps-pill ps-pill--quiet" %>
+      </header>
+
+      <% if @analysis&.status == "completed" %>
+        <p><%= @analysis.summary %></p>
+      <% elsif @analysis&.status == "running" %>
+        <p class="mail-muted">L'agent lit ce mail…</p>
+      <% elsif @analysis&.status == "queued" %>
+        <p class="mail-muted">Lecture en attente…</p>
+      <% elsif @analysis&.status == "failed" %>
+        <p class="mail-failure">La dernière lecture a échoué.</p>
+      <% else %>
+        <p class="mail-muted">L'agent n'a pas encore lu ce mail.</p>
+      <% end %>
+    </section>
+
+    <% if @analysis&.status == "completed" %>
+      <%= render "suggestions",
+                 suggestions: @suggestions,
+                 project: @project,
+                 analysis_result: @analysis.result %>
+    <% end %>
   </dialog>
 <% end %>

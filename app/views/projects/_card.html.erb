@@ -1,12 +1,12 @@
 <%# Carte d'un projet sur l'accueil. Le titre la déplie (une seule à la fois) : Vues, Partage, Paramétrage. %>
 <%# Le partage (#46), les vues complémentaires (#79), les données brutes et l'export ne sont pas encore branchés. %>
 <% details_id = dom_id(project, :details) %>
-<li class="ps-tile home-card home-card--<%= tint %>" data-home-target="card" data-filters="<%= home_filters(project) %>">
+<li class="home-card" data-home-target="card" data-filters="<%= home_filters(project) %>">
   <div class="home-card-head">
     <button type="button" class="home-card-toggle" aria-expanded="false" aria-controls="<%= details_id %>"
             data-action="home#toggle">
       <span class="home-card-chevron" aria-hidden="true"><%= project_icon(:chevron_down, size: 18, stroke_width: 2) %></span>
-      <span class="home-card-title ps-serif"><%= project.title %></span>
+      <span class="home-card-title"><%= project.title %></span>
     </button>
     <%= link_to project_path(project), class: "home-open" do %>
       Ouvrir le projet<span class="visually-hidden"> <%= project.title %></span><%= project_icon(:arrow_right, size: 16) %>
@@ -31,7 +31,7 @@
       <div class="home-share">
         <span class="home-avatars" aria-hidden="true">
           <% project.memberships.each do |membership| %>
-            <span class="home-avatar ps-serif"><%= user_initial(membership.user) %></span>
+            <span class="home-avatar"><%= user_initial(membership.user) %></span>
           <% end %>
         </span>
         <span class="home-share-summary"><%= home_sharing_summary(project) %></span>
@@ -43,7 +43,18 @@
 
     <div class="home-card-col">
       <p class="home-card-label">Paramétrage</p>
+      <%# Libellés Gmail qui alimentent le projet (#7), rappelés sur la carte %>
+      <p class="home-card-meta home-card-labels">
+        <% if project.project_labels.any? %>
+          Libellés : <%= project.project_labels.map(&:name).uniq.sort.join(", ") %>
+        <% else %>
+          Aucun libellé Gmail choisi
+        <% end %>
+      </p>
       <div class="home-card-buttons">
+        <%= link_to edit_project_labels_path(project), class: "home-btn", data: { turbo_frame: "modal" } do %>
+          <%= project_icon(:mail, size: 15) %>Libellés Gmail<span class="visually-hidden"> de <%= project.title %></span>
+        <% end %>
         <% [[:plus, "Ajouter une vue complémentaire"], [:database, "Données brutes"], [:download, "Exporter"]].each do |icon, label| %>
           <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
             <%= project_icon(icon, size: 15) %><%= label %>

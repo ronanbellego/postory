@@ -18,32 +18,32 @@ En tant qu'utilisateur, je veux me connecter par des moyens sécurisés, afin d'
 | **Profil et paramètres** | contrôler l'accès de Postory à sa messagerie | le détail des droits accordés à Postory sur sa boîte mail et un bouton Révoquer l'accès | Plus tard |
 | **Profil et paramètres** | reprendre ou effacer ses données | l'export de toutes ses données et la suppression définitive de son compte et de ses projets | Plus tard |
 
-### 2. Importer des mails dans Postory
+### 2. Importer ses mails depuis Gmail
 
-En tant qu'utilisateur, je veux importer dans Postory les mails utiles depuis ma messagerie ou mes fichiers, afin de réunir tout mon dossier en un seul endroit.
+En tant qu'utilisateur, je veux relier ma boîte Gmail à Postory pour qu'il y récupère les mails que j'ai classés sous un libellé, afin de réunir tout mon dossier sans rien transférer.
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Accueil** | savoir où envoyer ses mails | l'adresse de réception propre à chaque projet, affichée sur sa carte et copiable en un clic | V1 |
-| **Messagerie** | envoyer un mail à Postory au moment où il le reçoit | le transférer en pièce jointe à l'adresse du projet, les métadonnées d'origine étant conservées | V1 |
-| **Toutes les vues** | reconstituer un dossier passé | « Rattacher un mail » dans le menu Actions, qui accepte des fichiers .eml | V1 |
-| **Tableau de bord** | être sûr qu'un mail n'est pas compté deux fois | un repérage automatique des doublons, signalé sans action de sa part | V1 |
-| **Messagerie** | verser ses propres envois dans le projet | l'adresse du projet mise en copie cachée de ses envois | V3 |
-| **Toutes les vues** | importer d'un coup tout un dossier de sa messagerie | une archive .mbox acceptée par « Rattacher un mail » | V3 |
-| **Accueil** | relier Postory à sa messagerie | un parcours de connexion à sa boîte (Gmail en priorité) qui explique ce que Postory lira et ne lira pas | Plus tard |
-| **Messagerie** | ajouter un mail sans quitter sa boîte | un bouton « Ajouter à un projet » dans le panneau Postory de sa messagerie | Plus tard |
+| **Accueil** | relier Postory à sa messagerie | un bouton « Connecter Gmail », affiché tant qu'aucune boîte n'est reliée, qui explique d'abord ce que Postory lira (les seuls mails portant les libellés choisis pour ses projets) et ce qu'il ne fera jamais (envoyer, modifier ou supprimer un mail), puis ouvre l'autorisation Google | V1 |
+| **Toutes les vues** | retrouver ses mails sans rien faire | l'import automatique des fils de discussion qui portent un libellé du projet : tout l'historique dès que le libellé est choisi, puis les nouveaux mails à chaque synchronisation, en arrière-plan | V1 |
+| **Profil et paramètres** | savoir si l'import fonctionne | l'adresse de la boîte reliée, la date de la dernière synchronisation, un bouton « Synchroniser maintenant » et une alerte claire quand l'autorisation de Google a expiré, avec un bouton pour la renouveler | V1 |
+| **Tableau de bord** | être sûr qu'un mail n'est pas compté deux fois | un repérage automatique des doublons (le même mail arrivé par deux libellés, par deux membres du projet ou par deux synchronisations), sans action de sa part | V1 |
+| **Toutes les vues** | verser ses propres réponses dans le projet | ses réponses envoyées depuis Gmail, importées avec le reste du fil sans qu'il ait à les libeller une à une | V2 |
+| **Toutes les vues** | ajouter un mail reçu hors de Gmail | « Rattacher un mail » dans le menu Actions, qui accepte des fichiers .eml | V3 |
+| **Accueil** | relier une boîte Outlook | la même connexion pour Outlook, les catégories d'Outlook jouant le rôle des libellés | Plus tard |
+| **Toutes les vues** | voir un mail arriver dès qu'il le libelle | une synchronisation instantanée, déclenchée par les notifications de Gmail plutôt qu'à intervalle régulier | Plus tard |
 
 ### 3. Rattacher ses mails au bon projet
 
-En tant qu'utilisateur, je veux rattacher chaque mail à un ou plusieurs projets et corriger un mauvais classement, afin que chaque projet ne contienne que ce qui le concerne.
+En tant qu'utilisateur, je veux choisir pour chaque projet les libellés Gmail qui l'alimentent et corriger un rattachement erroné, afin que chaque projet ne contienne que ce qui le concerne.
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Tableau de bord** | voir les mails qui attendent d'être classés | un bloc « Mails à trier » qui compte les mails reçus mais pas encore rattachés | V1 |
-| **Mails à trier** | décider où va chaque mail | pour chaque mail, l'expéditeur, l'objet et les premières lignes, avec les boutons Rattacher, Choisir un projet et Ignorer | V1 |
-| **Mails à trier** | classer un mail qui concerne deux dossiers | la possibilité de cocher plusieurs projets pour un même mail | V1 |
-| **Données brutes** | corriger un mauvais rattachement | sur la fiche d'un mail, la liste des projets auxquels il appartient, avec Retirer et Déplacer vers un autre projet | V1 |
-| **Mails à trier** | classer plus vite | un résumé de chaque mail et le projet que suggère l'agent, à confirmer d'un clic | V2 |
+| **Création et paramétrage du projet** | choisir les mails qui alimentent le projet | la liste de ses libellés Gmail, lue dans sa boîte, avec le nombre de fils de chacun ; il en coche un ou plusieurs, et un libellé déjà choisi ailleurs indique les projets qui s'en servent. Les libellés du projet sont rappelés sur sa carte de l'Accueil | V1 |
+| **Paramétrage du projet** | faire évoluer le périmètre du projet | l'ajout d'un libellé, qui importe aussitôt ses mails, et le retrait d'un libellé, qui arrête l'import de ses nouveaux mails sans retirer ceux déjà rattachés | V1 |
+| **Toutes les vues** | classer un mail qui concerne deux dossiers | un même libellé associé à plusieurs projets, ou deux libellés posés sur le mail dans Gmail : le mail apparaît dans chacun des projets concernés et n'est stocké qu'une fois | V1 |
+| **Données brutes** | corriger un mauvais rattachement | « Retirer de ce projet » sur la fiche du mail, qui l'écarte durablement même si le libellé reste ; enlever le libellé dans Gmail ne retire rien de Postory | V1 |
+| **Paramétrage du projet** | repérer les mails oubliés | un lien « Chercher dans Gmail » qui ouvre sa boîte sur une recherche des mails échangés avec les interlocuteurs du projet, pour qu'il libelle lui-même ceux qui manquent | V2 |
 
 ### 4. Suivre la chronologie et les actions du projet
 
@@ -95,6 +95,8 @@ En tant qu'utilisateur, je veux accepter, modifier ou refuser les suggestions qu
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
+| **Timeline** | faire lire par l'agent les conversations déjà là | à l'arrivée de tout un historique (libellé choisi, rattrapage, beaucoup de vieux fils libellés d'un coup), le nombre de conversations à lire, ce qui sera envoyé à OpenAI et un bouton « Faire lire par l'agent », puis la progression de la lecture ; rien ne part sans cette action | V2 |
+| **Toutes les vues** | ne rien avoir à faire pour les nouveaux mails | après chaque synchronisation, la lecture automatique des quelques conversations où un mail est arrivé (au plus 5 par défaut, au-delà c'est la ligne précédente), si elle est activée sur le serveur | V2 |
 | **Accueil** | repérer le projet qui a bougé | voir sur chaque carte le titre du projet, ses alertes et le bouton « Ouvrir le projet », et le nombre de suggestions à examiner dans le bloc d'accueil | V2 |
 | **Tableau de bord** | comprendre ce que le dernier mail apporte | voir l'expéditeur, les destinataires, l'objet et les pastilles résumant ce que l'agent y a trouvé (pièces, dates, contacts, montants) | V2 |
 | **Tableau de bord** | mettre le projet à jour sans tout ressaisir | voir les suggestions classées par vue (Timeline, Bibliothèque, Annuaire, pièces demandées) et pouvoir accepter, modifier ou refuser chacune | V2 |
@@ -121,7 +123,7 @@ En tant que propriétaire d'un projet, je veux le partager avec d'autres personn
 | --- | --- | --- | --- |
 | **Toutes les vues ou Accueil** | inviter une tierce personne sur le projet | « Gérer le partage » dans le menu Actions, ou « Régler le partage » sur la carte du projet : invitation par adresse mail et choix d'un niveau de droits | V2 |
 | **Partage** | choisir jusqu'où va l'invité | deux niveaux pour commencer : lecture et contribution (ajouter ses mails, saisir et valider des informations) | V2 |
-| **Projet partagé** | permettre à l'invité d'alimenter le dossier | pour un contributeur, sa propre adresse de réception du projet et l'accès à « Rattacher un mail », ses mails étant marqués à son nom | V2 |
+| **Projet partagé** | permettre à l'invité d'alimenter le dossier | pour un contributeur, la connexion de sa propre boîte Gmail et le choix de ses libellés pour le projet, ses mails étant marqués à son nom | V2 |
 | **Partage** | garder la main sur son projet | la liste des personnes ayant accès, avec leurs droits modifiables à tout moment, un bouton Retirer l'accès et une notification quand un invité ajoute un mail ou modifie une information | V2 |
 | **Partage** | affiner les droits | deux niveaux de plus : commentaire et co-gestion (agir comme sur son propre projet, sans pouvoir le supprimer ni retirer le propriétaire) | V3 |
 | **Projet partagé** | laisser l'invité travailler normalement | pour un co-gestionnaire, les mêmes vues, suggestions de l'agent et actions que le propriétaire, dans la limite des droits accordés | V3 |

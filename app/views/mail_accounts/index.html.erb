@@ -1,0 +1,53 @@
+<%# Fenêtre « Boîte Gmail » (#56), ouverte depuis le menu du compte ou la pastille Gmail de l'accueil : l'adresse %>
+<%# de chaque boîte reliée, la date de sa dernière synchronisation et « Synchroniser maintenant », ou une alerte %>
+<%# et « Relier de nouveau » quand Google ne lui donne plus accès. Ouverte directement, elle s'affiche par-dessus %>
+<%# l'accueil. %>
+<%= render template: "projects/index" unless turbo_frame_request? %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="mailboxes-title" data-controller="modal"
+          data-modal-return-url-value="<%= root_path %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="mailboxes-title">Boîte Gmail</h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+
+    <% if flash[:notice] %>
+      <p class="gmail-notice" role="status"><%= flash[:notice] %></p>
+    <% elsif flash[:alert] %>
+      <p class="gmail-failure" role="alert"><%= flash[:alert] %></p>
+    <% end %>
+
+    <% if @mail_accounts.empty? %>
+      <p class="tf-hint">Aucune boîte n'est reliée : les mails de vos projets viennent des libellés de votre boîte Gmail.</p>
+      <div class="tf-actions">
+        <%= link_to "Fermer", root_path, class: "tl-link", data: { action: "modal#close" } %>
+        <%= link_to "Connecter Gmail", new_mail_account_path, class: "ps-pill ps-pill--dark tf-submit" %>
+      </div>
+    <% else %>
+      <ul class="mailbox-list">
+        <% @mail_accounts.each do |account| %>
+          <li class="mailbox" id="<%= dom_id(account) %>">
+            <p class="mailbox-address"><%= project_icon(:mail, size: 16) %><%= account.address %></p>
+            <% if account.status == "active" %>
+              <p class="mailbox-meta">
+                <%= account.last_synced_at ? "Dernière synchronisation #{home_relative_time(account.last_synced_at)}" : "Pas encore synchronisée" %>
+                · synchronisation automatique toutes les 10 minutes
+              </p>
+              <%= button_to "Synchroniser maintenant", mail_account_sync_path(account), method: :post,
+                                                                                     class: "ps-pill ps-pill--dark tf-submit" %>
+            <% else %>
+              <p class="gmail-failure" role="alert">
+                Google ne donne plus accès à cette boîte (autorisation expirée ou retirée) : ses mails ne sont plus
+                importés. Reliez-la de nouveau pour reprendre ; les mails déjà importés restent dans vos projets.
+              </p>
+              <%= link_to "Relier de nouveau", new_mail_account_path, class: "ps-pill ps-pill--dark tf-submit" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </dialog>
+<% end %>

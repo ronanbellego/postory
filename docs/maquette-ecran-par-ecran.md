@@ -6,11 +6,12 @@ La maquette complète, toutes versions confondues. Pour le détail d'un parcours
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
+| lire le contenu sans être distrait par le cadre | une seule page de fond blanche : le contenu de chaque vue s'y affiche directement ; seuls les éléments de navigation (barre du haut, barre de conversation, bouton Actions, menus) sont translucides et flottent au-dessus du contenu qui défile dessous ; couleurs, police système et contrastes repris des Human Interface Guidelines d'Apple |
 | revenir à l'accueil de l'application en un clic | un bouton Menu (icône maison) en haut à gauche, toujours visible |
 | passer d'un projet à un autre | un bouton Projets qui ouvre un menu avec « Nouveau projet » en tête, puis les projets récents, le projet en cours mis en évidence |
 | changer de vue dans le projet | une barre de navigation centrale : Tableau de bord, Timeline, Bibliothèque, Annuaire, puis les vues complémentaires et un bouton « + » ; l'onglet actif est nettement mis en valeur |
-| être prévenu de ce qui demande son attention | un bouton Notifications avec un compteur de non-lus, qui liste les alertes, les mails rattachés, les échéances proches et les mails à trier |
-| gérer son compte | un bouton Profil et paramètres en haut à droite |
+| être prévenu de ce qui demande son attention | un bouton Notifications avec un compteur de non-lus, qui liste les alertes, les mails rattachés, les échéances proches et les incidents de synchronisation avec Gmail |
+| gérer son compte | un bouton Profil et paramètres en haut à droite, avec « Mon compte », « Boîte Gmail » et « Se déconnecter » ; « Boîte Gmail » ouvre une fenêtre qui montre, pour chaque boîte reliée, son adresse, la date de sa dernière synchronisation et un bouton « Synchroniser maintenant », ou une alerte et « Relier de nouveau » quand Google ne lui donne plus accès |
 | interroger son dossier en langage naturel | une barre de conversation fixe en bas de l'écran, qui répond en citant les mails sources |
 | retrouver une réponse de l'agent | un bouton Historique, à gauche de la barre, qui liste les conversations passées avec leur date |
 | lancer une opération courante sans naviguer | un bouton Actions, à droite de la barre, qui déroule : Ajouter une tâche, Gérer le partage, Rattacher un mail, Importer un document, Ajouter une note, Exporter |
@@ -24,15 +25,16 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| comprendre qu'il est sur la page principale de Postory | le nom Postory en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
-| voir d'un coup d'œil ses projets | des cartes en pleine largeur qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
+| comprendre qu'il est sur la page principale d'Emailia.me | le nom Emailia.me en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte (Emilia, une pieuvre tricotée ; un espace réservé en attendant son illustration) et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
+| relier Emailia.me à sa messagerie | une pastille « Connecter Gmail » parmi les repères du bloc d'accueil, tant qu'aucune boîte n'est reliée ; elle ouvre une fenêtre qui explique ce qu'Emailia.me lira (la liste des libellés, les seuls mails portant les libellés choisis pour ses projets) et ce qu'il ne fera jamais (envoyer, modifier, déplacer ou supprimer un mail), puis « Continuer avec Google » ouvre l'autorisation ; une fois la boîte reliée, la pastille montre « Gmail relié » et son adresse (ou « Gmail à relier de nouveau » quand Google ne lui donne plus accès) et ouvre la fenêtre « Boîte Gmail » |
+| voir d'un coup d'œil ses projets | des cartes en pleine largeur, sur fond gris clair comme les listes groupées d'Apple qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
 | accéder aux détails d'un projet sans l'ouvrir | une carte qui se déplie au clic sur son titre, une seule à la fois, avec trois colonnes : Vues, Partage, Paramétrage |
 | aller directement à une vue d'un projet | dans la carte dépliée, un bouton par vue (Timeline, Bibliothèque, Annuaire, vues complémentaires) et la date du dernier mail |
 | régler le partage d'un projet | dans la carte dépliée, les avatars des personnes ayant accès, un résumé (« Partagé avec 2 personnes · lien désactivé ») et le bouton « Régler le partage » |
-| paramétrer un projet | dans la carte dépliée, les boutons « Ajouter une vue complémentaire », « Données brutes » et « Exporter » |
-| trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste |
+| paramétrer un projet | dans la carte dépliée, les libellés Gmail du projet, puis les boutons « Libellés Gmail », « Ajouter une vue complémentaire », « Données brutes » et « Exporter » ; « Libellés Gmail » ouvre une fenêtre qui liste les libellés créés dans la boîte reliée, avec le nombre de fils de chacun et les autres projets qui s'en servent, à cocher ; sans boîte reliée, elle propose « Connecter Gmail » |
+| trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste ; le filtre choisi est en bleu, comme dans toutes les vues |
 | créer un projet | un bouton « Nouveau projet » discret en haut à droite et une carte « Créer un projet » en fin de liste, qui explique la marche à suivre |
-| savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à rattacher ses premiers mails |
+| savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à connecter sa boîte Gmail puis à choisir les libellés du premier projet |
 
 ## Tableau de bord du projet
 
@@ -55,6 +57,8 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
+| faire lire l'historique du projet par l'agent | en tête de la Timeline, tant que des conversations restent à lire : leur nombre, ce qui est envoyé à OpenAI et le bouton « Faire lire par l'agent » ; pendant la lecture, sa progression (« 34 sur 80 conversations »), mise à jour en direct. Ce bandeau ne figure pas dans la maquette V4 |
+| voir ce que l'agent a tiré d'un mail | dans la fenêtre du mail, sous son texte : la « Lecture de l'agent » (le résumé, ou l'état de la lecture, avec « Faire lire par l'agent » ou « Relire »), puis ses suggestions, chacune avec son type, son état (À examiner, Acceptée, Refusée), ses dates, le passage du mail qui la justifie et les boutons « Ajouter à la Timeline » et « Refuser » |
 | comprendre l'histoire du projet d'un regard | un planning prévisionnel : un bandeau des grandes phases légendées, puis les tâches regroupées sous chaque phase sur une seule échelle de temps (mois et semaines) |
 | savoir qui fait quoi et quand | une colonne fixe à gauche avec, pour chaque tâche, l'intitulé, l'acteur, la date de début et la date de fin |
 | distinguer le fait, l'en-cours et le prévu | des barres colorées par acteur : pleines si terminées, pleines jusqu'à aujourd'hui si en cours, hachurées si à venir ; des losanges pour les jalons |
@@ -83,6 +87,7 @@ Les actions « À faire » et « En attente » (en V1, des filtres de la frise p
 | classer la liste comme il l'entend | un tri croissant ou décroissant sur chaque colonne, les dates et les tailles étant triées comme des valeurs |
 | retrouver l'historique d'un document | au clic sur une ligne, ses versions qui se déroulent juste en dessous, de la plus récente à la plus ancienne, la ligne restant en surbrillance |
 | savoir ce qui a changé d'une version à l'autre | pour chaque version, la date, une note sur le changement, l'expéditeur, le mail source et la mention « en vigueur » sur la dernière |
+| ouvrir ou télécharger une pièce | des boutons « Ouvrir » (nouvel onglet) et « Télécharger » en bout de ligne pour la version en vigueur, sur chaque version dépliée et dans la fenêtre de la pièce ; un lien Web s'ouvre directement dans un nouvel onglet. Le fichier passe par Postory, qui vérifie l'accès au projet ; seuls les types que le navigateur affiche sans risque (PDF, images) s'ouvrent, les autres se téléchargent. En V1, en attendant le panneau d'aperçu ci-dessous (V3) |
 | consulter une pièce | un clic sur son nom ou sur l'œil en bout de ligne, qui ouvre un panneau latéral avec l'aperçu adapté au type, les boutons Télécharger, Plein écran et Voir le mail source, et les métadonnées |
 | consulter une version ancienne | un bouton « Ouvrir cette version » sur chaque version et des pastilles pour en changer dans le panneau, avec un bandeau qui signale une version antérieure |
 
@@ -90,7 +95,7 @@ Les actions « À faire » et « En attente » (en V1, des filtres de la frise p
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| voir comment circulent les échanges | une toile où chaque personne est un nœud et chaque trait relie deux personnes qui ont échangé, l'épaisseur suivant le nombre de mails |
+| voir comment circulent les échanges | une toile où chaque personne (contact du projet ou membre du projet) est un nœud et chaque trait relie deux personnes qui ont échangé, l'épaisseur suivant le nombre de mails (copies comprises : un mail relie son expéditeur à chacun de ses destinataires, pas les destinataires entre eux) ; la personne la plus reliée au centre (à égalité, un membre plutôt qu'un contact), les autres autour, groupées par organisation ; les 12 contacts les plus actifs au plus ; un clic sur un contact ouvre sa fiche, un membre est marqué « vous » ou « membre » |
 | repérer un destinataire inattendu | l'adresse en cause signalée en pointillé rouge sur la toile |
 | savoir qui intervient dans le dossier | une liste des contacts avec le nom, le rôle, l'organisation, le nombre de mails et la date du dernier échange |
 | regrouper les interlocuteurs | un carrousel de cartes par organisation (étude du notaire, banque, agence, autres), 4 à 5 sur la largeur, avec un petit tableau de quatre indicateurs (fils de conversation, mails, pièces, contacts ; libellés et valeurs centrés, séparés par un filet), et un lien vers le site web quand il se déduit des adresses ; un clic sur une carte filtre la liste des contacts |
