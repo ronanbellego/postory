@@ -1,0 +1,30 @@
+<%# Lecture des conversations du projet par l'agent (#148), en tête de la Timeline. Mise à jour en direct par %>
+<%# AnalyzeEmailJob (Turbo Stream « reading » du projet) pendant la lecture. %>
+<div id="project-reading" class="tl-reading-slot">
+  <% if reading.in_progress? %>
+    <div class="tl-reading" role="status">
+      <p>
+        <%= project_icon(:sparkle, size: 16) %>
+        L'agent lit les conversations du projet : <%= reading.read_count %> sur <%= pluralize(reading.total, "conversation") %>.
+        Ses suggestions apparaissent dans chaque mail au fur et à mesure.
+      </p>
+    </div>
+  <% elsif reading.unread_count.positive? %>
+    <div class="tl-reading">
+      <p>
+        <%= project_icon(:sparkle, size: 16) %>
+        <strong><%= pluralize(reading.unread_count, "conversation") %> à lire par l'agent.</strong>
+        <% if reading.agent_configured? %>
+          L'agent lit chaque fil en entier et propose des événements et des tâches à valider. Le texte des mails
+          et leurs pièces jointes sont envoyés à OpenAI pour cette lecture ; ils ne servent pas à entraîner ses modèles.
+        <% else %>
+          L'agent n'est pas encore configuré sur ce serveur.
+        <% end %>
+      </p>
+      <% if reading.agent_configured? %>
+        <%= button_to "Faire lire par l'agent", project_reading_path(project), method: :post,
+                                                                           class: "ps-pill ps-pill--dark" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

@@ -13,7 +13,8 @@ class ProjectEmail < ApplicationRecord
   # Rattachements en vigueur : pas retirés à la main par « Retirer de ce projet »
   scope :active, -> { where(removed_at: nil) }
 
-  # Chaque mail rattaché alimente l'Annuaire du projet
+  # Rattacher un mail ne lance pas d'analyse : l'agent lit les fils de conversation du projet (ProjectReading, #148),
+  # pour que l'import de tout un libellé ne déclenche pas une analyse par mail
   after_create :extract_contacts
 
   private

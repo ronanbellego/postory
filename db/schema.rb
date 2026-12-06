@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -73,6 +73,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
     t.index ["email_id"], name: "index_documents_on_email_id"
     t.index ["original_id"], name: "index_documents_on_original_id"
     t.index ["project_id", "checksum"], name: "index_documents_on_project_id_and_checksum", unique: true
+  end
+
+  create_table "email_analyses", force: :cascade do |t|
+    t.bigint "email_id", null: false
+    t.bigint "requested_by_id"
+    t.string "trigger_source", null: false
+    t.string "status", default: "queued", null: false
+    t.text "summary"
+    t.jsonb "result", default: {}, null: false
+    t.jsonb "context_snapshot", default: {}, null: false
+    t.string "provider"
+    t.string "model"
+    t.string "prompt_version"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "project_id"
+    t.index ["email_id"], name: "index_email_analyses_on_email_id"
+    t.index ["project_id"], name: "index_email_analyses_on_project_id"
+    t.index ["requested_by_id"], name: "index_email_analyses_on_requested_by_id"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'completed'::character varying, 'failed'::character varying]::text[])", name: "email_analyses_valid_status"
+    t.check_constraint "trigger_source::text = ANY (ARRAY['automatic'::character varying, 'manual'::character varying]::text[])", name: "email_analyses_valid_trigger_source"
   end
 
   create_table "emails", force: :cascade do |t|
@@ -375,6 +399,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "suggestions", force: :cascade do |t|
+    t.bigint "email_id", null: false
+    t.bigint "project_id"
+    t.bigint "document_id"
+    t.string "kind", null: false
+    t.string "status", default: "pending", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.jsonb "evidence", default: {}, null: false
+    t.decimal "confidence", precision: 5, scale: 4
+    t.string "source_type", null: false
+    t.jsonb "source_reference", default: {}, null: false
+    t.string "fingerprint", null: false
+    t.string "provider"
+    t.string "model"
+    t.string "prompt_version"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "email_analysis_id", null: false
+    t.index ["document_id"], name: "index_suggestions_on_document_id"
+    t.index ["email_analysis_id", "fingerprint"], name: "index_suggestions_on_analysis_and_fingerprint", unique: true
+    t.index ["email_id"], name: "index_suggestions_on_email_id"
+    t.index ["project_id", "status"], name: "index_suggestions_on_project_id_and_status"
+    t.index ["project_id"], name: "index_suggestions_on_project_id"
+  end
+
+  create_table "thread_readings", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "thread_key", null: false
+    t.bigint "email_id", null: false
+    t.bigint "email_analysis_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_analysis_id"], name: "index_thread_readings_on_email_analysis_id"
+    t.index ["email_id"], name: "index_thread_readings_on_email_id"
+    t.index ["project_id", "thread_key"], name: "index_thread_readings_on_project_id_and_thread_key", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -403,6 +464,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
   add_foreign_key "documents", "documents", column: "original_id"
   add_foreign_key "documents", "emails"
   add_foreign_key "documents", "projects"
+  add_foreign_key "email_analyses", "emails"
+  add_foreign_key "email_analyses", "projects"
+  add_foreign_key "email_analyses", "users", column: "requested_by_id"
   add_foreign_key "emails", "mail_accounts"
   add_foreign_key "emails", "users"
   add_foreign_key "events", "contacts"
@@ -429,4 +493,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "suggestions", "documents"
+  add_foreign_key "suggestions", "email_analyses"
+  add_foreign_key "suggestions", "emails"
+  add_foreign_key "suggestions", "projects"
+  add_foreign_key "thread_readings", "email_analyses"
+  add_foreign_key "thread_readings", "emails"
+  add_foreign_key "thread_readings", "projects"
 end

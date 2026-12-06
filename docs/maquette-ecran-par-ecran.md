@@ -56,6 +56,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
+| faire lire l'historique du projet par l'agent | en tête de la Timeline, tant que des conversations restent à lire : leur nombre, ce qui est envoyé à OpenAI et le bouton « Faire lire par l'agent » ; pendant la lecture, sa progression (« 34 sur 80 conversations »), mise à jour en direct. Ce bandeau ne figure pas dans la maquette V4 |
 | comprendre l'histoire du projet d'un regard | un planning prévisionnel : un bandeau des grandes phases légendées, puis les tâches regroupées sous chaque phase sur une seule échelle de temps (mois et semaines) |
 | savoir qui fait quoi et quand | une colonne fixe à gauche avec, pour chaque tâche, l'intitulé, l'acteur, la date de début et la date de fin |
 | distinguer le fait, l'en-cours et le prévu | des barres colorées par acteur : pleines si terminées, pleines jusqu'à aujourd'hui si en cours, hachurées si à venir ; des losanges pour les jalons |

@@ -12,7 +12,15 @@ Rails.application.routes.draw do
     resources :documents, only: [:index, :show] do # Bibliothèque ; une pièce en fenêtre
       resource :file, only: [:show], controller: "document_files" # Ouvrir ou télécharger une version
     end
-    resources :emails, only: [:show] # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
+    resources :emails, only: [:show] do # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
+      post :analyze, on: :member # Demander à l'agent d'analyser le mail (#137)
+    end
+    resources :suggestions, only: [] do # Suggestions de l'agent, affichées dans la fenêtre du mail (#137)
+      post :accept, on: :member # Ajouter à la Timeline
+      post :reject, on: :member # Refuser
+    end
+    # Lecture des conversations du projet par l'agent (#148) : « Faire lire par l'agent » depuis la Timeline
+    resource :reading, only: [:create], controller: "project_readings"
     resources :contacts, only: %i[index show update] # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
     resources :invitations, only: [:create]
     resource :labels, only: %i[edit update], controller: "project_labels" # Libellés Gmail du projet (#7)

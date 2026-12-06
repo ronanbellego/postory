@@ -7,6 +7,9 @@ class Project < ApplicationRecord
   has_many :emails, -> { merge(ProjectEmail.active) }, through: :project_emails
   has_many :project_labels, dependent: :destroy
   has_many :contacts, dependent: :destroy
+  has_many :suggestions, dependent: :destroy
+  has_many :email_analyses, dependent: :destroy # Analyses faites dans le contexte du projet (#148)
+  has_many :thread_readings, dependent: :destroy # Fils lus par l'agent (#148)
   has_many :documents, dependent: :destroy
   has_many :events, dependent: :destroy
 

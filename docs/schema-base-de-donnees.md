@@ -268,13 +268,33 @@ Déroulé d'une synchronisation (#13), toutes les 10 minutes pour chaque boîte 
 
 La synchronisation ne retire jamais rien : `labelRemoved` n'est pas lu, et un mail dont le libellé a été enlevé dans Gmail reste dans ses projets.
 
+## Lecture des conversations par l'agent (parcours 7)
+
+Trois tables, ajoutées par le socle de l'agent (#137) et la lecture des conversations (#148), en plus des onze tables de la V1 :
+
+| Table | Rôle | Index et contraintes |
+| --- | --- | --- |
+| `email_analyses` | Une lecture par l'agent : le mail lu (`email_id`), le projet qui a servi de contexte (`project_id`), qui l'a demandée (`requested_by_id`, `trigger_source` : `automatic` ou `manual`), son état (`status` : `queued`, `running`, `completed`, `failed`), le résumé, le résultat complet en jsonb, la liste des mails et pièces envoyés (`context_snapshot`) et le modèle utilisé | index sur `email_id`, `project_id` et `requested_by_id` |
+| `suggestions` | Une proposition de l'agent à valider (`kind` : `event`, `task`, `document`, `amount` ; `status` : `pending`, `accepted`, `rejected`), avec son contenu (`payload`), son extrait justificatif, sa confiance et son empreinte (`fingerprint`) | (`email_analysis_id`, `fingerprint`) unique, index sur (`project_id`, `status`) |
+| `thread_readings` | Pour chaque projet, la dernière lecture de chaque fil de conversation : le mail le plus récent lu (`email_id`) et l'analyse qui l'a lu (`email_analysis_id`), qui porte l'état de la lecture | (`project_id`, `thread_key`) unique |
+
+**L'agent lit des fils, pas des mails.** Rattacher un mail à un projet ne lance aucune analyse. L'agent lit chaque fil de conversation du projet (clé de fil : `Email.thread_keys`) en analysant son mail le plus récent, avec les précédents en contexte ; il voit ainsi l'état final d'une demande (faite, ou toujours en attente) au lieu de la proposer à chaque mail. Un fil est **à lire** s'il n'a pas de ligne dans `thread_readings`, si un mail plus récent y est arrivé depuis, ou si l'analyse a échoué. Les mails retirés du projet (`removed_at`) ne sont ni lus ni envoyés en contexte.
+
+**Un seul état, deux déclencheurs** (`ProjectReading`) :
+- *au fil de l'eau* : après une synchronisation Gmail qui a rattaché des mails, un projet qui a au plus `AI_AUTO_READING_THRESHOLD` fils à lire (5 par défaut) les fait lire tout seul, si `AI_AUTO_ANALYSIS_ENABLED` est activé (désactivé par défaut) ;
+- *lecture initiale* : au-delà, rien ne part tout seul ; la Timeline propose « Faire lire par l'agent ». On ne distingue pas les mails par leur date ni par leur chemin d'import : seul compte le nombre de fils à lire en même temps.
+
+**Une analyse à la fois par projet** (`limits_concurrency` d'`AnalyzeEmailJob`), et les refus temporaires d'OpenAI (429, 5xx) sont réessayés avec une attente croissante. **Les suggestions appartiennent au projet de l'analyse**, même pour un mail rattaché à plusieurs projets ; la fenêtre d'un mail n'affiche que les analyses faites dans le contexte du projet ouvert. **Une proposition déjà faite au projet n'est pas recréée** quand le fil est relu : l'empreinte ne garde que ce qui fait son identité (titre, dates, statut, montant, nom de fichier), pas l'extrait, la description ni la confiance, qui varient d'une lecture à l'autre.
+
+Écarts avec la table `suggestions` prévue ci-dessous, à trancher en équipe : pas de type `contact` (l'Annuaire se remplit déjà à partir des en-têtes), pas de statut `edited` ni de trace de la décision (`decided_by_id`, `decided_at`), et deux types de plus (`task`, `amount`).
+
 ## Ajouts prévus en V2 et en V3
 
 Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles de la V1.
 
 | Version | Table ou colonne | Contenu | Parcours |
 | --- | --- | --- | --- |
-| V2 | `suggestions` | `project_id`, `email_id`, `target_type` (event, document, contact), `payload` en jsonb, `status` (pending, accepted, edited, rejected), `decided_by_id`, `decided_at` | 3, 4, 7 |
+| V2 | `suggestions` | Créée par #137, avec `email_analyses` et `thread_readings` (#148) : voir « Lecture des conversations par l'agent ». Prévu à l'origine : `project_id`, `email_id`, `target_type` (event, document, contact), `payload` en jsonb, `status` (pending, accepted, edited, rejected), `decided_by_id`, `decided_at` | 3, 4, 7 |
 | V2 | `conversations` et `messages` | Questions posées à l'agent ; chaque message a un `role`, un `content` et ses `sources` en jsonb | 8 |
 | V2 | `notifications` | `user_id`, `project_id`, `kind`, une cible polymorphe, `read_at` | 10 |
 | V3 | `origin` et `author_id` | Sur `events`, `contacts` et `documents` : `email`, `agent` ou `user`, et l'auteur de la saisie | 12, 13 |
@@ -425,5 +445,56 @@ Table events {
   starts_on date
   ends_on date [note: 'fin d\'une période, échéance d\'une action, réponse attendue pour une attente']
   status varchar [note: 'open, done pour une tâche']
+}
+
+Table email_analyses {
+  id bigint [pk]
+  email_id bigint [ref: > emails.id, not null]
+  project_id bigint [ref: > projects.id, note: 'projet qui a servi de contexte']
+  requested_by_id bigint [ref: > users.id]
+  trigger_source varchar [not null, note: 'automatic, manual']
+  status varchar [not null, note: 'queued, running, completed, failed']
+  summary text
+  result jsonb
+  context_snapshot jsonb
+  provider varchar
+  model varchar
+  prompt_version varchar
+  started_at timestamp
+  completed_at timestamp
+  error_message text
+}
+
+Table suggestions {
+  id bigint [pk]
+  email_id bigint [ref: > emails.id, not null]
+  email_analysis_id bigint [ref: > email_analyses.id, not null]
+  project_id bigint [ref: > projects.id]
+  document_id bigint [ref: > documents.id]
+  kind varchar [not null, note: 'event, task, document, amount']
+  status varchar [not null, note: 'pending, accepted, rejected']
+  payload jsonb
+  evidence jsonb
+  source_type varchar
+  source_reference jsonb
+  confidence decimal
+  fingerprint varchar [not null]
+  provider varchar
+  model varchar
+  prompt_version varchar
+  indexes {
+    (email_analysis_id, fingerprint) [unique]
+  }
+}
+
+Table thread_readings {
+  id bigint [pk]
+  project_id bigint [ref: > projects.id, not null]
+  thread_key varchar [not null, note: 'Email.thread_keys']
+  email_id bigint [ref: > emails.id, not null, note: 'mail le plus récent du fil, au moment de la lecture']
+  email_analysis_id bigint [ref: > email_analyses.id, not null, note: 'porte l\'état de la lecture']
+  indexes {
+    (project_id, thread_key) [unique]
+  }
 }
 ```

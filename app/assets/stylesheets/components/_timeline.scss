@@ -32,6 +32,30 @@ body.project-shell {
     }
   }
 
+  // Lecture des conversations par l'agent (#148)
+  .tl-reading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 21px;
+    margin: 0 0 13px;
+    padding: 13px;
+    border: 1px solid rgba(20, 32, 27, 0.12);
+    border-radius: 21px;
+    background: #ffffff;
+    font-size: 14px;
+
+    p {
+      flex: 1 1 320px;
+      margin: 0;
+    }
+
+    form {
+      margin: 0;
+    }
+  }
+
   .tl-counts,
   .tl-empty {
     margin: 0;
