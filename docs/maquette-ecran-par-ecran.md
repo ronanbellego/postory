@@ -6,6 +6,7 @@ La maquette complète, toutes versions confondues. Pour le détail d'un parcours
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
+| lire le contenu sans être distrait par le cadre | une seule page de fond blanche : le contenu de chaque vue s'y affiche directement ; seuls les éléments de navigation (barre du haut, barre de conversation, bouton Actions, menus) sont translucides et flottent au-dessus du contenu qui défile dessous ; couleurs, police système et contrastes repris des Human Interface Guidelines d'Apple |
 | revenir à l'accueil de l'application en un clic | un bouton Menu (icône maison) en haut à gauche, toujours visible |
 | passer d'un projet à un autre | un bouton Projets qui ouvre un menu avec « Nouveau projet » en tête, puis les projets récents, le projet en cours mis en évidence |
 | changer de vue dans le projet | une barre de navigation centrale : Tableau de bord, Timeline, Bibliothèque, Annuaire, puis les vues complémentaires et un bouton « + » ; l'onglet actif est nettement mis en valeur |
@@ -24,14 +25,14 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| comprendre qu'il est sur la page principale de Postory | le nom Postory en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
-| relier Postory à sa messagerie | une pastille « Connecter Gmail » parmi les repères du bloc d'accueil, tant qu'aucune boîte n'est reliée ; elle ouvre une fenêtre qui explique ce que Postory lira (la liste des libellés, les seuls mails portant les libellés choisis pour ses projets) et ce qu'il ne fera jamais (envoyer, modifier, déplacer ou supprimer un mail), puis « Continuer avec Google » ouvre l'autorisation ; une fois la boîte reliée, la pastille montre « Gmail relié » et son adresse (ou « Gmail à relier de nouveau » quand Google ne lui donne plus accès) et ouvre la fenêtre « Boîte Gmail » |
-| voir d'un coup d'œil ses projets | des cartes en pleine largeur qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
+| comprendre qu'il est sur la page principale d'Emailia.me | le nom Emailia.me en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte (Emilia, une pieuvre tricotée ; un espace réservé en attendant son illustration) et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
+| relier Emailia.me à sa messagerie | une pastille « Connecter Gmail » parmi les repères du bloc d'accueil, tant qu'aucune boîte n'est reliée ; elle ouvre une fenêtre qui explique ce qu'Emailia.me lira (la liste des libellés, les seuls mails portant les libellés choisis pour ses projets) et ce qu'il ne fera jamais (envoyer, modifier, déplacer ou supprimer un mail), puis « Continuer avec Google » ouvre l'autorisation ; une fois la boîte reliée, la pastille montre « Gmail relié » et son adresse (ou « Gmail à relier de nouveau » quand Google ne lui donne plus accès) et ouvre la fenêtre « Boîte Gmail » |
+| voir d'un coup d'œil ses projets | des cartes en pleine largeur, sur fond gris clair comme les listes groupées d'Apple qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
 | accéder aux détails d'un projet sans l'ouvrir | une carte qui se déplie au clic sur son titre, une seule à la fois, avec trois colonnes : Vues, Partage, Paramétrage |
 | aller directement à une vue d'un projet | dans la carte dépliée, un bouton par vue (Timeline, Bibliothèque, Annuaire, vues complémentaires) et la date du dernier mail |
 | régler le partage d'un projet | dans la carte dépliée, les avatars des personnes ayant accès, un résumé (« Partagé avec 2 personnes · lien désactivé ») et le bouton « Régler le partage » |
 | paramétrer un projet | dans la carte dépliée, les libellés Gmail du projet, puis les boutons « Libellés Gmail », « Ajouter une vue complémentaire », « Données brutes » et « Exporter » ; « Libellés Gmail » ouvre une fenêtre qui liste les libellés créés dans la boîte reliée, avec le nombre de fils de chacun et les autres projets qui s'en servent, à cocher ; sans boîte reliée, elle propose « Connecter Gmail » |
-| trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste |
+| trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste ; le filtre choisi est en bleu, comme dans toutes les vues |
 | créer un projet | un bouton « Nouveau projet » discret en haut à droite et une carte « Créer un projet » en fin de liste, qui explique la marche à suivre |
 | savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à connecter sa boîte Gmail puis à choisir les libellés du premier projet |
 
@@ -57,6 +58,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
 | faire lire l'historique du projet par l'agent | en tête de la Timeline, tant que des conversations restent à lire : leur nombre, ce qui est envoyé à OpenAI et le bouton « Faire lire par l'agent » ; pendant la lecture, sa progression (« 34 sur 80 conversations »), mise à jour en direct. Ce bandeau ne figure pas dans la maquette V4 |
+| voir ce que l'agent a tiré d'un mail | dans la fenêtre du mail, sous son texte : la « Lecture de l'agent » (le résumé, ou l'état de la lecture, avec « Faire lire par l'agent » ou « Relire »), puis ses suggestions, chacune avec son type, son état (À examiner, Acceptée, Refusée), ses dates, le passage du mail qui la justifie et les boutons « Ajouter à la Timeline » et « Refuser » |
 | comprendre l'histoire du projet d'un regard | un planning prévisionnel : un bandeau des grandes phases légendées, puis les tâches regroupées sous chaque phase sur une seule échelle de temps (mois et semaines) |
 | savoir qui fait quoi et quand | une colonne fixe à gauche avec, pour chaque tâche, l'intitulé, l'acteur, la date de début et la date de fin |
 | distinguer le fait, l'en-cours et le prévu | des barres colorées par acteur : pleines si terminées, pleines jusqu'à aujourd'hui si en cours, hachurées si à venir ; des losanges pour les jalons |

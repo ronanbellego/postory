@@ -1,91 +1,66 @@
-// Gabarit commun des vues d'un projet, d'après la maquette V4 « Liquid Glass ».
-// Tout est limité à body.project-shell : les autres pages gardent leur style.
-
-$ps-ink: #14201b;
-$ps-ink-muted: #34423c;
-$ps-bg: #eef2f0;
-$ps-shadow: 0 10px 32px rgba(20, 32, 27, 0.08);
-$ps-glass-border: rgba(255, 255, 255, 0.75);
-$ps-text-font: "Hanken Grotesk", system-ui, sans-serif;
-$ps-serif-font: Fraunces, Georgia, serif;
+// Gabarit commun des vues d'un projet. Une seule page de fond, blanche, où le contenu s'affiche
+// directement ; seuls les éléments de navigation (barre du haut, barre de conversation, bouton « + »,
+// menus) sont en Liquid Glass et flottent au-dessus du contenu qui défile dessous.
+// Couleurs et police : config/_apple.scss. Tout est limité à body.project-shell.
 
 body.project-shell {
-  background: $ps-bg;
-  color: $ps-ink;
-  font-family: $ps-text-font;
+  background: var(--ps-bg);
+  color: var(--ps-label);
+  font-family: var(--ps-font);
+  -webkit-font-smoothing: antialiased;
 
   a {
-    color: $ps-ink;
+    color: var(--ps-accent-strong);
   }
 
   a:hover {
-    color: $ps-ink-muted;
+    color: var(--ps-accent-strong);
+    text-decoration-thickness: 2px;
   }
 
-  // Taches de couleur floutées derrière le verre
-  .ps-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-
-    span {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(24px);
-    }
-
-    span:nth-child(1) { left: -10%; top: -16%; width: 56%; height: 64%; background: radial-gradient(closest-side, rgba(182, 193, 216, 0.95), rgba(182, 193, 216, 0)); }
-    span:nth-child(2) { right: -12%; top: -6%; width: 54%; height: 60%; background: radial-gradient(closest-side, rgba(220, 187, 178, 0.9), rgba(220, 187, 178, 0)); }
-    span:nth-child(3) { left: 26%; top: 30%; width: 50%; height: 50%; background: radial-gradient(closest-side, rgba(186, 202, 163, 0.85), rgba(186, 202, 163, 0)); }
-    span:nth-child(4) { right: -6%; bottom: -20%; width: 52%; height: 60%; background: radial-gradient(closest-side, rgba(213, 187, 137, 0.85), rgba(213, 187, 137, 0)); }
-    span:nth-child(5) { left: -12%; bottom: -14%; width: 48%; height: 52%; background: radial-gradient(closest-side, rgba(162, 194, 200, 0.9), rgba(162, 194, 200, 0)); }
+  :focus-visible {
+    outline: 3px solid var(--ps-focus);
+    outline-offset: 2px;
   }
 
   .ps-page {
     position: relative;
-    z-index: 1;
-    max-width: 1360px;
+    max-width: 1280px;
     min-height: 100vh;
     margin: 0 auto;
-    padding: 21px 21px 0;
+    padding: 16px 24px 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 21px;
+    gap: 24px;
   }
 
   .ps-main {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 16px;
   }
 
-  .ps-serif {
-    font-family: $ps-serif-font;
-    font-optical-sizing: auto;
-  }
-
-  // Verre : fond blanc translucide et flou de ce qui passe derrière
+  // Liquid Glass : translucide, flou et saturation de ce qui passe dessous, reflet en haut
   .ps-glass {
-    background: rgba(255, 255, 255, 0.45);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-    border: 1px solid $ps-glass-border;
-    box-shadow: $ps-shadow, inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    background: var(--ps-glass-bg);
+    -webkit-backdrop-filter: var(--ps-glass-blur);
+    backdrop-filter: var(--ps-glass-blur);
+    border: 1px solid var(--ps-glass-border);
+    box-shadow: var(--ps-glass-shadow), var(--ps-glass-highlight);
   }
 
   .ps-round {
-    width: 55px;
-    height: 55px;
-    flex: 0 0 55px;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
     padding: 0;
     border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $ps-ink;
+    color: var(--ps-label);
     cursor: pointer;
     transition: transform 0.2s;
 
@@ -95,7 +70,7 @@ body.project-shell {
 
     &[aria-disabled="true"] {
       cursor: not-allowed;
-      opacity: 0.6;
+      color: var(--ps-label-secondary);
 
       &:hover {
         transform: none;
@@ -104,20 +79,19 @@ body.project-shell {
   }
 
   .ps-avatar {
-    font-size: 21px;
-    font-style: italic;
+    font-size: 18px;
     font-weight: 600;
   }
 
-  // Barre du haut
+  // Barre du haut, collée en haut de l'écran
   .ps-topbar {
     position: sticky;
-    top: 16px;
+    top: 12px;
     z-index: 30;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 13px;
+    gap: 12px;
   }
 
   .ps-topbar-side {
@@ -127,96 +101,89 @@ body.project-shell {
     gap: 8px;
   }
 
-  // Onglets des vues
+  // Onglets des vues : l'onglet actif prend la couleur d'accent sur un fond teinté
   .ps-tabs {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 5px;
+    gap: 2px;
+    padding: 4px;
     border-radius: 999px;
   }
 
   .ps-tab {
     display: flex;
     align-items: center;
-    gap: 8px;
-    height: 45px;
-    padding: 0 21px;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
     border-radius: 999px;
-    font: 600 16px $ps-text-font;
-    color: $ps-ink;
+    font: 500 15px var(--ps-font);
+    color: var(--ps-label);
     text-decoration: none;
-    transition: background 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
+    transition: background 0.2s, color 0.2s;
 
     &:not([aria-current="page"]):hover {
-      background: rgba(255, 255, 255, 0.65);
-      color: $ps-ink;
-      transform: scale(1.03);
+      background: var(--ps-fill-quaternary);
+      color: var(--ps-label);
     }
 
     &[aria-current="page"] {
-      position: relative;
-      z-index: 1;
-      background: $ps-ink;
-      color: #ffffff;
-      transform: scale(1.08);
-      box-shadow: 0 8px 20px rgba(20, 32, 27, 0.28), 0 0 0 3px rgba(255, 255, 255, 0.9);
+      background: ps-color(blue, 12%);
+      color: var(--ps-accent-on-fill);
+      font-weight: 600;
     }
   }
 
   .ps-tab--add {
-    padding: 0 13px;
+    padding: 0 12px;
     cursor: not-allowed;
-    opacity: 0.6;
+    color: var(--ps-label-secondary);
 
     &:not([aria-current="page"]):hover {
-      transform: none;
       background: transparent;
+      color: var(--ps-label-secondary);
     }
   }
 
   // Menus déroulants (Projets, Notifications, Profil)
   .ps-popover {
-    width: 360px;
-    margin-top: 13px !important;
-    padding: 13px;
-    border-radius: 34px;
-    background: rgba(255, 255, 255, 0.86);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-    border: 1px solid $ps-glass-border;
-    box-shadow: $ps-shadow;
-    color: $ps-ink;
+    width: 340px;
+    margin-top: 10px !important;
+    padding: 8px;
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-glass-bg-strong);
+    -webkit-backdrop-filter: var(--ps-glass-blur);
+    backdrop-filter: var(--ps-glass-blur);
+    border: 1px solid var(--ps-glass-border);
+    box-shadow: var(--ps-glass-shadow);
+    color: var(--ps-label);
 
     &.show {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 2px;
     }
   }
 
   .ps-popover-title {
-    margin: 5px 13px 8px;
-    font-family: $ps-serif-font;
-    font-size: 16px;
-    font-weight: 500;
+    margin: 6px 12px 8px;
+    font-size: 17px;
+    font-weight: 600;
   }
 
   .ps-popover-empty {
-    margin: 0 13px 8px;
+    margin: 0 12px 8px;
     font-size: 14px;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .ps-eyebrow {
-    margin: 8px 13px 5px;
-    font-size: 12px;
+    margin: 10px 12px 4px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   .ps-menu-form {
@@ -226,41 +193,41 @@ body.project-shell {
   .ps-menu-item {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 12px;
     width: 100%;
-    padding: 8px 13px;
+    padding: 8px 12px;
     border: 0;
-    border-radius: 21px;
+    border-radius: var(--ps-radius-m);
     background: transparent;
-    font: 600 14px $ps-text-font;
-    color: $ps-ink;
+    font: 500 15px var(--ps-font);
+    color: var(--ps-label);
     text-align: left;
     text-decoration: none;
     transition: background 0.15s;
 
     &:hover,
     &.is-current {
-      background: rgba(255, 255, 255, 0.9);
-      color: $ps-ink;
+      background: var(--ps-fill-quaternary);
+      color: var(--ps-label);
     }
   }
 
   .ps-menu-initial {
-    width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
-    border-radius: 13px;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: var(--ps-radius-s);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(20, 32, 27, 0.1);
-    font-family: $ps-serif-font;
-    font-size: 16px;
+    background: var(--ps-fill-tertiary);
+    font-size: 15px;
+    font-weight: 600;
   }
 
   .ps-menu-item.is-current .ps-menu-initial {
-    background: $ps-ink;
-    color: #ffffff;
+    background: var(--ps-accent-strong);
+    color: var(--ps-on-accent);
   }
 
   .ps-menu-text {
@@ -273,9 +240,9 @@ body.project-shell {
   }
 
   .ps-menu-meta {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
   // Pastilles : « Nouveau projet », entrées du menu Actions
@@ -284,11 +251,11 @@ body.project-shell {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 45px;
-    padding: 0 21px;
+    height: 44px;
+    padding: 0 18px;
     border-radius: 999px;
-    font: 600 14px $ps-text-font;
-    color: $ps-ink;
+    font: 500 15px var(--ps-font);
+    color: var(--ps-label);
     white-space: nowrap;
 
     &[aria-disabled="true"] {
@@ -296,33 +263,51 @@ body.project-shell {
     }
   }
 
+  // Action principale : l'accent en fond, comme les boutons proéminents d'Apple
   .ps-pill--dark {
-    background: $ps-ink;
-    color: #ffffff;
-    opacity: 0.85;
+    background: var(--ps-accent-strong);
+    color: var(--ps-on-accent);
+  }
+
+  // Action secondaire : un remplissage gris, le texte en bleu (il se clique)
+  .ps-pill--quiet {
+    border: 0;
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-accent-on-fill);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--ps-fill-secondary);
+    }
+  }
+
+  .ps-pill--dark[aria-disabled="true"] {
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-label-secondary);
   }
 
   .ps-soon {
-    margin-left: 5px;
+    margin-left: 4px;
     padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(20, 32, 27, 0.08);
+    background: var(--ps-fill-tertiary);
     font-size: 12px;
     font-weight: 500;
-    color: $ps-ink-muted;
+    color: var(--ps-label-secondary);
   }
 
-  // Barre de conversation, fixée en bas de la fenêtre
+  // Barre de conversation, collée en bas de l'écran
   .ps-convbar {
     position: sticky;
-    bottom: 24px;
+    bottom: 20px;
     z-index: 20;
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 12px;
     width: 100%;
-    max-width: 920px;
-    margin: 8px auto 24px;
+    max-width: 880px;
+    margin: 8px auto 20px;
     box-sizing: border-box;
   }
 
@@ -332,52 +317,52 @@ body.project-shell {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 5px 5px 21px;
+    padding: 4px 4px 4px 18px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.7);
+    color: var(--ps-label-secondary);
   }
 
   .ps-ask {
     flex: 1;
     min-width: 0;
-    height: 45px;
+    height: 40px;
     border: 0;
     background: transparent;
-    font: 400 16px $ps-text-font;
-    color: $ps-ink;
+    font: 400 16px var(--ps-font);
+    color: var(--ps-label);
 
     &:disabled {
       cursor: not-allowed;
     }
 
     &::placeholder {
-      color: $ps-ink-muted;
+      color: var(--ps-label-secondary);
     }
   }
 
   .ps-ask-send {
-    width: 45px;
-    height: 45px;
-    flex: 0 0 45px;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
     border: 0;
     border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(20, 32, 27, 0.1);
-    color: $ps-ink;
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-label-secondary);
 
     &:disabled {
       cursor: not-allowed;
-      opacity: 0.6;
     }
   }
 
+  // Bouton « + » : l'action principale, en accent
   .ps-actions-toggle {
     border: 0;
-    background: $ps-ink;
-    color: #ffffff;
-    box-shadow: 0 10px 28px rgba(20, 32, 27, 0.25);
+    background: var(--ps-accent-strong);
+    color: var(--ps-on-accent);
+    box-shadow: 0 8px 24px ps-color(blue-text, 30%);
 
     .ps-icon-open { display: none; }
 
@@ -387,9 +372,9 @@ body.project-shell {
     }
   }
 
-  // Le menu Actions s'ouvre vers le haut : une pile de pastilles alignées à droite
+  // Le menu Actions s'ouvre vers le haut : une pile de pastilles en verre alignées à droite
   .ps-actions-menu {
-    margin-bottom: 13px !important;
+    margin-bottom: 12px !important;
     padding: 0;
     border: 0;
     background: transparent;
@@ -404,30 +389,26 @@ body.project-shell {
     }
 
     .ps-pill {
+      background: var(--ps-glass-bg-strong);
       transition: background 0.15s;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.9);
+        background: var(--ps-bg);
       }
     }
   }
 
-  // Tuile de contenu d'une vue
+  // Contenu d'une vue : directement sur la page, sans cadre
   .ps-tile {
-    padding: 21px;
-    border-radius: 34px;
-    background: rgba(255, 255, 255, 0.82);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 8px 28px rgba(20, 32, 27, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    padding: 8px 4px 0;
   }
 
   .ps-tile-title {
-    margin: 0 0 13px;
-    font-family: $ps-serif-font;
-    font-size: 22px;
-    font-weight: 500;
+    margin: 0 0 12px;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
   // Tablette : les onglets passent sous les boutons
@@ -445,7 +426,7 @@ body.project-shell {
   // Téléphone : onglets en icônes seules, menus à la largeur de l'écran
   @media (max-width: 640px) {
     .ps-page {
-      padding: 13px 13px 0;
+      padding: 12px 16px 0;
     }
 
     .ps-topbar {
@@ -461,11 +442,15 @@ body.project-shell {
     }
 
     .ps-popover {
-      width: calc(100vw - 26px);
+      width: calc(100vw - 32px);
     }
 
     .ps-convbar {
       gap: 8px;
+    }
+
+    .ps-tile-title {
+      font-size: 26px;
     }
   }
 }

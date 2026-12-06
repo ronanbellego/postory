@@ -139,7 +139,7 @@ class DirectoryTest < ApplicationSystemTestCase
 
     click_link "Claire Dubois"
     assert_selector "h1", text: "Claire Dubois"
-    assert_selector "#contact-mails", text: "MAILS · 1" # en capitales par le style
+    assert_selector "#contact-mails", text: /Mails · 1/i # la casse dépend du style
 
     sheet = current_path
 

@@ -1,0 +1,98 @@
+// Design system de Postory, repris des Human Interface Guidelines d'Apple (Color, version de décembre 2025) :
+// https://developer.apple.com/design/human-interface-guidelines/color
+//
+// Toutes les couleurs passent par ces variables CSS, nommées par rôle comme les couleurs dynamiques
+// d'Apple (label, secondaryLabel, separator, fill…). Le mode clair seulement pour l'instant : le mode
+// sombre redéfinira ces variables, sans toucher aux composants.
+//
+// Contraste (WCAG) : le secondaryLabel d'Apple (60,60,67 à 60 %) ne fait que 3,4:1 sur blanc. Le texte
+// secondaire prend donc le gris système « contraste renforcé » (5,2:1). Les couleurs utilisées pour du
+// texte ou une petite pastille prennent aussi leur variante « contraste renforcé » (au moins 4,5:1 sur
+// blanc) ; leur variante par défaut sert aux teintes de fond.
+
+// Police système : SF Pro sur les appareils Apple, Segoe UI sur Windows, Roboto sur Android
+$ps-font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto,
+                "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+
+// Couleurs système (rouge, vert, bleu), en RVB : par défaut et contraste renforcé, en mode clair
+$apple-colors: (
+  red:    (default: (255, 56, 60),   contrast: (233, 21, 45)),
+  orange: (default: (255, 141, 40),  contrast: (197, 83, 0)),
+  yellow: (default: (255, 204, 0),   contrast: (161, 106, 0)),
+  green:  (default: (52, 199, 89),   contrast: (0, 137, 50)),
+  mint:   (default: (0, 200, 179),   contrast: (0, 133, 117)),
+  teal:   (default: (0, 195, 208),   contrast: (0, 129, 152)),
+  cyan:   (default: (0, 192, 232),   contrast: (0, 126, 174)),
+  blue:   (default: (0, 136, 255),   contrast: (30, 110, 244)),
+  indigo: (default: (97, 85, 245),   contrast: (86, 74, 222)),
+  purple: (default: (203, 48, 224),  contrast: (176, 47, 194)),
+  pink:   (default: (255, 45, 85),   contrast: (231, 18, 77)),
+  brown:  (default: (172, 127, 94),  contrast: (149, 109, 81))
+);
+
+// Couleur système en CSS : ps-color(blue) donne var(--ps-blue), ps-color(blue, 12%) sa teinte à 12 %
+// (color-mix, que Sass laisse passer tel quel ; rgb() avec une variable CSS ne passe pas sassc).
+@function ps-color($name, $alpha: null) {
+  @if $alpha {
+    @return unquote("color-mix(in srgb, var(--ps-#{$name}) #{$alpha}, transparent)");
+  }
+  @return unquote("var(--ps-#{$name})");
+}
+
+:root {
+  // Couleurs système : --ps-<nom> (par défaut) et --ps-<nom>-text (contraste renforcé)
+  @each $name, $variants in $apple-colors {
+    $default: map-get($variants, default);
+    $contrast: map-get($variants, contrast);
+    --ps-#{$name}: rgb(#{nth($default, 1)}, #{nth($default, 2)}, #{nth($default, 3)});
+    --ps-#{$name}-text: rgb(#{nth($contrast, 1)}, #{nth($contrast, 2)}, #{nth($contrast, 3)});
+  }
+
+  // Fonds (systemBackground, secondarySystemBackground)
+  --ps-bg: #ffffff;
+  --ps-bg-secondary: rgb(242, 242, 247);
+
+  // Texte (label ; secondaryLabel remplacé par systemGray contraste renforcé ; tertiaryLabel)
+  --ps-label: #000000;
+  --ps-label-secondary: rgb(108, 108, 112);
+  --ps-label-tertiary: rgba(60, 60, 67, 0.3);
+
+  // Séparateurs, contours de champ (systemGray, 3,3:1 sur blanc) et remplissages (systemFill…)
+  --ps-separator: rgba(60, 60, 67, 0.29);
+  --ps-control-border: rgb(142, 142, 147);
+  --ps-fill: rgba(120, 120, 128, 0.2);
+  --ps-fill-secondary: rgba(120, 120, 128, 0.16);
+  --ps-fill-tertiary: rgba(118, 118, 128, 0.12);
+  --ps-fill-quaternary: rgba(116, 116, 128, 0.08);
+
+  // Accent : le bleu système ; le contraste renforcé pour les liens et le fond des actions principales
+  --ps-accent: var(--ps-blue);
+  --ps-accent-strong: var(--ps-blue-text);
+  --ps-on-accent: #ffffff;
+  --ps-focus: color-mix(in srgb, var(--ps-blue) 55%, transparent);
+
+  // États
+  --ps-danger: var(--ps-red-text);
+  --ps-success: var(--ps-green-text);
+
+  // Texte coloré posé sur un fond gris ou teinté (pastille, onglet actif, carte) : les variantes « contraste
+  // renforcé » n'y font que 4:1 environ ; assombries à 88 %, elles dépassent 4,5:1 (vérifié sur fill-tertiary,
+  // bg-secondary et les teintes à 12-14 %)
+  --ps-accent-on-fill: color-mix(in srgb, var(--ps-accent-strong) 88%, #000000);
+  --ps-danger-on-fill: color-mix(in srgb, var(--ps-danger) 88%, #000000);
+  --ps-success-on-fill: color-mix(in srgb, var(--ps-success) 88%, #000000);
+
+  // Liquid Glass : réservé aux éléments de navigation, qui flottent au-dessus du contenu
+  --ps-glass-bg: rgba(255, 255, 255, 0.72);
+  --ps-glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --ps-glass-border: rgba(0, 0, 0, 0.06);
+  --ps-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --ps-glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --ps-glass-blur: blur(20px) saturate(180%);
+
+  // Police et rayons
+  --ps-font: #{$ps-font-stack};
+  --ps-radius-s: 8px;
+  --ps-radius-m: 12px;
+  --ps-radius-l: 20px;
+}

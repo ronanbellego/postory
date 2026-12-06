@@ -68,6 +68,34 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mail-suggestion form", 0
   end
 
+  test "shows the agent's suggestions with French labels and dates" do
+    @project.project_emails.create!(email: @email)
+    analysis = @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed",
+                                             summary: "Le notaire fixe la signature.")
+    analysis.suggestions.create!(email: @email, project: @project, kind: "event", status: "pending",
+                                 source_type: "body", fingerprint: "e",
+                                 payload: { "title" => "Signature", "starts_at" => "2026-10-20" })
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-analysis-header button", "Relire"
+    assert_select ".mail-suggestion-kind", "Événement"
+    assert_select ".mail-suggestion-status--pending", "À examiner"
+    assert_select ".mail-suggestion", /20 octobre 2026/
+    assert_select ".mail-suggestion-actions button.ps-pill--dark", "Ajouter à la Timeline"
+  end
+
+  test "offers a first reading when the agent has not read the mail" do
+    @project.project_emails.create!(email: @email)
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-analysis", /L'agent n'a pas encore lu ce mail/
+    assert_select ".mail-analysis-header button", "Faire lire par l'agent"
+  end
+
   test "returns 404 for a mail of another project" do
     @other_project.project_emails.create!(email: @email)
     sign_in @user

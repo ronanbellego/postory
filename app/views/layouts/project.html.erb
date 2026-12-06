@@ -1,19 +1,9 @@
 <%# Gabarit commun des vues d'un projet (maquette V4) : barre du haut, vue, barre de conversation. %>
 <%# Il s'imbrique dans layouts/application, qui garde le <head> et les messages flash. %>
-<% content_for :title, "#{@project.title} · Postory" unless content_for?(:title) %>
+<% content_for :title, "#{@project.title} · #{app_name}" unless content_for?(:title) %>
 <% content_for :body_class, "project-shell" %>
 <% content_for :hide_navbar, "true" %>
-<% content_for :head do %>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Hanken+Grotesk:wght@400;500;600&display=swap">
-<% end %>
-
 <% content_for :content do %>
-  <div class="ps-backdrop" aria-hidden="true">
-    <span></span><span></span><span></span><span></span><span></span>
-  </div>
-
   <div class="ps-page">
     <%= render "projects/layout/top_bar", project: @project %>
 
