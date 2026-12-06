@@ -75,6 +75,13 @@ $apple-colors: (
   --ps-danger: var(--ps-red-text);
   --ps-success: var(--ps-green-text);
 
+  // Texte coloré posé sur un fond gris ou teinté (pastille, onglet actif, carte) : les variantes « contraste
+  // renforcé » n'y font que 4:1 environ ; assombries à 88 %, elles dépassent 4,5:1 (vérifié sur fill-tertiary,
+  // bg-secondary et les teintes à 12-14 %)
+  --ps-accent-on-fill: color-mix(in srgb, var(--ps-accent-strong) 88%, #000000);
+  --ps-danger-on-fill: color-mix(in srgb, var(--ps-danger) 88%, #000000);
+  --ps-success-on-fill: color-mix(in srgb, var(--ps-success) 88%, #000000);
+
   // Liquid Glass : réservé aux éléments de navigation, qui flottent au-dessus du contenu
   --ps-glass-bg: rgba(255, 255, 255, 0.72);
   --ps-glass-bg-strong: rgba(255, 255, 255, 0.88);

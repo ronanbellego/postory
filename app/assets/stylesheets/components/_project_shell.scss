@@ -131,7 +131,7 @@ body.project-shell {
 
     &[aria-current="page"] {
       background: ps-color(blue, 12%);
-      color: var(--ps-accent-strong);
+      color: var(--ps-accent-on-fill);
       font-weight: 600;
     }
   }
@@ -273,7 +273,7 @@ body.project-shell {
   .ps-pill--quiet {
     border: 0;
     background: var(--ps-fill-tertiary);
-    color: var(--ps-accent-strong);
+    color: var(--ps-accent-on-fill);
     cursor: pointer;
 
     &:hover,

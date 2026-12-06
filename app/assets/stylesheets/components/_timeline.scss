@@ -169,6 +169,11 @@ body.project-shell {
     color: var(--ps-label-secondary);
   }
 
+  // Sur une pastille teintée, le gris secondaire tombe sous 4,5:1 : le nombre passe en couleur de label
+  .tl-chip[aria-pressed="true"] .tl-chip-count {
+    color: var(--ps-label);
+  }
+
   // Choix de la vue : un sélecteur à deux positions, la vue active en encre
   .tl-toolbar-end {
     display: flex;

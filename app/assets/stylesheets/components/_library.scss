@@ -347,7 +347,7 @@ body.project-shell {
     text-decoration: none;
 
     &:hover {
-      color: var(--ps-accent-strong);
+      color: var(--ps-accent-on-fill);
       background: var(--ps-fill-quaternary);
     }
 
@@ -542,7 +542,7 @@ body.project-shell {
 
   .mail-suggestion-status--accepted {
     background: ps-color(green, 14%);
-    color: var(--ps-success);
+    color: var(--ps-success-on-fill);
   }
 
   .mail-suggestion-status--rejected {

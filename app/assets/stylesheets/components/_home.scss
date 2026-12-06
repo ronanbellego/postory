@@ -202,11 +202,11 @@ body.project-shell {
   .gmail-failure {
     margin: 0 0 13px;
     font-weight: 600;
-    color: var(--ps-danger);
+    color: var(--ps-danger-on-fill);
   }
 
   .home-chip-alert {
-    color: var(--ps-danger);
+    color: var(--ps-danger-on-fill);
   }
 
   // Espace réservé à l'illustration d'Emilia, en attendant le dessin définitif
@@ -427,7 +427,7 @@ body.project-shell {
     white-space: nowrap;
 
     &:hover {
-      color: var(--ps-accent-strong);
+      color: var(--ps-accent-on-fill);
       background: var(--ps-fill-quaternary);
     }
 
