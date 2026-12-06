@@ -101,14 +101,14 @@ body.project-shell {
   // Pastille qui se clique : « Connecter Gmail »
   // Action : l'accent en fond, comme .ps-pill--dark
   .home-chip--action {
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
     text-decoration: none;
 
     &:hover,
     &:focus-visible {
       color: var(--ps-on-accent);
-      background: color-mix(in srgb, var(--ps-accent-strong) 88%, var(--ps-label));
+      background: color-mix(in srgb, var(--ps-accent-fill) 88%, #000000);
     }
   }
 
@@ -272,7 +272,7 @@ body.project-shell {
     }
 
     &[aria-pressed="true"] {
-      background: var(--ps-accent-strong);
+      background: var(--ps-accent-fill);
       color: var(--ps-on-accent);
     }
   }
@@ -361,7 +361,7 @@ body.project-shell {
     height: 44px;
     padding: 0 18px;
     border-radius: 999px;
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     font: 500 15px var(--ps-font);
     color: var(--ps-on-accent);
     text-decoration: none;
@@ -466,7 +466,7 @@ body.project-shell {
     background: var(--ps-label-secondary);
     font-size: 13px;
     font-weight: 600;
-    color: var(--ps-on-accent);
+    color: var(--ps-bg); // l'inverse de la page
 
     & + & {
       margin-left: -8px;
@@ -506,7 +506,7 @@ body.project-shell {
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
   }
 

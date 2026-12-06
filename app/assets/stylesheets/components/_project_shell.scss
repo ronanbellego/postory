@@ -226,7 +226,7 @@ body.project-shell {
   }
 
   .ps-menu-item.is-current .ps-menu-initial {
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
   }
 
@@ -265,7 +265,7 @@ body.project-shell {
 
   // Action principale : l'accent en fond, comme les boutons proéminents d'Apple
   .ps-pill--dark {
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
   }
 
@@ -360,7 +360,7 @@ body.project-shell {
   // Bouton « + » : l'action principale, en accent
   .ps-actions-toggle {
     border: 0;
-    background: var(--ps-accent-strong);
+    background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
     box-shadow: 0 8px 24px ps-color(blue-text, 30%);
 

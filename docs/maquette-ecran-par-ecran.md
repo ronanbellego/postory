@@ -6,7 +6,7 @@ La maquette complète, toutes versions confondues. Pour le détail d'un parcours
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| lire le contenu sans être distrait par le cadre | une seule page de fond blanche : le contenu de chaque vue s'y affiche directement ; seuls les éléments de navigation (barre du haut, barre de conversation, bouton Actions, menus, panneau latéral) sont translucides et flottent au-dessus du contenu qui défile dessous ; couleurs, police système et contrastes repris des Human Interface Guidelines d'Apple |
+| lire le contenu sans être distrait par le cadre | une seule page de fond blanche : le contenu de chaque vue s'y affiche directement ; seuls les éléments de navigation (barre du haut, barre de conversation, bouton Actions, menus, panneau latéral) sont translucides et flottent au-dessus du contenu qui défile dessous ; couleurs, police système et contrastes repris des Human Interface Guidelines d'Apple ; l'application suit le réglage clair ou sombre de l'appareil (les pages d'erreur restent claires) |
 | revenir à l'accueil de l'application en un clic | un bouton Menu (icône maison) en haut à gauche, toujours visible |
 | passer d'un projet à un autre | un bouton Projets qui ouvre un menu avec « Nouveau projet » en tête, puis les projets récents, le projet en cours mis en évidence |
 | changer de vue dans le projet | une barre de navigation centrale : Tableau de bord, Timeline, Bibliothèque, Annuaire, puis les vues complémentaires et un bouton « + » ; l'onglet actif est nettement mis en valeur |

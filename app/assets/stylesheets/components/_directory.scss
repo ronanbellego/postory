@@ -541,7 +541,7 @@ body.project-shell {
     justify-content: center;
     border-radius: 999px;
     background: var(--ps-label-secondary);
-    color: var(--ps-on-accent);
+    color: var(--ps-bg); // l'inverse de la page : blanc en clair, noir en sombre
     font-size: 22px;
     font-weight: 600;
   }
@@ -693,18 +693,19 @@ body.project-shell {
     }
   }
 
+  // Vous, au centre : la couleur du texte en fond, celle de la page en texte (s'inverse en mode sombre)
   .dir-web-node--center {
     background: var(--ps-label);
-    color: var(--ps-on-accent);
+    color: var(--ps-bg);
 
     .dir-web-role {
-      color: unquote("color-mix(in srgb, var(--ps-on-accent) 80%, transparent)");
+      color: unquote("color-mix(in srgb, var(--ps-bg) 80%, transparent)");
     }
 
     &:hover,
     &:focus-visible {
       background: var(--ps-label);
-      color: var(--ps-on-accent);
+      color: var(--ps-bg);
     }
   }
 

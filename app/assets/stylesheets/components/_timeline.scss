@@ -408,7 +408,7 @@ body.project-shell {
 
     &[aria-pressed="true"] {
       background: var(--ps-success);
-      color: var(--ps-on-accent);
+      color: var(--ps-bg); // blanc sur le vert foncé en clair, noir sur le vert clair en sombre
     }
   }
 
