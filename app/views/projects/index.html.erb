@@ -36,8 +36,10 @@
       </li>
     </ul>
   </div>
-  <%# Espace réservé à l'illustration d'Emilia, la mascotte, en attendant le dessin définitif %>
-  <div class="home-hero-art" aria-hidden="true">Illustration à venir</div>
+  <%# Emilia, la mascotte : décorative, donc sans texte alternatif %>
+  <div class="home-hero-art">
+    <%= image_tag "emilia-tricote.webp", alt: "", width: 560, height: 560, class: "home-hero-img" %>
+  </div>
 </section>
 
 <div class="home-projects" data-controller="home">

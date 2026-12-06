@@ -29,7 +29,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".home-topbar h1", "Bonjour Pauline"
     assert_select "title", "Accueil · Emailia.me"
     assert_select ".home-tagline", "Vous écrivez des mails, Emailia.me écrit l'histoire."
-    assert_select ".home-hero .home-hero-art[aria-hidden='true']", "Illustration à venir"
+    assert_select ".home-hero .home-hero-art img.home-hero-img[alt='']"
     assert_select ".home-card[class='home-card']", 2 # plus de teinte par carte
     assert_select "link[href*='fonts.googleapis.com']", 0
     assert_equal ["2 projets", "Aucune suggestion à examiner", "Aucun point à vérifier", "Connecter Gmail"],
