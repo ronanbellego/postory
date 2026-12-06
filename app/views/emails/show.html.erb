@@ -4,7 +4,7 @@
 <% content_for :modal, "true" %>
 
 <%= turbo_frame_tag "modal" do %>
-  <dialog class="ps-dialog mail-dialog"
+  <dialog class="ps-dialog ps-panel mail-dialog"
           aria-labelledby="mail-title"
           data-controller="modal"
           data-modal-return-url-value="<%= project_documents_path(@project) %>"

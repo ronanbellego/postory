@@ -354,29 +354,9 @@ body.project-shell {
     }
   }
 
-  .dir-mails-panel {
-    position: absolute;
-    inset: auto;
-    width: max-content;
-    max-width: 360px;
-    max-height: 320px;
-    margin: 0;
-    padding: 13px 0 8px;
-    overflow-y: auto;
-    border: 1px solid var(--ps-separator);
-    border-radius: 14px;
-    background: var(--ps-bg);
-    box-shadow: var(--ps-glass-shadow);
-    color: var(--ps-label);
-    text-align: left;
-  }
-
+  // La liste des mails d'un contact s'ouvre dans le panneau latéral (components/_panel.scss)
   .dir-mails-title {
-    margin: 0 0 4px;
-    padding: 0 16px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ps-label-secondary);
+    font-size: 22px;
   }
 
   .dir-mails-list {
@@ -389,7 +369,8 @@ body.project-shell {
     display: flex;
     gap: 16px;
     justify-content: space-between;
-    padding: 6px 16px;
+    padding: 8px 10px;
+    border-radius: var(--ps-radius-s);
     font-size: 14px;
     color: var(--ps-label);
     text-decoration: none;
@@ -495,10 +476,6 @@ body.project-shell {
 
     .dir-action {
       margin-left: 0;
-    }
-
-    .dir-mails-panel {
-      max-width: calc(100vw - 32px);
     }
 
     .dir-table .dir-address {

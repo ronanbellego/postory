@@ -4,7 +4,7 @@
 <% content_for :modal, "true" %>
 <% history = @piece.history %>
 <%= turbo_frame_tag "modal" do %>
-  <dialog class="ps-dialog mail-dialog" aria-labelledby="piece-title" data-controller="modal"
+  <dialog class="ps-dialog ps-panel mail-dialog" aria-labelledby="piece-title" data-controller="modal"
           data-modal-return-url-value="<%= project_documents_path(@project) %>" data-action="close->modal#clear">
     <header class="ps-dialog-header">
       <h2 class="ps-tile-title" id="piece-title"><%= history.last.name.presence || "Pièce sans nom" %></h2>

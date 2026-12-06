@@ -63,4 +63,17 @@ class WindowsTest < ApplicationSystemTestCase
     assert_current_path project_events_path(@project)
     assert_selector ".tl-title", text: "Signature du compromis"
   end
+
+  test "opens windows in the side panel, and forms in a centered sheet" do
+    visit project_events_path(@project)
+    find(".tl-mail-link", text: "Projet de compromis").click
+    assert_selector "dialog.ps-panel[open]"
+    find("dialog[open] button.ps-dialog-close").click
+    assert_no_selector "dialog[open]"
+
+    visit new_project_event_path(@project)
+    assert_selector "dialog.ps-dialog[open]"
+    assert_no_selector "dialog.ps-panel"
+  end
+
 end

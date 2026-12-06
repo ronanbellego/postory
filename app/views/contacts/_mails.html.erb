@@ -1,14 +1,19 @@
 <%# Une valeur de la ligne (nombre de mails, date) qui, cliquée, ouvre la liste des mails correspondants. %>
-<%# Le panneau est un popover natif : il passe au-dessus du tableau, se ferme par Échap ou par un clic ailleurs. %>
-<%# Un mail de la liste s'ouvre dans une fenêtre, sans quitter l'Annuaire. %>
+<%# La liste s'ouvre dans le panneau latéral en verre, comme les fenêtres (#135) : un popover natif, qui se ferme %>
+<%# par Échap, par un clic ailleurs ou par son bouton. Un mail de la liste s'ouvre dans le panneau du mail. %>
 <%# locals: (emails:, label:, hint:, title:, id:, project_id:) %>
-<div class="dir-mails" data-controller="mail-popover">
-  <button type="button" class="dir-mails-toggle" popovertarget="<%= id %>" data-mail-popover-target="button">
+<div class="dir-mails">
+  <button type="button" class="dir-mails-toggle" popovertarget="<%= id %>">
     <%= label %><span class="visually-hidden"> : <%= hint %></span>
   </button>
-  <div popover id="<%= id %>" class="dir-mails-panel" data-mail-popover-target="panel"
-       data-action="beforetoggle->mail-popover#place">
-    <p class="dir-mails-title"><%= title %></p>
+  <div popover id="<%= id %>" class="ps-panel dir-mails-panel" aria-label="<%= title %>">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title dir-mails-title"><%= title %></h2>
+      <button type="button" class="ps-dialog-close" popovertarget="<%= id %>" popovertargetaction="hide"
+              aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
     <ul class="dir-mails-list">
       <% emails.each do |email| %>
         <li>
