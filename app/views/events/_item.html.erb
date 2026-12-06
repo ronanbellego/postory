@@ -1,5 +1,5 @@
-<%# Un élément de la frise. Les événements et les tâches se déplient ; un mail ne se déplie pas : %>
-<%# il s'ouvrira plus tard dans une fenêtre (le mail, son fil de conversation, sa piste d'audit). %>
+<%# Un élément de la frise. Les événements et les tâches se déplient sur place (leur vue native) ; un mail s'ouvre %>
+<%# dans sa fenêtre (emails#show) sans quitter la Timeline (règle de clic, #126). %>
 <%# La pastille d'une tâche est un bouton : un clic la coche ou la rouvre. %>
 <% status = timeline_task_status(item) %>
 <li class="tl-item tl-item--<%= item.family %> tl-item--<%= item.state %><%= ' tl-item--done' if status == 'done' %><%= ' tl-item--late' if timeline_late?(item, today: timeline.today) %>"
@@ -12,7 +12,10 @@
   <% end %>
   <% if item.family == "mail" %>
     <div class="tl-card">
-      <div class="tl-summary-line"><%= render "events/item_line", item: item, timeline: timeline %></div>
+      <%= link_to project_email_path(timeline.project, item.record), class: "tl-summary-line tl-mail-link",
+                                                                     data: { turbo_frame: "modal" } do %>
+        <%= render "events/item_line", item: item, timeline: timeline %>
+      <% end %>
     </div>
   <% else %>
     <details class="tl-card">

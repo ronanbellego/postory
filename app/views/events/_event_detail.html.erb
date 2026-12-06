@@ -32,7 +32,8 @@
   <dd><%= event.phase.presence || "Sans phase" %></dd>
   <% if event.email %>
     <dt>Mail d'origine</dt>
-    <dd><%= link_to event.email.subject.presence || "(Sans objet)", "#timeline-mail-#{event.email.id}" %></dd>
+    <dd><%= link_to event.email.subject.presence || "(Sans objet)", project_email_path(event.project_id, event.email),
+                    data: { turbo_frame: "modal" } %></dd>
   <% end %>
 </dl>
 

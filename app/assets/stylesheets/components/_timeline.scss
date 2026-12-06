@@ -476,6 +476,18 @@ body.project-shell {
     }
   }
 
+  // Un mail : la ligne entière ouvre sa fenêtre (#126)
+  .tl-mail-link {
+    border-radius: var(--ps-radius-m);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--ps-fill-quaternary);
+      color: inherit;
+    }
+  }
+
   .tl-date {
     flex: 0 0 auto;
     min-width: 72px;

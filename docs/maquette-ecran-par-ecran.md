@@ -16,6 +16,7 @@ La maquette complète, toutes versions confondues. Pour le détail d'un parcours
 | retrouver une réponse de l'agent | un bouton Historique, à gauche de la barre, qui liste les conversations passées avec leur date |
 | lancer une opération courante sans naviguer | un bouton Actions, à droite de la barre, qui déroule : Ajouter une tâche, Gérer le partage, Rattacher un mail, Importer un document, Ajouter une note, Exporter |
 | partager le projet | une fenêtre de partage : invitation par adresse avec un niveau de droits (lecture, commentaire, contribution, co-gestion), liste des personnes ayant accès, choix des vues partagées, masquage des RIB, des montants ou des adresses, liens de partage partiels |
+| savoir à quoi s'attendre en cliquant sur un élément | une règle commune à toutes les vues (#126) : dans sa vue native, un élément se déplie sur place (une tâche ou un événement dans la Timeline, les versions d'une pièce dans la Bibliothèque) ; ailleurs, il s'ouvre dans une fenêtre par-dessus la page en cours (mail, pièce, tâche ou événement), avec un lien « Voir dans la Timeline » ou « Voir dans la Bibliothèque » ; dans une fenêtre, un élément lié (le mail d'origine, une pièce jointe, le mail source d'une version) s'ouvre dans la même fenêtre ; seuls les onglets, les cartes de l'accueil, les liens « Voir dans… » et la fiche d'un contact changent de vue |
 
 ### Origine et traçabilité des informations
 
@@ -57,6 +58,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
+| lire un mail sans quitter la Timeline | un clic sur un mail de la frise, ou sur le « Mail d'origine » d'une tâche ou d'un événement déplié, ouvre la fenêtre du mail : expéditeur, destinataires, date, pièces jointes (chacune s'ouvre dans la même fenêtre), texte, lecture de l'agent |
 | faire lire l'historique du projet par l'agent | en tête de la Timeline, tant que des conversations restent à lire : leur nombre, ce qui est envoyé à OpenAI et le bouton « Faire lire par l'agent » ; pendant la lecture, sa progression (« 34 sur 80 conversations »), mise à jour en direct. Ce bandeau ne figure pas dans la maquette V4 |
 | voir ce que l'agent a tiré d'un mail | dans la fenêtre du mail, sous son texte : la « Lecture de l'agent » (le résumé, ou l'état de la lecture, avec « Faire lire par l'agent » ou « Relire »), puis ses suggestions, chacune avec son type, son état (À examiner, Acceptée, Refusée), ses dates, le passage du mail qui la justifie et les boutons « Ajouter à la Timeline » et « Refuser » |
 | comprendre l'histoire du projet d'un regard | un planning prévisionnel : un bandeau des grandes phases légendées, puis les tâches regroupées sous chaque phase sur une seule échelle de temps (mois et semaines) |

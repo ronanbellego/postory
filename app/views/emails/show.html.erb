@@ -1,4 +1,5 @@
-<%# Mail source d'une pièce, dans la fenêtre (<dialog>) du Turbo Frame « modal ». %>
+<%# Un mail, dans la fenêtre (<dialog>) du Turbo Frame « modal » : depuis la Timeline, la Bibliothèque (mail source %>
+<%# d'une pièce), l'Annuaire ou la fiche d'un contact. Ses pièces jointes s'ouvrent dans la même fenêtre (#126). %>
 <%# Ouvert directement par son adresse, il s'affiche sur la Bibliothèque et y ramène à la fermeture. %>
 <% content_for :modal, "true" %>
 
@@ -53,7 +54,13 @@
       <% if pieces.any? %>
         <dt>Pièces jointes</dt>
         <dd>
-          <%= pieces.map { |piece| piece.name.presence || "Pièce sans nom" }.join(", ") %>
+          <%# Chaque pièce s'ouvre dans la même fenêtre (#126) %>
+          <ul class="mail-pieces">
+            <% pieces.each do |piece| %>
+              <li><%= link_to piece.name.presence || "Pièce sans nom",
+                              project_document_path(@project, piece.original_id || piece.id) %></li>
+            <% end %>
+          </ul>
         </dd>
       <% end %>
     </dl>
@@ -93,6 +100,14 @@
                  suggestions: @suggestions,
                  project: @project,
                  analysis_result: @analysis.result %>
+    <% end %>
+
+    <%# Hors de sa vue native, un lien y ramène ; le mail source d'une pièce peut ne pas être rattaché au projet %>
+    <% if @project.emails.exists?(@email.id) %>
+      <p class="dialog-elsewhere">
+        <%= link_to "Voir dans la Timeline", project_events_path(@project, anchor: "timeline-mail-#{@email.id}"),
+                    data: { turbo_frame: "_top" } %>
+      </p>
     <% end %>
   </dialog>
 <% end %>

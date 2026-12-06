@@ -1,0 +1,66 @@
+require "application_system_test_case"
+
+# Règle de clic commune à toutes les vues (#126) : dans sa vue native, un élément se déplie ; ailleurs, il s'ouvre
+# dans une fenêtre sur la page en cours, et un élément lié s'ouvre dans la même fenêtre. Les autres points d'entrée
+# des fenêtres (Bibliothèque, Annuaire, fiche contact) sont couverts par library_test et directory_test.
+class WindowsTest < ApplicationSystemTestCase
+  setup do
+    @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
+    @project = Project.create!(title: "Achat appartement")
+    @project.memberships.create!(user: @user, role: "owner")
+    @email = @user.emails.create!(message_id: "<compromis@example.com>", from_address: "claire@etude-dubois.fr",
+                                  from_name: "Claire Dubois", subject: "Projet de compromis",
+                                  body_text: "Veuillez trouver le projet de compromis.", sent_at: 10.days.ago)
+    ProjectEmail.create!(project: @project, email: @email)
+    @project.documents.create!(name: "Compromis de vente.pdf", file_type: "pdf", tag: "contrat et acte",
+                               received_at: 10.days.ago, email: @email)
+    @signature = @project.events.create!(kind: "event", title: "Signature du compromis", starts_on: 3.days.ago,
+                                         email: @email)
+    sign_in @user
+  end
+
+  test "opens a mail of the Timeline in a window, then its attachment in the same window" do
+    visit project_events_path(@project)
+
+    find(".tl-mail-link", text: "Projet de compromis").click
+    within("dialog[open]") do
+      assert_selector "h2", text: "Projet de compromis"
+      assert_text "Veuillez trouver le projet de compromis."
+      click_link "Compromis de vente.pdf"
+    end
+    within("dialog[open]") do
+      assert_selector "h2", text: "Compromis de vente.pdf"
+      assert_link "Voir dans la Bibliothèque"
+      find("button.ps-dialog-close").click
+    end
+
+    assert_no_selector "turbo-frame#modal dialog", visible: :all
+    assert_current_path project_events_path(@project)
+  end
+
+  test "opens the source mail of an event in a window, without leaving the Timeline" do
+    visit project_events_path(@project)
+
+    find("summary", text: "Signature du compromis").click
+    click_link "Projet de compromis"
+
+    within("dialog[open]") do
+      assert_selector "h2", text: "Projet de compromis"
+      assert_link "Voir dans la Timeline"
+    end
+    assert_current_path project_events_path(@project)
+  end
+
+  test "opens an event by its address in a window, and goes back to the Timeline when closed" do
+    visit project_event_path(@project, @signature)
+
+    within("dialog[open]") do
+      assert_selector "h2", text: "Signature du compromis"
+      assert_link "Projet de compromis"
+      find("button.ps-dialog-close").click
+    end
+
+    assert_current_path project_events_path(@project)
+    assert_selector ".tl-title", text: "Signature du compromis"
+  end
+end
