@@ -56,7 +56,7 @@ class Document < ApplicationRecord
 
   private
 
-  # La pièce reste la première reçue dans Postory, même si la nouvelle version est plus ancienne :
+  # La pièce reste la première reçue dans l'application, même si la nouvelle version est plus ancienne :
   # history trie les versions par date, la v1 et la version en vigueur restent donc justes.
   # Une nouvelle version sans type ni étiquette reprend ceux de sa pièce.
   def attach_to_existing_piece

@@ -16,7 +16,7 @@ class DocumentFilesController < ApplicationController
   private
 
   # Le navigateur n'affiche que les types sans risque (PDF, images hors SVG, texte…) : tout autre fichier,
-  # une page HTML jointe par exemple, est téléchargé et ne s'exécute jamais sur le domaine de Postory.
+  # une page HTML jointe par exemple, est téléchargé et ne s'exécute jamais sur le domaine de l'application.
   def disposition_for(blob)
     inline = params[:download].blank? && ActiveStorage.content_types_allowed_inline.include?(blob.content_type)
     inline ? :inline : :attachment

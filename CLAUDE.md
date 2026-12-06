@@ -1,6 +1,8 @@
-# Postory
+# Emailia.me
 
-Postory transforme les mails rattachés à un projet (un achat immobilier, une succession…) en tableau de bord partageable : une Timeline, une Bibliothèque de pièces versionnées et un Annuaire des interlocuteurs. Un agent IA lit chaque nouveau mail et propose des mises à jour que l'utilisateur accepte, modifie ou refuse. C'est le projet final du bootcamp Web Development du Wagon.
+Emailia.me transforme les mails rattachés à un projet (un achat immobilier, une succession…) en tableau de bord partageable : une Timeline, une Bibliothèque de pièces versionnées et un Annuaire des interlocuteurs. Un agent IA lit chaque nouveau mail et propose des mises à jour que l'utilisateur accepte, modifie ou refuse. C'est le projet final du bootcamp Web Development du Wagon.
+
+Le projet s'appelait Postory ; sa mascotte est Emilia, une pieuvre tricotée. Le nom affiché vient de `config.x.app_name` (helper `app_name`) : ne pas l'écrire en dur. Le code garde le nom technique Postory (module `Postory`, bases `postory_*`, dépôt `ronanbellego/postory`, domaine `postory.invalid` des Message-ID fabriqués), décision du 6 décembre 2026 (#136).
 
 ## Documentation fonctionnelle
 

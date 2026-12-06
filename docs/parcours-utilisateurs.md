@@ -15,16 +15,16 @@ En tant qu'utilisateur, je veux me connecter par des moyens sécurisés, afin d'
 | **Connexion** | protéger l'accès même si son mot de passe fuit | une double authentification obligatoire (application d'authentification ou clé d'accès) et des codes de secours | Plus tard |
 | **Profil et paramètres** | savoir qui est connecté à son compte | la liste des appareils et des sessions ouvertes, avec le lieu et la date, et un bouton pour déconnecter chacune à distance | Plus tard |
 | **Notifications** | être averti d'un accès inhabituel | une alerte en cas de connexion depuis un nouvel appareil ou un nouveau pays | Plus tard |
-| **Profil et paramètres** | contrôler l'accès de Postory à sa messagerie | le détail des droits accordés à Postory sur sa boîte mail et un bouton Révoquer l'accès | Plus tard |
+| **Profil et paramètres** | contrôler l'accès d'Emailia.me à sa messagerie | le détail des droits accordés à Emailia.me sur sa boîte mail et un bouton Révoquer l'accès | Plus tard |
 | **Profil et paramètres** | reprendre ou effacer ses données | l'export de toutes ses données et la suppression définitive de son compte et de ses projets | Plus tard |
 
 ### 2. Importer ses mails depuis Gmail
 
-En tant qu'utilisateur, je veux relier ma boîte Gmail à Postory pour qu'il y récupère les mails que j'ai classés sous un libellé, afin de réunir tout mon dossier sans rien transférer.
+En tant qu'utilisateur, je veux relier ma boîte Gmail à Emailia.me pour qu'il y récupère les mails que j'ai classés sous un libellé, afin de réunir tout mon dossier sans rien transférer.
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Accueil** | relier Postory à sa messagerie | un bouton « Connecter Gmail », affiché tant qu'aucune boîte n'est reliée, qui explique d'abord ce que Postory lira (les seuls mails portant les libellés choisis pour ses projets) et ce qu'il ne fera jamais (envoyer, modifier ou supprimer un mail), puis ouvre l'autorisation Google | V1 |
+| **Accueil** | relier Emailia.me à sa messagerie | un bouton « Connecter Gmail », affiché tant qu'aucune boîte n'est reliée, qui explique d'abord ce qu'Emailia.me lira (les seuls mails portant les libellés choisis pour ses projets) et ce qu'il ne fera jamais (envoyer, modifier ou supprimer un mail), puis ouvre l'autorisation Google | V1 |
 | **Toutes les vues** | retrouver ses mails sans rien faire | l'import automatique des fils de discussion qui portent un libellé du projet : tout l'historique dès que le libellé est choisi, puis les nouveaux mails à chaque synchronisation, en arrière-plan | V1 |
 | **Profil et paramètres** | savoir si l'import fonctionne | l'adresse de la boîte reliée, la date de la dernière synchronisation, un bouton « Synchroniser maintenant » et une alerte claire quand l'autorisation de Google a expiré, avec un bouton pour la renouveler | V1 |
 | **Tableau de bord** | être sûr qu'un mail n'est pas compté deux fois | un repérage automatique des doublons (le même mail arrivé par deux libellés, par deux membres du projet ou par deux synchronisations), sans action de sa part | V1 |
@@ -42,7 +42,7 @@ En tant qu'utilisateur, je veux choisir pour chaque projet les libellés Gmail q
 | **Création et paramétrage du projet** | choisir les mails qui alimentent le projet | la liste de ses libellés Gmail, lue dans sa boîte, avec le nombre de fils de chacun ; il en coche un ou plusieurs, et un libellé déjà choisi ailleurs indique les projets qui s'en servent. Les libellés du projet sont rappelés sur sa carte de l'Accueil | V1 |
 | **Paramétrage du projet** | faire évoluer le périmètre du projet | l'ajout d'un libellé, qui importe aussitôt ses mails, et le retrait d'un libellé, qui arrête l'import de ses nouveaux mails sans retirer ceux déjà rattachés | V1 |
 | **Toutes les vues** | classer un mail qui concerne deux dossiers | un même libellé associé à plusieurs projets, ou deux libellés posés sur le mail dans Gmail : le mail apparaît dans chacun des projets concernés et n'est stocké qu'une fois | V1 |
-| **Données brutes** | corriger un mauvais rattachement | « Retirer de ce projet » sur la fiche du mail, qui l'écarte durablement même si le libellé reste ; enlever le libellé dans Gmail ne retire rien de Postory | V1 |
+| **Données brutes** | corriger un mauvais rattachement | « Retirer de ce projet » sur la fiche du mail, qui l'écarte durablement même si le libellé reste ; enlever le libellé dans Gmail ne retire rien d'Emailia.me | V1 |
 | **Paramétrage du projet** | repérer les mails oubliés | un lien « Chercher dans Gmail » qui ouvre sa boîte sur une recherche des mails échangés avec les interlocuteurs du projet, pour qu'il libelle lui-même ceux qui manquent | V2 |
 
 ### 4. Suivre la chronologie et les actions du projet
@@ -146,16 +146,16 @@ En tant qu'utilisateur, je veux être prévenu des échéances proches et des in
 
 **V3 — semaine du 7 décembre**
 
-### 11. Répondre à un mail depuis Postory
+### 11. Répondre à un mail depuis Emailia.me
 
-En tant qu'utilisateur, je veux répondre à un mail depuis Postory à partir d'un brouillon préparé par l'agent, afin de gagner du temps et de joindre les bonnes pièces.
+En tant qu'utilisateur, je veux répondre à un mail depuis Emailia.me à partir d'un brouillon préparé par l'agent, afin de gagner du temps et de joindre les bonnes pièces.
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
 | **Tableau de bord** | répondre au dernier mail reçu | un brouillon de réponse proposé par l'agent, qui tient compte de l'historique du projet | V3 |
 | **Tableau de bord** | joindre les pièces demandées sans les chercher | les pièces retrouvées dans la Bibliothèque déjà jointes au brouillon, et la liste de celles qui manquent | V3 |
 | **Tableau de bord** | relire et ajuster avant d'envoyer | une zone de texte modifiable, les destinataires et l'objet visibles, et un bouton pour copier le brouillon ou l'ouvrir dans sa messagerie | V3 |
-| **Tableau de bord** | envoyer sans quitter Postory | un bouton Envoyer qui passe par sa messagerie connectée | Plus tard |
+| **Tableau de bord** | envoyer sans quitter Emailia.me | un bouton Envoyer qui passe par sa messagerie connectée | Plus tard |
 | **Timeline** | retrouver sa réponse dans l'histoire du projet | le mail envoyé rattaché automatiquement au projet, et les échéances qu'il mentionne proposées pour la Timeline | Plus tard |
 
 ### 12. Saisir une information à la main
@@ -171,7 +171,7 @@ En tant qu'utilisateur, je veux saisir moi-même un événement, une pièce ou u
 
 ### 13. Connaître l'origine de chaque information
 
-En tant qu'utilisateur, je veux savoir d'où vient chaque information et qui l'a modifiée, afin de pouvoir me fier à ce que Postory m'affiche.
+En tant qu'utilisateur, je veux savoir d'où vient chaque information et qui l'a modifiée, afin de pouvoir me fier à ce qu'Emailia.me m'affiche.
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |

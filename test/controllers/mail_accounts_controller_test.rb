@@ -19,7 +19,7 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
   end
 
-  test "offers to connect Gmail on the home page, and explains what Postory will read" do
+  test "offers to connect Gmail on the home page, and explains what the application will read" do
     sign_in @user
     get root_path
 
@@ -30,7 +30,7 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "dialog h2", "Connecter Gmail"
     assert_select ".gmail-terms", /les seuls mails qui portent les libellés choisis/
     assert_select ".gmail-terms", /envoyer un mail en votre nom/
-    assert_select ".gmail-terms-note", /Postory ne lira que les libellés que vous choisirez/
+    assert_select ".gmail-terms-note", /Emailia.me ne lira que les libellés que vous choisirez/
     assert_select "form[action='/auth/google_oauth2'][method='post'][data-turbo='false'] button", "Continuer avec Google"
   end
 

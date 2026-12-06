@@ -1,6 +1,8 @@
-# Postory
+# Emailia.me
 
-Postory transforme les mails rattachés à un projet en tableau de bord partageable. L'utilisateur relie sa boîte Gmail et associe à chaque projet un ou plusieurs libellés ; Postory importe les mails qui les portent, ceux d'un achat immobilier par exemple, et en tire une chronologie, une bibliothèque de pièces versionnées et un annuaire des interlocuteurs. Un agent IA lit chaque nouveau mail et propose les mises à jour, que l'utilisateur accepte, modifie ou refuse.
+Emailia.me transforme les mails rattachés à un projet en tableau de bord partageable. L'utilisateur relie sa boîte Gmail et associe à chaque projet un ou plusieurs libellés ; Emailia.me importe les mails qui les portent, ceux d'un achat immobilier par exemple, et en tire une chronologie, une bibliothèque de pièces versionnées et un annuaire des interlocuteurs. Un agent IA lit chaque nouveau mail et propose les mises à jour, que l'utilisateur accepte, modifie ou refuse.
+
+Le projet s'appelait Postory ; sa mascotte est Emilia, une pieuvre tricotée. Le nom affiché vient de `config.x.app_name` (helper `app_name`) : ne pas l'écrire en dur. Le code garde le nom technique Postory (module `Postory`, bases `postory_*`, dépôt `ronanbellego/postory`, domaine `postory.invalid` des Message-ID fabriqués), décision du 6 décembre 2026 (#136).
 
 C'est le projet final du bootcamp Web Development du Wagon. L'application a été générée avec [lewagon/rails-templates](https://github.com/lewagon/rails-templates).
 

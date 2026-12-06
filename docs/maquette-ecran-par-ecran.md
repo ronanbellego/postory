@@ -25,7 +25,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| comprendre qu'il est sur la page principale d'Emailia.me | le nom Emailia.me en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte (Emilia, une pieuvre tricotée ; un espace réservé en attendant son illustration) et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
+| comprendre qu'il est sur la page principale d'Emailia.me | le nom Emailia.me en haut à gauche, une salutation (« Bonjour Ronan ») et un bloc d'accueil avec la signature, la mascotte (Emilia, une pieuvre tricotée, qui tricote une écharpe) et trois repères : nombre de projets, suggestions à examiner, points à vérifier |
 | relier Emailia.me à sa messagerie | une pastille « Connecter Gmail » parmi les repères du bloc d'accueil, tant qu'aucune boîte n'est reliée ; elle ouvre une fenêtre qui explique ce qu'Emailia.me lira (la liste des libellés, les seuls mails portant les libellés choisis pour ses projets) et ce qu'il ne fera jamais (envoyer, modifier, déplacer ou supprimer un mail), puis « Continuer avec Google » ouvre l'autorisation ; une fois la boîte reliée, la pastille montre « Gmail relié » et son adresse (ou « Gmail à relier de nouveau » quand Google ne lui donne plus accès) et ouvre la fenêtre « Boîte Gmail » |
 | voir d'un coup d'œil ses projets | des cartes en pleine largeur, sur fond gris clair comme les listes groupées d'Apple qui n'affichent par défaut que le titre, les alertes éventuelles et le bouton « Ouvrir le projet », la première carte visible sans défiler |
 | accéder aux détails d'un projet sans l'ouvrir | une carte qui se déplie au clic sur son titre, une seule à la fois, avec trois colonnes : Vues, Partage, Paramétrage |
@@ -87,7 +87,7 @@ Les actions « À faire » et « En attente » (en V1, des filtres de la frise p
 | classer la liste comme il l'entend | un tri croissant ou décroissant sur chaque colonne, les dates et les tailles étant triées comme des valeurs |
 | retrouver l'historique d'un document | au clic sur une ligne, ses versions qui se déroulent juste en dessous, de la plus récente à la plus ancienne, la ligne restant en surbrillance |
 | savoir ce qui a changé d'une version à l'autre | pour chaque version, la date, une note sur le changement, l'expéditeur, le mail source et la mention « en vigueur » sur la dernière |
-| ouvrir ou télécharger une pièce | des boutons « Ouvrir » (nouvel onglet) et « Télécharger » en bout de ligne pour la version en vigueur, sur chaque version dépliée et dans la fenêtre de la pièce ; un lien Web s'ouvre directement dans un nouvel onglet. Le fichier passe par Postory, qui vérifie l'accès au projet ; seuls les types que le navigateur affiche sans risque (PDF, images) s'ouvrent, les autres se téléchargent. En V1, en attendant le panneau d'aperçu ci-dessous (V3) |
+| ouvrir ou télécharger une pièce | des boutons « Ouvrir » (nouvel onglet) et « Télécharger » en bout de ligne pour la version en vigueur, sur chaque version dépliée et dans la fenêtre de la pièce ; un lien Web s'ouvre directement dans un nouvel onglet. Le fichier passe par Emailia.me, qui vérifie l'accès au projet ; seuls les types que le navigateur affiche sans risque (PDF, images) s'ouvrent, les autres se téléchargent. En V1, en attendant le panneau d'aperçu ci-dessous (V3) |
 | consulter une pièce | un clic sur son nom ou sur l'œil en bout de ligne, qui ouvre un panneau latéral avec l'aperçu adapté au type, les boutons Télécharger, Plein écran et Voir le mail source, et les métadonnées |
 | consulter une version ancienne | un bouton « Ouvrir cette version » sur chaque version et des pastilles pour en changer dans le panneau, avec un bandeau qui signale une version antérieure |
 
@@ -124,7 +124,7 @@ La galerie des templates et la création d'une vue personnalisée sont décrites
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| vérifier ce que Postory a lu dans ses mails | une page ouverte depuis la carte du projet, qui liste les mails analysés avec la date, l'expéditeur, l'objet et des étiquettes par type d'élément extrait |
+| vérifier ce qu'Emailia.me a lu dans ses mails | une page ouverte depuis la carte du projet, qui liste les mails analysés avec la date, l'expéditeur, l'objet et des étiquettes par type d'élément extrait |
 | contrôler l'analyse d'un mail | pour le mail sélectionné, les en-têtes, un extrait du corps, les entités repérées (personnes, dates, montants, pièces) et le résultat au format JSON |
 | isoler certains mails | des filtres : tous les mails, avec pièces jointes, avec montants, non rattachés |
 | réutiliser ses données ailleurs | des boutons Exporter en CSV et Exporter en JSON |

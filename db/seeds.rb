@@ -126,7 +126,7 @@ demo_document(project, name: "Annonce de l'appartement", file_type: "lien", tag:
 # PDF d'une page, écrit à la main (sans gem) : un titre et une mention de démonstration, en Helvetica.
 # Le texte est encodé en Windows-1252 pour garder les accents.
 def demo_pdf(title)
-  lines = [[title, 18, 760], ["Document de démonstration Postory : son contenu est fictif.", 11, 730]]
+  lines = [[title, 18, 760], ["Document de démonstration #{Rails.configuration.x.app_name} : son contenu est fictif.", 11, 730]]
   text = lines.map do |line, size, y|
     escaped = line.encode("Windows-1252").b.gsub(/[\\()]/) { |char| "\\#{char}" }
     "BT /F1 #{size} Tf 56 #{y} Td (".b + escaped + ") Tj ET".b

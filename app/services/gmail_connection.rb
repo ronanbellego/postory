@@ -8,7 +8,7 @@
 #   « error » ; il faudra la relier de nouveau. Les autres boîtes ne sont pas touchées.
 # - Temporary : Google ou le réseau est momentanément indisponible (5xx, quota, coupure). La boîte reste
 #   « active » ; on réessaiera plus tard.
-# - Error : Google refuse le client OAuth de Postory lui-même (identifiant ou secret faux). C'est une erreur de
+# - Error : Google refuse le client OAuth de l'application lui-même (identifiant ou secret faux). C'est une erreur de
 #   configuration, pas de la boîte : elle reste « active ».
 class GmailConnection
   TOKEN_URI = "https://oauth2.googleapis.com/token".freeze
@@ -81,7 +81,7 @@ class GmailConnection
 
     store_tokens(token_client.fetch_access_token!)
   rescue Signet::AuthorizationError => e
-    raise Error, "Google refuse le client OAuth de Postory : vérifiez GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET." \
+    raise Error, "Google refuse le client OAuth de l'application : vérifiez GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET." \
       unless withdrawn?(e)
 
     self.class.revoke!(@account)
