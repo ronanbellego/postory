@@ -2,7 +2,7 @@
 <%# la même fenêtre. Ouverte directement par son adresse, elle ramène à la Timeline à la fermeture. %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
-  <dialog class="ps-dialog mail-dialog" aria-labelledby="event-title" data-controller="modal"
+  <dialog class="ps-dialog ps-panel mail-dialog" aria-labelledby="event-title" data-controller="modal"
           data-modal-return-url-value="<%= project_events_path(@project) %>" data-action="close->modal#clear">
     <header class="ps-dialog-header">
       <h2 class="ps-tile-title" id="event-title"><%= @event.label.presence || "(Sans titre)" %></h2>

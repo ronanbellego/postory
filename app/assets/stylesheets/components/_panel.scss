@@ -1,0 +1,71 @@
+// Panneau latéral en verre (#135) : le format unique de ce qu'on consulte par-dessus une vue (un mail, une pièce,
+// une tâche ou un événement, la liste des mails d'un contact). Il se pose à droite et laisse la vue visible et
+// lisible à côté, comme l'inspecteur d'une app Apple ; le Liquid Glass est réservé à ces éléments qui flottent.
+// Les formulaires (ajouter une tâche, créer un projet, Gmail) restent des feuilles centrées : une tâche à finir.
+// Sur téléphone, le panneau prend tout l'écran, sur fond opaque.
+
+body.project-shell {
+  .ps-panel,
+  .ps-dialog.ps-panel {
+    position: fixed;
+    inset: 12px 12px 12px auto;
+    width: 460px;
+    max-width: calc(100vw - 24px);
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 20px 24px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0.5px solid var(--ps-glass-border);
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-glass-bg-strong);
+    -webkit-backdrop-filter: var(--ps-glass-blur);
+    backdrop-filter: var(--ps-glass-blur);
+    box-shadow: var(--ps-glass-highlight), var(--ps-glass-shadow);
+    color: var(--ps-label);
+    text-align: left;
+  }
+
+  // La vue reste visible : un voile léger, sans flou
+  .ps-dialog.ps-panel::backdrop {
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  .ps-panel:popover-open,
+  .ps-dialog.ps-panel[open] {
+    animation: ps-panel-in 0.22s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ps-panel:popover-open,
+    .ps-dialog.ps-panel[open] {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ps-panel,
+    .ps-dialog.ps-panel {
+      inset: 0;
+      width: 100%;
+      max-width: none;
+      border: 0;
+      border-radius: 0;
+      background: var(--ps-bg);
+      box-shadow: none;
+    }
+  }
+}
+
+@keyframes ps-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
