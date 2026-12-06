@@ -3,6 +3,19 @@ class Suggestion < ApplicationRecord
   STATUSES = %w[pending accepted rejected].freeze
   SOURCE_TYPES = %w[metadata body attachment combined].freeze
 
+  # Champs qui font l'identité d'une proposition (#148). La description, l'urgence, l'extrait, la source et la
+  # confiance varient d'une lecture à l'autre du même fil : ils n'entrent pas dans l'empreinte.
+  IDENTITY_KEYS = %w[title starts_at ends_at due_at status label amount currency amount_type payment_status
+                     filename document_type].freeze
+
+  # Empreinte d'une proposition : la même tâche relue dans un nouveau mail du fil garde la même empreinte
+  def self.fingerprint_for(kind, payload)
+    identity = payload.to_h.stringify_keys.slice(*IDENTITY_KEYS).sort.to_h do |key, value|
+      [key, value.is_a?(String) ? value.squish.downcase : value]
+    end
+    Digest::SHA256.hexdigest("#{kind}:#{JSON.generate(identity)}")
+  end
+
   belongs_to :email, inverse_of: :suggestions
   belongs_to :email_analysis, inverse_of: :suggestions
   belongs_to :project, optional: true

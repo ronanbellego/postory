@@ -3,12 +3,14 @@ module Ai
     MAX_THREAD_ANALYSES = 8
     MAX_PROJECT_ANALYSES = 12
 
-    def initialize(email:)
+    # project : le projet qui sert de contexte (#148) ; sans lui, celui du mail s'il n'en a qu'un
+    def initialize(email:, project: nil)
       @email = email
+      @project = project
     end
 
     def call
-      context = AnalysisContextEmailSelector.new(email: @email).call
+      context = AnalysisContextEmailSelector.new(email: @email, project: @project).call
       context[:analyses] = previous_analyses(context)
       context[:attachments] = build_attachments(context[:projects], context[:project])
       context[:project_context_status] = project_context_status(context[:projects])

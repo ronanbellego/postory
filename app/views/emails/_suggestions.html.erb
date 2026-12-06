@@ -51,7 +51,7 @@
           <p><small>Confiance : <%= number_to_percentage(suggestion.confidence * 100, precision: 0) %></small></p>
         <% end %>
 
-        <% if suggestion.status == "pending" %>
+        <% if suggestion.status == "pending" && suggestion.project_id == project.id %>
           <footer>
             <% if %w[event task].include?(suggestion.kind) %>
               <%= button_to "Ajouter à la Timeline",

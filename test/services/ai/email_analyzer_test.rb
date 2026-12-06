@@ -7,7 +7,7 @@ module Ai
       decisions documents project_updates open_questions
     ].freeze
 
-    Analysis = Struct.new(:email)
+    Analysis = Struct.new(:email, :project)
 
     class FakeClient
       attr_reader :arguments
@@ -23,6 +23,10 @@ module Ai
 
       def output_text(_response)
         @output
+      end
+
+      def model
+        "test-model"
       end
     end
 
@@ -52,6 +56,7 @@ module Ai
       assert_equal 8_000, client.arguments[:max_output_tokens]
       assert_equal "global_v1", output["prompt_version"]
       assert_equal "openai", output["provider"]
+      assert_equal "test-model", output["model"]
       assert_equal @snapshot, output["context_snapshot"]
       assert_equal valid_result, output["result"]
       assert_equal valid_result["summary"], output["summary"]
@@ -82,8 +87,9 @@ module Ai
     def build_analyzer(client)
       Ai::EmailAnalyzer.new(
         client: client,
-        context_builder_factory: lambda do |email|
+        context_builder_factory: lambda do |email, project|
           assert_same @email, email
+          assert_nil project
           FakeContextBuilder.new(@context)
         end
       )

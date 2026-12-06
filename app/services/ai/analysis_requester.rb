@@ -2,8 +2,9 @@ module Ai
   class AnalysisRequester
     class EnqueueError < StandardError; end
 
-    def initialize(email:, trigger_source:, requested_by: nil, job: ::AnalyzeEmailJob)
+    def initialize(email:, trigger_source:, requested_by: nil, project: nil, job: ::AnalyzeEmailJob)
       @email = email
+      @project = project
       @trigger_source = trigger_source
       @requested_by = requested_by
       @job = job
@@ -13,6 +14,7 @@ module Ai
       validate_request!
 
       analysis = @email.email_analyses.create!(
+        project: @project,
         trigger_source: @trigger_source,
         requested_by: @requested_by,
         status: "queued"

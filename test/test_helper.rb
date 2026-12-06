@@ -11,6 +11,34 @@ module ActiveSupport
     fixtures :all
 
     # Add more helper methods to be used by all tests here...
+
+    # Variables d'environnement le temps d'un bloc (réglages de l'agent, #148) ; nil retire la variable
+    def with_env(vars)
+      previous = vars.keys.index_with { |key| ENV.fetch(key, nil) }
+      vars.each { |key, value| value.nil? ? ENV.delete(key) : ENV.store(key, value) }
+      yield
+    ensure
+      previous.each { |key, value| value.nil? ? ENV.delete(key) : ENV.store(key, value) }
+    end
+  end
+end
+
+# Projet, mails et fils de conversation pour la lecture par l'agent (#148)
+module ReadingTestHelper
+  def reading_project(user = nil)
+    user ||= User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
+    project = Project.create!(title: "Achat appartement")
+    project.memberships.create!(user:, role: "owner")
+    project
+  end
+
+  # Un mail rattaché au projet ; in_reply_to le place dans le fil du mail donné
+  def thread_mail(project, message_id, sent_at:, in_reply_to: nil)
+    user = project.memberships.first.user
+    email = Email.create!(user:, message_id:, from_address: "claire@notaire.fr", subject: "Vente",
+                          sent_at:, in_reply_to:)
+    project.project_emails.create!(email:, source: "label")
+    email
   end
 end
 

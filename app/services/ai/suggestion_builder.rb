@@ -17,7 +17,7 @@ module Ai
     end
 
     def call
-      project = unique_project
+      project = @analysis.project || unique_project
 
       @analysis.with_lock do
         MAPPINGS.each do |field, kind|
@@ -39,8 +39,11 @@ module Ai
       @attached_documents ||= @email.documents.includes(:project).to_a
     end
 
+    # Une proposition déjà faite au projet, par une lecture précédente du fil, n'est pas recréée : une tâche
+    # acceptée ou refusée ne revient pas en attente (#148)
     def create_suggestion(item, kind, project)
       attributes = suggestion_attributes(item, kind, project)
+      return if already_proposed?(project, attributes.fetch(:fingerprint))
 
       Suggestion.find_or_create_by!(
         email_analysis: @analysis,
@@ -114,8 +117,14 @@ module Ai
       "combined"
     end
 
+    def already_proposed?(project, fingerprint)
+      return false unless project
+
+      project.suggestions.where(fingerprint:).where.not(email_analysis: @analysis).exists?
+    end
+
     def fingerprint(kind, item)
-      Digest::SHA256.hexdigest("#{kind}:#{JSON.generate(item)}")
+      Suggestion.fingerprint_for(kind, item)
     end
   end
 end

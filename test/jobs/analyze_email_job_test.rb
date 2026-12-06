@@ -1,6 +1,9 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class AnalyzeEmailJobTest < ActiveJob::TestCase
+  include Turbo::Broadcastable::TestHelper
+  include ReadingTestHelper
   class FakeAnalyzer
     attr_reader :called, :received_analysis
 
@@ -111,6 +114,40 @@ class AnalyzeEmailJobTest < ActiveJob::TestCase
     end
 
     assert_equal "failed", @analysis.reload.status
+  end
+
+  test "tries again later when OpenAI limits the rate or is unavailable" do
+    analyzer = FakeAnalyzer.new(error: Ai::Errors::TemporaryApiError.new(message: "Rate limit", status: 429))
+    job = AnalyzeEmailJob.new(@analysis.id)
+    job.define_singleton_method(:build_analyzer) { analyzer }
+
+    assert_enqueued_with(job: AnalyzeEmailJob, args: [@analysis.id]) { job.perform_now }
+    assert_equal "failed", @analysis.reload.status
+  end
+
+  test "runs one analysis at a time per project" do
+    project = reading_project
+    @analysis.update!(project:)
+
+    assert_equal "project-#{project.id}", EmailAnalysis.concurrency_key(@analysis.id)
+    assert_equal "analysis-0", EmailAnalysis.concurrency_key(0)
+  end
+
+  test "updates the reading progress on the Timeline of the project" do
+    project = reading_project
+    email = thread_mail(project, "<fil@n.fr>", sent_at: 1.day.ago)
+    ProjectReading.new(project).start!(trigger_source: "automatic")
+    analysis = project.email_analyses.sole
+
+    assert_turbo_stream_broadcasts([project, :reading], count: 1) do
+      analyzer = FakeAnalyzer.new(output: valid_output)
+      job = AnalyzeEmailJob.new
+      job.define_singleton_method(:build_analyzer) { analyzer }
+      job.define_singleton_method(:build_suggestions) { |_analysis| nil }
+      job.perform(analysis.id)
+    end
+    assert_equal email, project.thread_readings.sole.email
+    assert_equal 1, ProjectReading.new(project).read_count
   end
 
   private

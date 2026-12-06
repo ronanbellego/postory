@@ -16,5 +16,8 @@ module Ai
         super(message)
       end
     end
+
+    # Limite de débit (429) ou panne d'OpenAI (5xx) : la requête peut réussir plus tard (#148)
+    class TemporaryApiError < ApiError; end
   end
 end

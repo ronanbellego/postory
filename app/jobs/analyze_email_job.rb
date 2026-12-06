@@ -1,8 +1,12 @@
 class AnalyzeEmailJob < ApplicationJob
   queue_as :default
 
+  # Une analyse à la fois par projet (#148) : la lecture initiale d'un projet n'envoie pas 80 requêtes d'un coup
+  limits_concurrency to: 1, key: ->(analysis_id) { EmailAnalysis.concurrency_key(analysis_id) }, duration: 15.minutes
+
   discard_on ActiveRecord::RecordNotFound
   retry_on Ai::Errors::NetworkError, wait: 5.seconds, attempts: 3
+  retry_on Ai::Errors::TemporaryApiError, wait: :polynomially_longer, attempts: 5
   retry_on ActiveRecord::Deadlocked, wait: 2.seconds, attempts: 3
 
   def perform(analysis_id)
@@ -11,6 +15,9 @@ class AnalyzeEmailJob < ApplicationJob
   rescue StandardError => e
     handle_execution_error(analysis, e)
     raise
+  ensure
+    # Progression de la lecture des conversations, sur la Timeline ouverte du projet (#148)
+    ProjectReading.new(analysis.project).broadcast if analysis&.project && analysis.thread_readings.exists?
   end
 
   private
@@ -95,7 +102,7 @@ class AnalyzeEmailJob < ApplicationJob
   end
 
   def output_model(output)
-    output["model"].presence || ENV.fetch("OPENAI_MODEL", nil)
+    output["model"].presence || Ai::Configuration.new.model.presence
   end
 
   def validate_output!(output)

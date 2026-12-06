@@ -3,7 +3,9 @@ class EmailsController < ApplicationController
 
   def show
     @email = project_emails.find(params[:id])
-    @analysis = @email.email_analyses.order(created_at: :desc).first
+    # Analyses faites dans le contexte de ce projet (ou avant #148, sans projet) : le résumé d'un autre projet
+    # s'appuie sur des mails que ses membres ne voient pas forcément
+    @analysis = @email.email_analyses.where(project: [@project, nil]).order(created_at: :desc).first
     @suggestions = @analysis ? @analysis.suggestions.order(:kind, :created_at) : Suggestion.none
   end
 
@@ -24,7 +26,8 @@ class EmailsController < ApplicationController
     Ai::AnalysisRequester.new(
       email: @email,
       trigger_source: "manual",
-      requested_by: current_user
+      requested_by: current_user,
+      project: @project
     ).call
   end
 

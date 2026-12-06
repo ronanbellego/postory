@@ -108,6 +108,17 @@ module Ai
       assert_equal "rate_limit_exceeded", error.provider_code
     end
 
+    test "tells a temporary refusal (rate limit, outage) from a definitive one" do
+      %w[429 500 503].each do |status|
+        assert_raises(Ai::Errors::TemporaryApiError) do
+          build_client(status:, body: "{}").create_response(input: "Test")
+        end
+      end
+
+      error = assert_raises(Ai::Errors::ApiError) { build_client(status: "400", body: "{}").create_response(input: "Test") }
+      assert_not_kind_of Ai::Errors::TemporaryApiError, error
+    end
+
     test "rejects an invalid JSON response" do
       client = build_client(body: "not-json")
 

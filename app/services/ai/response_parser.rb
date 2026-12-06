@@ -49,7 +49,8 @@ module Ai
       details = error_details(response.body)
       status = response.code.to_i
 
-      raise Ai::Errors::ApiError.new(
+      error_class = status == 429 || status >= 500 ? Ai::Errors::TemporaryApiError : Ai::Errors::ApiError
+      raise error_class.new(
         status: status,
         message: details["message"].presence || "OpenAI API returned HTTP #{status}",
         provider_code: details["code"]

@@ -95,6 +95,8 @@ En tant qu'utilisateur, je veux accepter, modifier ou refuser les suggestions qu
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
+| **Timeline** | faire lire par l'agent les conversations déjà là | à l'arrivée de tout un historique (libellé choisi, rattrapage, beaucoup de vieux fils libellés d'un coup), le nombre de conversations à lire, ce qui sera envoyé à OpenAI et un bouton « Faire lire par l'agent », puis la progression de la lecture ; rien ne part sans cette action | V2 |
+| **Toutes les vues** | ne rien avoir à faire pour les nouveaux mails | après chaque synchronisation, la lecture automatique des quelques conversations où un mail est arrivé (au plus 5 par défaut, au-delà c'est la ligne précédente), si elle est activée sur le serveur | V2 |
 | **Accueil** | repérer le projet qui a bougé | voir sur chaque carte le titre du projet, ses alertes et le bouton « Ouvrir le projet », et le nombre de suggestions à examiner dans le bloc d'accueil | V2 |
 | **Tableau de bord** | comprendre ce que le dernier mail apporte | voir l'expéditeur, les destinataires, l'objet et les pastilles résumant ce que l'agent y a trouvé (pièces, dates, contacts, montants) | V2 |
 | **Tableau de bord** | mettre le projet à jour sans tout ressaisir | voir les suggestions classées par vue (Timeline, Bibliothèque, Annuaire, pièces demandées) et pouvoir accepter, modifier ou refuser chacune | V2 |

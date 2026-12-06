@@ -1,6 +1,7 @@
 require "test_helper"
 
 class EmailsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
   setup do
     @user = User.create!(email: "pauline@example.com", password: "Password-123!", confirmed_at: Time.current)
     @project = Project.create!(title: "Achat appartement")
@@ -38,6 +39,33 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     get project_email_path(@project, @email)
 
     assert_response :success
+  end
+
+  test "analyzes the mail in the context of the open project" do
+    @project.project_emails.create!(email: @email)
+    sign_in @user
+
+    assert_enqueued_jobs(1, only: AnalyzeEmailJob) { post analyze_project_email_path(@project, @email) }
+
+    assert_equal [@project.id], @email.email_analyses.pluck(:project_id)
+  end
+
+  test "does not show the analysis made in the context of another project, nor its suggestion buttons" do
+    [@project, @other_project].each { |project| project.project_emails.create!(email: @email) }
+    @email.email_analyses.create!(project: @other_project, trigger_source: "automatic", status: "completed",
+                                  summary: "Résumé tiré de la succession")
+    mine = @email.email_analyses.create!(trigger_source: "automatic", status: "completed", summary: "Résumé ancien",
+                                         created_at: 1.day.ago)
+    mine.suggestions.create!(email: @email, kind: "task", status: "pending", source_type: "body", fingerprint: "a",
+                             payload: { "title" => "Relancer la banque" })
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-analysis", /Résumé ancien/
+    assert_select ".mail-analysis", text: /succession/, count: 0
+    assert_select ".mail-suggestion", /Relancer la banque/
+    assert_select ".mail-suggestion form", 0
   end
 
   test "returns 404 for a mail of another project" do

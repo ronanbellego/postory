@@ -37,6 +37,10 @@ module Ai
       )
     end
 
+    def model
+      @configuration.model
+    end
+
     def output_text(response)
       ResponseParser.output_text(response)
     end

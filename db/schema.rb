@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_104005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -91,7 +91,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_104005) do
     t.text "error_message"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "project_id"
     t.index ["email_id"], name: "index_email_analyses_on_email_id"
+    t.index ["project_id"], name: "index_email_analyses_on_project_id"
     t.index ["requested_by_id"], name: "index_email_analyses_on_requested_by_id"
     t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'completed'::character varying, 'failed'::character varying]::text[])", name: "email_analyses_valid_status"
     t.check_constraint "trigger_source::text = ANY (ARRAY['automatic'::character varying, 'manual'::character varying]::text[])", name: "email_analyses_valid_trigger_source"
@@ -422,6 +424,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_104005) do
     t.index ["project_id"], name: "index_suggestions_on_project_id"
   end
 
+  create_table "thread_readings", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "thread_key", null: false
+    t.bigint "email_id", null: false
+    t.bigint "email_analysis_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_analysis_id"], name: "index_thread_readings_on_email_analysis_id"
+    t.index ["email_id"], name: "index_thread_readings_on_email_id"
+    t.index ["project_id", "thread_key"], name: "index_thread_readings_on_project_id_and_thread_key", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -451,6 +465,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_104005) do
   add_foreign_key "documents", "emails"
   add_foreign_key "documents", "projects"
   add_foreign_key "email_analyses", "emails"
+  add_foreign_key "email_analyses", "projects"
   add_foreign_key "email_analyses", "users", column: "requested_by_id"
   add_foreign_key "emails", "mail_accounts"
   add_foreign_key "emails", "users"
@@ -482,4 +497,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_104005) do
   add_foreign_key "suggestions", "email_analyses"
   add_foreign_key "suggestions", "emails"
   add_foreign_key "suggestions", "projects"
+  add_foreign_key "thread_readings", "email_analyses"
+  add_foreign_key "thread_readings", "emails"
+  add_foreign_key "thread_readings", "projects"
 end

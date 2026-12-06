@@ -2,6 +2,7 @@ require "test_helper"
 
 class GmailSyncTest < ActiveSupport::TestCase
   include GmailTestHelper
+  include ActiveJob::TestHelper
 
   setup do
     @lea = User.create!(email: "lea@gmail.com", password: "Password-123!")
@@ -142,6 +143,31 @@ class GmailSyncTest < ActiveSupport::TestCase
     sync(service)
 
     assert_equal "1500", @account.reload.sync_cursor
+  end
+
+  test "has the agent read the few conversations a synchronization brought, when automatic reading is enabled" do
+    @account.update!(sync_cursor: "1500")
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")])
+    service.history = [{ added: "m1" }]
+
+    with_env("AI_AUTO_ANALYSIS_ENABLED" => "true") do
+      assert_enqueued_jobs(1, only: AnalyzeEmailJob) { sync(service) }
+      assert_no_enqueued_jobs(only: AnalyzeEmailJob) { sync(service) }
+    end
+    assert_equal ["automatic"], @project.email_analyses.pluck(:trigger_source)
+  end
+
+  test "leaves a large import to the initial reading, and reads nothing by itself unless enabled" do
+    threads = (1..6).to_h { |i| ["t#{i}", [msg("m#{i}", ["Label_1"], "#{i}@n.fr")]] }
+
+    with_env("AI_AUTO_ANALYSIS_ENABLED" => "true") do
+      assert_no_enqueued_jobs(only: AnalyzeEmailJob) { sync(gmail(threads)) }
+    end
+    assert_equal 6, ProjectReading.new(@project).unread_count
+
+    @account.update!(sync_cursor: nil)
+    small = gmail("t7" => [msg("m7", ["Label_1"], "7@n.fr")])
+    assert_no_enqueued_jobs(only: AnalyzeEmailJob) { sync(small) }
   end
 
   test "does not note a synchronization when the access was withdrawn" do

@@ -15,11 +15,11 @@ module Ai
     def initialize(client: Client.new, context_builder_factory: nil)
       @client = client
       @context_builder_factory = context_builder_factory ||
-                                 ->(email) { AnalysisContextBuilder.new(email: email) }
+                                 ->(email, project) { AnalysisContextBuilder.new(email:, project:) }
     end
 
     def call(analysis:)
-      context = @context_builder_factory.call(analysis.email).call
+      context = @context_builder_factory.call(analysis.email, analysis.project).call
       response = request_analysis(context)
       result = parse_result(@client.output_text(response))
       validate_result!(result)
@@ -66,7 +66,7 @@ module Ai
         "result" => result,
         "context_snapshot" => context_snapshot,
         "provider" => "openai",
-        "model" => ENV.fetch("OPENAI_MODEL", nil),
+        "model" => @client.model,
         "prompt_version" => PROMPT_VERSION
       }
     end

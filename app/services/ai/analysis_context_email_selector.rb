@@ -4,8 +4,9 @@ module Ai
     MAX_THREAD_MESSAGES = 12
     MAX_PROJECT_MESSAGES = 20
 
-    def initialize(email:)
+    def initialize(email:, project: nil)
       @email = email
+      @project = project
     end
 
     def call
@@ -35,6 +36,8 @@ module Ai
     end
 
     def associated_projects
+      return [@project] if @project
+
       direct_projects = @email.projects.to_a
       document_projects = @email.documents.includes(:project).map(&:project)
 

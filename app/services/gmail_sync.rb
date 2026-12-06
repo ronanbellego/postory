@@ -28,18 +28,21 @@ class GmailSync
     # (sans doublon), plutôt que manqué
     cursor = @connection.request { |service| service.get_user_profile("me") }.history_id
     refresh_label_names
-    import
+    attached = import.to_i
     @account.update!(last_synced_at: Time.current, sync_cursor: next_cursor(cursor))
+    # Lecture au fil de l'eau (#148) : un projet qui n'a que quelques conversations à lire les fait lire
+    ProjectReading.after_sync(project_labels.map(&:project).uniq) if attached.positive?
   end
 
   private
 
   def project_labels
-    @project_labels ||= @account.project_labels.to_a
+    @project_labels ||= @account.project_labels.includes(:project).to_a
   end
 
+  # Renvoie le nombre de rattachements créés
   def import
-    return if project_labels.empty?
+    return 0 if project_labels.empty?
     return import_all if @account.sync_cursor.blank?
 
     import_changes
@@ -50,13 +53,13 @@ class GmailSync
 
   def import_changes
     threads = GmailThreadImporter.new(@account, @connection)
-    changed_thread_ids.each { |thread_id| threads.call(thread_id) }
+    changed_thread_ids.sum { |thread_id| threads.call(thread_id) }
   end
 
   # Les libellés supprimés dans Gmail ne ramènent plus rien : on ne les lit pas
   def import_all
-    project_labels.uniq(&:gmail_label_id).each do |project_label|
-      next unless @gmail_label_names.key?(project_label.gmail_label_id)
+    project_labels.uniq(&:gmail_label_id).sum do |project_label|
+      next 0 unless @gmail_label_names.key?(project_label.gmail_label_id)
 
       GmailLabelImporter.new(project_label, connection: @connection).call
     end
