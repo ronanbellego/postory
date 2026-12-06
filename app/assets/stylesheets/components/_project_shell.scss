@@ -269,6 +269,19 @@ body.project-shell {
     color: var(--ps-on-accent);
   }
 
+  // Action secondaire : un remplissage gris, le texte en bleu (il se clique)
+  .ps-pill--quiet {
+    border: 0;
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-accent-strong);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--ps-fill-secondary);
+    }
+  }
+
   .ps-pill--dark[aria-disabled="true"] {
     background: var(--ps-fill-tertiary);
     color: var(--ps-label-secondary);

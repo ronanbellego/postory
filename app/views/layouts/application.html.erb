@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
   <head>
     <title><%= content_for(:title) || app_name %></title>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -23,11 +23,16 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="<%= content_for(:body_class) %>">
-    <%# Les vues d'un projet ont leur propre barre de navigation (layouts/project). %>
+  <%# Pages hors projet (connexion, inscription, invitation) : le style des vues, dans une colonne étroite %>
+  <body class="<%= content_for(:body_class).presence || "project-shell auth-shell" %>">
+    <%# Les vues d'un projet et l'accueil ont leur propre barre de navigation (layouts/project, layouts/home). %>
     <%= render "shared/navbar" unless content_for?(:hide_navbar) %>
     <%= render "shared/flashes" %>
 
-    <%= content_for?(:content) ? yield(:content) : yield %>
+    <% if content_for?(:content) %>
+      <%= yield(:content) %>
+    <% else %>
+      <main class="auth-main"><%= yield %></main>
+    <% end %>
   </body>
 </html>

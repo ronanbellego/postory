@@ -1,20 +1,18 @@
 <section class="mail-suggestions">
-  <h3>Suggestions de l'analyse</h3>
+  <h3 class="mail-section-title">Suggestions de l'agent</h3>
 
   <% if suggestions.blank? %>
-    <p>Aucune suggestion détectée.</p>
+    <p class="mail-muted">Aucune suggestion pour ce mail.</p>
   <% else %>
     <% suggestions.each do |suggestion| %>
       <% payload = suggestion.payload || {} %>
       <% evidence = suggestion.evidence || {} %>
 
       <article class="mail-suggestion">
-        <header>
-          <div>
-            <strong><%= payload["title"].presence || payload["label"].presence || payload["filename"].presence || suggestion.kind.humanize %></strong>
-            <span><%= suggestion.kind.humanize %></span>
-          </div>
-          <span class="mail-suggestion-status"><%= suggestion.status.humanize %></span>
+        <header class="mail-suggestion-header">
+          <span class="mail-suggestion-kind"><%= suggestion_kind_label(suggestion) %></span>
+          <strong class="mail-suggestion-title"><%= suggestion_title(suggestion) %></strong>
+          <span class="mail-suggestion-status mail-suggestion-status--<%= suggestion.status %>"><%= suggestion_status_label(suggestion) %></span>
         </header>
 
         <% if payload["description"].present? %>
@@ -24,9 +22,9 @@
         <% if payload["due_at"].present? || payload["starts_at"].present? %>
           <p>
             <strong>Date :</strong>
-            <%= payload["starts_at"].presence || payload["due_at"] %>
+            <%= suggestion_date(payload["starts_at"].presence || payload["due_at"]) %>
             <% if payload["ends_at"].present? %>
-              – <%= payload["ends_at"] %>
+              – <%= suggestion_date(payload["ends_at"]) %>
             <% end %>
           </p>
         <% end %>
@@ -44,25 +42,25 @@
         <% end %>
 
         <% if evidence["excerpt"].present? %>
-          <blockquote><%= evidence["excerpt"] %></blockquote>
+          <blockquote class="mail-evidence"><%= evidence["excerpt"] %></blockquote>
         <% end %>
 
         <% if suggestion.confidence.present? %>
-          <p><small>Confiance : <%= number_to_percentage(suggestion.confidence * 100, precision: 0) %></small></p>
+          <p class="mail-muted">Confiance : <%= number_to_percentage(suggestion.confidence * 100, precision: 0) %></p>
         <% end %>
 
         <% if suggestion.status == "pending" && suggestion.project_id == project.id %>
-          <footer>
+          <footer class="mail-suggestion-actions">
             <% if %w[event task].include?(suggestion.kind) %>
               <%= button_to "Ajouter à la Timeline",
                             accept_project_suggestion_path(project, suggestion),
                             method: :post,
-                            class: "ps-button" %>
+                            class: "ps-pill ps-pill--dark" %>
             <% end %>
             <%= button_to "Refuser",
                           reject_project_suggestion_path(project, suggestion),
                           method: :post,
-                          class: "ps-button ps-button-secondary" %>
+                          class: "ps-pill ps-pill--quiet" %>
           </footer>
         <% end %>
       </article>
@@ -81,7 +79,7 @@
     <% next if items.empty? %>
 
     <section class="mail-analysis-results">
-      <h3><%= heading %></h3>
+      <h3 class="mail-section-title"><%= heading %></h3>
 
       <% items.each do |item| %>
         <article class="mail-suggestion">
@@ -110,11 +108,11 @@
           <% end %>
 
           <% if item["evidence"].present? %>
-            <blockquote><%= item["evidence"] %></blockquote>
+            <blockquote class="mail-evidence"><%= item["evidence"] %></blockquote>
           <% end %>
 
           <% if item["confidence"].present? %>
-            <p><small>Confiance : <%= number_to_percentage(item["confidence"] * 100, precision: 0) %></small></p>
+            <p class="mail-muted">Confiance : <%= number_to_percentage(item["confidence"] * 100, precision: 0) %></p>
           <% end %>
         </article>
       <% end %>

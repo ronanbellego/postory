@@ -1,0 +1,108 @@
+// Pages hors projet (connexion, inscription, mot de passe, invitation), refonte #112 : la page blanche et la
+// police système des vues, le contenu dans une colonne étroite, les champs et boutons au style d'Apple.
+
+body.auth-shell {
+  .auth-topbar {
+    display: flex;
+    align-items: center;
+    height: 64px;
+    padding: 0 24px;
+  }
+
+  .auth-brand {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ps-label);
+    text-decoration: none;
+  }
+
+  .auth-main {
+    width: 100%;
+    max-width: 440px;
+    margin: 24px auto 64px;
+    padding: 0 20px;
+
+    > h2,
+    > h1 {
+      margin: 0 0 21px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    a {
+      color: var(--ps-accent-strong);
+    }
+
+    p {
+      margin: 0 0 8px;
+    }
+  }
+
+  // Champs de Simple Form et de Bootstrap
+  .form-label,
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ps-label);
+  }
+
+  .form-control,
+  .form-select {
+    height: 44px;
+    border: 1px solid var(--ps-control-border);
+    border-radius: var(--ps-radius-m);
+    background-color: var(--ps-bg);
+    font: 400 16px var(--ps-font);
+    color: var(--ps-label);
+
+    &:focus {
+      border-color: var(--ps-accent);
+      box-shadow: 0 0 0 3px var(--ps-focus);
+    }
+  }
+
+  .form-check-input:checked {
+    border-color: var(--ps-accent-strong);
+    background-color: var(--ps-accent-strong);
+  }
+
+  .form-text,
+  .form-hint {
+    font-size: 13px;
+    color: var(--ps-label-secondary);
+  }
+
+  .invalid-feedback {
+    color: var(--ps-danger);
+  }
+
+  .form-control.is-invalid {
+    border-color: var(--ps-danger);
+  }
+
+  // Bouton d'envoi : l'action principale, l'accent en fond
+  .form-actions {
+    margin: 21px 0;
+  }
+
+  input[type="submit"],
+  .btn-primary,
+  .btn:not(.btn-close) {
+    width: 100%;
+    height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ps-accent-strong);
+    font: 500 16px var(--ps-font);
+    color: var(--ps-on-accent);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: color-mix(in srgb, var(--ps-accent-strong) 88%, var(--ps-label));
+    }
+  }
+}

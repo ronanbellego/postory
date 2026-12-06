@@ -22,31 +22,6 @@
       </button>
     </header>
 
-    <section class="mail-analysis">
-      <% if @analysis&.status == "completed" %>
-        <h3>Analyse IA</h3>
-        <p><%= @analysis.summary %></p>
-      <% elsif @analysis&.status == "running" %>
-        <p>Analyse IA en cours…</p>
-      <% elsif @analysis&.status == "queued" %>
-        <p>Analyse IA en attente…</p>
-      <% elsif @analysis&.status == "failed" %>
-        <p>L'analyse précédente a échoué.</p>
-      <% end %>
-
-      <%= button_to "Analyser avec l'IA",
-                    analyze_project_email_path(@project, @email),
-                    method: :post,
-                    class: "ps-button" %>
-    </section>
-
-    <% if @analysis&.status == "completed" %>
-      <%= render "suggestions",
-                 suggestions: @suggestions,
-                 project: @project,
-                 analysis_result: @analysis.result %>
-    <% end %>
-
     <dl class="mail-facts">
       <dt>De</dt>
       <dd>
@@ -91,5 +66,33 @@
       <% end %>
     </div>
 
+    <section class="mail-analysis">
+      <header class="mail-analysis-header">
+        <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
+        <%= button_to @analysis ? "Relire" : "Faire lire par l'agent",
+                      analyze_project_email_path(@project, @email),
+                      method: :post,
+                      class: "ps-pill ps-pill--quiet" %>
+      </header>
+
+      <% if @analysis&.status == "completed" %>
+        <p><%= @analysis.summary %></p>
+      <% elsif @analysis&.status == "running" %>
+        <p class="mail-muted">L'agent lit ce mail…</p>
+      <% elsif @analysis&.status == "queued" %>
+        <p class="mail-muted">Lecture en attente…</p>
+      <% elsif @analysis&.status == "failed" %>
+        <p class="mail-failure">La dernière lecture a échoué.</p>
+      <% else %>
+        <p class="mail-muted">L'agent n'a pas encore lu ce mail.</p>
+      <% end %>
+    </section>
+
+    <% if @analysis&.status == "completed" %>
+      <%= render "suggestions",
+                 suggestions: @suggestions,
+                 project: @project,
+                 analysis_result: @analysis.result %>
+    <% end %>
   </dialog>
 <% end %>
