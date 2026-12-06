@@ -43,7 +43,18 @@
 
     <div class="home-card-col">
       <p class="home-card-label">Paramétrage</p>
+      <%# Libellés Gmail qui alimentent le projet (#7), rappelés sur la carte %>
+      <p class="home-card-meta home-card-labels">
+        <% if project.project_labels.any? %>
+          Libellés : <%= project.project_labels.map(&:name).uniq.sort.join(", ") %>
+        <% else %>
+          Aucun libellé Gmail choisi
+        <% end %>
+      </p>
       <div class="home-card-buttons">
+        <%= link_to edit_project_labels_path(project), class: "home-btn", data: { turbo_frame: "modal" } do %>
+          <%= project_icon(:mail, size: 15) %>Libellés Gmail<span class="visually-hidden"> de <%= project.title %></span>
+        <% end %>
         <% [[:plus, "Ajouter une vue complémentaire"], [:database, "Données brutes"], [:download, "Exporter"]].each do |icon, label| %>
           <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
             <%= project_icon(icon, size: 15) %><%= label %>

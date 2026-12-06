@@ -62,11 +62,11 @@ class Contact < ApplicationRecord
     labels.last(keep).join(".")
   end
 
-  # Mails du projet où figure l'adresse du contact (hors mails ignorés), du plus récent au plus ancien
+  # Mails rattachés au projet où figure l'adresse du contact, du plus récent au plus ancien
   def emails
     return Email.none if address.blank?
 
-    project.emails.where(ignored_at: nil).involving(address).order(Arel.sql("emails.sent_at DESC NULLS LAST"))
+    project.emails.involving(address).order(Arel.sql("emails.sent_at DESC NULLS LAST"))
   end
 
   # Pièces envoyées par le contact, une par pièce comme dans les cartes d'organisation : la version
@@ -78,11 +78,12 @@ class Contact < ApplicationRecord
     end
   end
 
-  # Versions de pièces arrivées par un mail du projet que le contact a envoyé, de la plus récente à la plus ancienne
+  # Versions de pièces arrivées par un mail rattaché au projet que le contact a envoyé, de la plus récente
+  # à la plus ancienne
   def sent_documents
     return Document.none if address.blank?
 
-    project.documents.joins(:email).where(emails: { from_address: address, ignored_at: nil })
+    project.documents.joins(:email).where(emails: { from_address: address }).where(email_id: project.emails.select(:id))
            .includes(:email).order(Arel.sql("documents.received_at DESC NULLS LAST"))
   end
 

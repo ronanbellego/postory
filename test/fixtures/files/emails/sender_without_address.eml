@@ -1,0 +1,6 @@
+From: Service client
+To: lea@gmail.com
+Subject: Expéditeur sans adresse
+Message-ID: <sans-adresse@example.com>
+
+L'en-tête From ne contient pas d'adresse.

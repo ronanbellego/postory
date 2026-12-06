@@ -1,0 +1,32 @@
+From: Claire Dubois <Claire.Dubois@Etude-Dubois.fr>
+To: lea@gmail.com, Julien Morel <julien.morel@agence-lilas.fr>
+Cc: banque@horizon.fr
+Subject: =?UTF-8?B?Q29tcHJvbWlzIGRlIHZlbnRlIHNpZ27DqQ==?=
+Date: Tue, 01 Dec 2026 10:15:00 +0100
+Message-ID: <compromis-signe@etude-dubois.fr>
+In-Reply-To: <compromis@etude-dubois.fr>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="frontiere"
+
+--frontiere
+Content-Type: multipart/alternative; boundary="alt"
+
+--alt
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bonjour Léa, voici le compromis signé.
+
+--alt
+Content-Type: text/html; charset=UTF-8
+
+<p>Bonjour <b>Léa</b>, voici le compromis signé.</p>
+--alt--
+
+--frontiere
+Content-Type: application/pdf; name="Compromis signé.pdf"
+Content-Disposition: attachment; filename="Compromis signé.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQgY29tcHJvbWlz
+--frontiere--

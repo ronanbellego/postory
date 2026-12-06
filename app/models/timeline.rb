@@ -85,7 +85,7 @@ class Timeline
   end
 
   def mail_items
-    project.emails.where(ignored_at: nil).map do |email|
+    project.emails.map do |email|
       date = email.sent_at&.to_date
       Item.new(family: "mail", record: email, date: date, end_date: nil, time: email.sent_at,
                title: email.subject.presence || "(Sans objet)",

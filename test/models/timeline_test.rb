@@ -28,9 +28,9 @@ class TimelineTest < ActiveSupport::TestCase
     assert_equal({ "mail" => 1, "event" => 1, "task" => 1 }, timeline.counts)
   end
 
-  test "leaves out ignored mails and mails of other projects" do
+  test "leaves out mails removed from the project and mails of other projects" do
     add_mail("Gardé", sent_at: "2026-10-02 09:00")
-    add_mail("Ignoré", sent_at: "2026-10-03 09:00", ignored_at: Time.current)
+    add_mail("Retiré", sent_at: "2026-10-03 09:00", removed: true)
     other = Project.create!(title: "Autre projet")
     other_mail = @lea.emails.create!(message_id: "<autre@example.com>", from_address: "a@b.fr", subject: "Autre",
                                      sent_at: Time.zone.parse("2026-10-04 09:00"))
@@ -175,10 +175,10 @@ class TimelineTest < ActiveSupport::TestCase
     Timeline.new(@project.reload, today: TODAY)
   end
 
-  def add_mail(subject, sent_at:, ignored_at: nil)
+  def add_mail(subject, sent_at:, removed: false)
     email = @lea.emails.create!(message_id: "<#{subject.parameterize}@example.com>", from_address: "a@b.fr",
-                                subject: subject, sent_at: Time.zone.parse(sent_at), ignored_at: ignored_at)
-    ProjectEmail.create!(project: @project, email: email)
+                                subject: subject, sent_at: Time.zone.parse(sent_at))
+    ProjectEmail.create!(project: @project, email: email, removed_at: (Time.current if removed))
     email
   end
 

@@ -6,7 +6,7 @@ Schéma de la base de Postory (Rails 8.1, PostgreSQL). Il couvre toute la V1 et 
 
 ## Schéma de la V1
 
-Neuf tables suffisent pour la V1. Les noms suivent les conventions Rails : tables en anglais au pluriel, clés étrangères en `_id`. Chaque table a aussi `id`, `created_at` et `updated_at`, omis ici.
+Onze tables suffisent pour la V1. Les noms suivent les conventions Rails : tables en anglais au pluriel, clés étrangères en `_id`. Chaque table a aussi `id`, `created_at` et `updated_at`, omis ici.
 
 ```mermaid
 erDiagram
@@ -15,6 +15,10 @@ erDiagram
   USERS ||--o{ EMAILS : importe
   USERS ||--o{ MAIL_ACCOUNTS : connecte
   MAIL_ACCOUNTS |o--o{ EMAILS : alimente
+  EMAILS ||--o{ MAILBOX_MESSAGES : "vu dans"
+  MAIL_ACCOUNTS ||--o{ MAILBOX_MESSAGES : recoit
+  PROJECTS ||--o{ PROJECT_LABELS : suit
+  MAIL_ACCOUNTS ||--o{ PROJECT_LABELS : porte
   PROJECTS ||--o{ PROJECT_EMAILS : contient
   EMAILS ||--o{ PROJECT_EMAILS : rattache
   EMAILS }o..o{ CONTACTS : "meme adresse"
@@ -47,7 +51,6 @@ erDiagram
   PROJECTS {
     string title
     string kind
-    string inbound_token UK
     string status
   }
   MEMBERSHIPS {
@@ -67,12 +70,26 @@ erDiagram
     text body_text
     datetime sent_at
     string in_reply_to
-    datetime ignored_at
+  }
+  MAILBOX_MESSAGES {
+    bigint email_id FK
+    bigint mail_account_id FK
+    string gmail_message_id
+    string gmail_thread_id
+    string_array label_ids
   }
   PROJECT_EMAILS {
     bigint project_id FK
     bigint email_id FK
     bigint added_by_id FK
+    string source
+    datetime removed_at
+  }
+  PROJECT_LABELS {
+    bigint project_id FK
+    bigint mail_account_id FK
+    string gmail_label_id
+    string name
   }
   CONTACTS {
     bigint project_id FK
@@ -115,7 +132,7 @@ Le pipeline suit le trajet d'un mail, de sa réception jusqu'aux vues. En V1, le
 
 ```mermaid
 flowchart TD
-  A["Réception<br/>Action Mailbox, adresse du projet"] --> B["Lecture<br/>en-têtes, corps, pièces jointes"]
+  A["Import<br/>API Gmail, libellés du projet"] --> B["Lecture<br/>en-têtes, corps, pièces jointes"]
   B --> C["Enregistrement<br/>mails, adresses, documents"]
   C --> D["Extraction par l'agent<br/>suggestions en base (V2)"]
   D --> E["Validation<br/>accepter, modifier, refuser (V2)"]
@@ -133,11 +150,13 @@ flowchart LR
 
   CON["Contacts<br/>contacts<br/>address · organization · role"]
 
-  RAT["Rattachements<br/>project_emails<br/>added_by_id"]
+  RAT["Rattachements<br/>project_emails<br/>added_by_id · source · removed_at"]
   PRO["Projets<br/>projects<br/>title · kind · status"]
   MEM["Membres<br/>memberships<br/>role"]
   USR["Utilisateurs<br/>users<br/>email · first_name"]
   ACC["Comptes mail<br/>mail_accounts<br/>provider · address · status"]
+  LAB["Libellés<br/>project_labels<br/>gmail_label_id · name"]
+  BAL["Messages par boîte<br/>mailbox_messages<br/>gmail_message_id · label_ids"]
 
   DOC["Documents<br/>documents<br/>name · checksum · original_id"]
   EVT["Événements et actions<br/>events<br/>kind · phase · status"]
@@ -151,6 +170,10 @@ flowchart LR
   M ---|"user_id (import)"| USR
   M ---|mail_account_id| ACC
   ACC ---|user_id| USR
+  LAB ---|project_id| PRO
+  LAB ---|mail_account_id| ACC
+  M ---|email_id| BAL
+  BAL ---|mail_account_id| ACC
 
   M ---|email_id| DOC
   DOC ---|original_id| DOC
@@ -166,7 +189,7 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 
 ## Choix de conception
 
-- **Un mail n'est stocké qu'une fois.** La table de jointure `project_emails` permet de le rattacher à plusieurs projets (parcours 3), et l'index unique sur `message_id` écarte les doublons (#15). Un mail importé par un utilisateur mais rattaché à aucun projet figure dans ses « mails à trier » ; un mail ignoré garde une date dans `ignored_at`.
+- **Un mail n'est stocké qu'une fois.** La table de jointure `project_emails` permet de le rattacher à plusieurs projets (parcours 3), et l'index unique sur `message_id` écarte les doublons (#15). Le rattachement suit les libellés Gmail associés au projet (voir plus bas l'import Gmail) ; les « mails à trier » et la colonne `ignored_at` qui les servait ont été supprimés. Un rattachement retiré à la main garde sa ligne, avec `removed_at` : `project.emails` ne renvoie que les rattachements en vigueur.
 - **Les adresses d'un mail sont stockées dans `emails` même** : l'expéditeur dans `from_address` (avec son nom affiché dans `from_name`), les destinataires et les copies dans deux tableaux PostgreSQL, `to_addresses` et `cc_addresses`. Toutes les adresses sont en minuscules et sans espaces ; une méthode de normalisation dans les modèles s'en charge avant chaque enregistrement. Les mails d'un contact se trouvent par `from_address = :a OR to_addresses @> ARRAY[:a] OR cc_addresses @> ARRAY[:a]`, rapide grâce aux index GIN sur les deux tableaux. Le nombre de mails par interlocuteur et la toile des échanges demandent du SQL écrit à la main, qui déplie les tableaux avec `unnest` ; ces requêtes sont à regrouper dans des méthodes des modèles `Email` et `Contact`.
 - **Les contacts appartiennent à un projet.** La même adresse peut ainsi correspondre à un contact différent d'un dossier à l'autre, avec son propre rôle et sa propre étiquette. L'Annuaire montre l'apparition de chaque contact dans le projet : la date du premier mail où figure son adresse, calculée à partir des mails. `reviewed_at` (contact revu par l'utilisateur) n'est pas encore utilisé par l'interface. Chaque mail rattaché à un projet crée les contacts qui manquent (expéditeur, destinataires et copies, hors membres du projet) : c'est le rôle du service `ContactExtractor`, appelé à la création d'un `project_emails`. Un contact existant n'est pas modifié. Le nombre de mails et la date du dernier échange affichés dans l'Annuaire ne sont pas stockés : ils sont recalculés à chaque affichage.
 - **L'organisation d'un contact est un texte libre** (`contacts.organization`), prérempli à partir du domaine de son adresse : `etude-martin.fr` donne « Étude Martin ». L'Annuaire regroupe les contacts sur ce texte. Une table `organizations` ne deviendra utile que pour stocker des informations propres à l'organisation (adresse, téléphone, note).
@@ -175,22 +198,95 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 - **La réception d'un mail n'est pas recopiée en événement.** Sa date vit dans `emails.sent_at`, et la Timeline affiche ensemble les mails du projet et ses `events`. Recopier chaque mail dans `events` créerait deux sources pour la même date. En revanche, un événement ou une action tirés d'un mail (une signature annoncée, une pièce demandée) gardent le lien vers ce mail par `events.email_id`.
 - **Chaque version d'une pièce est une ligne de `documents`**, avec son fichier (Active Storage), le mail d'où elle vient et une empreinte (`checksum`) qui repère les envois en double. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce ; la première version a un `original_id` vide. Toutes les versions d'une pièce se lisent en une requête, sans parcourir une chaîne de versions, et la version en vigueur est la plus récente. Le rattachement se fait à partir du nom (#26) : un document créé sans `original_id`, qui porte le nom d'une pièce du projet ou de l'une de ses versions, en devient une nouvelle version. Les noms sont comparés par `Document.name_key`, sans tenir compte de l'extension, des majuscules et des accents, et en prenant `_` et `-` pour des espaces. « Compromis de vente.pdf » et « compromis_de_vente.PDF » sont deux versions d'une même pièce, « Compromis signé.pdf » est une autre pièce. Une nouvelle version sans type ni étiquette reprend ceux de sa pièce. La pièce d'origine est la première reçue dans Postory : si une version plus ancienne arrive ensuite (import d'un vieux mail), elle rejoint cette pièce sans la remplacer, et le tri par date en fait la v1. Une version pointe toujours vers une pièce du même projet, jamais vers une autre version. Le rattachement ne se corrige pas encore à la main ; une issue dédiée le prévoit.
 - **Les droits passent par `memberships` dès la V1**, avec un rôle `owner` pour le créateur. Le partage de la V2 n'ajoutera que les rôles `reader` et `contributor`, sans refonte.
-- **L'adresse de réception d'un projet** se construit à partir de `inbound_token`, par exemple `p-3f9a2c@in.postory.app`. Action Mailbox retrouve le projet grâce à ce jeton.
-- **Les boîtes mail reliées à Postory sont dans `mail_accounts`.** Un utilisateur peut en connecter plusieurs, Gmail d'abord, Outlook ensuite. Chaque compte garde son fournisseur, son adresse, les jetons OAuth chiffrés par Rails (`encrypts :access_token, :refresh_token`), les droits accordés (`scopes`), le point de reprise de la synchronisation (`sync_cursor`, par exemple l'`historyId` de Gmail) et un statut (`active`, `revoked` ou `error`). Un mail importé depuis une boîte connectée garde son compte dans `emails.mail_account_id`, qui reste vide pour un mail transféré ou importé en fichier. Révoquer l'accès (parcours 1) efface les jetons et passe le statut à `revoked`, sans toucher aux mails déjà importés. Cette table existe déjà mais ne sert qu'aux lignes « Plus tard » des parcours 1 et 2 (module Gmail).
+- **L'adresse de réception d'un projet** (`inbound_token`, prévue pour Action Mailbox) est abandonnée : les mails viennent désormais de la boîte Gmail reliée, filtrés par libellé. La colonne a été supprimée par la migration de l'import Gmail (#7).
+- **Les boîtes mail reliées à Postory sont dans `mail_accounts`.** Un utilisateur peut en connecter plusieurs, Gmail d'abord, Outlook ensuite. Chaque compte garde son fournisseur, son adresse, les jetons OAuth chiffrés par Rails (`encrypts :access_token, :refresh_token`), les droits accordés (`scopes`), le point de reprise de la synchronisation (`sync_cursor`, par exemple l'`historyId` de Gmail) et un statut (`active`, `revoked` ou `error`). Un mail importé depuis une boîte connectée garde dans `emails.mail_account_id` la boîte qui l'a importé en premier (vide pour un mail importé en fichier). Cette colonne ne dit pas quelles boîtes ont reçu le mail : quand deux membres reçoivent le même mail, il n'est stocké qu'une fois (`message_id` unique) et chaque boîte a sa ligne dans `mailbox_messages`, avec ses identifiants Gmail et ses libellés. Le code de l'import et de la synchronisation s'appuie sur `mailbox_messages`, jamais sur `emails.mail_account_id`. Révoquer l'accès (parcours 1) efface les jetons et passe le statut à `revoked`, sans toucher aux mails déjà importés. Depuis l'abandon de l'adresse de réception, cette table est la source des mails dès la V1 (parcours 2).
 
 ## Tables de la V1
 
 | Table | Rôle | Index et contraintes | Parcours |
 | --- | --- | --- | --- |
 | `users` | Comptes, gérés par Devise (confirmation et verrouillage activés) | `email` unique | 1 |
-| `mail_accounts` | Boîtes mail reliées par l'utilisateur, avec les jetons OAuth chiffrés et l'état de la synchronisation | (`user_id`, `provider`, `address`) unique | 1, 2 (Plus tard) |
-| `projects` | Les dossiers suivis | `inbound_token` unique | tous |
+| `mail_accounts` | Boîtes mail reliées par l'utilisateur, avec les jetons OAuth chiffrés et l'état de la synchronisation | (`user_id`, `provider`, `address`) unique | 1, 2 |
+| `projects` | Les dossiers suivis | — | tous |
 | `memberships` | Qui accède à quel projet, avec quel rôle (`owner` en V1) | (`user_id`, `project_id`) unique | 1, 9 |
 | `emails` | Les mails reçus ou importés, une seule fois chacun, avec leur expéditeur, leurs destinataires et leurs copies ; le fichier .eml d'origine est attaché par Active Storage | `message_id` unique, index sur `from_address`, index GIN sur `to_addresses` et `cc_addresses` | 2, 3, 6 |
-| `project_emails` | Rattachement d'un mail à un ou plusieurs projets | (`project_id`, `email_id`) unique | 3 |
+| `mailbox_messages` | Un mail tel qu'une boîte Gmail reliée le voit : ses identifiants Gmail (le mail et son fil) et les libellés que cette boîte y a posés, une ligne par couple mail / boîte | (`mail_account_id`, `gmail_message_id`) unique, index sur (`mail_account_id`, `gmail_thread_id`), index GIN sur `label_ids` | 2, 3 |
+| `project_emails` | Rattachement d'un mail à un ou plusieurs projets, avec son origine (`source` : `label` ou `file`, `file` par défaut) et sa date de retrait à la main (`removed_at`) | (`project_id`, `email_id`) unique | 2, 3 |
+| `project_labels` | Libellés Gmail associés à un projet, chacun lié à la boîte reliée qui le porte | (`project_id`, `mail_account_id`, `gmail_label_id`) unique | 2, 3, 9 |
 | `contacts` | Interlocuteurs d'un projet, avec adresse, organisation, rôle et étiquette | (`project_id`, `address`) unique, index sur (`project_id`, `organization`) | 6 |
 | `documents` | Pièces de la Bibliothèque, une ligne par version, reliées à la première version par `original_id` | index sur `original_id`, (`project_id`, `checksum`) unique | 5 |
 | `events` | Événements et tâches (`kind` : `event`, `task`) ; une tâche intitulée « Attente : … » est une attente. Avec leur phase et le mail dont ils viennent | index sur (`project_id`, `kind`, `starts_on`) et (`project_id`, `phase`) | 4 |
+
+## Import Gmail par libellés (parcours 2 et 3)
+
+*Ajouté le 3 décembre 2026 ; migrations `PrepareGmailImport` (#7) et `CreateMailboxMessages` (4 décembre, #139).* L'adresse de réception par projet est remplacée par une connexion à la boîte Gmail de l'utilisateur. Chaque projet est associé à un ou plusieurs libellés Gmail, un libellé pouvant servir à plusieurs projets, et Postory importe les fils de discussion qui les portent. Les rattachements qui existaient avant la migration ont la source `file` : la synchronisation ne les retire jamais.
+
+| Table ou colonne | Changement | Contenu | Parcours |
+| --- | --- | --- | --- |
+| `project_labels` | nouvelle table | `project_id`, `mail_account_id`, `gmail_label_id` (identifiant stable, par exemple `Label_12`), `name` (nom affiché, rafraîchi à chaque synchronisation) ; (`project_id`, `mail_account_id`, `gmail_label_id`) unique | 2, 3, 9 |
+| `mailbox_messages` | nouvelle table (migration `CreateMailboxMessages`, #139) | `email_id`, `mail_account_id`, `gmail_message_id` et `gmail_thread_id` (identifiants Gmail du mail et de son fil dans cette boîte), `label_ids` (tableau PostgreSQL des libellés posés par cette boîte lors de la dernière synchronisation, index GIN) ; (`mail_account_id`, `gmail_message_id`) unique | 2, 3 |
+| `emails.gmail_message_id`, `emails.gmail_thread_id`, `emails.label_ids` | ajoutées par `PrepareGmailImport`, puis supprimées par `CreateMailboxMessages` (#139) | Remplacées par `mailbox_messages` : ces informations dépendent de la boîte qui reçoit le mail, pas du mail | 2, 3 |
+| `project_emails.source` | nouvelle colonne | `label` (rattaché par un libellé) ou `file` (fichier .eml importé à la main) | 2, 3 |
+| `project_emails.removed_at` | nouvelle colonne | Date à laquelle l'utilisateur a choisi « Retirer de ce projet » ; la synchronisation ne rattache plus ce mail à ce projet | 3 |
+| `projects.inbound_token`, `emails.ignored_at` | suppression | Adresse de réception et mails à trier abandonnés | 2, 3 |
+
+Règles de rattachement :
+
+- **On identifie un libellé par son identifiant Gmail, jamais par son nom.** L'utilisateur peut renommer un libellé dans Gmail sans casser le lien avec ses projets.
+- **Le libellé appartient à une boîte reliée.** C'est ce qui permet à un contributeur (parcours 9) de relier sa propre boîte et d'associer ses propres libellés au projet partagé, ses mails étant importés à son nom.
+- **Les identifiants Gmail et les libellés sont propres à chaque boîte** (#139). Deux membres qui reçoivent le même mail lui donnent chacun leurs identifiants Gmail et leurs libellés : le mail n'est stocké qu'une fois dans `emails`, et chaque boîte a sa ligne dans `mailbox_messages`. La synchronisation d'une boîte ne lit et n'écrit que ses propres lignes.
+- **On importe des fils entiers.** Gmail peut poser des libellés différents sur les mails d'un même fil ; Postory importe tous les mails d'un fil dès que l'un d'eux porte un libellé du projet. Les réponses envoyées par l'utilisateur arrivent ainsi avec le reste de la conversation.
+- **Un mail est rattaché à un projet** quand son fil porte un libellé du projet au moment de l'import, sauf si l'utilisateur l'a retiré à la main (`removed_at`). Le rattachement est ensuite durable : **la synchronisation ajoute des mails, elle n'en retire jamais**.
+- **Retirer un libellé ne retire rien, ni dans Postory ni dans Gmail** (décision du 4 décembre 2026, validée en équipe). Retirer un libellé d'un projet arrête l'import de ses nouveaux mails. Enlever un libellé d'un mail dans Gmail, ou supprimer le libellé dans Gmail, ne retire pas non plus le mail du projet : la synchronisation met seulement à jour `mailbox_messages.label_ids`. Les mails déjà rattachés restent dans le projet, avec leurs pièces et leurs contacts. Le seul moyen d'écarter un mail est « Retirer de ce projet » sur sa fiche.
+- **Le dédoublonnage reste porté par `message_id`.** Un mail reçu par deux membres du projet, ou arrivé par deux libellés, n'est stocké qu'une fois.
+- **La synchronisation repart du dernier `historyId`** de Gmail, gardé dans `mail_accounts.sync_cursor`. Si Gmail ne le connaît plus, la synchronisation relit entièrement les libellés associés aux projets.
+
+Robustesse de la synchronisation (#7) :
+
+- **Une boîte, un job.** Toutes les 10 minutes, `GmailSyncAllJob` (`config/recurring.yml`) met en file un `GmailSyncJob` par boîte Gmail `active`. Une boîte en erreur, ou dont la synchronisation plante, ne retarde ni n'empêche celle des autres ; une même boîte n'est jamais synchronisée deux fois en même temps. En production, les jobs tournent dans Puma (`SOLID_QUEUE_IN_PUMA`).
+- **Un jeton expiré est renouvelé** par `GmailConnection` grâce au jeton de rafraîchissement, avant l'appel ou quand Google refuse le jeton d'accès (une seule fois par appel). Un nouveau jeton de rafraîchissement envoyé par Google remplace l'ancien.
+- **Une boîte passe en `error` seulement quand son accès est retiré** : réponse `invalid_grant` de Google (accès retiré dans le compte Google, jeton expiré au bout de 7 jours en mode test…), jeton refusé même après renouvellement, ou pas de jeton de rafraîchissement. Il faut alors la relier de nouveau ; elle n'est plus synchronisée d'ici là.
+- **Une panne de Google ou du réseau** (erreur 5xx, quota, coupure) laisse la boîte `active` : le job réessaie, de plus en plus espacé, puis la synchronisation suivante reprend. Un refus du client OAuth de Postory lui-même (`invalid_client`) est une erreur de configuration : aucune boîte ne passe en `error`.
+- **Un mail mal formé est écarté sans interrompre les autres** (`EmailParser.each_valid`) : seuls les mails illisibles ou sans expéditeur sont écartés, et notés dans le journal (identifiant Gmail et raison, jamais le contenu). Le reste est réparé : un mail sans `Message-ID` en reçoit un tiré de son identifiant Gmail (`<gmail-…@postory.invalid>`) ; un mail sans date valide prend sa date de réception dans Gmail ; un texte mal encodé est converti en UTF-8, les caractères illisibles devenant « � ».
+
+Déroulé de l'import d'un libellé (#13), lancé en arrière-plan (`GmailLabelImportJob`) dès qu'un libellé est ajouté à un projet :
+
+1. `GmailLabelImporter` liste, page par page, les fils de la boîte qui portent le libellé, puis lit chaque fil. Chaque appel à Gmail passe par `GmailConnection#request`, un par un : un jeton qui expire pendant un long import est renouvelé et l'appel rejoué, sans passer la boîte en `error`.
+2. Un mail inconnu de la boîte est lu au format brut par `EmailParser`, le seul lecteur de mails de Postory (la partie HTML est convertie en texte en gardant les paragraphes si le mail n'a pas de partie texte), puis enregistré par `EmailImporter` avec son fichier .eml d'origine. Un Message-ID déjà connu renvoie le mail existant. Sa ligne `mailbox_messages` garde ses identifiants Gmail et ses libellés. Un mail déjà connu de la boîte n'est pas relu : seuls ses libellés sont mis à jour.
+3. Chaque mail du fil est rattaché, par `EmailAttacher`, à tous les projets de la boîte dont un libellé figure sur le fil (`source = label`, `added_by` : le propriétaire de la boîte). Un rattachement retiré à la main n'est jamais recréé.
+4. Ses pièces jointes deviennent des documents de chaque projet, avec le versionnage par nom habituel. Une image intégrée au corps (un logo de signature) n'est pas une pièce (`EmailParser` l'écarte), et un fichier déjà présent dans le projet (même empreinte SHA-256) n'est pas rangé deux fois. Les contacts suivent, par `ContactExtractor`.
+5. Un mail mal formé ou disparu de Gmail est écarté et noté dans le journal (identifiant Gmail et raison, jamais le contenu), sans interrompre les autres.
+6. Comme pour la synchronisation, un accès retiré arrête le job sans nouvel essai, et une panne de Google le relance, de plus en plus espacé ; l'import reprend là où il s'était arrêté, puisque les mails déjà importés ne sont ni relus ni rattachés deux fois. Un import et une synchronisation de la même boîte ne tournent jamais en même temps (`limits_concurrency`, groupe `GmailAccount`), et deux imports qui enregistrent le même mail au même moment ne s'interrompent pas.
+
+Déroulé d'une synchronisation (#13), toutes les 10 minutes pour chaque boîte active (`GmailSyncJob`, qui appelle `GmailSync`) :
+
+1. Le profil Gmail de la boîte donne son `historyId` du moment : ce sera le prochain point de reprise. Il est pris avant l'import, pour qu'un mail arrivé pendant l'import soit revu la fois suivante (sans doublon) plutôt que manqué.
+2. Le nom des libellés associés aux projets est rafraîchi d'après Gmail ; le lien, lui, passe toujours par leur identifiant.
+3. Avec un point de reprise (`sync_cursor`), `users.history.list` donne les mails ajoutés ou libellés depuis (`messageAdded`, `labelAdded`). Chaque fil dont un mail porte un libellé d'un projet est importé en entier, par le même service que l'import d'un libellé (`GmailThreadImporter`).
+4. Sans point de reprise (première synchronisation), ou si Gmail ne le connaît plus (réponse 404, au bout d'une semaine environ), tous les libellés associés aux projets sont relus en entier (`GmailLabelImporter`). Rien n'est importé deux fois.
+5. La date de la synchronisation (`last_synced_at`) et le nouveau point de reprise sont enregistrés. Une boîte sans libellé associé à un projet ne fait que les noter.
+
+La synchronisation ne retire jamais rien : `labelRemoved` n'est pas lu, et un mail dont le libellé a été enlevé dans Gmail reste dans ses projets.
+
+## Lecture des conversations par l'agent (parcours 7)
+
+Trois tables, ajoutées par le socle de l'agent (#137) et la lecture des conversations (#148), en plus des onze tables de la V1 :
+
+| Table | Rôle | Index et contraintes |
+| --- | --- | --- |
+| `email_analyses` | Une lecture par l'agent : le mail lu (`email_id`), le projet qui a servi de contexte (`project_id`), qui l'a demandée (`requested_by_id`, `trigger_source` : `automatic` ou `manual`), son état (`status` : `queued`, `running`, `completed`, `failed`), le résumé, le résultat complet en jsonb, la liste des mails et pièces envoyés (`context_snapshot`) et le modèle utilisé | index sur `email_id`, `project_id` et `requested_by_id` |
+| `suggestions` | Une proposition de l'agent à valider (`kind` : `event`, `task`, `document`, `amount` ; `status` : `pending`, `accepted`, `rejected`), avec son contenu (`payload`), son extrait justificatif, sa confiance et son empreinte (`fingerprint`) | (`email_analysis_id`, `fingerprint`) unique, index sur (`project_id`, `status`) |
+| `thread_readings` | Pour chaque projet, la dernière lecture de chaque fil de conversation : le mail le plus récent lu (`email_id`) et l'analyse qui l'a lu (`email_analysis_id`), qui porte l'état de la lecture | (`project_id`, `thread_key`) unique |
+
+**L'agent lit des fils, pas des mails.** Rattacher un mail à un projet ne lance aucune analyse. L'agent lit chaque fil de conversation du projet (clé de fil : `Email.thread_keys`) en analysant son mail le plus récent, avec les précédents en contexte ; il voit ainsi l'état final d'une demande (faite, ou toujours en attente) au lieu de la proposer à chaque mail. Un fil est **à lire** s'il n'a pas de ligne dans `thread_readings`, si un mail plus récent y est arrivé depuis, ou si l'analyse a échoué. Les mails retirés du projet (`removed_at`) ne sont ni lus ni envoyés en contexte.
+
+**Un seul état, deux déclencheurs** (`ProjectReading`) :
+- *au fil de l'eau* : après une synchronisation Gmail qui a rattaché des mails, un projet qui a au plus `AI_AUTO_READING_THRESHOLD` fils à lire (5 par défaut) les fait lire tout seul, si `AI_AUTO_ANALYSIS_ENABLED` est activé (désactivé par défaut) ;
+- *lecture initiale* : au-delà, rien ne part tout seul ; la Timeline propose « Faire lire par l'agent ». On ne distingue pas les mails par leur date ni par leur chemin d'import : seul compte le nombre de fils à lire en même temps.
+
+**Une analyse à la fois par projet** (`limits_concurrency` d'`AnalyzeEmailJob`), et les refus temporaires d'OpenAI (429, 5xx) sont réessayés avec une attente croissante. **Les suggestions appartiennent au projet de l'analyse**, même pour un mail rattaché à plusieurs projets ; la fenêtre d'un mail n'affiche que les analyses faites dans le contexte du projet ouvert. **Une proposition déjà faite au projet n'est pas recréée** quand le fil est relu : l'empreinte ne garde que ce qui fait son identité (titre, dates, statut, montant, nom de fichier), pas l'extrait, la description ni la confiance, qui varient d'une lecture à l'autre.
+
+Écarts avec la table `suggestions` prévue ci-dessous, à trancher en équipe : pas de type `contact` (l'Annuaire se remplit déjà à partir des en-têtes), pas de statut `edited` ni de trace de la décision (`decided_by_id`, `decided_at`), et deux types de plus (`task`, `amount`).
 
 ## Ajouts prévus en V2 et en V3
 
@@ -198,10 +294,9 @@ Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles
 
 | Version | Table ou colonne | Contenu | Parcours |
 | --- | --- | --- | --- |
-| V2 | `suggestions` | `project_id`, `email_id`, `target_type` (event, document, contact), `payload` en jsonb, `status` (pending, accepted, edited, rejected), `decided_by_id`, `decided_at` | 3, 4, 7 |
+| V2 | `suggestions` | Créée par #137, avec `email_analyses` et `thread_readings` (#148) : voir « Lecture des conversations par l'agent ». Prévu à l'origine : `project_id`, `email_id`, `target_type` (event, document, contact), `payload` en jsonb, `status` (pending, accepted, edited, rejected), `decided_by_id`, `decided_at` | 3, 4, 7 |
 | V2 | `conversations` et `messages` | Questions posées à l'agent ; chaque message a un `role`, un `content` et ses `sources` en jsonb | 8 |
 | V2 | `notifications` | `user_id`, `project_id`, `kind`, une cible polymorphe, `read_at` | 10 |
-| V2 | `memberships.inbound_token` | Adresse de réception propre à chaque contributeur | 9 |
 | V3 | `origin` et `author_id` | Sur `events`, `contacts` et `documents` : `email`, `agent` ou `user`, et l'auteur de la saisie | 12, 13 |
 | V3 | `project_views` | `project_id`, `template` (par exemple `budget_immo`), `data` en jsonb | 14 |
 
@@ -248,7 +343,6 @@ Table projects {
   id bigint [pk]
   title varchar [not null]
   kind varchar
-  inbound_token varchar [unique, not null]
   status varchar
 }
 
@@ -263,7 +357,7 @@ Table memberships {
 Table emails {
   id bigint [pk]
   user_id bigint [ref: > users.id, not null]
-  mail_account_id bigint [ref: > mail_accounts.id, note: 'vide si transféré ou importé en fichier']
+  mail_account_id bigint [ref: > mail_accounts.id, note: 'boîte qui a importé le mail en premier ; vide si importé en fichier. Les boîtes qui l\'ont reçu sont dans mailbox_messages']
   message_id varchar [unique, not null]
   from_address varchar [not null, note: 'en minuscules']
   from_name varchar
@@ -273,8 +367,21 @@ Table emails {
   body_text text
   sent_at timestamp
   in_reply_to varchar
-  ignored_at timestamp
   indexes { from_address }
+}
+
+Table mailbox_messages {
+  id bigint [pk]
+  email_id bigint [ref: > emails.id, not null]
+  mail_account_id bigint [ref: > mail_accounts.id, not null]
+  gmail_message_id varchar [not null, note: 'identifiant Gmail du mail dans cette boîte']
+  gmail_thread_id varchar [not null, note: 'identifiant Gmail du fil dans cette boîte']
+  label_ids "varchar[]" [default: `'{}'`, not null, note: 'libellés posés par cette boîte à la dernière synchronisation, index GIN']
+  indexes {
+    email_id
+    (mail_account_id, gmail_message_id) [unique]
+    (mail_account_id, gmail_thread_id)
+  }
 }
 
 Table project_emails {
@@ -282,7 +389,18 @@ Table project_emails {
   project_id bigint [ref: > projects.id, not null]
   email_id bigint [ref: > emails.id, not null]
   added_by_id bigint [ref: > users.id]
+  source varchar [not null, default: 'file', note: 'label, file']
+  removed_at timestamp [note: 'retiré à la main, seul moyen d\'écarter un mail ; la synchronisation ne le rattache plus']
   indexes { (project_id, email_id) [unique] }
+}
+
+Table project_labels {
+  id bigint [pk]
+  project_id bigint [ref: > projects.id, not null]
+  mail_account_id bigint [ref: > mail_accounts.id, not null]
+  gmail_label_id varchar [not null, note: 'identifiant stable, par exemple Label_12']
+  name varchar [note: 'nom affiché, rafraîchi à chaque synchronisation']
+  indexes { (project_id, mail_account_id, gmail_label_id) [unique] }
 }
 
 Table contacts {
@@ -327,5 +445,56 @@ Table events {
   starts_on date
   ends_on date [note: 'fin d\'une période, échéance d\'une action, réponse attendue pour une attente']
   status varchar [note: 'open, done pour une tâche']
+}
+
+Table email_analyses {
+  id bigint [pk]
+  email_id bigint [ref: > emails.id, not null]
+  project_id bigint [ref: > projects.id, note: 'projet qui a servi de contexte']
+  requested_by_id bigint [ref: > users.id]
+  trigger_source varchar [not null, note: 'automatic, manual']
+  status varchar [not null, note: 'queued, running, completed, failed']
+  summary text
+  result jsonb
+  context_snapshot jsonb
+  provider varchar
+  model varchar
+  prompt_version varchar
+  started_at timestamp
+  completed_at timestamp
+  error_message text
+}
+
+Table suggestions {
+  id bigint [pk]
+  email_id bigint [ref: > emails.id, not null]
+  email_analysis_id bigint [ref: > email_analyses.id, not null]
+  project_id bigint [ref: > projects.id]
+  document_id bigint [ref: > documents.id]
+  kind varchar [not null, note: 'event, task, document, amount']
+  status varchar [not null, note: 'pending, accepted, rejected']
+  payload jsonb
+  evidence jsonb
+  source_type varchar
+  source_reference jsonb
+  confidence decimal
+  fingerprint varchar [not null]
+  provider varchar
+  model varchar
+  prompt_version varchar
+  indexes {
+    (email_analysis_id, fingerprint) [unique]
+  }
+}
+
+Table thread_readings {
+  id bigint [pk]
+  project_id bigint [ref: > projects.id, not null]
+  thread_key varchar [not null, note: 'Email.thread_keys']
+  email_id bigint [ref: > emails.id, not null, note: 'mail le plus récent du fil, au moment de la lecture']
+  email_analysis_id bigint [ref: > email_analyses.id, not null, note: 'porte l\'état de la lecture']
+  indexes {
+    (project_id, thread_key) [unique]
+  }
 }
 ```

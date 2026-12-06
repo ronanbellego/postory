@@ -11,6 +11,9 @@
     </p>
   </header>
 
+  <%= turbo_stream_from @project, :reading %>
+  <%= render "events/reading", project: @project, reading: @reading %>
+
   <% if timeline.empty? %>
     <p class="tl-empty">La Timeline est vide pour le moment. Les mails rattachés au projet, les événements et les tâches s'afficheront ici.</p>
   <% else %>

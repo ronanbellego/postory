@@ -33,8 +33,8 @@ gem "bootsnap", require: false
 gem "kamal", require: false
 gem "thruster", require: false
 
-# Active Storage
-gem "image_processing", "~> 1.2"
+# Active Storage : pas de gem image_processing. Postory ne crée aucune variante d'image, et la version 1.x
+# portait deux failles critiques (GHSA-jm85-wxjw-3vv5, GHSA-v99p-m5vm-fqqc). La réinstaller en 2.x si besoin.
 
 # Frontend
 gem "sprockets-rails"
@@ -48,6 +48,11 @@ gem "cloudinary"
 # Authentication
 gem "devise"
 gem "devise-i18n", "~> 1.16"
+
+# Import Gmail (#7) : autorisation OAuth de Google (scope gmail.readonly) et appels à l'API Gmail
+gem "omniauth-google-oauth2", "~> 1.2"
+gem "omniauth-rails_csrf_protection", "~> 1.0"
+gem "google-apis-gmail_v1", "~> 0.4"
 
 # French translations
 gem "rails-i18n", "~> 8.1.0"
