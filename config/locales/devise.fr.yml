@@ -1,0 +1,70 @@
+# Pages de compte (#151) : la gem devise-i18n fournit le français de Devise (vues, messages, mails). Ce fichier,
+# chargé après elle, n'en reprend que les formulations ajustées au vocabulaire du projet : « mail » plutôt
+# qu'« email » (glossaire de docs/user-stories.md), des titres de page à l'infinitif.
+fr:
+  activerecord:
+    attributes:
+      user:
+        email: Adresse mail
+        remember_me: Rester connecté
+        unconfirmed_email: Adresse mail non confirmée
+  devise:
+    sessions:
+      new:
+        sign_in: Se connecter
+    registrations:
+      new:
+        sign_up: Créer un compte
+      edit:
+        title: Mon compte
+        are_you_sure: Supprimer définitivement votre compte et vos projets ?
+        cancel_my_account: Supprimer mon compte
+        unhappy: Vous souhaitez partir ?
+        currently_waiting_confirmation_for_email: "Confirmation en attente pour : %{email}"
+        leave_blank_if_you_don_t_want_to_change_it: laissez vide pour garder le mot de passe actuel
+        we_need_your_current_password_to_confirm_your_changes: votre mot de passe actuel, pour confirmer les modifications
+        update: Enregistrer
+      update_needs_confirmation: >-
+        Votre compte est modifié, mais nous devons vérifier votre nouvelle adresse mail : ouvrez le mail que
+        nous venons de vous envoyer et cliquez sur le lien de confirmation.
+    passwords:
+      new:
+        forgot_your_password: Mot de passe oublié ?
+        send_me_reset_password_instructions: Recevoir un lien pour changer de mot de passe
+      edit:
+        change_your_password: Choisir un nouveau mot de passe
+      send_instructions: Vous allez recevoir dans quelques minutes un mail pour changer votre mot de passe.
+      send_paranoid_instructions: >-
+        Si votre adresse mail est connue, vous allez recevoir dans quelques minutes un mail pour changer votre mot
+        de passe.
+    confirmations:
+      new:
+        resend_confirmation_instructions: Recevoir à nouveau le mail de confirmation
+      send_instructions: Vous allez recevoir dans quelques minutes un mail pour confirmer votre compte.
+      send_paranoid_instructions: >-
+        Si votre adresse mail est connue, vous allez recevoir dans quelques minutes un mail pour confirmer votre
+        compte.
+    unlocks:
+      new:
+        resend_unlock_instructions: Recevoir à nouveau le mail de déblocage
+      send_instructions: Vous allez recevoir dans quelques minutes un mail pour débloquer votre compte.
+      send_paranoid_instructions: >-
+        Si votre adresse mail est connue, vous allez recevoir dans quelques minutes un mail pour débloquer votre
+        compte.
+    shared:
+      links:
+        sign_in: Se connecter
+        sign_up: Créer un compte
+        didn_t_receive_confirmation_instructions: Vous n'avez pas reçu le mail de confirmation ?
+        didn_t_receive_unlock_instructions: Vous n'avez pas reçu le mail de déblocage ?
+    mailer:
+      confirmation_instructions:
+        action: Confirmer mon adresse mail
+        instruction: "Vous pouvez confirmer votre adresse mail grâce au lien ci-dessous :"
+      email_changed:
+        subject: Adresse mail modifiée
+        message: Nous vous informons que votre adresse mail est désormais %{email}.
+        message_unconfirmed: Nous vous informons que votre adresse mail est en train d'être remplacée par %{email}.
+      reset_password_instructions:
+        instruction: "Quelqu'un a demandé un lien pour changer votre mot de passe, le voici :"
+        instruction_2: Si vous n'êtes pas à l'origine de cette demande, ignorez ce mail.

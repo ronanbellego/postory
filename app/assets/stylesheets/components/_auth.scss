@@ -105,4 +105,24 @@ body.auth-shell {
       background: color-mix(in srgb, var(--ps-accent-strong) 88%, var(--ps-label));
     }
   }
+
+  // « Supprimer mon compte » : une action destructrice, en texte rouge, jamais en bouton plein
+  form:has(> .auth-danger) {
+    display: inline;
+  }
+
+  .auth-danger {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 600 16px var(--ps-font);
+    color: var(--ps-danger);
+    cursor: pointer;
+  }
+
+  h3 {
+    margin: 32px 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+  }
 }
