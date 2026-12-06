@@ -1,4 +1,4 @@
-# Connexion d'une boîte Gmail par OAuth (#7). Ce n'est pas une connexion à Postory : Devise garde l'identifiant
+# Connexion d'une boîte Gmail par OAuth (#7). Ce n'est pas une connexion à l'application : Devise garde l'identifiant
 # et le mot de passe ; OmniAuth sert seulement à autoriser la lecture de la boîte.
 #
 # Identifiant et secret du client OAuth de Google Cloud : dans .env en local, dans les variables de

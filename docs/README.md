@@ -1,4 +1,4 @@
-# Documentation de Postory
+# Documentation d'Emailia.me
 
 Ce dossier contient la documentation fonctionnelle et technique du projet. Il évolue avec le code : une pull request qui change un comportement décrit ici met la page à jour dans la même pull request. Le [wiki](https://github.com/ronanbellego/postory/wiki) en est la version publiée.
 

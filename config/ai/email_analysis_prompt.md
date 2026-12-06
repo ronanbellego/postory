@@ -131,7 +131,7 @@ Identifie les actions à effectuer, leur responsable éventuel et leurs échéan
 
 Distingue les obligations des simples recommandations.
 
-Ne crée aucune tâche, aucun événement, aucun document, aucun contact et aucune donnée métier dans Postory.
+Ne crée aucune tâche, aucun événement, aucun document, aucun contact et aucune donnée métier dans l'application.
 
 Tu ne fais que produire des informations structurées et des propositions destinées à une validation humaine.
 
