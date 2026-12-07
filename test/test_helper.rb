@@ -40,6 +40,14 @@ module ReadingTestHelper
     project.project_emails.create!(email:, source: "label")
     email
   end
+
+  # Une lecture du mail par l'agent pour le projet, et une suggestion qu'elle a produite (#152)
+  def suggestion_for(project, email, title: "Signer le compromis", status: "pending")
+    analysis = email.email_analyses.create!(project:, trigger_source: "manual", status: "completed")
+    analysis.suggestions.create!(email:, project:, kind: "task", status:, source_type: "body",
+                                 payload: { "title" => title },
+                                 fingerprint: Suggestion.fingerprint_for("task", { "title" => title }))
+  end
 end
 
 # Remplace la lecture des libellés Gmail le temps d'un bloc : les tests n'appellent jamais Google.

@@ -1,5 +1,6 @@
 <%# Carte d'un projet sur l'accueil. Le titre la déplie (une seule à la fois) : Vues, Partage, Paramétrage. %>
-<%# Le partage (#46), les vues complémentaires (#79) et l'export ne sont pas encore branchés. %>
+<%# « Régler le partage » n'ouvre pour l'instant que l'invitation d'un membre (#152), le reste du partage viendra %>
+<%# avec #46 ; les vues complémentaires (#79) et l'export ne sont pas encore branchés. %>
 <% details_id = dom_id(project, :details) %>
 <li class="home-card" data-home-target="card" data-filters="<%= home_filters(project) %>">
   <div class="home-card-head">
@@ -35,9 +36,15 @@
           <% end %>
         </span>
         <span class="home-share-summary"><%= home_sharing_summary(project) %></span>
-        <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
-          <%= project_icon(:share, size: 15) %>Régler le partage
-        </span>
+        <% if home_owner?(project) %>
+          <%= link_to new_project_invitation_path(project), class: "home-btn", data: { turbo_frame: "modal" } do %>
+            <%= project_icon(:share, size: 15) %>Régler le partage
+          <% end %>
+        <% else %>
+          <span class="home-btn" aria-disabled="true" title="Réservé au propriétaire du projet">
+            <%= project_icon(:share, size: 15) %>Régler le partage
+          </span>
+        <% end %>
       </div>
     </div>
 

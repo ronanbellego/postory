@@ -50,10 +50,49 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
            params: { invitation: { email: "  Invitee@Example.com " } }
     end
 
-    assert_redirected_to project_path(@project)
+    assert_redirected_to root_path
+    assert_equal "Invitation envoyée à invitee@example.com.", flash[:notice]
 
     invitation = Invitation.find_by!(email: "invitee@example.com")
     assert_equal @owner, invitation.invited_by
+  end
+
+  test "opens the invitation window over the home page for the owner" do
+    sign_in @owner
+
+    get new_project_invitation_path(@project)
+
+    assert_response :success
+    assert_select ".home-list" # l'accueil, sous la fenêtre
+    assert_select "turbo-frame#modal dialog.ps-dialog" do
+      assert_select "h2", "Inviter un membre"
+      assert_select "form[action=?][method=post][data-turbo-frame='_top']", project_invitations_path(@project) do
+        assert_select "input[type=email][name='invitation[email]'][required]"
+      end
+    end
+  end
+
+  test "keeps the invitation window to the owner of the project" do
+    sign_in @member
+    get new_project_invitation_path(@project)
+    assert_response :forbidden
+
+    sign_out @member
+    sign_in @outsider
+    get new_project_invitation_path(@project)
+    assert_response :not_found
+  end
+
+  test "comes back to the home page when the address is invalid or already a member" do
+    sign_in @owner
+
+    post project_invitations_path(@project), params: { invitation: { email: "pas-une-adresse" } }
+    assert_redirected_to root_path
+    assert_equal "Adresse email invalide.", flash[:alert]
+
+    post project_invitations_path(@project), params: { invitation: { email: @member.email } }
+    assert_redirected_to root_path
+    assert_equal "Cette personne est déjà membre du projet.", flash[:alert]
   end
 
   test "allows a visitor to view a valid invitation" do

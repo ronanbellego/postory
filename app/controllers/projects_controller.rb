@@ -8,9 +8,11 @@ class ProjectsController < ApplicationController
     load_home
   end
 
-  # Tableau de bord du projet
+  # Tableau de bord du projet (#152)
   def show
     @project = current_user.projects.find(params[:id])
+    @dashboard = Dashboard.new(@project, today: Date.current)
+    @gmail_linked = gmail_linked? unless @dashboard.emails?
   end
 
   def new

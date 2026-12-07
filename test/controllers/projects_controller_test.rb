@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ProjectsControllerTest < ActionDispatch::IntegrationTest
+  include ReadingTestHelper
+
   setup do
     @user = User.create!(email: "pauline@example.com", password: "Password-123!", confirmed_at: Time.current,
                          first_name: "Pauline")
@@ -67,7 +69,9 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         assert_select ".home-avatar", 2
         assert_select ".home-share-summary", "Partagé avec 1 personne"
         assert_select "a.home-btn[href=?]", project_raw_emails_path(@project), text: /Données brutes/
-        assert_select ".home-btn[aria-disabled='true']", 3
+        assert_select "a.home-btn[href=?][data-turbo-frame='modal']", new_project_invitation_path(@project),
+                      text: /Régler le partage/
+        assert_select ".home-btn[aria-disabled='true']", 2
       end
     end
     assert_select ".home-filter[aria-pressed='true']", "Tous"
@@ -178,10 +182,122 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Tableau de bord"
   end
 
+  test "shows the title and the kind of the project on a discreet line, without the invitation form (#152)" do
+    @project.update!(kind: "achat_immo")
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_equal "Achat appartement · Achat immobilier", css_select(".db-context").text.squish
+    assert_select "form[action=?]", project_invitations_path(@project), 0
+    assert_select "#dashboard-last-email:empty"
+    assert_select "#dashboard-view-suggestions:empty"
+  end
+
+  test "lists the latest mails of the dashboard with the reading state of their thread (#152)" do
+    read = attach_mail("<lu@n.fr>", "Compromis signé", 2.hours.ago, from_name: "Maître Claire")
+    unread = attach_mail("<a-lire@n.fr>", "Offre de prêt", 1.hour.ago)
+    analysis = @project.email_analyses.create!(email: read, trigger_source: "manual", status: "completed")
+    @project.thread_readings.create!(thread_key: read.message_id, email: read, email_analysis: analysis)
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select ".db-mail", 2
+    assert_select ".db-mail:nth-child(1)" do
+      assert_select "a.db-mail-link[href=?][data-turbo-frame='modal']", project_email_path(@project, unread)
+      assert_select ".db-mail-from", "banque@credit.fr"
+      assert_select ".db-mail-subject", "Offre de prêt"
+      assert_select "time", "il y a 1 h"
+      assert_select ".db-reading--unread", /À lire/
+    end
+    assert_select ".db-mail:nth-child(2)" do
+      assert_select ".db-mail-from", "Maître Claire"
+      assert_select ".db-reading--read", /Lu/
+    end
+    assert_select "a.db-more[href=?]", project_events_path(@project), text: "Tous les mails dans la Timeline"
+    assert_select ".db-empty", 0
+  end
+
+  test "invites to choose the Gmail labels of a project without mail (#152)" do
+    @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select ".db-mail", 0
+    assert_select ".db-empty a[href=?][data-turbo-frame='modal']", edit_project_labels_path(@project, created: 1),
+                  text: "Choisir les libellés Gmail"
+  end
+
+  test "invites to connect Gmail first when no mailbox is linked (#152)" do
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select ".db-empty a[href=?][data-turbo-frame='modal']", new_mail_account_path, text: "Connecter Gmail"
+  end
+
+  test "watches the next deadline and the late tasks, with links to the Timeline (#152)" do
+    travel_to Time.zone.local(2026, 12, 7, 10) do
+      @project.events.create!(kind: "task", status: "open", title: "Envoyer le RIB", ends_on: Date.new(2026, 12, 12))
+      waiting = @project.events.create!(kind: "task", status: "open", title: "Attente : Offre de prêt",
+                                        starts_on: Date.new(2026, 12, 1), ends_on: Date.new(2026, 12, 9))
+      late = @project.events.create!(kind: "task", status: "open", title: "Appeler la banque",
+                                     ends_on: Date.new(2026, 12, 6))
+      sign_in @user
+
+      get project_path(@project)
+
+      assert_select ".db-task--next" do
+        assert_select "a.db-task-title[href=?]", project_events_path(@project, anchor: "timeline-task-#{waiting.id}"),
+                      text: "Offre de prêt"
+      end
+      assert_equal "Réponse attendue 9 déc. · dans 2 jours", css_select(".db-task--next .db-task-date").text.squish
+      assert_select ".db-task--late", 1 do
+        assert_select "a.db-task-title[href=?]", project_events_path(@project, anchor: "timeline-task-#{late.id}"),
+                      text: "Appeler la banque"
+      end
+      assert_equal "Échéance 6 déc. · hier", css_select(".db-task--late .db-task-date").text.squish
+    end
+  end
+
+  test "says there is nothing to watch nor to examine on a quiet project (#152)" do
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select ".db-watch .db-quiet", "Aucune échéance à venir ni tâche en retard."
+    assert_select ".db-suggestions .db-quiet", "Aucune suggestion à examiner."
+  end
+
+  test "counts the pending suggestions and links to the mails that carry them (#152)" do
+    email = attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
+    suggestion_for(@project, email, title: "Signer l'offre")
+    suggestion_for(@project, email, title: "Envoyer le RIB")
+    suggestion_for(@project, email, title: "Payer", status: "accepted")
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select ".db-count", "2 suggestions à examiner"
+    assert_select "a.db-more[href=?]", project_raw_emails_path(@project, filter: "suggestions"),
+                  text: "Voir les mails qui en portent"
+  end
+
   test "returns 404 for a project of another user" do
     sign_in @user
     get project_path(@other_project)
 
     assert_response :not_found
+  end
+
+  private
+
+  def attach_mail(message_id, subject, sent_at, from_name: nil)
+    email = @user.emails.create!(message_id:, subject:, sent_at:, from_name:,
+                                 from_address: from_name ? "claire@notaire.fr" : "banque@credit.fr")
+    @project.project_emails.create!(email:, source: "label")
+    email
   end
 end

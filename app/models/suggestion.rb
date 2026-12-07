@@ -21,6 +21,8 @@ class Suggestion < ApplicationRecord
   belongs_to :project, optional: true
   belongs_to :document, optional: true
 
+  scope :pending, -> { where(status: "pending") }
+
   validates :kind, inclusion: { in: KINDS }
   validates :status, inclusion: { in: STATUSES }
   validates :source_type, inclusion: { in: SOURCE_TYPES }

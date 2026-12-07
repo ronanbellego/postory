@@ -11,6 +11,8 @@
 # Les mails retirés du projet ne sont pas lus : les fils viennent de project.emails.
 class ProjectReading
   DEFAULT_THRESHOLD = 5
+  # État de lecture d'un fil : lu, en cours de lecture (en file ou en cours d'analyse), à lire
+  STATES = %w[read reading unread].freeze
 
   def self.automatic?
     ActiveModel::Type::Boolean.new.cast(ENV.fetch("AI_AUTO_ANALYSIS_ENABLED", "false")) || false
@@ -40,10 +42,20 @@ class ProjectReading
   def threads
     @threads ||= begin
       emails = @project.emails.reload.to_a # pas la liste gardée en mémoire par le projet : un mail a pu arriver
-      keys = Email.thread_keys(emails)
-      emails.group_by { |email| keys[email.id] }
+      @thread_keys = Email.thread_keys(emails)
+      emails.group_by { |email| @thread_keys[email.id] }
             .transform_values { |list| list.max_by { |email| [email.sent_at || email.created_at, email.id] } }
     end
+  end
+
+  # État de lecture du fil d'un mail du projet (STATES) : un mail prend l'état de son fil, que l'agent lit en entier
+  def state_of(email)
+    threads
+    key = @thread_keys[email.id]
+    reading = readings[key]
+    return "unread" unless key && reading&.covers?(threads[key])
+
+    reading.done? ? "read" : "reading"
   end
 
   def unread
@@ -109,6 +121,7 @@ class ProjectReading
 
   def reset
     @threads = nil
+    @thread_keys = nil
     @readings = nil
   end
 

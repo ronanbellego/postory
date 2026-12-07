@@ -1,0 +1,37 @@
+<%# Bloc « À surveiller » : la prochaine échéance et les tâches en retard, chacune menant à la Timeline. %>
+<%# Les alertes de sécurité (RIB envoyé en clair) viendront plus tard. %>
+<% next_deadline = dashboard.next_deadline %>
+<% late_tasks = dashboard.late_tasks %>
+<section class="db-block db-watch" aria-labelledby="dashboard-watch-title">
+  <h2 class="db-title" id="dashboard-watch-title">À surveiller</h2>
+
+  <% if next_deadline || late_tasks.any? %>
+    <ul class="db-list" role="list">
+      <% if next_deadline %>
+        <li class="db-task db-task--next">
+          <span class="db-task-kind">Prochaine échéance</span>
+          <%= link_to next_deadline.label, dashboard_task_path(project, next_deadline), class: "db-task-title" %>
+          <span class="db-task-date">
+            <%= dashboard_deadline_label(next_deadline) %>
+            <time datetime="<%= next_deadline.deadline.iso8601 %>"><%= timeline_date(next_deadline.deadline, today: dashboard.today) %></time>
+            · <%= dashboard_days_from(next_deadline.deadline, today: dashboard.today) %>
+          </span>
+        </li>
+      <% end %>
+      <% late_tasks.each do |task| %>
+        <li class="db-task db-task--late">
+          <span class="db-task-kind">En retard</span>
+          <%= link_to task.label, dashboard_task_path(project, task), class: "db-task-title" %>
+          <span class="db-task-date">
+            <%= dashboard_deadline_label(task) %>
+            <time datetime="<%= task.deadline.iso8601 %>"><%= timeline_date(task.deadline, today: dashboard.today) %></time>
+            · <%= dashboard_days_from(task.deadline, today: dashboard.today) %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="db-quiet">Aucune échéance à venir ni tâche en retard.</p>
+  <% end %>
+  <%= link_to "Voir dans la Timeline", project_events_path(project), class: "db-more" %>
+</section>

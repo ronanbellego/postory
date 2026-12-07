@@ -39,8 +39,8 @@ class ProjectLabelsController < ApplicationController
     @gmail_account = current_user.mail_accounts.gmail.active.first
   end
 
-  # Juste après la création du projet (?created=1, #16), la fenêtre ramène sur son Tableau de bord ; ouverte
-  # depuis la carte du projet, sur l'accueil
+  # Juste après la création du projet (?created=1, #16), ou depuis son Tableau de bord tant qu'il n'a pas de mail
+  # (#152), la fenêtre ramène sur le Tableau de bord ; ouverte depuis la carte du projet, sur l'accueil
   def set_return_path
     @created = params[:created].present?
     @return_path = @created ? project_path(@project) : root_path

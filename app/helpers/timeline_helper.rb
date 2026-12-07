@@ -93,9 +93,6 @@ module TimelineHelper
 
   # Une tâche ouverte dont l'échéance (ou la réponse attendue) est passée
   def timeline_late?(item, today:)
-    return false unless item.family == "task" && !item.record.done?
-
-    due = item.record.waiting? ? item.record.ends_on : item.record.due_on
-    due.present? && due < today
+    item.family == "task" && item.record.late?(today)
   end
 end

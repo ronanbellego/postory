@@ -2,11 +2,20 @@ require "digest"
 require "securerandom"
 
 class InvitationsController < ApplicationController
+  include HomeLoading
+
   skip_before_action :authenticate_user!, only: %i[show register]
 
   before_action :set_invitation, only: %i[show accept register]
-  before_action :set_project, only: :create
-  before_action :authorize_project_owner!, only: :create
+  before_action :set_project, only: %i[new create]
+  before_action :authorize_project_owner!, only: %i[new create]
+
+  # La fenêtre d'invitation s'ouvre par-dessus l'accueil, depuis « Régler le partage » d'une carte de projet
+  layout -> { action_name == "new" ? home_layout : "application" }
+
+  def new
+    load_home unless turbo_frame_request?
+  end
 
   def create
     email = params.require(:invitation).permit(:email)[:email].to_s.strip.downcase
@@ -45,12 +54,11 @@ class InvitationsController < ApplicationController
   private
 
   def invalid_email
-    redirect_to project_path(@project), alert: "Adresse email invalide."
+    redirect_to root_path, alert: "Adresse email invalide."
   end
 
   def existing_member
-    redirect_to project_path(@project),
-                alert: "Cette personne est déjà membre du projet."
+    redirect_to root_path, alert: "Cette personne est déjà membre du projet."
   end
 
   def set_invitation
@@ -92,9 +100,9 @@ class InvitationsController < ApplicationController
 
   def redirect_after_invitation_save
     if @invitation.persisted? && @invitation.errors.empty?
-      redirect_to project_path(@project), notice: "Invitation envoyée à #{@invitation.email}."
+      redirect_to root_path, notice: "Invitation envoyée à #{@invitation.email}."
     else
-      redirect_to project_path(@project), alert: @invitation.errors.full_messages.to_sentence
+      redirect_to root_path, alert: @invitation.errors.full_messages.to_sentence
     end
   end
 

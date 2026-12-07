@@ -1,34 +1,30 @@
-<section class="ps-tile">
-  <h1 class="ps-tile-title">Tableau de bord</h1>
-
-  <ul>
-    <li><%= pluralize(@project.events.count, "événement") %> dans la Timeline</li>
-    <li><%= pluralize(@project.documents.count, "pièce") %> dans la Bibliothèque</li>
-    <li><%= pluralize(@project.contacts.count, "contact") %> dans l'Annuaire</li>
-  </ul>
-</section>
-
-<% if @project.memberships.exists?(user: current_user, role: "owner") %>
-  <section class="ps-tile">
-    <h2 class="ps-tile-title">Inviter un membre</h2>
-
-    <p>
-      Invitez une personne à rejoindre ce projet.
-      Elle pourra créer un compte si elle n'en possède pas encore.
+<%# Tableau de bord du projet (#152) : la page d'arrivée d'un projet. Les derniers mails et l'état de leur lecture %>
+<%# par l'agent à gauche ; à droite, ce qu'il faut surveiller, les suggestions en attente, puis les emplacements %>
+<%# des blocs de l'agent (#39, #40, #41). %>
+<% dashboard = @dashboard %>
+<section class="ps-tile db" aria-labelledby="dashboard-title">
+  <header class="db-header">
+    <p class="db-context">
+      <span class="db-context-title"><%= @project.title %></span>
+      <% if (kind = project_kind_label(@project)) %>
+        <span aria-hidden="true">·</span> <span><%= kind %></span>
+      <% end %>
     </p>
+    <h1 class="ps-tile-title" id="dashboard-title">Tableau de bord</h1>
+  </header>
 
-    <%= form_with url: project_invitations_path(@project),
-                  scope: :invitation,
-                  method: :post do |form| %>
-      <div>
-        <%= form.label :email, "Adresse email" %>
-        <%= form.email_field :email,
-                             required: true,
-                             placeholder: "nom@exemple.fr",
-                             autocomplete: "email" %>
-      </div>
+  <div class="db-grid">
+    <%= render "projects/dashboard/recent_emails", project: @project, dashboard: dashboard %>
 
-      <%= form.submit "Envoyer l'invitation" %>
-    <% end %>
-  </section>
-<% end %>
+    <div class="db-side">
+      <%= render "projects/dashboard/watch", project: @project, dashboard: dashboard %>
+      <%= render "projects/dashboard/suggestions", project: @project, dashboard: dashboard %>
+
+      <%# Emplacements des blocs de l'agent, vides pour l'instant : rien ne s'affiche %>
+      <%# Fiche du dernier mail et ce que l'agent en a tiré (#39) %>
+      <section id="dashboard-last-email" class="db-slot" aria-hidden="true"></section>
+      <%# Suggestions classées par vue : Timeline, Bibliothèque, Annuaire (#40), vues complémentaires (#41) %>
+      <section id="dashboard-view-suggestions" class="db-slot" aria-hidden="true"></section>
+    </div>
+  </div>
+</section>

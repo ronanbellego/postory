@@ -1,0 +1,196 @@
+// Tableau de bord d'un projet (#152). Le contenu est posé sur la page blanche, sans tuile : deux colonnes,
+// les derniers mails à gauche, ce qu'il faut surveiller et les suggestions à droite. Les blocs sont séparés par
+// des filets, comme les listes d'Apple. Couleurs : config/_apple.scss.
+
+body.project-shell .db {
+  .db-header {
+    margin-bottom: 8px;
+  }
+
+  // Titre et type du projet, sur une ligne discrète au-dessus du titre de la vue
+  .db-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 2px;
+    font-size: 15px;
+    color: var(--ps-label-secondary);
+  }
+
+  .db-context-title {
+    font-weight: 600;
+  }
+
+  .db-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 24px 48px;
+    align-items: start;
+  }
+
+  .db-side {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .db-title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .db-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .db-list > li {
+    border-bottom: 1px solid var(--ps-separator);
+  }
+
+  .db-more {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .db-quiet,
+  .db-empty p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ps-label-secondary);
+  }
+
+  // Derniers mails : expéditeur et objet à gauche, ancienneté et état de lecture à droite
+  .db-mail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+  }
+
+  .db-mail-link {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--ps-label);
+    text-decoration: none;
+
+    &:hover .db-mail-subject {
+      text-decoration: underline;
+    }
+  }
+
+  .db-mail-from {
+    font-size: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .db-mail-subject {
+    font-size: 15px;
+    color: var(--ps-label-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .db-mail-meta {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--ps-label-secondary);
+  }
+
+  // État de lecture du fil par l'agent : vert lu, orange en cours, gris à lire (jamais bleu : rien à cliquer)
+  .db-reading {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .db-reading--read {
+    background: ps-color(green, 12%);
+    color: ps-color(green-text);
+  }
+
+  .db-reading--reading {
+    background: ps-color(orange, 14%);
+    color: ps-color(orange-text);
+  }
+
+  .db-reading--unread {
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-label-secondary);
+  }
+
+  .db-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 0;
+  }
+
+  // À surveiller : la nature de la date, l'intitulé de la tâche, puis la date
+  .db-task {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+  }
+
+  .db-task-kind {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ps-label-secondary);
+  }
+
+  .db-task--late .db-task-kind {
+    color: var(--ps-danger);
+  }
+
+  .db-task-title {
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .db-task-date {
+    font-size: 14px;
+    color: var(--ps-label-secondary);
+  }
+
+  .db-count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  // Emplacements des blocs de l'agent (#39, #40, #41) : rien à afficher tant qu'ils sont vides
+  .db-slot:empty {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .db-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
