@@ -8,7 +8,7 @@
 #   dashboard.reading_state(email)       # "read", "reading" ou "unread" (ProjectReading::STATES)
 #   dashboard.suggestions(email)         # { "timeline" => [...], "library" => [...], nil => [montants] }
 #   dashboard.pieces(email)              # pièces et versions de la Bibliothèque venues du mail
-#   dashboard.new_contacts(email)        # contacts jamais revus de l'Annuaire, montrés sous un seul mail
+#   dashboard.new_contacts(email)        # contacts apparus dans le projet avec ce mail, jamais revus
 #   dashboard.pending_suggestions_count  # suggestions à examiner, sur les mails encore rattachés
 #   dashboard.older_emails_with_suggestions_count  # mails plus anciens qui en portent encore
 #
@@ -109,16 +109,22 @@ class Dashboard
     @pieces_by_email ||= project.documents.where(email_id: recent_ids).order(:received_at, :id).group_by(&:email_id)
   end
 
-  # Un contact jamais revu se montre sous le plus ancien des derniers mails où il figure, pas sous chacun
+  # Un contact jamais revu se montre sous le mail où il est apparu dans le projet (son premier mail daté, la règle
+  # de la colonne « Apparition dans le projet » de l'Annuaire), et seulement si ce mail est parmi les derniers.
+  # reviewed_at n'est encore rempli par aucun écran : sans cette règle, une notaire qui écrit depuis deux mois
+  # serait toujours un « nouveau contact ».
   def new_contacts_by_email
     @new_contacts_by_email ||= begin
-      contacts = project.contacts.where(reviewed_at: nil).index_by(&:address)
-      result = {}
-      recent_emails.reverse_each do |email|
-        found = email.addresses.filter_map { |address| contacts.delete(address) }
-        result[email.id] = found if found.any?
-      end
-      result
+      first_ids = first_email_id_by_address
+      project.contacts.where(reviewed_at: nil).where.not(address: nil).order(:id)
+             .group_by { |contact| first_ids[contact.address] }.slice(*recent_ids)
     end
+  end
+
+  # Premier mail du projet où figure chaque adresse : le plus ancien daté, sinon le premier enregistré
+  def first_email_id_by_address
+    project.emails.select(:id, :from_address, :to_addresses, :cc_addresses)
+           .order(Arel.sql("emails.sent_at ASC NULLS LAST"), :id)
+           .each_with_object({}) { |email, ids| email.addresses.each { |address| ids[address] ||= email.id } }
   end
 end

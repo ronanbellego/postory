@@ -43,7 +43,7 @@ class ProjectsController < ApplicationController
 
   def redirect_after_create
     if gmail_linked?
-      redirect_to edit_project_labels_path(@project, created: 1),
+      redirect_to edit_project_labels_path(@project, return_to: "dashboard"),
                   notice: "Le projet « #{@project.title} » est créé. Choisissez les libellés Gmail qui l'alimentent."
     else
       redirect_to project_path(@project), notice: "Le projet « #{@project.title} » est créé."

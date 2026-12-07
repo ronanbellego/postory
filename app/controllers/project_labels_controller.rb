@@ -16,7 +16,7 @@ class ProjectLabelsController < ApplicationController
   end
 
   def update
-    return redirect_to edit_project_labels_path(@project, created: (1 if @created)) unless @gmail_account
+    return redirect_to edit_project_labels_path(@project, return_to: @return_to) unless @gmail_account
 
     # Seuls les libellés réellement présents dans la boîte sont retenus, avec le nom que Gmail leur donne
     chosen_ids = params.permit(label_ids: [])[:label_ids].to_a
@@ -26,7 +26,7 @@ class ProjectLabelsController < ApplicationController
     notice += " L'import de leurs mails a commencé : ils apparaîtront dans quelques instants." if added.any?
     redirect_to @return_path, notice:
   rescue GmailConnection::Error => e
-    redirect_to edit_project_labels_path(@project, created: (1 if @created)), alert: e.message
+    redirect_to edit_project_labels_path(@project, return_to: @return_to), alert: e.message
   end
 
   private
@@ -39,11 +39,12 @@ class ProjectLabelsController < ApplicationController
     @gmail_account = current_user.mail_accounts.gmail.active.first
   end
 
-  # Juste après la création du projet (?created=1, #16), ou depuis son Tableau de bord tant qu'il n'a pas de mail
-  # (#152), la fenêtre ramène sur le Tableau de bord ; ouverte depuis la carte du projet, sur l'accueil
+  # Ouverte juste après la création du projet (#16) ou depuis son Tableau de bord tant qu'il n'a pas de mail (#152),
+  # la fenêtre ramène sur le Tableau de bord (?return_to=dashboard, comme les suggestions) ; ouverte depuis la carte
+  # du projet, sur l'accueil
   def set_return_path
-    @created = params[:created].present?
-    @return_path = @created ? project_path(@project) : root_path
+    @return_to = ("dashboard" if params[:return_to] == "dashboard")
+    @return_path = @return_to ? project_path(@project) : root_path
   end
 
   def labels

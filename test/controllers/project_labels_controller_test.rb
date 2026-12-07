@@ -143,24 +143,31 @@ class ProjectLabelsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "just after the creation of the project, comes back to its dashboard (#16)" do
-    with_gmail_labels(@labels) { get edit_project_labels_path(@project, created: 1) }
+    with_gmail_labels(@labels) { get edit_project_labels_path(@project, return_to: "dashboard") }
 
     assert_select "dialog[data-modal-return-url-value=?]", project_path(@project)
     assert_select "dialog a.tl-link[href=?]", project_path(@project), text: "Annuler"
-    assert_select "form input[type=hidden][name=created][value='1']"
+    assert_select "form input[type=hidden][name=return_to][value=dashboard]"
 
     with_gmail_labels(@labels) do
-      patch project_labels_path(@project), params: { label_ids: ["Label_1"], created: 1 }
+      patch project_labels_path(@project), params: { label_ids: ["Label_1"], return_to: "dashboard" }
     end
 
     assert_redirected_to project_path(@project)
     assert_equal ["Label_1"], @project.project_labels.pluck(:gmail_label_id)
   end
 
+  test "ignores any other return address" do
+    with_gmail_labels(@labels) { get edit_project_labels_path(@project, return_to: "https://exemple.fr") }
+
+    assert_select "dialog[data-modal-return-url-value=?]", root_path
+    assert_select "form input[name=return_to]", 0
+  end
+
   test "from the project card, comes back to the home page" do
     with_gmail_labels(@labels) { get edit_project_labels_path(@project) }
 
     assert_select "dialog[data-modal-return-url-value=?]", root_path
-    assert_select "form input[name=created]", 0
+    assert_select "form input[name=return_to]", 0
   end
 end

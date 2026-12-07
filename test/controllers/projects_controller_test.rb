@@ -134,7 +134,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     post projects_path, params: { project: { title: "Succession de Jeanne" } }
 
     project = @user.projects.find_by!(title: "Succession de Jeanne")
-    assert_redirected_to edit_project_labels_path(project, created: 1)
+    assert_redirected_to edit_project_labels_path(project, return_to: "dashboard")
     assert_equal "Le projet « Succession de Jeanne » est créé. Choisissez les libellés Gmail qui l'alimentent.",
                  flash[:notice]
   end
@@ -225,7 +225,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get project_path(@project)
 
     assert_select ".db-mail", 0
-    assert_select ".db-empty a[href=?][data-turbo-frame='modal']", edit_project_labels_path(@project, created: 1),
+    assert_select ".db-empty a[href=?][data-turbo-frame='modal']", edit_project_labels_path(@project, return_to: "dashboard"),
                   text: "Choisir les libellés Gmail"
   end
 

@@ -87,7 +87,7 @@ class DashboardTest < ActiveSupport::TestCase
     assert_equal [[task], [document], [amount]], suggestions.values
   end
 
-  test "shows the pieces of a mail and each new contact once, under the oldest mail where it appears" do
+  test "shows the pieces of a mail and a new contact under the mail where it appeared in the project" do
     first = thread_mail(@project, "<1@n.fr>", sent_at: 2.days.ago)
     second = thread_mail(@project, "<2@n.fr>", sent_at: 1.day.ago)
     piece = @project.documents.create!(name: "Compromis.pdf", email: second)
@@ -102,6 +102,25 @@ class DashboardTest < ActiveSupport::TestCase
 
     claire.update!(reviewed_at: Time.current)
     assert_empty Dashboard.new(@project, today: @today).new_contacts(first)
+  end
+
+  test "does not show as a new contact someone who already wrote in an older mail than the latest ones" do
+    thread_mail(@project, "<ancien@n.fr>", sent_at: 2.months.ago) # la notaire écrit depuis deux mois
+    Dashboard::RECENT_EMAILS_LIMIT.times { |i| thread_mail(@project, "<#{i}@n.fr>", sent_at: i.hours.ago) }
+
+    dashboard = Dashboard.new(@project, today: @today)
+
+    assert_equal [], dashboard.recent_emails.flat_map { |email| dashboard.new_contacts(email) }
+  end
+
+  test "dates the appearance of a contact by the sending date of its mails, not by their import" do
+    recent = thread_mail(@project, "<recent@n.fr>", sent_at: 1.hour.ago) # importé en premier
+    older = thread_mail(@project, "<older@n.fr>", sent_at: 3.days.ago)
+
+    dashboard = Dashboard.new(@project, today: @today)
+
+    assert_equal ["claire@notaire.fr"], dashboard.new_contacts(older).map(&:address)
+    assert_empty dashboard.new_contacts(recent)
   end
 
   test "counts the older mails that still carry suggestions" do

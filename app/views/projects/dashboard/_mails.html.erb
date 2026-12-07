@@ -31,8 +31,8 @@
         ils apparaîtront ici, et l'agent les lira pour proposer des mises à jour.
       </p>
       <% if @gmail_linked %>
-        <%# created=1 : la fenêtre ramène ici une fois les libellés enregistrés %>
-        <%= link_to "Choisir les libellés Gmail", edit_project_labels_path(project, created: 1),
+        <%# La fenêtre ramène ici une fois les libellés enregistrés %>
+        <%= link_to "Choisir les libellés Gmail", edit_project_labels_path(project, return_to: "dashboard"),
                     class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } %>
       <% else %>
         <%= link_to "Connecter Gmail", new_mail_account_path, class: "ps-pill ps-pill--dark",
