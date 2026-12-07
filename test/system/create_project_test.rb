@@ -1,6 +1,8 @@
 require "application_system_test_case"
 
 class CreateProjectTest < ApplicationSystemTestCase
+  include GmailTestHelper
+  include ActiveJob::TestHelper
   setup do
     @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current, first_name: "Léa")
     sign_in @user
@@ -22,6 +24,47 @@ class CreateProjectTest < ApplicationSystemTestCase
     assert_text "Le projet « Achat de l'appartement » est créé."
     assert_selector "h1", text: "Tableau de bord"
     assert_current_path project_path(@user.projects.sole)
+  end
+
+  test "with a linked mailbox, chooses the Gmail labels right after creating the project (#16)" do
+    @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
+    labels = [gmail_label("Label_1", "Appartement", 12), gmail_label("Label_2", "Banque", 3)]
+
+    with_gmail_labels(labels) do
+      visit root_path
+      click_link "Créer un projet"
+      within("dialog[open]") do
+        assert_text "Vous choisirez ensuite les libellés Gmail"
+        fill_in "Titre du projet", with: "Achat de l'appartement"
+        click_button "Créer le projet"
+      end
+
+      assert_text "Le projet « Achat de l'appartement » est créé. Choisissez les libellés Gmail qui l'alimentent."
+      within("dialog[open]") do
+        assert_selector "h2", text: "Libellés Gmail · Achat de l'appartement"
+        check "Appartement"
+        click_button "Enregistrer"
+      end
+      # Le serveur lit encore les libellés à l'enregistrement : on attend la page suivante avant de quitter le bloc
+      assert_selector "h1", text: "Tableau de bord"
+    end
+
+    project = @user.projects.sole
+    assert_current_path project_path(project)
+    assert_equal ["Appartement"], project.project_labels.pluck(:name)
+    assert_enqueued_jobs 1, only: GmailLabelImportJob
+  end
+
+  test "without a linked mailbox, reminds to connect Gmail and still creates the project (#16)" do
+    visit root_path
+    click_link "Créer un projet"
+    within("dialog[open]") do
+      assert_link "Connecter Gmail", href: new_mail_account_path
+      fill_in "Titre du projet", with: "Succession"
+      click_button "Créer le projet"
+    end
+
+    assert_selector "h1", text: "Tableau de bord"
   end
 
   test "opens the form from the top bar and closes it without creating anything" do

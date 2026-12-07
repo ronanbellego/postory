@@ -1,4 +1,5 @@
-<%# Titre du projet. Le formulaire sort de la fenêtre (_top) : une création réussie ouvre le Tableau de bord. %>
+<%# Titre du projet. Le formulaire sort de la fenêtre (_top) : une création réussie enchaîne sur le choix des %>
+<%# libellés Gmail si une boîte est reliée (#16), sinon ouvre le Tableau de bord. %>
 <%= form_with model: project, class: "tf", data: { turbo_frame: "_top" } do |form| %>
   <% if project.errors.any? %>
     <div class="tf-errors" role="alert">
@@ -16,7 +17,15 @@
     <%= form.text_field :title, required: true, autofocus: true, maxlength: 120, class: "tf-input",
                                 placeholder: "Achat de l'appartement rue des Lilas" %>
   </div>
-  <p class="tf-hint">Vous pourrez ensuite y rattacher vos mails et inviter d'autres personnes.</p>
+  <% if @gmail_linked %>
+    <p class="tf-hint">Vous choisirez ensuite les libellés Gmail dont les mails alimentent le projet.</p>
+  <% else %>
+    <%# Sans boîte reliée, la création reste possible ; le lien charge la connexion dans la même fenêtre %>
+    <p class="tf-hint tf-hint--gmail">
+      Les mails d'un projet viennent des libellés de votre boîte Gmail.
+      <%= link_to "Connecter Gmail", new_mail_account_path %> maintenant, ou plus tard depuis l'accueil.
+    </p>
+  <% end %>
 
   <div class="tf-actions">
     <%= link_to "Annuler", root_path, class: "tl-link", data: { action: "modal#close" } %>

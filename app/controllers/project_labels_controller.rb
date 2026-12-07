@@ -8,6 +8,7 @@ class ProjectLabelsController < ApplicationController
 
   before_action :set_project
   before_action :set_gmail_account
+  before_action :set_return_path
 
   def edit
     load_home unless turbo_frame_request?
@@ -15,7 +16,7 @@ class ProjectLabelsController < ApplicationController
   end
 
   def update
-    return redirect_to edit_project_labels_path(@project) unless @gmail_account
+    return redirect_to edit_project_labels_path(@project, created: (1 if @created)) unless @gmail_account
 
     # Seuls les libellés réellement présents dans la boîte sont retenus, avec le nom que Gmail leur donne
     chosen_ids = params.permit(label_ids: [])[:label_ids].to_a
@@ -23,9 +24,9 @@ class ProjectLabelsController < ApplicationController
     added.each { |project_label| GmailLabelImportJob.perform_later(project_label) }
     notice = "Les libellés du projet « #{@project.title} » sont enregistrés."
     notice += " L'import de leurs mails a commencé : ils apparaîtront dans quelques instants." if added.any?
-    redirect_to root_path, notice:
+    redirect_to @return_path, notice:
   rescue GmailConnection::Error => e
-    redirect_to edit_project_labels_path(@project), alert: e.message
+    redirect_to edit_project_labels_path(@project, created: (1 if @created)), alert: e.message
   end
 
   private
@@ -36,6 +37,13 @@ class ProjectLabelsController < ApplicationController
 
   def set_gmail_account
     @gmail_account = current_user.mail_accounts.gmail.active.first
+  end
+
+  # Juste après la création du projet (?created=1, #16), la fenêtre ramène sur son Tableau de bord ; ouverte
+  # depuis la carte du projet, sur l'accueil
+  def set_return_path
+    @created = params[:created].present?
+    @return_path = @created ? project_path(@project) : root_path
   end
 
   def labels
