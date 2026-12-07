@@ -141,4 +141,26 @@ class ProjectLabelsControllerTest < ActionDispatch::IntegrationTest
   def create_project(title)
     Project.create!(title:).tap { |project| project.memberships.create!(user: @user, role: "owner") }
   end
+
+  test "just after the creation of the project, comes back to its dashboard (#16)" do
+    with_gmail_labels(@labels) { get edit_project_labels_path(@project, created: 1) }
+
+    assert_select "dialog[data-modal-return-url-value=?]", project_path(@project)
+    assert_select "dialog a.tl-link[href=?]", project_path(@project), text: "Annuler"
+    assert_select "form input[type=hidden][name=created][value='1']"
+
+    with_gmail_labels(@labels) do
+      patch project_labels_path(@project), params: { label_ids: ["Label_1"], created: 1 }
+    end
+
+    assert_redirected_to project_path(@project)
+    assert_equal ["Label_1"], @project.project_labels.pluck(:gmail_label_id)
+  end
+
+  test "from the project card, comes back to the home page" do
+    with_gmail_labels(@labels) { get edit_project_labels_path(@project) }
+
+    assert_select "dialog[data-modal-return-url-value=?]", root_path
+    assert_select "form input[name=created]", 0
+  end
 end

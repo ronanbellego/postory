@@ -124,6 +124,38 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Le projet « Succession de Jeanne » est créé.", flash[:notice]
   end
 
+  test "chains on the choice of the Gmail labels when a mailbox is linked (#16)" do
+    @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
+    sign_in @user
+    post projects_path, params: { project: { title: "Succession de Jeanne" } }
+
+    project = @user.projects.find_by!(title: "Succession de Jeanne")
+    assert_redirected_to edit_project_labels_path(project, created: 1)
+    assert_equal "Le projet « Succession de Jeanne » est créé. Choisissez les libellés Gmail qui l'alimentent.",
+                 flash[:notice]
+  end
+
+  test "opens the dashboard when the linked mailbox must be linked again (#16)" do
+    @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "revoked")
+    sign_in @user
+    post projects_path, params: { project: { title: "Succession de Jeanne" } }
+
+    assert_redirected_to project_path(@user.projects.find_by!(title: "Succession de Jeanne"))
+  end
+
+  test "reminds in the creation form to connect Gmail when no mailbox is linked (#16)" do
+    sign_in @user
+    get new_project_path, headers: { "Turbo-Frame" => "modal" }
+
+    assert_select ".tf-hint--gmail a[href=?]", new_mail_account_path, text: "Connecter Gmail"
+
+    @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
+    get new_project_path, headers: { "Turbo-Frame" => "modal" }
+
+    assert_select ".tf-hint--gmail", 0
+    assert_select ".tf-hint", /choisirez ensuite les libellés Gmail/
+  end
+
   test "refuses a project without title, with a message in French" do
     sign_in @user
 
