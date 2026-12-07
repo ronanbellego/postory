@@ -1,7 +1,7 @@
 <%# Fenêtre « Boîte Gmail » (#56), ouverte depuis le menu du compte ou la pastille Gmail de l'accueil : l'adresse %>
-<%# de chaque boîte reliée, la date de sa dernière synchronisation et « Synchroniser maintenant », ou une alerte %>
-<%# et « Relier de nouveau » quand Google ne lui donne plus accès. Ouverte directement, elle s'affiche par-dessus %>
-<%# l'accueil. %>
+<%# de chaque boîte reliée, la date de sa dernière synchronisation, « Délier cette boîte » (#164) et « Synchroniser %>
+<%# maintenant », ou « Relier de nouveau » pour une boîte déliée ou que Google ne rend plus accessible. Ouverte %>
+<%# directement, elle s'affiche par-dessus l'accueil. %>
 <%= render template: "projects/index" unless turbo_frame_request? %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
@@ -36,8 +36,23 @@
                 <%= account.last_synced_at ? "Dernière synchronisation #{home_relative_time(account.last_synced_at)}" : "Pas encore synchronisée" %>
                 · synchronisation automatique toutes les 10 minutes
               </p>
-              <%= button_to "Synchroniser maintenant", mail_account_sync_path(account), method: :post,
-                                                                                     class: "ps-pill ps-pill--dark tf-submit" %>
+              <div class="mailbox-actions">
+                <%= button_to "Délier cette boîte", mail_account_link_path(account), method: :delete,
+                              class: "ps-pill ps-pill--quiet mailbox-unlink",
+                              form: { data: { turbo_frame: "_top", # l'accueil, derrière, se met à jour aussi
+                                              turbo_confirm: "Délier #{account.address} ? #{app_name} n'y aura plus " \
+                                                             "accès et ses libellés seront retirés de vos projets. " \
+                                                             "Les mails déjà importés restent." } } %>
+                <%= button_to "Synchroniser maintenant", mail_account_sync_path(account), method: :post,
+                                                                                       class: "ps-pill ps-pill--dark tf-submit" %>
+              </div>
+            <% elsif account.status == "revoked" %>
+              <%# Déliée par l'utilisateur (#164) %>
+              <p class="mailbox-meta">
+                Boîte déliée : <%= app_name %> n'y a plus accès et n'importe plus ses mails. Les mails déjà importés
+                restent dans vos projets.
+              </p>
+              <%= link_to "Relier de nouveau", new_mail_account_path, class: "ps-pill ps-pill--dark tf-submit" %>
             <% else %>
               <p class="gmail-failure" role="alert">
                 Google ne donne plus accès à cette boîte (autorisation expirée ou retirée) : ses mails ne sont plus

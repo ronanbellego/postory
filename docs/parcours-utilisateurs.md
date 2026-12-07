@@ -15,8 +15,9 @@ En tant qu'utilisateur, je veux me connecter par des moyens sécurisés, afin d'
 | **Connexion** | protéger l'accès même si son mot de passe fuit | une double authentification obligatoire (application d'authentification ou clé d'accès) et des codes de secours | Plus tard |
 | **Profil et paramètres** | savoir qui est connecté à son compte | la liste des appareils et des sessions ouvertes, avec le lieu et la date, et un bouton pour déconnecter chacune à distance | Plus tard |
 | **Notifications** | être averti d'un accès inhabituel | une alerte en cas de connexion depuis un nouvel appareil ou un nouveau pays | Plus tard |
-| **Profil et paramètres** | contrôler l'accès d'Emailia.me à sa messagerie | le détail des droits accordés à Emailia.me sur sa boîte mail et un bouton Révoquer l'accès | Plus tard |
-| **Profil et paramètres** | reprendre ou effacer ses données | l'export de toutes ses données et la suppression définitive de son compte et de ses projets | Plus tard |
+| **Profil et paramètres** | couper l'accès d'Emailia.me à sa messagerie | « Délier cette boîte » dans la fenêtre « Boîte Gmail », après confirmation : l'accès est révoqué auprès de Google, la synchronisation s'arrête et les libellés de la boîte sont retirés des projets ; les mails déjà importés restent (#164) | V1 |
+| **Profil et paramètres** | contrôler l'accès d'Emailia.me à sa messagerie | le détail des droits accordés à Emailia.me sur sa boîte mail | Plus tard |
+| **Profil et paramètres** | reprendre ou effacer ses données | l'export de toutes ses données et la suppression définitive de son compte et de ses projets, ainsi que la suppression en masse des mails importés (#165) | Plus tard |
 
 ### 2. Importer ses mails depuis Gmail
 
