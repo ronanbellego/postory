@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "unaccent"
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -57,6 +58,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
     t.index ["project_id", "organization"], name: "index_contacts_on_project_id_and_organization"
   end
 
+  create_table "document_analyses", force: :cascade do |t|
+    t.bigint "document_id", null: false
+    t.bigint "requested_by_id"
+    t.string "status", default: "queued", null: false
+    t.text "summary"
+    t.jsonb "result", default: {}, null: false
+    t.jsonb "context_snapshot", default: {}, null: false
+    t.string "provider"
+    t.string "model"
+    t.string "prompt_version"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id", "created_at"], name: "index_document_analyses_on_document_id_and_created_at"
+    t.index ["document_id"], name: "index_document_analyses_on_document_id"
+    t.index ["requested_by_id"], name: "index_document_analyses_on_requested_by_id"
+    t.index ["status"], name: "index_document_analyses_on_status"
+    t.check_constraint "status::text = ANY (ARRAY['queued'::character varying, 'running'::character varying, 'completed'::character varying, 'failed'::character varying]::text[])", name: "document_analyses_valid_status"
+  end
+
   create_table "documents", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.bigint "email_id"
@@ -70,7 +93,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
     t.text "note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "extracted_text"
+    t.string "extraction_status", default: "pending", null: false
+    t.text "extraction_error"
+    t.datetime "extracted_at"
     t.index ["email_id"], name: "index_documents_on_email_id"
+    t.index ["extraction_status"], name: "index_documents_on_extraction_status"
     t.index ["original_id"], name: "index_documents_on_original_id"
     t.index ["project_id", "checksum"], name: "index_documents_on_project_id_and_checksum", unique: true
   end
@@ -227,6 +255,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "search_conversations", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", default: "Nouvelle conversation", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "updated_at"], name: "index_search_conversations_on_user_id_and_updated_at"
+    t.index ["user_id"], name: "index_search_conversations_on_user_id"
+  end
+
+  create_table "search_messages", force: :cascade do |t|
+    t.bigint "search_conversation_id", null: false
+    t.string "role", null: false
+    t.text "content", null: false
+    t.jsonb "sources", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["search_conversation_id", "created_at"], name: "index_search_messages_on_search_conversation_id_and_created_at"
+    t.index ["search_conversation_id"], name: "index_search_messages_on_search_conversation_id"
+    t.check_constraint "role::text = ANY (ARRAY['user'::character varying, 'assistant'::character varying]::text[])", name: "search_messages_valid_role"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -461,6 +510,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "contacts", "projects"
+  add_foreign_key "document_analyses", "documents"
+  add_foreign_key "document_analyses", "users", column: "requested_by_id"
   add_foreign_key "documents", "documents", column: "original_id"
   add_foreign_key "documents", "emails"
   add_foreign_key "documents", "projects"
@@ -485,6 +536,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_100000) do
   add_foreign_key "project_emails", "users", column: "added_by_id"
   add_foreign_key "project_labels", "mail_accounts"
   add_foreign_key "project_labels", "projects"
+  add_foreign_key "search_conversations", "users"
+  add_foreign_key "search_messages", "search_conversations"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

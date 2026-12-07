@@ -1,36 +1,98 @@
-<%# Barre de conversation de la maquette V4. Les questions à l'agent arrivent en V2 : la barre est inactive. %>
-<div class="ps-convbar">
-  <span class="ps-glass ps-round" role="button" aria-disabled="true"
-        aria-label="Conversations passées (bientôt disponible)" title="Conversations passées, bientôt disponible">
-    <%= project_icon(:history, size: 22) %>
-  </span>
+<div class="ps-convbar"
+     data-controller="search-assistant"
+     data-search-assistant-conversations-url-value="<%= search_conversations_path %>"
+     data-search-assistant-ask-url-template-value="<%= ask_search_conversation_path('__ID__') %>"
+     data-search-assistant-email-url-template-value="<%= project_email_path('__PROJECT_ID__', '__ID__') %>"
+     data-search-assistant-document-url-template-value="<%= project_document_path('__PROJECT_ID__', '__ID__') %>">
 
-  <div class="ps-glass ps-askbar">
+  <button type="button"
+          class="ps-glass ps-round"
+          aria-label="Conversations précédentes"
+          title="Conversations précédentes"
+          data-action="search-assistant#toggleHistory">
+    <%= project_icon(:history, size: 22) %>
+  </button>
+
+  <section class="ps-assistant-panel"
+           data-search-assistant-target="panel"
+           aria-label="Assistant de recherche"
+           hidden>
+
+    <header class="ps-assistant-header">
+      <strong>Assistant de recherche</strong>
+      <button type="button"
+              class="ps-assistant-new"
+              data-action="search-assistant#newConversation">
+        Nouvelle conversation
+      </button>
+    </header>
+
+    <div class="ps-assistant-history"
+         data-search-assistant-target="history"
+         hidden>
+      <div class="ps-assistant-history-title">Conversations précédentes</div>
+      <div data-search-assistant-target="historyList"></div>
+    </div>
+
+    <div class="ps-assistant-messages"
+         data-search-assistant-target="messages"
+         aria-live="polite">
+      <p class="ps-assistant-empty">
+        Pose une question sur les emails et les documents accessibles.
+      </p>
+    </div>
+
+    <div class="ps-assistant-status"
+         data-search-assistant-target="status"
+         role="status"
+         aria-live="polite"></div>
+  </section>
+
+  <form class="ps-glass ps-askbar"
+        data-action="submit->search-assistant#submit">
     <%= project_icon(:sparkle, size: 20, stroke_width: 1.7) %>
-    <label for="project-question" class="visually-hidden">Poser une question sur le projet</label>
-    <input id="project-question" type="text" class="ps-ask" disabled
-           placeholder="Bientôt : posez une question sur votre projet">
-    <button type="button" class="ps-ask-send" disabled aria-label="Envoyer la question">
+
+    <label for="project-question" class="visually-hidden">
+      Poser une question sur les emails et documents
+    </label>
+
+    <input id="project-question"
+           type="text"
+           class="ps-ask"
+           placeholder="Interroger les emails et documents…"
+           autocomplete="off"
+           maxlength="200"
+           data-search-assistant-target="input">
+
+    <button type="submit"
+            class="ps-ask-send"
+            aria-label="Envoyer la question"
+            data-search-assistant-target="send">
       <%= project_icon(:send, size: 20, stroke_width: 2) %>
     </button>
-  </div>
+  </form>
 
   <div class="dropup">
-    <button type="button" class="ps-round ps-actions-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+    <button type="button" class="ps-round ps-actions-toggle"
+            data-bs-toggle="dropdown" aria-expanded="false"
             aria-label="Actions" title="Actions">
       <%= project_icon(:plus, size: 24, stroke_width: 2, class: "ps-icon-closed") %>
       <%= project_icon(:close, size: 22, stroke_width: 2, class: "ps-icon-open") %>
     </button>
+
     <ul class="dropdown-menu dropdown-menu-end ps-actions-menu" aria-label="Actions">
       <li>
         <%= link_to new_project_event_path(project), class: "ps-glass ps-pill", data: { turbo_frame: "modal" } do %>
           <%= project_icon(:task) %>Ajouter une tâche
         <% end %>
       </li>
+
       <% ProjectsHelper::PROJECT_ACTIONS.each do |action| %>
         <li>
-          <button type="button" class="ps-glass ps-pill" aria-disabled="true" title="Bientôt disponible">
-            <%= project_icon(action[:icon]) %><%= action[:label] %><span class="ps-soon">Bientôt</span>
+          <button type="button" class="ps-glass ps-pill"
+                  aria-disabled="true" title="Bientôt disponible">
+            <%= project_icon(action[:icon]) %><%= action[:label] %>
+            <span class="ps-soon">Bientôt</span>
           </button>
         </li>
       <% end %>

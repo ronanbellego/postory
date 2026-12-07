@@ -1,14 +1,20 @@
-<%# Une pièce et ses versions, dans la fenêtre (<dialog>) du Turbo Frame « modal ». Le mail source d'une version %>
-<%# s'ouvre dans la même fenêtre. Ouverte directement par son adresse, elle ramène à la Bibliothèque à la fermeture. %>
-<%# Chaque version s'ouvre dans un nouvel onglet ou se télécharge (#27) ; l'aperçu dans la fenêtre viendra avec #62. %>
 <% content_for :modal, "true" %>
 <% history = @piece.history %>
+<% current_version = history.last %>
+<% latest_analysis = current_version.document_analyses.latest_first.first %>
+
 <%= turbo_frame_tag "modal" do %>
-  <dialog class="ps-dialog ps-panel mail-dialog" aria-labelledby="piece-title" data-controller="modal"
-          data-modal-return-url-value="<%= project_documents_path(@project) %>" data-action="close->modal#clear">
+  <dialog class="ps-dialog ps-panel mail-dialog" aria-labelledby="piece-title"
+          data-controller="modal"
+          data-modal-return-url-value="<%= project_documents_path(@project) %>"
+          data-action="close->modal#clear">
+
     <header class="ps-dialog-header">
-      <h2 class="ps-tile-title" id="piece-title"><%= history.last.name.presence || "Pièce sans nom" %></h2>
-      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+      <h2 class="ps-tile-title" id="piece-title">
+        <%= current_version.name.presence || "Pièce sans nom" %>
+      </h2>
+      <button type="button" class="ps-dialog-close"
+              data-action="modal#close" aria-label="Fermer">
         <%= project_icon(:close, size: 20, stroke_width: 2) %>
       </button>
     </header>
@@ -22,30 +28,64 @@
       <dd><%= history.size %></dd>
     </dl>
 
+    <section aria-labelledby="document-analysis-title">
+      <h3 id="document-analysis-title">Analyse documentaire</h3>
+
+      <% if latest_analysis&.status == "completed" %>
+        <p><%= latest_analysis.summary %></p>
+      <% elsif latest_analysis&.status == "queued" %>
+        <p>Analyse en attente de traitement.</p>
+      <% elsif latest_analysis&.status == "running" %>
+        <p>Analyse de cette pièce en cours.</p>
+      <% elsif latest_analysis&.status == "failed" %>
+        <p>L'analyse précédente a échoué. Tu peux la relancer.</p>
+      <% else %>
+        <p>Cette pièce n'a pas encore été analysée.</p>
+      <% end %>
+
+      <%= button_to "Analyser cette pièce",
+                    analyze_project_document_path(@project, @piece),
+                    method: :post %>
+    </section>
+
+    <h3>Historique des versions</h3>
     <ol class="dialog-list" reversed>
       <% history.each_with_index.reverse_each do |version, index| %>
         <li class="dialog-list-item">
           <p class="dialog-list-main">
-            <%= library_version_label(index + 1) %> · <%= version.name.presence || "Sans nom" %>
-            <% if version == history.last %><span class="dialog-list-badge">en vigueur</span><% end %>
+            <%= library_version_label(index + 1) %> ·
+            <%= version.name.presence || "Sans nom" %>
+            <% if version == current_version %>
+              <span class="dialog-list-badge">en vigueur</span>
+            <% end %>
           </p>
+
           <p class="dialog-list-meta">
             <%= library_date(version) %> · <%= library_sender(version.email) %>
             <% if version.email %>
-              · <%= link_to version.email.subject.presence || "(Sans objet)", project_email_path(@project, version.email) %>
+              · <%= link_to version.email.subject.presence || "(Sans objet)",
+                            project_email_path(@project, version.email) %>
             <% end %>
           </p>
-          <% if version.note.present? %><p class="dialog-list-note"><%= version.note %></p><% end %>
+
+          <% if version.note.present? %>
+            <p class="dialog-list-note"><%= version.note %></p>
+          <% end %>
+
           <p class="dialog-list-actions">
-            <%= library_file_links(@project, version,
-                                   label: "#{version.name.presence || @piece.name}, #{library_version_label(index + 1)}") %>
+            <%= library_file_links(
+                  @project,
+                  version,
+                  label: "#{version.name.presence || @piece.name}, #{library_version_label(index + 1)}"
+                ) %>
           </p>
         </li>
       <% end %>
     </ol>
 
     <p class="dialog-elsewhere">
-      <%= link_to "Voir dans la Bibliothèque", project_documents_path(@project, q: @piece.name, anchor: dom_id(@piece)),
+      <%= link_to "Voir dans la Bibliothèque",
+                  project_documents_path(@project, q: @piece.name, anchor: dom_id(@piece)),
                   data: { turbo_frame: "_top" } %>
     </p>
   </dialog>

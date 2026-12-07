@@ -36,6 +36,7 @@ class EmailAttacher
       document = @project.documents.create!(name: file.filename, file_type: file_type(file.filename),
                                             email: @email, received_at: @email.sent_at, checksum:)
       document.file.attach(io: StringIO.new(file.content), filename: file.filename, content_type: file.content_type)
+      ExtractDocumentTextJob.perform_later(document.id)
     end
   end
 

@@ -27,4 +27,5 @@ class User < ApplicationRecord
            foreign_key: :requested_by_id,
            inverse_of: :requested_by,
            dependent: :nullify
+  has_many :search_conversations, dependent: :destroy
 end

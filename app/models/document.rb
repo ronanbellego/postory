@@ -6,6 +6,7 @@ class Document < ApplicationRecord
   has_many :suggestions, dependent: :nullify
   has_many :versions, class_name: "Document", foreign_key: :original_id,
                       inverse_of: :original, dependent: :nullify
+  has_many :document_analyses, dependent: :destroy, inverse_of: :document
 
   has_one_attached :file
 
