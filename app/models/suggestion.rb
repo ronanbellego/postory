@@ -2,6 +2,8 @@ class Suggestion < ApplicationRecord
   KINDS = %w[event task document amount].freeze
   STATUSES = %w[pending accepted rejected].freeze
   SOURCE_TYPES = %w[metadata body attachment combined].freeze
+  # Vue native qu'alimente chaque type de suggestion (#152). Un montant n'a pas encore de vue (Budget, V3).
+  VIEWS = { "event" => "timeline", "task" => "timeline", "document" => "library" }.freeze
 
   # Champs qui font l'identité d'une proposition (#148). La description, l'urgence, l'extrait, la source et la
   # confiance varient d'une lecture à l'autre du même fil : ils n'entrent pas dans l'empreinte.
@@ -22,6 +24,8 @@ class Suggestion < ApplicationRecord
   belongs_to :document, optional: true
 
   scope :pending, -> { where(status: "pending") }
+  # Suggestions en attente qui alimentent une vue : celles que l'utilisateur peut examiner
+  scope :to_examine, -> { pending.where(kind: VIEWS.keys) }
 
   validates :kind, inclusion: { in: KINDS }
   validates :status, inclusion: { in: STATUSES }
@@ -40,6 +44,11 @@ class Suggestion < ApplicationRecord
 
   validate :document_belongs_to_project
   validate :email_matches_analysis
+
+  # "timeline", "library", ou nil pour un montant
+  def view
+    VIEWS[kind]
+  end
 
   private
 

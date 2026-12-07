@@ -66,6 +66,52 @@ class DashboardTest < ActiveSupport::TestCase
     assert_equal 2, Dashboard.new(@project, today: @today).pending_suggestions_count
   end
 
+  test "leaves the amounts out of the count, since no view takes them yet" do
+    offre = thread_mail(@project, "<offre@n.fr>", sent_at: 2.days.ago)
+    suggestion_for(@project, offre, kind: "amount", title: "Prix", payload: { "amount" => 250_000 })
+    suggestion_for(@project, offre, kind: "document", title: "Offre", payload: { "filename" => "offre.pdf" })
+
+    assert_equal 1, Dashboard.new(@project, today: @today).pending_suggestions_count
+  end
+
+  test "groups the pending suggestions of a mail by view, Timeline first" do
+    offre = thread_mail(@project, "<offre@n.fr>", sent_at: 2.days.ago)
+    amount = suggestion_for(@project, offre, kind: "amount", title: "Prix")
+    document = suggestion_for(@project, offre, kind: "document", title: "Offre")
+    task = suggestion_for(@project, offre, title: "Signer")
+    suggestion_for(@project, offre, title: "Refusée", status: "rejected")
+
+    suggestions = Dashboard.new(@project, today: @today).suggestions(offre)
+
+    assert_equal ["timeline", "library", nil], suggestions.keys
+    assert_equal [[task], [document], [amount]], suggestions.values
+  end
+
+  test "shows the pieces of a mail and each new contact once, under the oldest mail where it appears" do
+    first = thread_mail(@project, "<1@n.fr>", sent_at: 2.days.ago)
+    second = thread_mail(@project, "<2@n.fr>", sent_at: 1.day.ago)
+    piece = @project.documents.create!(name: "Compromis.pdf", email: second)
+    claire = @project.contacts.find_by!(address: "claire@notaire.fr")
+
+    dashboard = Dashboard.new(@project, today: @today)
+
+    assert_equal [piece], dashboard.pieces(second)
+    assert_equal [claire], dashboard.new_contacts(first)
+    assert_empty dashboard.new_contacts(second)
+    assert dashboard.details?(first)
+
+    claire.update!(reviewed_at: Time.current)
+    assert_empty Dashboard.new(@project, today: @today).new_contacts(first)
+  end
+
+  test "counts the older mails that still carry suggestions" do
+    old = thread_mail(@project, "<old@n.fr>", sent_at: 10.days.ago)
+    suggestion_for(@project, old)
+    Dashboard::RECENT_EMAILS_LIMIT.times { |i| thread_mail(@project, "<#{i}@n.fr>", sent_at: i.hours.ago) }
+
+    assert_equal 1, Dashboard.new(@project, today: @today).older_emails_with_suggestions_count
+  end
+
   private
 
   def task(title, **)

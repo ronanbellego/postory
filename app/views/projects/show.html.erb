@@ -1,30 +1,15 @@
-<%# Tableau de bord du projet (#152) : la page d'arrivée d'un projet. Les derniers mails et l'état de leur lecture %>
-<%# par l'agent à gauche ; à droite, ce qu'il faut surveiller, les suggestions en attente, puis les emplacements %>
-<%# des blocs de l'agent (#39, #40, #41). %>
+<%# Tableau de bord du projet (#152) : la page d'arrivée d'un projet. En haut, ce qu'il faut surveiller ; dessous, %>
+<%# les derniers mails, chacun avec l'état de sa lecture par l'agent et ce que l'agent en tire pour chaque vue. %>
+<%# L'onglet actif dit déjà qu'on est sur le Tableau de bord : le titre de la page est celui du projet. %>
 <% dashboard = @dashboard %>
 <section class="ps-tile db" aria-labelledby="dashboard-title">
-  <header class="db-header">
-    <p class="db-context">
-      <span class="db-context-title"><%= @project.title %></span>
-      <% if (kind = project_kind_label(@project)) %>
-        <span aria-hidden="true">·</span> <span><%= kind %></span>
-      <% end %>
-    </p>
-    <h1 class="ps-tile-title" id="dashboard-title">Tableau de bord</h1>
-  </header>
+  <h1 class="db-context" id="dashboard-title">
+    <span class="db-context-title"><%= @project.title %></span>
+    <% if (kind = project_kind_label(@project)) %>
+      <span aria-hidden="true">·</span> <span><%= kind %></span>
+    <% end %>
+  </h1>
 
-  <div class="db-grid">
-    <%= render "projects/dashboard/recent_emails", project: @project, dashboard: dashboard %>
-
-    <div class="db-side">
-      <%= render "projects/dashboard/watch", project: @project, dashboard: dashboard %>
-      <%= render "projects/dashboard/suggestions", project: @project, dashboard: dashboard %>
-
-      <%# Emplacements des blocs de l'agent, vides pour l'instant : rien ne s'affiche %>
-      <%# Fiche du dernier mail et ce que l'agent en a tiré (#39) %>
-      <section id="dashboard-last-email" class="db-slot" aria-hidden="true"></section>
-      <%# Suggestions classées par vue : Timeline, Bibliothèque, Annuaire (#40), vues complémentaires (#41) %>
-      <section id="dashboard-view-suggestions" class="db-slot" aria-hidden="true"></section>
-    </div>
-  </div>
+  <%= render "projects/dashboard/watch", project: @project, dashboard: dashboard %>
+  <%= render "projects/dashboard/mails", project: @project, dashboard: dashboard %>
 </section>

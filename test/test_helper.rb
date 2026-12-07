@@ -42,11 +42,11 @@ module ReadingTestHelper
   end
 
   # Une lecture du mail par l'agent pour le projet, et une suggestion qu'elle a produite (#152)
-  def suggestion_for(project, email, title: "Signer le compromis", status: "pending")
+  def suggestion_for(project, email, title: "Signer le compromis", status: "pending", kind: "task", payload: {})
     analysis = email.email_analyses.create!(project:, trigger_source: "manual", status: "completed")
-    analysis.suggestions.create!(email:, project:, kind: "task", status:, source_type: "body",
-                                 payload: { "title" => title },
-                                 fingerprint: Suggestion.fingerprint_for("task", { "title" => title }))
+    payload = { "title" => title }.merge(payload)
+    analysis.suggestions.create!(email:, project:, kind:, status:, source_type: "body", payload:,
+                                 fingerprint: Suggestion.fingerprint_for(kind, payload))
   end
 end
 

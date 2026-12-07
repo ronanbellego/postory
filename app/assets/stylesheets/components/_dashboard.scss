@@ -1,61 +1,26 @@
-// Tableau de bord d'un projet (#152). Le contenu est posé sur la page blanche, sans tuile : deux colonnes,
-// les derniers mails à gauche, ce qu'il faut surveiller et les suggestions à droite. Les blocs sont séparés par
-// des filets, comme les listes d'Apple. Couleurs : config/_apple.scss.
+// Tableau de bord d'un projet (#152), sur la page blanche. Deux sections bien distinctes : le bandeau
+// « À surveiller » sur fond gris (l'état du projet), puis les derniers mails, chacun suivi de ce que l'agent en
+// tire, groupé sous le nom et l'icône de la vue qu'il alimente. Couleurs : config/_apple.scss.
 
 body.project-shell .db {
-  .db-header {
-    margin-bottom: 8px;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 
-  // Titre et type du projet, sur une ligne discrète au-dessus du titre de la vue
+  // Titre et type du projet, sur une ligne discrète : l'onglet actif dit déjà qu'on est sur le Tableau de bord
   .db-context {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: 0 0 2px;
-    font-size: 15px;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 400;
     color: var(--ps-label-secondary);
   }
 
   .db-context-title {
     font-weight: 600;
-  }
-
-  .db-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: 24px 48px;
-    align-items: start;
-  }
-
-  .db-side {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-  }
-
-  .db-title {
-    margin: 0 0 8px;
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .db-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .db-list > li {
-    border-bottom: 1px solid var(--ps-separator);
-  }
-
-  .db-more {
-    display: inline-block;
-    margin-top: 10px;
-    font-size: 15px;
-    text-decoration: none;
+    color: var(--ps-label);
   }
 
   .db-quiet,
@@ -65,13 +30,99 @@ body.project-shell .db {
     color: var(--ps-label-secondary);
   }
 
-  // Derniers mails : expéditeur et objet à gauche, ancienneté et état de lecture à droite
+  // À surveiller : un bandeau gris, comme celui de la lecture par l'agent dans la Timeline
+  .db-watch {
+    padding: 14px 20px;
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-bg-secondary);
+  }
+
+  .db-watch-title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .db-watch-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .db-task {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 0;
+  }
+
+  .db-task-kind {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ps-label-secondary);
+  }
+
+  .db-task--late .db-task-kind {
+    color: var(--ps-danger);
+  }
+
+  .db-task-title {
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .db-task-date {
+    font-size: 14px;
+    color: var(--ps-label-secondary);
+  }
+
+  // Derniers mails
+  .db-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-bottom: 4px;
+  }
+
+  .db-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .db-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: ps-color(orange-text);
+  }
+
+  .db-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .db-mail {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--ps-separator);
+  }
+
+  .db-mail-line {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 0;
   }
 
   .db-mail-link {
@@ -86,28 +137,27 @@ body.project-shell .db {
     }
   }
 
-  .db-mail-from {
+  .db-mail-from,
+  .db-mail-subject {
     font-size: 15px;
-    font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .db-mail-from {
+    font-weight: 600;
+  }
+
   .db-mail-subject {
-    font-size: 15px;
     color: var(--ps-label-secondary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .db-mail-meta {
     display: flex;
     flex: 0 0 auto;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
+    align-items: center;
+    gap: 10px;
     font-size: 13px;
     color: var(--ps-label-secondary);
   }
@@ -136,6 +186,88 @@ body.project-shell .db {
     color: var(--ps-label-secondary);
   }
 
+  // Ce que l'agent tire du mail, groupé par vue, en retrait sous la ligne du mail
+  .db-views {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0 2px 16px;
+    padding-left: 14px;
+    border-left: 2px solid var(--ps-fill-secondary);
+  }
+
+  .db-view-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ps-label-secondary);
+  }
+
+  .db-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .db-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 4px 0;
+    font-size: 15px;
+  }
+
+  .db-item-kind {
+    flex: 0 0 auto;
+    min-width: 120px;
+    font-size: 13px;
+    color: var(--ps-label-secondary);
+  }
+
+  .db-item-title {
+    font-weight: 500;
+  }
+
+  a.db-item-title {
+    text-decoration: none;
+  }
+
+  .db-item-detail {
+    color: var(--ps-label-secondary);
+  }
+
+  .db-item-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+
+    form {
+      margin: 0;
+    }
+  }
+
+  .ps-pill.db-action {
+    height: 32px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .db-more-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 12px 0 0;
+  }
+
+  .db-more {
+    font-size: 15px;
+    text-decoration: none;
+  }
+
   .db-empty {
     display: flex;
     flex-direction: column;
@@ -144,53 +276,18 @@ body.project-shell .db {
     padding: 16px 0;
   }
 
-  // À surveiller : la nature de la date, l'intitulé de la tâche, puis la date
-  .db-task {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 0;
-  }
+  @media (max-width: 640px) {
+    .db-mail-line {
+      flex-direction: column;
+      align-items: flex-start;
+    }
 
-  .db-task-kind {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: var(--ps-label-secondary);
-  }
+    .db-views {
+      margin-left: 4px;
+    }
 
-  .db-task--late .db-task-kind {
-    color: var(--ps-danger);
-  }
-
-  .db-task-title {
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .db-task-date {
-    font-size: 14px;
-    color: var(--ps-label-secondary);
-  }
-
-  .db-count {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    font-size: 16px;
-  }
-
-  // Emplacements des blocs de l'agent (#39, #40, #41) : rien à afficher tant qu'ils sont vides
-  .db-slot:empty {
-    display: none;
-  }
-
-  @media (max-width: 900px) {
-    .db-grid {
-      grid-template-columns: minmax(0, 1fr);
+    .db-item-actions {
+      margin-left: 0;
     }
   }
 }

@@ -177,7 +177,8 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get project_path(@project)
 
     assert_response :success
-    assert_select "h1", "Tableau de bord"
+    assert_select "h1", "Achat appartement" # l'onglet actif dit déjà qu'on est sur le Tableau de bord
+    assert_select "h1", text: "Tableau de bord", count: 0
     assert_select ".ps-menu-item[aria-current='page'] .ps-menu-title", "Achat appartement"
     assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Tableau de bord"
   end
@@ -188,10 +189,8 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     get project_path(@project)
 
-    assert_equal "Achat appartement · Achat immobilier", css_select(".db-context").text.squish
+    assert_equal "Achat appartement · Achat immobilier", css_select("h1.db-context").text.squish
     assert_select "form[action=?]", project_invitations_path(@project), 0
-    assert_select "#dashboard-last-email:empty"
-    assert_select "#dashboard-view-suggestions:empty"
   end
 
   test "lists the latest mails of the dashboard with the reading state of their thread (#152)" do
@@ -268,21 +267,84 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get project_path(@project)
 
     assert_select ".db-watch .db-quiet", "Aucune échéance à venir ni tâche en retard."
-    assert_select ".db-suggestions .db-quiet", "Aucune suggestion à examiner."
+    assert_select ".db-count", 0
   end
 
-  test "counts the pending suggestions and links to the mails that carry them (#152)" do
-    email = attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
-    suggestion_for(@project, email, title: "Signer l'offre")
-    suggestion_for(@project, email, title: "Envoyer le RIB")
-    suggestion_for(@project, email, title: "Payer", status: "accepted")
+  test "shows under each mail what the agent draws from it, by view and in the words of that view (#152)" do
+    travel_to Time.zone.local(2026, 12, 7, 10) do
+      email = attach_mail("<compromis@n.fr>", "Compromis signé", 1.hour.ago, from_name: "Maître Claire")
+      event = suggestion_for(@project, email, kind: "event", title: "Signature de l'acte",
+                                              payload: { "starts_at" => "2027-01-15" })
+      suggestion_for(@project, email, title: "Envoyer le RIB", payload: { "due_at" => "2026-12-12" })
+      suggestion_for(@project, email, title: "Attente : Offre de prêt", payload: { "due_at" => "2026-12-09" })
+      suggestion_for(@project, email, kind: "document", title: "Diagnostic", payload: { "filename" => "DPE.pdf" })
+      suggestion_for(@project, email, kind: "amount", title: "Dépôt de garantie",
+                                      payload: { "amount" => 25_000, "currency" => "EUR" })
+      suggestion_for(@project, email, title: "Payer", status: "rejected")
+      piece = @project.documents.create!(name: "Compromis.pdf", file_type: "pdf", email:)
+      contact = @project.contacts.find_by!(address: "claire@notaire.fr")
+      contact.update!(role: "Notaire", organization: "Étude Durand")
+      sign_in @user
+
+      get project_path(@project)
+
+      assert_select ".db-count", /4 suggestions à examiner/ # le montant n'a pas encore de vue
+      assert_select ".db-mail .db-views" do
+        assert_select ".db-view-name", 4
+        assert_select ".db-view--timeline" do
+          assert_select ".db-view-name", "Timeline"
+          assert_equal [["Événement", "Signature de l'acte", "15 janv. 2027"], ["À faire", "Envoyer le RIB", "échéance 12 déc."],
+                        ["En attente", "Offre de prêt", "réponse attendue 9 déc."]], item_lines(".db-view--timeline")
+          assert_select "form[action=?][data-turbo-frame='_top']", accept_project_suggestion_path(@project, event) do
+            assert_select "input[name=return_to][value=dashboard]", 1
+            assert_select "button", "Ajouter à la Timeline"
+          end
+          assert_select "button", text: "Ajouter à la Timeline", count: 3
+          assert_select "button", text: "Refuser", count: 3
+        end
+        assert_select ".db-view--library" do
+          assert_select ".db-view-name", "Bibliothèque"
+          assert_equal [["Pièce ajoutée", "Compromis.pdf", "PDF"], ["Pièce citée", "DPE.pdf"]], item_lines(".db-view--library")
+          assert_select "a[href=?][data-turbo-frame='modal']", project_document_path(@project, piece)
+          assert_select "button", text: "Ajouter à la Timeline", count: 0
+          assert_select "button", text: "Refuser", count: 1
+        end
+        assert_select ".db-view--directory" do
+          assert_select ".db-view-name", "Annuaire"
+          assert_equal [["Nouveau contact", "Maître Claire", "Notaire · Étude Durand"]], item_lines(".db-view--directory")
+          assert_select "a[href=?]", project_contact_path(@project, contact)
+        end
+        assert_select ".db-view--other" do
+          assert_select ".db-view-name", "Autres informations"
+          assert_equal [["Montant", "Dépôt de garantie", "25 000 EUR"]], item_lines(".db-view--other")
+          assert_select "button", 0
+        end
+      end
+    end
+  end
+
+  test "shows a mail without anything to examine on a single line (#152)" do
+    attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
+    @project.contacts.update_all(reviewed_at: Time.current)
     sign_in @user
 
     get project_path(@project)
 
-    assert_select ".db-count", "2 suggestions à examiner"
+    assert_select ".db-mail", 1
+    assert_select ".db-views", 0
+  end
+
+  test "links to the older mails that still carry suggestions (#152)" do
+    old = attach_mail("<ancien@n.fr>", "Ancien", 10.days.ago)
+    suggestion_for(@project, old)
+    Dashboard::RECENT_EMAILS_LIMIT.times { |i| attach_mail("<#{i}@n.fr>", "Mail #{i}", i.hours.ago) }
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select ".db-count", /1 suggestion à examiner/
     assert_select "a.db-more[href=?]", project_raw_emails_path(@project, filter: "suggestions"),
-                  text: "Voir les mails qui en portent"
+                  text: "1 mail plus ancien porte des suggestions"
   end
 
   test "returns 404 for a project of another user" do
@@ -293,6 +355,13 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  # [nature, intitulé, précision] de chaque ligne d'un groupe de vue
+  def item_lines(selector)
+    css_select("#{selector} .db-item").map do |item|
+      [".db-item-kind", ".db-item-title", ".db-item-detail"].filter_map { |part| item.at_css(part)&.text&.squish }
+    end
+  end
 
   def attach_mail(message_id, subject, sent_at, from_name: nil)
     email = @user.emails.create!(message_id:, subject:, sent_at:, from_name:,

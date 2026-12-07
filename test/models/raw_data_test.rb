@@ -35,6 +35,7 @@ class RawDataTest < ActiveSupport::TestCase
     suggestion_for(@project, @compromis, status: "accepted")
     suggestion_for(@project, @pub) # mail retiré du projet
     suggestion_for(@other_project, @undated) # suggestion faite pour un autre projet
+    suggestion_for(@project, @undated, kind: "amount") # un montant n'alimente encore aucune vue
 
     assert_equal [@offre], RawData.new(@project, filter: "suggestions").emails
   end

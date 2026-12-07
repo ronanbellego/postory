@@ -1,0 +1,43 @@
+<%# Derniers mails rattachés, du plus récent au plus ancien. Sous chacun, ce que l'agent en tire, classé par vue %>
+<%# avec les mots de cette vue : l'utilisateur voit d'un coup d'œil où la donnée ira avant de la valider. %>
+<% count = dashboard.pending_suggestions_count %>
+<section class="db-mails" aria-labelledby="dashboard-mails-title">
+  <header class="db-section-header">
+    <h2 class="db-title" id="dashboard-mails-title">Derniers mails</h2>
+    <% if count.positive? %>
+      <span class="db-count"><%= project_icon(:sparkle, size: 16) %><%= pluralize(count, "suggestion") %> à examiner</span>
+    <% end %>
+  </header>
+
+  <% if dashboard.emails? %>
+    <ol class="db-list" role="list">
+      <% dashboard.recent_emails.each do |email| %>
+        <%= render "projects/dashboard/mail", project: project, dashboard: dashboard, email: email %>
+      <% end %>
+    </ol>
+
+    <p class="db-more-links">
+      <%= link_to "Tous les mails dans la Timeline", project_events_path(project), class: "db-more" %>
+      <% if (older = dashboard.older_emails_with_suggestions_count).positive? %>
+        <%= link_to project_raw_emails_path(project, filter: "suggestions"), class: "db-more" do %>
+          <%= older == 1 ? "1 mail plus ancien porte des suggestions" : "#{older} mails plus anciens portent des suggestions" %>
+        <% end %>
+      <% end %>
+    </p>
+  <% else %>
+    <div class="db-empty">
+      <p>
+        Aucun mail n'est encore rattaché à ce projet. Choisissez les libellés Gmail dont les mails l'alimentent :
+        ils apparaîtront ici, et l'agent les lira pour proposer des mises à jour.
+      </p>
+      <% if @gmail_linked %>
+        <%# created=1 : la fenêtre ramène ici une fois les libellés enregistrés %>
+        <%= link_to "Choisir les libellés Gmail", edit_project_labels_path(project, created: 1),
+                    class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } %>
+      <% else %>
+        <%= link_to "Connecter Gmail", new_mail_account_path, class: "ps-pill ps-pill--dark",
+                                                             data: { turbo_frame: "modal" } %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

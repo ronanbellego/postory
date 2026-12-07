@@ -68,7 +68,7 @@ class RawData
     when "removed" then Email.where(id: project.project_emails.where.not(removed_at: nil).select(:email_id))
     when "pieces" then project.emails.where(id: project.documents.select(:email_id))
     when "amounts" then project.emails.where(id: latest_analyses.where(AMOUNTS_FOUND).select(:email_id))
-    when "suggestions" then project.emails.where(id: project.suggestions.pending.select(:email_id))
+    when "suggestions" then project.emails.where(id: project.suggestions.to_examine.select(:email_id))
     else project.emails
     end
   end
