@@ -34,6 +34,7 @@ Rails.application.routes.draw do
   # La fenêtre « Boîte Gmail » (#56) montre l'état de chaque boîte et lance une synchronisation à la demande.
   resources :mail_accounts, only: %i[index new] do
     resource :sync, only: [:create], controller: "mail_account_syncs" # « Synchroniser maintenant »
+    resource :link, only: [:destroy], controller: "mail_account_links" # « Délier cette boîte » (#164)
   end
   get "auth/google_oauth2/callback", to: "mail_accounts#create", as: :gmail_callback
   get "auth/failure", to: "mail_accounts#new", as: :gmail_failure

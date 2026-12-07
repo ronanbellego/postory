@@ -194,6 +194,21 @@ body.project-shell {
     color: var(--ps-label-secondary);
   }
 
+  // « Délier cette boîte » (#164), en rouge, à côté de « Synchroniser maintenant »
+  .mailbox-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    form {
+      margin: 0;
+    }
+  }
+
+  .mailbox-unlink {
+    color: var(--ps-danger-on-fill);
+  }
+
   .gmail-notice {
     margin: 0 0 13px;
     font-weight: 600;

@@ -54,6 +54,21 @@ module GmailTestHelper
     GmailLabelLister.singleton_class.remove_method(:new)
   end
 
+  # Remplace l'appel à Google qui révoque l'accès d'une boîte (GmailAccountUnlinker) : réponse donnée, ou erreur
+  def with_google_revocation(status: "200", body: "", error: nil)
+    response = Net::HTTPResponse::CODE_TO_OBJ.fetch(status).new("1.1", status, "")
+    response.define_singleton_method(:body) { body }
+    http = Net::HTTP.singleton_class
+    http.alias_method(:original_post_form, :post_form)
+    http.define_method(:post_form) { |*| error ? raise(error) : response }
+    yield
+  ensure
+    if http&.method_defined?(:original_post_form)
+      http.alias_method(:post_form, :original_post_form)
+      http.remove_method(:original_post_form)
+    end
+  end
+
   def gmail_label(id, name, threads_total = 0)
     GmailLabelLister::Label.new(id:, name:, threads_total:)
   end

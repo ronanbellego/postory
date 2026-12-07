@@ -30,6 +30,8 @@ class RawDataTest < ApplicationSystemTestCase
     assert_selector ".lib-chip--on", text: "Avec montants"
     assert_selector ".raw-row", count: 1
     find(".lib-chip", text: "Tous les mails").click
+    # Turbo montre d'abord la page en cache (aperçu), puis la vraie : un clic dans l'aperçu serait annulé
+    assert_no_selector "html[data-turbo-preview]"
     assert_selector ".raw-row", count: 2
 
     click_link "Promotion de la semaine"

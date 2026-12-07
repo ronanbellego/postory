@@ -106,6 +106,10 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mailbox-address", /lea@gmail.com/
     assert_select ".mailbox-meta", /Dernière synchronisation il y a 5 min/
     assert_select "form[action=?] button", mail_account_sync_path(@user.mail_accounts.sole), "Synchroniser maintenant"
+    assert_select "form[action=?][data-turbo-confirm] input[name=_method][value=delete]",
+                  mail_account_link_path(@user.mail_accounts.sole)
+    assert_select "form[action=?] button.mailbox-unlink", mail_account_link_path(@user.mail_accounts.sole),
+                  "Délier cette boîte"
   end
 
   test "warns clearly about a mailbox Google no longer gives access to, with a button to link it again" do
@@ -122,14 +126,20 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.home-chip--link[href=?]", mail_accounts_path, /Gmail à relier de nouveau · lea@gmail.com/
   end
 
-  test "treats a revoked mailbox like one in error on the home page" do
+  test "shows a mailbox unlinked by the user, with a button to link it again, and offers Gmail again at home (#164)" do
     @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "revoked")
     sign_in @user
 
-    get root_path
+    get mail_accounts_path
 
-    assert_select "a.home-chip--link", /Gmail à relier de nouveau · lea@gmail.com/
-    assert_select "a.home-chip--action", 0
+    assert_select ".mailbox .mailbox-meta", /Boîte déliée : Emailia.me n'y a plus accès/
+    assert_select ".mailbox .gmail-failure", 0
+    assert_select ".mailbox a[href=?]", new_mail_account_path, "Relier de nouveau"
+    assert_select ".mailbox form", 0
+
+    get root_path
+    assert_select "a.home-chip--action[href=?]", new_mail_account_path, /Connecter Gmail/
+    assert_select "a.home-chip--link", 0
   end
 
   test "offers to connect Gmail when no mailbox is linked, and is reachable from the account menu" do
