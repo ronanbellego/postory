@@ -8,9 +8,11 @@ class ProjectsController < ApplicationController
     load_home
   end
 
-  # Tableau de bord du projet
+  # Tableau de bord du projet (#152)
   def show
     @project = current_user.projects.find(params[:id])
+    @dashboard = Dashboard.new(@project, today: Date.current)
+    @gmail_linked = gmail_linked? unless @dashboard.emails?
   end
 
   def new
@@ -41,7 +43,7 @@ class ProjectsController < ApplicationController
 
   def redirect_after_create
     if gmail_linked?
-      redirect_to edit_project_labels_path(@project, created: 1),
+      redirect_to edit_project_labels_path(@project, return_to: "dashboard"),
                   notice: "Le projet « #{@project.title} » est créé. Choisissez les libellés Gmail qui l'alimentent."
     else
       redirect_to project_path(@project), notice: "Le projet « #{@project.title} » est créé."

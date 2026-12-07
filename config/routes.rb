@@ -25,7 +25,7 @@ Rails.application.routes.draw do
     # Lecture des conversations du projet par l'agent (#148) : « Faire lire par l'agent » depuis la Timeline
     resource :reading, only: [:create], controller: "project_readings"
     resources :contacts, only: %i[index show update] # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
-    resources :invitations, only: [:create]
+    resources :invitations, only: %i[new create] # Fenêtre « Régler le partage », ouverte depuis l'accueil (#152)
     resource :labels, only: %i[edit update], controller: "project_labels" # Libellés Gmail du projet (#7)
   end
 

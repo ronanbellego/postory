@@ -38,7 +38,7 @@
       <%= form_with url: project_labels_path(@project), method: :patch, class: "tf", data: { turbo_frame: "_top" } do %>
         <p class="tf-hint">Les fils qui portent les libellés cochés, dans <%= @gmail_account.address %>, alimentent le projet.</p>
         <%= hidden_field_tag "label_ids[]", "", id: nil %>
-        <%= hidden_field_tag :created, 1, id: nil if @created %>
+        <%= hidden_field_tag :return_to, @return_to, id: nil if @return_to %>
         <fieldset class="labels-list">
           <legend class="visually-hidden">Libellés de votre boîte</legend>
           <% @labels.each do |label| %>

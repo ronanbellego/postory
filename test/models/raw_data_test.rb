@@ -1,6 +1,8 @@
 require "test_helper"
 
 class RawDataTest < ActiveSupport::TestCase
+  include ReadingTestHelper
+
   setup do
     @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
     @project = Project.create!(title: "Achat appartement")
@@ -24,7 +26,18 @@ class RawDataTest < ActiveSupport::TestCase
   test "filters on attachments and on removed mails, and counts every filter" do
     assert_equal [@compromis], RawData.new(@project, filter: "pieces").emails
     assert_equal [@pub], RawData.new(@project, filter: "removed").emails
-    assert_equal({ "all" => 3, "pieces" => 1, "amounts" => 0, "removed" => 1 }, RawData.new(@project).counts)
+    assert_equal({ "all" => 3, "pieces" => 1, "amounts" => 0, "suggestions" => 0, "removed" => 1 },
+                 RawData.new(@project).counts)
+  end
+
+  test "filters the mails that carry a suggestion still to examine (#152)" do
+    suggestion_for(@project, @offre)
+    suggestion_for(@project, @compromis, status: "accepted")
+    suggestion_for(@project, @pub) # mail retiré du projet
+    suggestion_for(@other_project, @undated) # suggestion faite pour un autre projet
+    suggestion_for(@project, @undated, kind: "amount") # un montant n'alimente encore aucune vue
+
+    assert_equal [@offre], RawData.new(@project, filter: "suggestions").emails
   end
 
   test "an unknown filter falls back on every mail" do

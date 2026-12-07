@@ -17,6 +17,23 @@ class ProjectReadingTest < ActiveSupport::TestCase
     assert_equal [@reply, @other].sort_by(&:id), threads.values.sort_by(&:id)
   end
 
+  test "gives each mail the reading state of its thread" do
+    assert_equal %w[unread unread unread], [@first, @reply, @other].map { |email| ProjectReading.new(@project).state_of(email) }
+
+    ProjectReading.new(@project).start!(trigger_source: "manual")
+    reading = ProjectReading.new(@project)
+    assert_equal %w[reading reading reading], [@first, @reply, @other].map { |email| reading.state_of(email) }
+
+    @project.thread_readings.find_by!(email: @reply).email_analysis.update!(status: "completed")
+    @project.thread_readings.find_by!(email: @other).email_analysis.update!(status: "failed")
+    reading = ProjectReading.new(@project)
+    assert_equal %w[read read unread], [@first, @reply, @other].map { |email| reading.state_of(email) }
+
+    newer = thread_mail(@project, "<4@n.fr>", sent_at: 1.hour.ago, in_reply_to: "<2@n.fr>") # le fil a bougé
+    reading = ProjectReading.new(@project)
+    assert_equal %w[unread unread], [@first, newer].map { |email| reading.state_of(email) }
+  end
+
   test "leaves aside the mails removed from the project" do
     @project.project_emails.find_by(email: @other).update!(removed_at: Time.current)
 

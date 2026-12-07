@@ -1,0 +1,35 @@
+<%# Invitation d'un membre, dans une fenêtre ouverte par « Régler le partage » sur la carte du projet (#152). %>
+<%# Ouverte directement par son adresse, elle s'affiche par-dessus l'accueil. %>
+<%= render template: "projects/index" unless turbo_frame_request? %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="new-invitation-title" data-controller="modal"
+          data-modal-return-url-value="<%= root_path %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="new-invitation-title">Inviter un membre</h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+
+    <%# Le formulaire sort de la fenêtre (_top) : l'accueil s'affiche de nouveau, avec le message %>
+    <%= form_with url: project_invitations_path(@project), scope: :invitation, method: :post, class: "tf",
+                  data: { turbo_frame: "_top" } do |form| %>
+      <p class="tf-hint">
+        Invitez une personne à rejoindre « <%= @project.title %> ».
+        Elle recevra un mail et pourra créer un compte si elle n'en possède pas encore.
+      </p>
+
+      <div class="tf-field">
+        <%= form.label :email, "Adresse email", class: "tf-label" %>
+        <%= form.email_field :email, required: true, autofocus: true, autocomplete: "email", class: "tf-input",
+                                     placeholder: "nom@exemple.fr" %>
+      </div>
+
+      <div class="tf-actions">
+        <%= link_to "Annuler", root_path, class: "tl-link", data: { action: "modal#close" } %>
+        <%= form.submit "Envoyer l'invitation", class: "ps-pill ps-pill--dark tf-submit" %>
+      </div>
+    <% end %>
+  </dialog>
+<% end %>

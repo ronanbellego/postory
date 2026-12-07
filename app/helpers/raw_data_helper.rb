@@ -2,13 +2,14 @@
 module RawDataHelper
   RAW_FILTERS = {
     "all" => "Tous les mails", "pieces" => "Avec pièces jointes", "amounts" => "Avec montants",
-    "removed" => "Retirés du projet"
+    "suggestions" => "Avec suggestions", "removed" => "Retirés du projet"
   }.freeze
 
   RAW_EMPTY = {
     "all" => "Aucun mail n'est rattaché à ce projet pour le moment.",
     "pieces" => "Aucun mail du projet n'a de pièce jointe.",
     "amounts" => "L'agent n'a repéré de montant dans aucun mail du projet.",
+    "suggestions" => "Aucune suggestion de l'agent n'attend d'être examinée.",
     "removed" => "Aucun mail n'a été retiré de ce projet."
   }.freeze
 

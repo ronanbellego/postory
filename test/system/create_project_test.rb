@@ -22,7 +22,7 @@ class CreateProjectTest < ApplicationSystemTestCase
     end
 
     assert_text "Le projet « Achat de l'appartement » est créé."
-    assert_selector "h1", text: "Tableau de bord"
+    assert_dashboard "Achat de l'appartement"
     assert_current_path project_path(@user.projects.sole)
   end
 
@@ -46,7 +46,7 @@ class CreateProjectTest < ApplicationSystemTestCase
         click_button "Enregistrer"
       end
       # Le serveur lit encore les libellés à l'enregistrement : on attend la page suivante avant de quitter le bloc
-      assert_selector "h1", text: "Tableau de bord"
+      assert_dashboard "Achat de l'appartement"
     end
 
     project = @user.projects.sole
@@ -64,7 +64,7 @@ class CreateProjectTest < ApplicationSystemTestCase
       click_button "Créer le projet"
     end
 
-    assert_selector "h1", text: "Tableau de bord"
+    assert_dashboard "Succession"
   end
 
   test "opens the form from the top bar and closes it without creating anything" do
@@ -105,5 +105,13 @@ class CreateProjectTest < ApplicationSystemTestCase
     assert_text "Aucun projet dans cette catégorie."
     click_button "Tous"
     assert_selector ".home-card", count: 2
+  end
+
+  private
+
+  # Le Tableau de bord prend le titre du projet ; l'onglet actif dit qu'on y est (#152)
+  def assert_dashboard(title)
+    assert_selector "nav[aria-label='Vues du projet'] a[aria-current='page']", text: "Tableau de bord"
+    assert_selector "h1", text: title
   end
 end

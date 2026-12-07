@@ -47,6 +47,18 @@ class Event < ApplicationRecord
     ends_on || starts_on
   end
 
+  # Date à surveiller d'une tâche : l'échéance d'une action, la date de réponse attendue d'une attente
+  def deadline
+    return unless task?
+
+    waiting? ? ends_on : due_on
+  end
+
+  # Une tâche ouverte dont la date à surveiller est passée
+  def late?(today)
+    task? && !done? && deadline.present? && deadline < today
+  end
+
   # Choix du formulaire d'ajout (« Action à faire » ou « Attente ») : pose ou retire le préfixe du titre
   def waiting=(value)
     @waiting_choice = ActiveModel::Type::Boolean.new.cast(value)
