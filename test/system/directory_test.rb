@@ -195,6 +195,43 @@ class DirectoryTest < ApplicationSystemTestCase
     assert_no_selector "turbo-frame#modal dialog", visible: :all
   end
 
+  # Carrousel des organisations (contrôleur carousel, #123) : flèches affichées seulement si tout ne tient pas,
+  # et désactivées en bout de piste
+  test "scrolls the organizations with the arrows, disabled at both ends" do
+    8.times do |index|
+      @project.contacts.create!(name: "Contact #{index}", address: "contact#{index}@example.com",
+                                organization: "Organisation #{index}")
+    end
+    visit project_contacts_path(@project)
+
+    assert_selector ".dir-org", count: 8
+    previous = "button[aria-label='Organisations précédentes']"
+    following = "button[aria-label='Organisations suivantes']"
+    assert_selector "#{previous}[disabled]"
+    assert_selector "#{following}:not([disabled])"
+
+    # Chaque clic avance d'une page, en défilement doux : on clique tant que la flèche reste active
+    10.times { has_selector?("#{following}:not([disabled])", wait: 1) ? find(following).click : break }
+    assert_selector "#{following}[disabled]"
+    assert_selector "#{previous}:not([disabled])"
+    assert page.evaluate_script(<<~JS)
+      (() => { const t = document.querySelector(".dir-orgs"); return t.scrollLeft >= t.scrollWidth - t.clientWidth - 1 })()
+    JS
+
+    10.times { has_selector?("#{previous}:not([disabled])", wait: 1) ? find(previous).click : break }
+    assert_selector "#{previous}[disabled]"
+    assert_selector "#{following}:not([disabled])"
+    assert page.evaluate_script("document.querySelector('.dir-orgs').scrollLeft <= 1")
+  end
+
+  test "hides the arrows when every organization fits" do
+    @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", organization: "Étude Dubois")
+    visit project_contacts_path(@project)
+
+    assert_selector ".dir-org", text: "Étude Dubois"
+    assert_no_selector "button[aria-label='Organisations suivantes']"
+  end
+
   # Les champs d'une ligne de l'Annuaire n'ont pas de <label> visible : ils sont nommés par aria-label
   def row_field(label)
     find("input[aria-label='#{label}']")
