@@ -7,6 +7,10 @@ class EmailsController < ApplicationController
     # s'appuie sur des mails que ses membres ne voient pas forcément
     @analysis = @email.email_analyses.where(project: [@project, nil]).order(created_at: :desc).first
     @suggestions = @analysis ? @analysis.suggestions.order(:kind, :created_at) : Suggestion.none
+    # Rattachement au projet (#19) : absent pour le mail source d'une pièce, qui n'est pas rattaché au projet
+    @link = @project.project_emails.find_by(email: @email)
+    # Projets de l'utilisateur auxquels le mail est rattaché ; ceux des autres utilisateurs ne sont pas cités
+    @email_projects = current_user.projects.where(id: @email.project_emails.active.select(:project_id)).order(:title)
   end
 
   def analyze

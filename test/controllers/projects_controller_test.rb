@@ -66,7 +66,8 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         assert_select ".home-card-meta", "Dernier mail hier"
         assert_select ".home-avatar", 2
         assert_select ".home-share-summary", "Partagé avec 1 personne"
-        assert_select ".home-btn[aria-disabled='true']", 4
+        assert_select "a.home-btn[href=?]", project_raw_emails_path(@project), text: /Données brutes/
+        assert_select ".home-btn[aria-disabled='true']", 3
       end
     end
     assert_select ".home-filter[aria-pressed='true']", "Tous"

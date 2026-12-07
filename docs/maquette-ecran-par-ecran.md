@@ -32,7 +32,7 @@ Le marqueur d'origine, le cadenas sur les données issues des mails, l'historiqu
 | accéder aux détails d'un projet sans l'ouvrir | une carte qui se déplie au clic sur son titre, une seule à la fois, avec trois colonnes : Vues, Partage, Paramétrage |
 | aller directement à une vue d'un projet | dans la carte dépliée, un bouton par vue (Timeline, Bibliothèque, Annuaire, vues complémentaires) et la date du dernier mail |
 | régler le partage d'un projet | dans la carte dépliée, les avatars des personnes ayant accès, un résumé (« Partagé avec 2 personnes · lien désactivé ») et le bouton « Régler le partage » |
-| paramétrer un projet | dans la carte dépliée, les libellés Gmail du projet, puis les boutons « Libellés Gmail », « Ajouter une vue complémentaire », « Données brutes » et « Exporter » ; « Libellés Gmail » ouvre une fenêtre qui liste les libellés créés dans la boîte reliée, avec le nombre de fils de chacun et les autres projets qui s'en servent, à cocher ; sans boîte reliée, elle propose « Connecter Gmail » |
+| paramétrer un projet | dans la carte dépliée, les libellés Gmail du projet, puis les boutons « Libellés Gmail », « Ajouter une vue complémentaire », « Données brutes » (#19) et « Exporter » ; « Libellés Gmail » ouvre une fenêtre qui liste les libellés créés dans la boîte reliée, avec le nombre de fils de chacun et les autres projets qui s'en servent, à cocher ; sans boîte reliée, elle propose « Connecter Gmail » |
 | trier ses projets | des filtres Tous, En cours, Partagés, Archivés au-dessus de la liste ; le filtre choisi est en bleu, comme dans toutes les vues |
 | créer un projet | un bouton « Nouveau projet » discret en haut à droite et une carte « Créer un projet » en fin de liste, qui explique la marche à suivre |
 | savoir par où commencer lors de sa première visite | un écran sans projet où la carte « Créer un projet » est seule et où le bloc d'accueil invite à connecter sa boîte Gmail puis à choisir les libellés du premier projet |
@@ -126,7 +126,8 @@ La galerie des templates et la création d'une vue personnalisée sont décrites
 
 | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) |
 | --- | --- |
-| vérifier ce qu'Emailia.me a lu dans ses mails | une page ouverte depuis la carte du projet, qui liste les mails analysés avec la date, l'expéditeur, l'objet et des étiquettes par type d'élément extrait |
-| contrôler l'analyse d'un mail | pour le mail sélectionné, les en-têtes, un extrait du corps, les entités repérées (personnes, dates, montants, pièces) et le résultat au format JSON |
-| isoler certains mails | des filtres : tous les mails, avec pièces jointes, avec montants, non rattachés |
-| réutiliser ses données ailleurs | des boutons Exporter en CSV et Exporter en JSON |
+| vérifier ce qu'Emailia.me a lu dans ses mails | une page ouverte par le bouton « Données brutes » de la carte du projet, qui liste les mails rattachés avec la date, l'expéditeur, l'objet, ce que l'agent y a repéré (« 2 montants », « 1 échéance »… d'après sa dernière lecture faite pour ce projet, ou « Pas encore lu »), les pièces jointes et l'origine du rattachement (libellé Gmail ou fichier .eml) |
+| contrôler l'analyse d'un mail | un clic sur l'objet ouvre la fenêtre du mail : en-têtes, projets de l'utilisateur où il est rattaché, corps, lecture de l'agent et ses suggestions, puis un volet replié « Données brutes » (Message-ID, mail auquel il répond, origine, résultat complet de l'agent au format JSON) |
+| isoler certains mails | des filtres avec leur nombre de mails : tous les mails, avec pièces jointes, avec montants, retirés du projet |
+| corriger un mauvais rattachement (#19) | « Retirer de ce projet » en bas de la fenêtre du mail, après confirmation : le mail quitte la Timeline, l'Annuaire et les lectures de l'agent, et la synchronisation ne l'y remet pas ; ses pièces restent dans la Bibliothèque et ses contacts dans l'Annuaire. Le filtre « Retirés du projet » liste les mails retirés, avec leur date de retrait et un bouton « Remettre dans ce projet » (aussi dans leur fenêtre) |
+| réutiliser ses données ailleurs | des boutons Exporter en CSV et Exporter en JSON, qui exportent les mails du filtre choisi. Le CSV (séparateur « ; ») s'ouvre directement dans Excel en français ; le JSON contient aussi le corps des mails et le résultat complet de l'agent |

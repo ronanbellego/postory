@@ -1,0 +1,59 @@
+require "application_system_test_case"
+
+# Données brutes (#19) : retrouver un mail rattaché par erreur, le retirer du projet, puis l'y remettre
+class RawDataTest < ApplicationSystemTestCase
+  setup do
+    @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
+    @project = Project.create!(title: "Achat appartement")
+    @project.memberships.create!(user: @user, role: "owner")
+    @offre = @user.emails.create!(message_id: "<offre@example.com>", from_address: "banque@example.com",
+                                  from_name: "Banque Martin", subject: "Offre de prêt", sent_at: 3.days.ago)
+    @pub = @user.emails.create!(message_id: "<pub@example.com>", from_address: "promo@example.com",
+                                from_name: "Magasin", subject: "Promotion de la semaine",
+                                body_text: "Profitez de nos offres.", sent_at: 2.days.ago)
+    [@offre, @pub].each { |email| @project.project_emails.create!(email:, source: "label") }
+    @offre.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed",
+                                  summary: "Offre de prêt reçue", result: { "amounts" => [{ "value" => 250_000 }] })
+    sign_in @user
+  end
+
+  test "removes a wrong mail from its window, then puts it back from the removed mails" do
+    visit root_path
+    find("button.home-card-toggle", text: "Achat appartement").click
+    click_link "Données brutes de Achat appartement"
+
+    assert_selector "h1", text: "Données brutes"
+    assert_selector ".raw-row", count: 2
+    assert_selector ".raw-row", text: /Offre de prêt.*1 montant/m
+
+    find(".lib-chip", text: "Avec montants").click
+    assert_selector ".lib-chip--on", text: "Avec montants"
+    assert_selector ".raw-row", count: 1
+    find(".lib-chip", text: "Tous les mails").click
+    assert_selector ".raw-row", count: 2
+
+    click_link "Promotion de la semaine"
+    within("dialog[open]") do
+      assert_text "Profitez de nos offres."
+      find("summary", text: "Données brutes").click
+      assert_text "<pub@example.com>"
+      accept_confirm("Retirer « Promotion de la semaine » de ce projet ?") { click_button "Retirer de ce projet" }
+    end
+
+    assert_text "« Promotion de la semaine » a été retiré de ce projet."
+    assert_no_selector "dialog[open]"
+    assert_selector ".raw-row", count: 1
+    assert_no_selector ".raw-row", text: "Promotion de la semaine"
+
+    visit project_events_path(@project)
+    assert_text "Offre de prêt"
+    assert_no_text "Promotion de la semaine"
+
+    visit project_raw_emails_path(@project, filter: "removed")
+    within(".raw-row", text: "Promotion de la semaine") { click_button "Remettre dans ce projet" }
+    assert_text "« Promotion de la semaine » est de nouveau dans ce projet."
+    assert_no_selector ".raw-row"
+    find(".lib-chip", text: "Tous les mails").click
+    assert_selector ".raw-row", count: 2
+  end
+end

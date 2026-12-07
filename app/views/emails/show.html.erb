@@ -50,6 +50,14 @@
         </dd>
       <% end %>
 
+      <% if @email_projects.any? %>
+        <dt>Projets</dt>
+        <dd>
+          <%# Les projets de l'utilisateur où ce mail est rattaché (#19) %>
+          <%= safe_join(@email_projects.map { |project| project == @project ? tag.strong(project.title) : project.title }, ", ") %>
+        </dd>
+      <% end %>
+
       <% pieces = @email.documents.where(project: @project).order(:name) %>
       <% if pieces.any? %>
         <dt>Pièces jointes</dt>
@@ -100,6 +108,48 @@
                  suggestions: @suggestions,
                  project: @project,
                  analysis_result: @analysis.result %>
+    <% end %>
+
+    <%# Éléments techniques du mail et résultat complet de l'agent, repliés (#19) %>
+    <details class="mail-raw">
+      <summary>Données brutes</summary>
+      <dl class="mail-facts">
+        <dt>Message-ID</dt>
+        <dd><code><%= @email.message_id %></code></dd>
+        <% if @email.in_reply_to.present? %>
+          <dt>En réponse à</dt>
+          <dd><code><%= @email.in_reply_to %></code></dd>
+        <% end %>
+        <% if @link %>
+          <dt>Origine</dt>
+          <dd><%= raw_origin_label(@link.source) %></dd>
+        <% end %>
+      </dl>
+      <% if @analysis&.status == "completed" %>
+        <p class="mail-raw-label">Résultat de l'agent (JSON)</p>
+        <pre class="mail-raw-json"><code><%= JSON.pretty_generate(@analysis.result) %></code></pre>
+      <% end %>
+    </details>
+
+    <%# Rattachement au projet (#19) : retirer le mail, ou le remettre s'il a été retiré %>
+    <% if @link %>
+      <section class="mail-link" aria-label="Rattachement au projet">
+        <% if @link.removed_at %>
+          <p class="mail-muted">Retiré de ce projet le <%= raw_date(@link.removed_at) %>.</p>
+          <%= button_to "Remettre dans ce projet", project_email_removal_path(@project, @email),
+                        method: :delete, class: "ps-pill ps-pill--quiet",
+                        form: { data: { turbo_frame: "_top" } } %>
+        <% else %>
+          <p class="mail-muted">
+            Un mail qui n'a rien à voir avec ce projet ? Retirez-le : la synchronisation ne l'y remettra pas, et ses
+            pièces restent dans la Bibliothèque.
+          </p>
+          <%= button_to "Retirer de ce projet", project_email_removal_path(@project, @email),
+                        method: :post, class: "ps-pill ps-pill--quiet mail-remove",
+                        form: { data: { turbo_frame: "_top",
+                                        turbo_confirm: "Retirer « #{@email.subject.presence || '(Sans objet)'} » de ce projet ?" } } %>
+        <% end %>
+      </section>
     <% end %>
 
     <%# Hors de sa vue native, un lien y ramène ; le mail source d'une pièce peut ne pas être rattaché au projet %>

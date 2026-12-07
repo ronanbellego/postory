@@ -14,7 +14,10 @@ Rails.application.routes.draw do
     end
     resources :emails, only: [:show] do # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
       post :analyze, on: :member # Demander à l'agent d'analyser le mail (#137)
+      # « Retirer de ce projet » (POST) et « Remettre dans ce projet » (DELETE) (#19)
+      resource :removal, only: %i[create destroy], controller: "email_removals"
     end
+    resources :raw_emails, only: [:index] # Données brutes : les mails lus, filtrés, exportables en CSV ou JSON (#19)
     resources :suggestions, only: [] do # Suggestions de l'agent, affichées dans la fenêtre du mail (#137)
       post :accept, on: :member # Ajouter à la Timeline
       post :reject, on: :member # Refuser

@@ -124,4 +124,58 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
                   project_events_path(@project, anchor: "timeline-mail-#{@email.id}"), "Voir dans la Timeline"
   end
 
+
+  test "lists the user's projects of the mail and offers to remove it from this one (#19)" do
+    @project.project_emails.create!(email: @email)
+    second = Project.create!(title: "Travaux cuisine")
+    second.memberships.create!(user: @user, role: "owner")
+    second.project_emails.create!(email: @email)
+    @other_project.project_emails.create!(email: @email) # projet d'un autre utilisateur : pas cité
+    sign_in @user
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-facts dd", text: "Achat appartement, Travaux cuisine"
+    assert_select ".mail-facts dd strong", "Achat appartement"
+    assert_select ".mail-facts", text: /Succession Martin/, count: 0
+    assert_select ".mail-link form[action='#{project_email_removal_path(@project, @email)}']" \
+                  "[data-turbo-frame='_top'][data-turbo-confirm]" do
+      assert_select "button", "Retirer de ce projet"
+      assert_select "input[name='_method']", count: 0
+    end
+  end
+
+  test "offers to put back a mail removed from the project (#19)" do
+    @project.project_emails.create!(email: @email, removed_at: Time.zone.parse("2026-12-05 10:00"))
+    sign_in @user
+    get project_email_path(@project, @email)
+
+    assert_response :success
+    assert_select ".mail-link", text: /Retiré de ce projet le 5 déc\. 2026/
+    assert_select ".mail-link form input[name='_method'][value='delete']"
+    assert_select ".mail-link button", "Remettre dans ce projet"
+    assert_select ".dialog-elsewhere", count: 0
+  end
+
+  test "shows the raw data of the mail and the full agent result, folded (#19)" do
+    @project.project_emails.create!(email: @email, source: "label")
+    @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed",
+                                  summary: "Compromis reçu", result: { "amounts" => [{ "value" => 250_000 }] })
+    sign_in @user
+    get project_email_path(@project, @email)
+
+    assert_select "details.mail-raw" do
+      assert_select "summary", "Données brutes"
+      assert_select "code", "<compromis@example.com>"
+      assert_select "dd", "Libellé Gmail"
+      assert_select "pre.mail-raw-json", text: /"value": 250000/
+    end
+  end
+
+  test "has no removal button for the source mail of a piece, which is not attached (#19)" do
+    @project.documents.create!(name: "Compromis corrigé.pdf", email: @email)
+    sign_in @user
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-link", count: 0
+  end
 end
