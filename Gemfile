@@ -55,7 +55,7 @@ gem "omniauth-rails_csrf_protection", "~> 1.0"
 gem "google-apis-gmail_v1", "~> 0.4"
 
 # French translations
-gem "rails-i18n", "~> 8.1.0"
+gem "rails-i18n", "~> 8.1.1"
 
 group :development, :test do
   gem "dotenv-rails"
