@@ -26,7 +26,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
   test "shows organization cards and the contacts with their mail count and last exchange" do
     @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", role: "Notaire",
-                              organization: "Étude Dubois", reviewed_at: Time.current)
+                              organization: "Étude Dubois")
     email = @user.emails.create!(message_id: "<1@example.com>", from_address: "claire@etude-dubois.fr",
                                  to_addresses: [@user.email], cc_addresses: ["voisin@gmail.com"],
                                  subject: "Projet de compromis", sent_at: Time.zone.local(Date.current.year, 10, 14, 10, 30))
