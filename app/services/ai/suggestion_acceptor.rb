@@ -1,4 +1,11 @@
 module Ai
+  # Accepte une suggestion de l'agent et met à jour la vue qu'elle alimente (#40, #175) :
+  # - un événement ou une tâche est ajouté à la Timeline (renvoie l'Event créé) ;
+  # - une pièce citée classe la pièce jointe correspondante dans la Bibliothèque (renvoie le Document) : son
+  #   étiquette, si elle n'en a pas et que le type donné par l'agent en contient une connue, et sa note, si elle
+  #   n'en a pas. Rien de ce que l'utilisateur a saisi n'est écrasé ;
+  # - une pièce citée sans pièce jointe, ou un montant, n'a rien à mettre à jour : l'acceptation est seulement
+  #   enregistrée, et figure dans l'historique des décisions du mail (renvoie nil).
   class SuggestionAcceptor
     class InvalidSuggestion < StandardError; end
 
@@ -10,9 +17,9 @@ module Ai
     def call
       @suggestion.with_lock do
         validate_suggestion!
-        event = create_event
+        record = apply
         @suggestion.update!(status: "accepted")
-        event
+        record
       end
     end
 
@@ -25,13 +32,26 @@ module Ai
 
       raise InvalidSuggestion, "Cette suggestion n'est plus en attente." unless @suggestion.status == "pending"
 
-      unless %w[event task].include?(@suggestion.kind)
-        raise InvalidSuggestion, "Ce type de suggestion ne peut pas être ajouté à la Timeline."
-      end
-
       return unless @suggestion.kind == "task" && @suggestion.payload["status"] == "cancelled"
 
       raise InvalidSuggestion, "Une tâche annulée ne peut pas être ajoutée à la Timeline."
+    end
+
+    def apply
+      case @suggestion.kind
+      when "event", "task" then create_event
+      when "document" then classify_document
+      end
+    end
+
+    def classify_document
+      document = @suggestion.document
+      return unless document
+
+      document.tag = Document.known_tag(@suggestion.payload["document_type"]) if document.tag.blank?
+      document.note = @suggestion.payload["description"] if document.note.blank?
+      document.save!
+      document
     end
 
     def create_event

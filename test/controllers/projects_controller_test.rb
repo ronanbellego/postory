@@ -331,6 +331,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
           assert_equal [["Pièce ajoutée", "Compromis.pdf", "PDF"], ["Pièce citée", "DPE.pdf"]], item_lines(".db-view--library")
           assert_select "a[href=?][data-turbo-frame='modal']", project_document_path(@project, piece)
           assert_select "button", text: "Ajouter à la Timeline", count: 0
+          assert_select "button", text: "Accepter", count: 1
           assert_select "button", text: "Refuser", count: 1
         end
       end
