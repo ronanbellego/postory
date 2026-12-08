@@ -234,8 +234,9 @@ body.project-shell {
     padding: 10px 0;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    font-size: 12px;
-    font-weight: 600;
+    font-family: var(--ps-font-serif); // les noms de phase sont en serif dans la maquette V5
+    font-size: 14px;
+    font-weight: 500;
     line-height: 24px;
     white-space: nowrap;
     color: var(--ps-label);
@@ -296,11 +297,10 @@ body.project-shell {
   }
 
   .tl-month {
+    @include ps-heading(22px);
     position: relative;
     z-index: 1;
-    margin: 16px 0 6px;
-    font-size: 17px;
-    font-weight: 700;
+    margin: 20px 0 8px;
   }
 
   // Vue condensée : seulement les jours qui ont des éléments visibles, lignes collées
@@ -474,11 +474,13 @@ body.project-shell {
     }
   }
 
+  // Les dates en serif, en touche éditoriale ; le texte des éléments reste en grotesque
   .tl-date {
     flex: 0 0 auto;
     min-width: 72px;
-    font-size: 14px;
-    font-weight: 600;
+    font-family: var(--ps-font-serif);
+    font-size: 16px;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
     color: var(--ps-label-secondary);
   }
