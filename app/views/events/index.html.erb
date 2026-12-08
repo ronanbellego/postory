@@ -20,7 +20,19 @@
   <%= render "events/reading", project: @project, reading: @reading %>
 
   <% if timeline.empty? %>
-    <p class="tl-empty">La Timeline est vide pour le moment. Les mails rattachés au projet, les événements et les tâches s'afficheront ici.</p>
+    <div class="tl-start">
+      <p class="tl-empty">La Timeline est vide pour le moment. Les mails rattachés au projet, les événements et les tâches s'afficheront ici.</p>
+      <% unless @project.emails.exists? %>
+        <%# Sans mail rattaché : choisir les libellés Gmail qui alimentent le projet ; la fenêtre ramène ici %>
+        <% if @gmail_linked %>
+          <%= link_to "Choisir les libellés Gmail", edit_project_labels_path(@project, return_to: "project"),
+                      class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } %>
+        <% else %>
+          <%= link_to "Connecter Gmail", new_mail_account_path, class: "ps-pill ps-pill--dark",
+                                                               data: { turbo_frame: "modal" } %>
+        <% end %>
+      <% end %>
+    </div>
   <% else %>
     <%= render "events/filters", timeline: timeline %>
 

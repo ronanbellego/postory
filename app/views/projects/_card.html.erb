@@ -18,7 +18,7 @@
     <div class="home-card-col">
       <p class="home-card-label">Vues<% if (kind = project_kind_label(project)) %> · <%= kind %><% end %></p>
       <div class="home-card-buttons">
-        <% project_tabs(project).drop(1).each do |tab| %>
+        <% project_tabs(project).each do |tab| %>
           <%= link_to tab[:path], class: "home-btn" do %>
             <%= project_icon(tab[:icon], size: 15) %><%= tab[:label] %>
           <% end %>

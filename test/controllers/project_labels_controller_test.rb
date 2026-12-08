@@ -142,18 +142,18 @@ class ProjectLabelsControllerTest < ActionDispatch::IntegrationTest
     Project.create!(title:).tap { |project| project.memberships.create!(user: @user, role: "owner") }
   end
 
-  test "just after the creation of the project, comes back to its dashboard (#16)" do
-    with_gmail_labels(@labels) { get edit_project_labels_path(@project, return_to: "dashboard") }
+  test "just after the creation of the project, comes back to its Timeline (#16)" do
+    with_gmail_labels(@labels) { get edit_project_labels_path(@project, return_to: "project") }
 
-    assert_select "dialog[data-modal-return-url-value=?]", project_path(@project)
-    assert_select "dialog a.tl-link[href=?]", project_path(@project), text: "Annuler"
-    assert_select "form input[type=hidden][name=return_to][value=dashboard]"
+    assert_select "dialog[data-modal-return-url-value=?]", project_events_path(@project)
+    assert_select "dialog a.tl-link[href=?]", project_events_path(@project), text: "Annuler"
+    assert_select "form input[type=hidden][name=return_to][value=project]"
 
     with_gmail_labels(@labels) do
-      patch project_labels_path(@project), params: { label_ids: ["Label_1"], return_to: "dashboard" }
+      patch project_labels_path(@project), params: { label_ids: ["Label_1"], return_to: "project" }
     end
 
-    assert_redirected_to project_path(@project)
+    assert_redirected_to project_events_path(@project)
     assert_equal ["Label_1"], @project.project_labels.pluck(:gmail_label_id)
   end
 

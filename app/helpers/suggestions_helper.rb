@@ -23,4 +23,41 @@ module SuggestionsHelper
   rescue Date::Error
     value
   end
+
+  # Une suggestion sous son mail dans la Timeline, dans les mots de la vue qu'elle alimente :
+  # [nature, intitulé, précision]. Une tâche est « À faire » ou « En attente » comme dans la frise.
+  def suggestion_line(suggestion, today:)
+    payload = suggestion.payload || {}
+    case suggestion.kind
+    when "event" then suggestion_event_line(suggestion, payload, today)
+    when "task" then suggestion_task_line(suggestion, payload, today)
+    else
+      ["Pièce citée", payload["filename"].presence || suggestion_title(suggestion), payload["document_type"].presence]
+    end
+  end
+
+  private
+
+  def suggestion_event_line(suggestion, payload, today)
+    starts = suggestion_payload_date(payload["starts_at"] || payload["due_at"], today)
+    ends = suggestion_payload_date(payload["ends_at"], today)
+    period = ends && starts ? "#{starts} → #{ends}" : starts
+    [TimelineHelper::FAMILY_LABELS.fetch("event"), suggestion_title(suggestion), period]
+  end
+
+  def suggestion_task_line(suggestion, payload, today)
+    task = Event.new(kind: "task", title: suggestion_title(suggestion))
+    status = (task.waiting? ? TimelineHelper::WAITING_STATUSES : TimelineHelper::TASK_STATUSES).fetch("open")
+    due = suggestion_payload_date(payload["due_at"], today)
+    [status, task.label, due && "#{task.waiting? ? 'réponse attendue' : 'échéance'} #{due}"]
+  end
+
+  # Une date ISO de l'agent (« 2026-12-12 » ou « 2026-12-12T10:00 ») au format de la Timeline (« 12 déc. »)
+  def suggestion_payload_date(value, today)
+    return if value.blank?
+
+    timeline_date(Date.iso8601(value.to_s[0, 10]), today:)
+  rescue Date::Error
+    value.to_s
+  end
 end

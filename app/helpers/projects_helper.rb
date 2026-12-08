@@ -5,8 +5,6 @@ module ProjectsHelper
   PROJECT_ICONS = {
     home: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
     projects: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".5"/>',
-    dashboard: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/>' \
-               '<rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
     timeline: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     library: '<path d="M4 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>' \
              '<path d="M14 5.5l3.8-1 3.2 14.5-3.8 1z"/>',
@@ -64,7 +62,6 @@ module ProjectsHelper
   # sur toutes les pages d'une vue (une future page « nouvel événement » restera sur la Timeline).
   def project_tabs(project)
     [
-      { label: "Tableau de bord", icon: :dashboard, path: project_path(project), controller: "projects" },
       { label: "Timeline", icon: :timeline, path: project_events_path(project), controller: "events" },
       { label: "Bibliothèque", icon: :library, path: project_documents_path(project), controller: "documents" },
       { label: "Annuaire", icon: :directory, path: project_contacts_path(project), controller: "contacts" }

@@ -6,9 +6,9 @@
 <% filter_param = raw.filter == "all" ? nil : raw.filter %>
 <% content_for :title, "Données brutes · #{@project.title} · #{app_name}" %>
 
-<section class="ps-tile lib-pieces raw-data" aria-labelledby="raw-title">
-  <div class="lib-pieces-header">
-    <h1 class="lib-title" id="raw-title">Données brutes</h1>
+<section class="ps-tile raw-data" aria-labelledby="raw-title">
+  <div class="ps-view-header">
+    <h1 class="ps-tile-title" id="raw-title">Données brutes</h1>
     <div class="raw-exports">
       <%# Un fichier à télécharger : pas de navigation Turbo %>
       <% [[:csv, "Exporter en CSV"], [:json, "Exporter en JSON"]].each do |format, label| %>
@@ -25,18 +25,19 @@
     voir ses en-têtes et le résultat complet de l'agent, ou pour le retirer de ce projet.
   </p>
 
-  <ul class="lib-chips raw-filters" aria-label="Filtrer les mails">
-    <% RawData::FILTERS.each do |filter| %>
-      <% active = raw.filter == filter %>
-      <li>
+  <%# Filtres en étiquettes, comme dans les vues du projet (components/_view_toolbar.scss) %>
+  <div class="ps-filters raw-filters" role="group" aria-label="Filtrer les mails">
+    <div class="ps-filter-group">
+      <% RawData::FILTERS.each do |filter| %>
+        <% active = raw.filter == filter %>
         <%= link_to project_raw_emails_path(@project, filter: (filter == "all" ? nil : filter)),
-                    class: ["lib-chip", { "lib-chip--on": active }], aria: { current: (active ? "true" : nil) } do %>
-          <span class="lib-chip-label"><%= raw_filter_label(filter) %></span>
-          <span class="lib-chip-count"><%= raw.counts[filter] %></span>
+                    class: "ps-chip ps-chip--pick lib-chip", aria: { current: (active ? "true" : nil) } do %>
+          <%= raw_filter_label(filter) %>
+          <span class="ps-chip-count"><%= raw.counts[filter] %></span>
         <% end %>
-      </li>
-    <% end %>
-  </ul>
+      <% end %>
+    </div>
+  </div>
 
   <% if emails.any? %>
     <div class="lib-table-wrap">

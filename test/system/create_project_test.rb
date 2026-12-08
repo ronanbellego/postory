@@ -8,7 +8,7 @@ class CreateProjectTest < ApplicationSystemTestCase
     sign_in @user
   end
 
-  test "creates a first project from the home page and lands on its dashboard" do
+  test "creates a first project from the home page and lands on its Timeline" do
     visit root_path
     assert_text "Bonjour Léa"
     assert_selector ".home-create", count: 1
@@ -22,8 +22,8 @@ class CreateProjectTest < ApplicationSystemTestCase
     end
 
     assert_text "Le projet « Achat de l'appartement » est créé."
-    assert_dashboard "Achat de l'appartement"
-    assert_current_path project_path(@user.projects.sole)
+    assert_project_timeline "Achat de l'appartement"
+    assert_current_path project_events_path(@user.projects.sole)
   end
 
   test "with a linked mailbox, chooses the Gmail labels right after creating the project (#16)" do
@@ -46,11 +46,11 @@ class CreateProjectTest < ApplicationSystemTestCase
         click_button "Enregistrer"
       end
       # Le serveur lit encore les libellés à l'enregistrement : on attend la page suivante avant de quitter le bloc
-      assert_dashboard "Achat de l'appartement"
+      assert_project_timeline "Achat de l'appartement"
     end
 
     project = @user.projects.sole
-    assert_current_path project_path(project)
+    assert_current_path project_events_path(project)
     assert_equal ["Appartement"], project.project_labels.pluck(:name)
     assert_enqueued_jobs 1, only: GmailLabelImportJob
   end
@@ -64,7 +64,7 @@ class CreateProjectTest < ApplicationSystemTestCase
       click_button "Créer le projet"
     end
 
-    assert_dashboard "Succession"
+    assert_project_timeline "Succession"
   end
 
   test "opens the form from the top bar and closes it without creating anything" do
@@ -109,9 +109,9 @@ class CreateProjectTest < ApplicationSystemTestCase
 
   private
 
-  # Le Tableau de bord prend le titre du projet ; l'onglet actif dit qu'on y est (#152)
-  def assert_dashboard(title)
-    assert_selector "nav[aria-label='Vues du projet'] a[aria-current='page']", text: "Tableau de bord"
-    assert_selector "h1", text: title
+  # Un projet s'ouvre sur sa Timeline
+  def assert_project_timeline(title)
+    assert_selector "nav[aria-label='Vues du projet'] a[aria-current='page']", text: "Timeline"
+    assert_current_path project_events_path(Project.find_by!(title:))
   end
 end

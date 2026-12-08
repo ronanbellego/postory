@@ -1,6 +1,0 @@
-<%# Ce que l'agent tire d'un mail pour une vue, sous le nom et l'icône de son onglet %>
-<% info = dashboard_view(view) %>
-<div class="db-view db-view--<%= view || 'other' %>">
-  <p class="db-view-name"><%= project_icon(info[:icon], size: 15) %><%= info[:label] %></p>
-  <ul class="db-items" role="list"><%= yield %></ul>
-</div>

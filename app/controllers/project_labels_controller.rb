@@ -39,12 +39,11 @@ class ProjectLabelsController < ApplicationController
     @gmail_account = current_user.mail_accounts.gmail.active.first
   end
 
-  # Ouverte juste après la création du projet (#16) ou depuis son Tableau de bord tant qu'il n'a pas de mail (#152),
-  # la fenêtre ramène sur le Tableau de bord (?return_to=dashboard, comme les suggestions) ; ouverte depuis la carte
-  # du projet, sur l'accueil
+  # Ouverte juste après la création du projet (#16) ou depuis sa Timeline tant qu'il n'a pas de mail,
+  # la fenêtre ramène sur la Timeline (?return_to=project) ; ouverte depuis la carte du projet, sur l'accueil
   def set_return_path
-    @return_to = ("dashboard" if params[:return_to] == "dashboard")
-    @return_path = @return_to ? project_path(@project) : root_path
+    @return_to = ("project" if params[:return_to] == "project")
+    @return_path = @return_to ? project_events_path(@project) : root_path
   end
 
   def labels

@@ -33,7 +33,7 @@
         <%= link_to "Fermer", @return_path, class: "tl-link", data: { action: "modal#close" } %>
       </div>
     <% else %>
-      <%# Le formulaire sort de la fenêtre (_top) : l'enregistrement ramène à l'accueil, ou au Tableau de bord %>
+      <%# Le formulaire sort de la fenêtre (_top) : l'enregistrement ramène à l'accueil, ou à la Timeline du projet %>
       <%# d'un projet qui vient d'être créé (#16) %>
       <%= form_with url: project_labels_path(@project), method: :patch, class: "tf", data: { turbo_frame: "_top" } do %>
         <p class="tf-hint">Les fils qui portent les libellés cochés, dans <%= @gmail_account.address %>, alimentent le projet.</p>

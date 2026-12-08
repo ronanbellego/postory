@@ -36,10 +36,10 @@ class SuggestionsController < ApplicationController
     @suggestion = @project.suggestions.find(params[:id])
   end
 
-  # Retour à la fenêtre du mail ; au Tableau de bord quand la suggestion y a été traitée (#152)
+  # Retour à la fenêtre du mail ; à la Timeline, sous le mail, quand la suggestion y a été traitée
   def redirect_to_email(notice: nil, alert: nil)
-    destination = if params[:return_to] == "dashboard"
-                    project_path(@project)
+    destination = if params[:return_to] == "timeline"
+                    project_events_path(@project)
                   else
                     project_email_path(@project, @suggestion.email)
                   end

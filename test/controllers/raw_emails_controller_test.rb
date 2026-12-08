@@ -35,7 +35,7 @@ class RawEmailsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Données brutes"
-    assert_select ".raw-filters .lib-chip--on", text: /Tous les mails\s+1/
+    assert_select ".raw-filters .lib-chip[aria-current='true']", text: /Tous les mails\s+1/
     assert_select ".raw-filters .lib-chip", text: /Retirés du projet\s+1/
     assert_select ".raw-row", count: 1
     assert_select ".raw-row a[href='#{project_email_path(@project, @offre)}'][data-turbo-frame='modal']", "Offre de prêt"

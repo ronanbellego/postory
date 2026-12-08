@@ -78,6 +78,12 @@ class Timeline
     items.empty?
   end
 
+  # Suggestions de l'agent encore à examiner, affichées sous le mail dont elles viennent : un mail qui en porte
+  # reste « à traiter » tant qu'elles ne sont ni acceptées ni refusées
+  def suggestions_for(email)
+    suggestions_by_email.fetch(email.id, [])
+  end
+
   private
 
   def roadmap
@@ -127,5 +133,10 @@ class Timeline
 
   def family_rank(item)
     FAMILIES.index(item.family)
+  end
+
+  def suggestions_by_email
+    @suggestions_by_email ||= project.suggestions.to_examine.where(email_id: project.emails.select("emails.id"))
+                                     .order(:created_at, :id).group_by(&:email_id)
   end
 end

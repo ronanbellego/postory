@@ -1,0 +1,24 @@
+<%# Suggestions de l'agent encore à examiner, sous le mail dont elles viennent. Un événement ou une tâche %>
+<%# s'ajoute à la Timeline ; une pièce citée se refuse seulement, en attendant #40. Après l'action, retour ici. %>
+<%# locals: (project:, suggestions:, today:) %>
+<ul class="tl-suggestions" role="list" aria-label="Suggestions de l'agent pour ce mail">
+  <% suggestions.each do |suggestion| %>
+    <% nature, title, detail = suggestion_line(suggestion, today:) %>
+    <li class="tl-suggestion">
+      <%= project_icon(:sparkle, size: 14) %>
+      <span class="tl-suggestion-kind"><%= nature %></span>
+      <span class="tl-suggestion-title"><%= title %></span>
+      <% if detail %><span class="tl-suggestion-detail"><%= detail %></span><% end %>
+      <span class="tl-suggestion-actions">
+        <% if suggestion.view == "timeline" %>
+          <%= button_to "Ajouter à la Timeline", accept_project_suggestion_path(project, suggestion),
+                        params: { return_to: "timeline" }, class: "ps-pill ps-pill--dark tl-suggestion-action",
+                        form: { data: { turbo_frame: "_top" } } %>
+        <% end %>
+        <%= button_to "Refuser", reject_project_suggestion_path(project, suggestion),
+                      params: { return_to: "timeline" }, class: "ps-pill ps-pill--quiet tl-suggestion-action",
+                      form: { data: { turbo_frame: "_top" } } %>
+      </span>
+    </li>
+  <% end %>
+</ul>
