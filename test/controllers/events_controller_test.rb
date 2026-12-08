@@ -134,12 +134,13 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get project_events_path(@project)
 
-    assert_select ".tl-item[data-status='todo'] .tl-title", "Envoyer le RIB"
-    assert_select ".tl-item[data-status='waiting'] .tl-title", "Projet d'acte"
+    assert_select ".tl-item[data-status='open'] .tl-title", 2
+    assert_select ".tl-item[data-status='open'] .tl-title", "Envoyer le RIB"
     assert_select ".tl-item[data-status='done'] .tl-title", "Signer"
     assert_select ".tl-item--mail[data-status='']"
     assert_select ".tl-item--mail[data-search='Votre offre Julien Morel agence@lilas.example']"
-    assert_select "button[data-status]", 3
+    assert_equal ["En cours 2", "Terminées 1"],
+                 css_select("button[data-status]").map { |button| button.text.squish }
     assert_select "input#timeline-search[type='search']"
   end
 

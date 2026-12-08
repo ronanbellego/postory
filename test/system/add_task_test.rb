@@ -39,7 +39,7 @@ class AddTaskTest < ApplicationSystemTestCase
     fill_in "Réponse attendue le", with: 10.days.from_now.to_date
     click_button "Ajouter la tâche"
 
-    assert_selector ".tl-item[data-status='waiting'] .tl-title", text: "Offre de prêt définitive"
+    assert_selector ".tl-item[data-status='open'] .tl-title", text: "Offre de prêt définitive"
     assert_equal "Attente : Offre de prêt définitive", @project.events.find_by!(kind: "task").title
   end
 

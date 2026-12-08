@@ -5,7 +5,7 @@ module TimelineHelper
   FAMILY_ICONS = { "mail" => :mail, "event" => :calendar, "task" => :task }.freeze
   TASK_STATUSES = { "open" => "À faire", "done" => "Faite" }.freeze
   WAITING_STATUSES = { "open" => "En attente", "done" => "Reçue" }.freeze
-  STATUS_FILTERS = { "todo" => "À faire", "waiting" => "En attente", "done" => "Terminées" }.freeze
+  STATUS_FILTERS = { "open" => "En cours", "done" => "Terminées" }.freeze
   PHASE_COLOR_COUNT = 5 # couleurs définies dans components/_timeline.scss
   VIEWS = { "condensed" => "Condensée", "calendar" => "Calendrier" }.freeze
 
@@ -77,12 +77,11 @@ module TimelineHelper
     labels.fetch(task.done? ? "done" : "open")
   end
 
-  # Statut d'une tâche pour le filtre : « todo » (action à faire), « waiting » (attente), « done » (terminée)
+  # Statut d'une tâche pour le filtre : « open » (en cours, action ou attente) ou « done » (terminée)
   def timeline_task_status(item)
     return unless item.family == "task"
-    return "done" if item.record.done?
 
-    item.record.waiting? ? "waiting" : "todo"
+    item.record.done? ? "done" : "open"
   end
 
   # Texte sur lequel porte la recherche : titre, interlocuteur, phase, et pour un mail son expéditeur
