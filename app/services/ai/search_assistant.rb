@@ -11,21 +11,6 @@ module Ai
     MAX_SOURCE_CHARS = 5_000
     MAX_HISTORY_MESSAGES = 12
     MAX_HISTORY_MESSAGE_CHARS = 2_000
-    MAX_SEARCH_QUERIES = 15
-
-    STOP_WORDS = %w[
-      alors après au aux avec avoir c'est cela ceci cet cette
-      comme dans de des du elle elles en encore est et être eux
-      fait faire ici il ils je la le les leur lui ma mais me
-      même mes moi mon ne nos notre nous on ou par parce pas
-      peut plus pour pourquoi quand que quel quelle quels quelles
-      qui quoi sa sans se ses si son sont sous sur ta te tes toi
-      ton tous tout toute toutes très tu un une vos votre vous
-      y donc lequel laquelle lesquels lesquelles celui celle
-      ceux celles lequel lesquels lesquelles dont avez avons
-      avait ont été être suis sont était étaient
-    ].freeze
-
     def initialize(user:, conversation:, query:, client: Client.new)
       @user = user
       @conversation = conversation
@@ -94,15 +79,14 @@ module Ai
       questions.reverse_each do |question|
         queries << question
 
-        words = question.downcase.scan(/[[:alnum:]À-ÿ'-]{3,}/)
-        words = words.reject { |word| STOP_WORDS.include?(word) }
+        words = question.downcase.scan(/[[:alnum:]À-ÿ'-]+/)
 
         words.each do |word|
           queries << word
         end
       end
 
-      queries.reject(&:blank?).uniq.first(MAX_SEARCH_QUERIES)
+      queries.reject(&:blank?).uniq
     end
 
     def collect_sources(history)
@@ -178,7 +162,7 @@ module Ai
       {
         "source_id" => "document:#{document.id}",
         "type" => "document",
-        "record_id" => document.id,
+        "record_id" => document.original_id || document.id,
         "project_id" => document.project_id,
         "title" => document.name,
         "date" => document.received_at&.iso8601,
@@ -198,7 +182,7 @@ module Ai
     def excerpt(content)
       text = content.to_s
       terms = search_queries([]).flat_map do |query|
-        query.scan(/[[:alnum:]À-ÿ'-]{3,}/)
+        query.scan(/[[:alnum:]À-ÿ'-]+/)
       end
 
       positions = terms.filter_map do |term|

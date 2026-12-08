@@ -1,3 +1,6 @@
+<%# Une pièce et ses versions, dans la fenêtre (<dialog>) du Turbo Frame « modal ». Le mail source d’une version %>
+<%# s’ouvre dans la même fenêtre. Ouverte directement par son adresse, elle ramène à la Bibliothèque à la fermeture. %>
+<%# Chaque version s’ouvre dans un nouvel onglet ou se télécharge (#27) ; l’aperçu dans la fenêtre viendra avec #62. %>
 <% content_for :modal, "true" %>
 <% history = @piece.history %>
 <% current_version = history.last %>

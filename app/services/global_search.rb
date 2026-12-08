@@ -1,7 +1,6 @@
 class GlobalSearch
   DEFAULT_LIMIT = 20
   MAX_QUERY_LENGTH = 200
-  MAX_TERMS = 8
 
   Result = Struct.new(:query, :emails, :documents, keyword_init: true)
 
@@ -32,7 +31,7 @@ class GlobalSearch
   end
 
   def terms
-    @terms ||= @query.downcase.scan(/[[:alnum:]]{2,}/).uniq.first(MAX_TERMS)
+    @terms ||= @query.downcase.scan(/[[:alnum:]]{2,}/).uniq
   end
 
   def patterns

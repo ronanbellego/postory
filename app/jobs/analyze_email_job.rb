@@ -1,6 +1,7 @@
 class AnalyzeEmailJob < ApplicationJob
   queue_as :default
 
+  # Une analyse à la fois par projet (#148) : la lecture initiale d’un projet n’envoie pas 80 requêtes d’un coup
   limits_concurrency to: 1, key: ->(analysis_id) { EmailAnalysis.concurrency_key(analysis_id) }, duration: 15.minutes
 
   discard_on ActiveRecord::RecordNotFound
@@ -17,6 +18,7 @@ class AnalyzeEmailJob < ApplicationJob
   ensure
     if analysis&.project
       broadcast_email_analysis(analysis)
+      # Progression de la lecture des conversations, sur la Timeline ouverte du projet (#148)
       ProjectReading.new(analysis.project).broadcast if analysis.thread_readings.exists?
     end
   end

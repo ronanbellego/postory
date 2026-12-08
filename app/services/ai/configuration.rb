@@ -6,7 +6,7 @@ module Ai
       api_key: ENV.fetch("OPENAI_API_KEY", nil),
       model: ENV.fetch("OPENAI_MODEL", nil),
       open_timeout: ENV.fetch("OPENAI_OPEN_TIMEOUT", "5"),
-      read_timeout: ENV.fetch("OPENAI_READ_TIMEOUT", "60"),
+      read_timeout: ENV.fetch("OPENAI_READ_TIMEOUT", "20"),
       write_timeout: ENV.fetch("OPENAI_WRITE_TIMEOUT", "30")
     )
       @api_key = api_key.to_s.strip

@@ -22,7 +22,7 @@ Rails.application.routes.draw do
     end
     resource :reading, only: [:create], controller: "project_readings"
     resources :contacts, only: %i[index show update]
-    resources :invitations, only: [:create]
+    resources :invitations, only: %i[new create] # Fenêtre « Régler le partage », ouverte depuis l’accueil (#152)
     resource :labels, only: %i[edit update], controller: "project_labels"
   end
 

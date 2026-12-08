@@ -1,3 +1,6 @@
+# Bibliothèque du projet : recherche par nom et raccourcis par type de fichier ou par étiquette.
+# Les filtres passent dans l’URL (?q=…&file_type=pdf&tag=…) : on peut la partager ou revenir en arrière.
+
 class DocumentsController < ApplicationController
   include ProjectScoped
 
@@ -5,6 +8,8 @@ class DocumentsController < ApplicationController
     @library = Library.new(@project, **library_params)
   end
 
+  # Une pièce et ses versions, dans une fenêtre ouverte depuis une autre vue (fiche contact). Chaque version
+  # s’ouvre ou se télécharge (DocumentFilesController) ; l’aperçu dans la fenêtre viendra avec #62.
   def show
     @piece = @project.documents.pieces
                      .includes(:email, file_attachment: :blob, versions: [:email, { file_attachment: :blob }])

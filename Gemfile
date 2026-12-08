@@ -51,11 +51,15 @@ gem "devise-i18n", "~> 1.16"
 
 # Import Gmail (#7) : autorisation OAuth de Google (scope gmail.readonly) et appels à l'API Gmail
 gem "omniauth-google-oauth2", "~> 1.2"
-gem "omniauth-rails_csrf_protection", "~> 1.0"
+gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "google-apis-gmail_v1", "~> 0.4"
 
 # French translations
-gem "rails-i18n", "~> 8.1.0"
+gem "rails-i18n", "~> 8.1.1"
+
+# Extraction de documents PDF et DOCX
+gem "pdf-reader", "~> 2.16"
+gem "rubyzip", "~> 2.3"
 
 group :development, :test do
   gem "dotenv-rails"
@@ -74,5 +78,3 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
-
-gem "pdf-reader", "~> 2.16"
