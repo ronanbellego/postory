@@ -78,9 +78,9 @@ Les lignes ci-dessous décrivent l'écran de la maquette, pour mémoire : ce qui
 | mesurer la vitalité des échanges | quatre petits indicateurs : fréquence des mails par semaine, délai moyen de réponse par interlocuteur, mails sans réponse, prochaine échéance |
 | lire le récit de la semaine | un journal de bord fait des briefs hebdomadaires de l'agent : un texte rédigé et un encadré « Prochaines actions », le dernier ouvert, les autres repliables |
 
-### Actions à venir et attendues
+### Tâches à venir
 
-Les actions « À faire » et « En attente » (en V1, des filtres de la frise plutôt que des blocs), leurs alertes et les brouillons de relance sont décrits au parcours 4.
+Les tâches (en V1, le filtre « En cours » de la frise plutôt que des blocs), leurs alertes et les brouillons de relance sont décrits au parcours 4.
 
 ## Bibliothèque
 

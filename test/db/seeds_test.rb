@@ -50,21 +50,22 @@ class SeedsTest < ActiveSupport::TestCase
 
   test "converts events from a former version of the seed" do
     @project.events.find_by!(title: "Offre acceptée").update_column(:kind, "milestone")
-    @project.events.find_by!(title: "Attente : Offre de prêt définitive")
-            .update_columns(kind: "waiting", title: "Offre de prêt définitive")
+    @project.events.find_by!(title: "Offre de prêt définitive")
+            .update_columns(kind: "waiting", title: "Attente : Offre de prêt définitive")
 
     assert_no_difference -> { Event.count } do
       capture_io { Rails.application.load_seed }
     end
     assert_equal "event", @project.events.find_by!(title: "Offre acceptée").kind
-    assert_equal "task", @project.events.find_by!(title: "Attente : Offre de prêt définitive").kind
-    assert_not @project.events.exists?(title: "Offre de prêt définitive")
+    assert_equal "task", @project.events.find_by!(title: "Offre de prêt définitive").kind
+    assert_not @project.events.exists?(title: "Attente : Offre de prêt définitive")
   end
 
-  test "has actions, waitings and a late action to show" do
+  test "has open tasks, a late one among them, and no former waiting" do
     tasks = @project.events.open_tasks.to_a
 
-    assert_equal ["Offre de prêt définitive", "Projet d'acte de vente"], tasks.select(&:waiting?).map(&:label).sort
-    assert(tasks.select(&:action?).any? { |task| task.due_on < Date.new(2026, 12, 1) })
+    assert_includes tasks.map(&:title), "Offre de prêt définitive"
+    assert(tasks.any? { |task| task.due_on < Date.new(2026, 12, 1) })
+    assert_not(@project.events.any? { |event| event.title.start_with?("Attente") })
   end
 end

@@ -110,14 +110,12 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     travel_to Date.new(2026, 12, 1) do
       @project.events.create!(kind: "task", title: "Envoyer le RIB", ends_on: "2026-11-27", status: "open")
       @project.events.create!(kind: "task", title: "Signer le compromis", ends_on: "2026-10-20", status: "done")
-      @project.events.create!(kind: "task", title: "Attente : Projet d'acte", starts_on: "2026-11-16", status: "open")
       sign_in @user
 
       get project_events_path(@project)
 
-      assert_select "form.tl-dot-form", 3
+      assert_select "form.tl-dot-form", 2
       assert_select "button.tl-dot--check[aria-label='Marquer « Envoyer le RIB » comme faite'][aria-pressed='false']"
-      assert_select "button.tl-dot--check[aria-label=?]", "Marquer « Projet d'acte » comme reçue"
       assert_select "button.tl-dot--check[aria-label='Rouvrir « Signer le compromis »'][aria-pressed='true']"
       assert_select ".tl-item--late .tl-title", "Envoyer le RIB"
       assert_select ".tl-item--late .tl-item-status", "En retard, À faire"
@@ -130,18 +128,16 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
                                  from_name: "Julien Morel", subject: "Votre offre", sent_at: 2.days.ago)
     ProjectEmail.create!(project: @project, email: email)
     @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open")
-    @project.events.create!(kind: "task", title: "Attente : Projet d'acte", status: "open")
     @project.events.create!(kind: "task", title: "Signer", status: "done")
     sign_in @user
 
     get project_events_path(@project)
 
-    assert_select ".tl-item[data-status='open'] .tl-title", 2
     assert_select ".tl-item[data-status='open'] .tl-title", "Envoyer le RIB"
     assert_select ".tl-item[data-status='done'] .tl-title", "Signer"
     assert_select ".tl-item--mail[data-status='']"
     assert_select ".tl-item--mail[data-search='Votre offre Julien Morel agence@lilas.example']"
-    assert_equal ["En cours 2", "Terminées 1"],
+    assert_equal ["En cours 1", "Terminées 1"],
                  css_select("button[data-status]").map { |button| button.text.squish }
     assert_select "input#timeline-search[type='search']"
   end
@@ -166,7 +162,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "dialog[aria-labelledby='new-task-title'] form[action='#{project_events_path(@project)}']"
-    assert_select "input[type='radio'][name='event[waiting]']", 2
+    assert_select "input[name='event[waiting]']", 0
+    assert_select "input[type='date'][name='event[ends_on]']"
     assert_select "select[name='event[contact_id]'] option", text: "Claire Dubois · Étude Dubois"
     assert_select "select[name='event[contact_id]'] option", text: /Paul Martin/, count: 0
     assert_select "datalist#task-phases option[value='Offre et compromis']"
@@ -181,13 +178,13 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".ps-topbar", 0
   end
 
-  test "adds an action and refreshes the page" do
+  test "adds a task and refreshes the page" do
     contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example")
     sign_in @user
 
     assert_difference -> { @project.events.count }, 1 do
       post project_events_path(@project), as: :turbo_stream, params: {
-        event: { waiting: "0", title: "Envoyer le RIB", ends_on: "2026-12-12", contact_id: contact.id, phase: "Acte" }
+        event: { title: "Envoyer le RIB", ends_on: "2026-12-12", contact_id: contact.id, phase: "Acte" }
       }
     end
 
@@ -198,24 +195,11 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "« Envoyer le RIB » a été ajoutée à la Timeline.", flash[:notice]
   end
 
-  test "adds a waiting with the « Attente : » prefix" do
-    sign_in @user
-
-    post project_events_path(@project), params: {
-      event: { waiting: "1", title: "Offre de prêt", starts_on: "2026-11-24", ends_on: "2026-12-10" }
-    }
-
-    task = @project.events.last
-    assert_equal "Attente : Offre de prêt", task.title
-    assert task.waiting?
-    assert_redirected_to project_events_path(@project)
-  end
-
   test "keeps the window open with the errors when the title is missing" do
     sign_in @user
 
     assert_no_difference -> { Event.count } do
-      post project_events_path(@project), params: { event: { waiting: "0", title: " " } }
+      post project_events_path(@project), params: { event: { title: " " } }
     end
 
     assert_response :unprocessable_content
@@ -227,7 +211,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
 
     assert_no_difference -> { Event.count } do
-      post project_events_path(@project), params: { event: { waiting: "0", title: "Appeler", contact_id: stranger.id } }
+      post project_events_path(@project), params: { event: { title: "Appeler", contact_id: stranger.id } }
     end
     assert_response :unprocessable_content
   end
@@ -235,7 +219,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
   test "cannot add a task to another user's project" do
     sign_in @user
 
-    post project_events_path(@other_project), params: { event: { waiting: "0", title: "Inventaire" } }
+    post project_events_path(@other_project), params: { event: { title: "Inventaire" } }
 
     assert_response :not_found
     assert_equal 0, @other_project.events.count
@@ -321,15 +305,15 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
   test "shows a task in a window, its source mail opening in the same window" do
     contact = @project.contacts.create!(name: "Claire Dubois", organization: "Étude Dubois")
     email = @user.emails.create!(message_id: "<rib@example.com>", from_address: "claire@etude.example", subject: "RIB")
-    task = @project.events.create!(kind: "task", title: "Attente : RIB du vendeur", status: "open", contact: contact,
+    task = @project.events.create!(kind: "task", title: "Recevoir le RIB du vendeur", status: "open", contact: contact,
                                    email: email, starts_on: Date.new(2026, 11, 2), ends_on: Date.new(2026, 11, 20))
     sign_in @user
 
     get project_event_path(@project, task), headers: { "Turbo-Frame" => "modal" }
 
     assert_response :success
-    assert_select "turbo-frame#modal dialog.ps-side .ps-side-sheet h2", "RIB du vendeur"
-    assert_select ".mail-facts", text: /Attente.*En attente.*Demandé le.*2 novembre 2026.*Attendu le.*Claire Dubois, Étude Dubois/m
+    assert_select "turbo-frame#modal dialog.ps-side .ps-side-sheet h2", "Recevoir le RIB du vendeur"
+    assert_select ".mail-facts", text: /Tâche.*À faire.*Du.*2 novembre 2026.*Échéance.*20 novembre 2026.*Claire Dubois, Étude Dubois/m
     assert_select ".mail-facts a[href=?]:not([data-turbo-frame])", project_email_path(@project, email), "RIB"
     assert_select "a[data-turbo-frame='_top'][href=?]", project_events_path(@project, anchor: "timeline-task-#{task.id}"),
                   "Voir dans la Timeline"

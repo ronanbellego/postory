@@ -52,27 +52,12 @@ body.project-shell {
     gap: 13px;
   }
 
-  .tf-kind {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
   .tf-label {
     display: block;
     margin-bottom: 5px;
     font-size: 14px;
     font-weight: 600;
     color: var(--ps-label);
-  }
-
-  .tf-kind legend {
-    grid-column: 1 / -1;
-    float: none;
-    width: auto;
   }
 
   .tf-choice {
@@ -127,25 +112,6 @@ body.project-shell {
     }
   }
 
-  // Champs et libellés propres à une action ou à une attente, selon le type choisi
-  .tf .tf-waiting-only {
-    display: none;
-  }
-
-  .tf:has(input[name="event[waiting]"][value="1"]:checked) {
-    .tf-waiting-only {
-      display: block;
-    }
-
-    span.tf-waiting-only {
-      display: inline;
-    }
-
-    .tf-action-only {
-      display: none;
-    }
-  }
-
   .tf-errors {
     padding: 10px 13px;
     border-radius: var(--ps-radius-m);
@@ -186,11 +152,5 @@ body.project-shell {
   // Une entrée active du menu « + » (les autres sont « Bientôt »)
   .ps-actions-menu a.ps-pill {
     text-decoration: none;
-  }
-
-  @media (max-width: 640px) {
-    .tf-kind {
-      grid-template-columns: 1fr;
-    }
   }
 }

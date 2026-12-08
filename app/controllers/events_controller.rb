@@ -22,7 +22,7 @@ class EventsController < ApplicationController
   def create
     @event = @project.events.new(new_event_attributes)
     if @event.save
-      flash[:notice] = "« #{@event.label} » a été ajoutée à la Timeline."
+      flash[:notice] = "« #{@event.title} » a été ajoutée à la Timeline."
       refresh_view(project_events_path(@project))
     else
       render :new, status: :unprocessable_content
@@ -35,13 +35,13 @@ class EventsController < ApplicationController
       redirect_to project_events_path(@project), status: :see_other
     else
       redirect_to project_events_path(@project), status: :see_other,
-                                                 alert: "« #{@event.label} » n'a pas pu être modifiée."
+                                                 alert: "« #{@event.title} » n'a pas pu être modifiée."
     end
   end
 
   def destroy
     @event.destroy
-    redirect_to project_events_path(@project), status: :see_other, notice: "« #{@event.label} » a été supprimée."
+    redirect_to project_events_path(@project), status: :see_other, notice: "« #{@event.title} » a été supprimée."
   end
 
   private
@@ -72,6 +72,6 @@ class EventsController < ApplicationController
   end
 
   def task_params
-    params.expect(event: %i[title waiting starts_on ends_on contact_id phase])
+    params.expect(event: %i[title starts_on ends_on contact_id phase])
   end
 end

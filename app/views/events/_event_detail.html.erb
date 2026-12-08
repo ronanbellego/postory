@@ -1,14 +1,5 @@
 <dl class="tl-facts">
-  <% if event.waiting? %>
-    <% if event.starts_on %>
-      <dt>Demandé le</dt>
-      <dd><%= timeline_long_date(event.starts_on) %></dd>
-    <% end %>
-    <% if event.ends_on %>
-      <dt>Attendu le</dt>
-      <dd><%= timeline_long_date(event.ends_on) %></dd>
-    <% end %>
-  <% elsif event.starts_on && event.ends_on && event.ends_on > event.starts_on %>
+  <% if event.starts_on && event.ends_on && event.ends_on > event.starts_on %>
     <dt>Du</dt>
     <dd><%= timeline_long_date(event.starts_on) %></dd>
     <dt><%= event.task? ? "Échéance" : "Au" %></dt>
@@ -40,12 +31,12 @@
 <% if event.task? %>
   <div class="tl-task-actions">
     <%= form_with model: event, url: project_event_path(event.project_id, event), method: :patch, class: "tl-report" do |form| %>
-      <%= form.label :ends_on, event.waiting? ? "Réponse attendue le" : "Reporter au", for: dom_id(event, :ends_on) %>
+      <%= form.label :ends_on, "Reporter au", for: dom_id(event, :ends_on) %>
       <%= form.date_field :ends_on, value: event.ends_on || event.due_on || timeline.today, required: true,
                                     id: dom_id(event, :ends_on), class: "tl-date-input" %>
-      <%= form.submit event.waiting? ? "Enregistrer" : "Reporter", class: "tl-chip" %>
+      <%= form.submit "Reporter", class: "tl-chip" %>
     <% end %>
     <%= button_to "Supprimer", project_event_path(event.project_id, event), method: :delete,
-                  class: "tl-link tl-delete", form: { data: { turbo_confirm: "Supprimer « #{event.label} » ?" } } %>
+                  class: "tl-link tl-delete", form: { data: { turbo_confirm: "Supprimer « #{event.title} » ?" } } %>
   </div>
 <% end %>

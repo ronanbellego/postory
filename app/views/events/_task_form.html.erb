@@ -1,5 +1,4 @@
-<%# Formulaire d'ajout d'une tâche (#23). Le choix « Attente » pose le préfixe « Attente : » du titre. %>
-<%# Les champs propres à une attente s'affichent par CSS (:has), sans JavaScript. %>
+<%# Formulaire d'ajout d'une tâche (#23) : un intitulé, une échéance, un interlocuteur et une phase. %>
 <%= form_with model: [project, event], class: "tf" do |form| %>
   <% if event.errors.any? %>
     <div class="tf-errors" role="alert">
@@ -12,35 +11,15 @@
     </div>
   <% end %>
 
-  <fieldset class="tf-kind">
-    <legend class="tf-label">Type de tâche</legend>
-    <label class="tf-choice">
-      <%= form.radio_button :waiting, "0", checked: !event.waiting? %>
-      <span><strong>Action à faire</strong> Ce que je dois faire moi-même</span>
-    </label>
-    <label class="tf-choice">
-      <%= form.radio_button :waiting, "1", checked: event.waiting? %>
-      <span><strong>Attente</strong> Ce que j'attends de quelqu'un : une réponse, une pièce, une signature</span>
-    </label>
-  </fieldset>
-
   <div class="tf-field">
     <%= form.label :title, "Intitulé", class: "tf-label" %>
-    <%= form.text_field :title, value: event.label, required: true, autofocus: true, class: "tf-input",
+    <%= form.text_field :title, required: true, autofocus: true, class: "tf-input",
                                 placeholder: "Envoyer le RIB au notaire" %>
   </div>
 
-  <div class="tf-row">
-    <div class="tf-field tf-waiting-only">
-      <%= form.label :starts_on, "Demandé le", class: "tf-label" %>
-      <%= form.date_field :starts_on, value: event.starts_on || Date.current, class: "tf-input" %>
-    </div>
-    <div class="tf-field">
-      <%= form.label :ends_on, class: "tf-label" do %>
-        <span class="tf-action-only">Échéance</span><span class="tf-waiting-only">Réponse attendue le</span>
-      <% end %>
-      <%= form.date_field :ends_on, class: "tf-input" %>
-    </div>
+  <div class="tf-field">
+    <%= form.label :ends_on, "Échéance", class: "tf-label" %>
+    <%= form.date_field :ends_on, class: "tf-input" %>
   </div>
 
   <div class="tf-row">
