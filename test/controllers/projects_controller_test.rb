@@ -46,7 +46,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav.navbar-lewagon", 0
   end
 
-  test "shows the views, the sharing and the settings of a project in its folded card" do
+  test "shows the views and the settings of a project in its folded card, without sharing" do
     paul = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current, first_name: "Paul")
     @project.memberships.create!(user: paul, role: "member")
     @project.update!(kind: "achat_immo")
@@ -58,7 +58,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     details_id = ActionView::RecordIdentifier.dom_id(@project, :details)
-    assert_select ".home-card[data-filters='active shared']" do
+    assert_select ".home-card[data-filters='active']" do
       assert_select "button.home-card-toggle[aria-expanded='false'][aria-controls=?]", details_id
       assert_select "##{details_id}[hidden]" do
         assert_select ".home-card-label", "Vues · Achat immobilier"
@@ -66,16 +66,13 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         assert_select "a.home-btn[href=?]", project_documents_path(@project), text: "Bibliothèque"
         assert_select "a.home-btn[href=?]", project_contacts_path(@project), text: "Annuaire"
         assert_select ".home-card-meta", "Dernier mail hier"
-        assert_select ".home-avatar", 2
-        assert_select ".home-share-summary", "Partagé avec 1 personne"
         assert_select "a.home-btn[href=?]", project_raw_emails_path(@project), text: /Données brutes/
-        assert_select "a.home-btn[href=?][data-turbo-frame='modal']", new_project_invitation_path(@project),
-                      text: /Régler le partage/
-        assert_select ".home-btn[aria-disabled='true']", 2
+        assert_select "a[href=?]", new_project_invitation_path(@project), false
+        assert_select ".home-btn[aria-disabled='true']", count: 1, text: /Exporter/
       end
     end
     assert_select ".home-filter[aria-pressed='true']", "Tous"
-    assert_select ".home-filter", 4
+    assert_select ".home-filter", 3
   end
 
   test "greets by address a user without first name" do

@@ -384,10 +384,10 @@ body.project-shell {
     }
   }
 
-  // Détails d'une carte : Vues, Partage, Paramétrage
+  // Détails d'une carte : Vues, Paramétrage
   .home-card-details {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     padding-top: 4px;
     border-top: 1px solid var(--ps-separator);
@@ -451,45 +451,6 @@ body.project-shell {
         background: var(--ps-bg);
       }
     }
-  }
-
-  .home-share {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    border-radius: var(--ps-radius-m);
-    background: var(--ps-bg);
-  }
-
-  .home-avatars {
-    display: flex;
-  }
-
-  .home-avatar {
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--ps-bg);
-    border-radius: 999px;
-    background: var(--ps-label-secondary);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ps-bg); // l'inverse de la page
-
-    & + & {
-      margin-left: -8px;
-    }
-  }
-
-  .home-share-summary {
-    flex: 1 1 140px;
-    min-width: 0;
-    font-size: 15px;
-    font-weight: 500;
   }
 
   // Carte « Créer un projet », en pointillés

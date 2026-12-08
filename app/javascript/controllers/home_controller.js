@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Accueil : déplie une carte de projet à la fois, et filtre les cartes (Tous, En cours, Partagés, Archivés)
+// Accueil : déplie une carte de projet à la fois, et filtre les cartes (Tous, En cours, Archivés)
 export default class extends Controller {
   static targets = ["card", "filter", "empty"]
 
