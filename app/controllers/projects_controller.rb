@@ -12,7 +12,11 @@ class ProjectsController < ApplicationController
   def show
     @project = current_user.projects.find(params[:id])
     @dashboard = Dashboard.new(@project, today: Date.current)
-    @gmail_linked = gmail_linked? unless @dashboard.emails?
+    if @dashboard.emails?
+      @raw_data = RawData.new(@project, filter: params[:filter]) # tous les mails, sous les suggestions (#175)
+    else
+      @gmail_linked = gmail_linked?
+    end
   end
 
   def new

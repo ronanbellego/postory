@@ -24,6 +24,8 @@ class Suggestion < ApplicationRecord
   belongs_to :document, optional: true
 
   scope :pending, -> { where(status: "pending") }
+  # Suggestions validées ou refusées : l'historique des décisions d'un mail (#175)
+  scope :decided, -> { where(status: %w[accepted rejected]) }
   # Suggestions en attente qui alimentent une vue : celles que l'utilisateur peut examiner
   scope :to_examine, -> { pending.where(kind: VIEWS.keys) }
 

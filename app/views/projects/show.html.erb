@@ -1,6 +1,8 @@
-<%# Tableau de bord du projet (#152) : la page d'arrivée d'un projet. En haut, ce qu'il faut surveiller ; dessous, %>
-<%# les derniers mails, chacun avec l'état de sa lecture par l'agent et ce que l'agent en tire pour chaque vue. %>
+<%# Tableau de bord du projet (#152, #175) : la page d'arrivée d'un projet. D'abord les suggestions de l'agent à %>
+<%# traiter, mail par mail ; dessous, tous les mails du projet (le tableau des Données brutes). %>
 <%# L'onglet actif dit déjà qu'on est sur le Tableau de bord : le titre de la page est celui du projet. %>
+<%# Après « Ajouter à la Timeline » ou « Refuser », la page se met à jour sur place, sans perdre sa position. %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% dashboard = @dashboard %>
 <section class="ps-tile db" aria-labelledby="dashboard-title">
   <h1 class="db-context" id="dashboard-title">
@@ -10,6 +12,25 @@
     <% end %>
   </h1>
 
-  <%= render "projects/dashboard/watch", project: @project, dashboard: dashboard %>
-  <%= render "projects/dashboard/mails", project: @project, dashboard: dashboard %>
+  <% if dashboard.emails? %>
+    <%= render "projects/dashboard/suggestions", project: @project, dashboard: dashboard %>
+    <%= render "raw_emails/data", project: @project, raw: @raw_data, title_tag: :h2, title_class: "db-title",
+                                  title: "Tous les mails",
+                                  filter_path: ->(filter) { project_path(@project, filter:) } %>
+  <% else %>
+    <div class="db-empty">
+      <p>
+        Aucun mail n'est encore rattaché à ce projet. Choisissez les libellés Gmail dont les mails l'alimentent :
+        ils apparaîtront ici, et l'agent les lira pour proposer des mises à jour.
+      </p>
+      <% if @gmail_linked %>
+        <%# La fenêtre ramène ici une fois les libellés enregistrés %>
+        <%= link_to "Choisir les libellés Gmail", edit_project_labels_path(@project, return_to: "dashboard"),
+                    class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } %>
+      <% else %>
+        <%= link_to "Connecter Gmail", new_mail_account_path, class: "ps-pill ps-pill--dark",
+                                                             data: { turbo_frame: "modal" } %>
+      <% end %>
+    </div>
+  <% end %>
 </section>

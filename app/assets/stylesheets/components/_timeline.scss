@@ -31,6 +31,65 @@ body.project-shell {
     }
   }
 
+  // À surveiller (#175) : prochaine échéance et tâches en retard, sur le même fond gris que la lecture par l'agent
+  .tl-watch {
+    margin: 0 0 13px;
+    padding: 14px 20px;
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-bg-secondary);
+  }
+
+  .tl-watch-title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .tl-watch-quiet {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ps-label-secondary);
+  }
+
+  .tl-watch-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl-watch-task {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px 0;
+  }
+
+  .tl-watch-kind {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ps-label-secondary);
+  }
+
+  .tl-watch-task--late .tl-watch-kind {
+    color: var(--ps-danger);
+  }
+
+  .tl-watch-link {
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .tl-watch-date {
+    font-size: 14px;
+    color: var(--ps-label-secondary);
+  }
+
   // Lecture des conversations par l'agent (#148)
   .tl-reading {
     display: flex;

@@ -8,6 +8,28 @@ class TimelineTest < ActiveSupport::TestCase
     @project = Project.create!(title: "Achat appartement")
   end
 
+  test "watches the nearest deadline from today and the late tasks (#175)" do
+    add_task("Envoyer le RIB", ends_on: TODAY + 5)
+    nearest = add_task("Attente : Offre de prêt", starts_on: TODAY - 10, ends_on: TODAY + 2)
+    add_task("Signer", ends_on: TODAY + 1, status: "done")
+    late = add_task("Appeler la banque", ends_on: TODAY - 1)
+    older = add_task("Relancer le notaire", ends_on: TODAY - 4)
+    @project.events.create!(kind: "event", title: "Signature", starts_on: TODAY + 1)
+
+    timeline = build_timeline
+
+    assert_equal nearest, timeline.next_deadline
+    assert_equal [older, late], timeline.late_tasks
+  end
+
+  test "takes a task due today as the next deadline, not as late (#175)" do
+    today_task = add_task("Envoyer le RIB", ends_on: TODAY)
+
+    timeline = build_timeline
+    assert_equal today_task, timeline.next_deadline
+    assert_empty timeline.late_tasks
+  end
+
   test "is empty without mails, events or tasks" do
     timeline = build_timeline
 
@@ -170,6 +192,10 @@ class TimelineTest < ActiveSupport::TestCase
   end
 
   private
+
+  def add_task(title, status: "open", **)
+    @project.events.create!(kind: "task", status:, title:, **)
+  end
 
   def build_timeline
     Timeline.new(@project.reload, today: TODAY)

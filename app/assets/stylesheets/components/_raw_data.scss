@@ -67,6 +67,36 @@ body.project-shell {
     list-style: none;
   }
 
+  // État des suggestions d'un mail (#175) : orange à traiter, vert validé, gris refusé, vert pâle partiellement
+  .raw-suggestions {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .raw-suggestions--pending {
+    background: ps-color(orange, 14%);
+    color: ps-color(orange-text);
+  }
+
+  .raw-suggestions--accepted {
+    background: ps-color(green, 12%);
+    color: ps-color(green-text);
+  }
+
+  .raw-suggestions--partial {
+    background: ps-color(mint, 12%);
+    color: ps-color(mint-text);
+  }
+
+  .raw-suggestions--rejected {
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-label-secondary);
+  }
+
   .raw-muted {
     font-size: 13px;
     color: var(--ps-label-secondary);

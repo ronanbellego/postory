@@ -1,3 +1,5 @@
+<%# Suggestions de la dernière lecture, avec leur détail et leur état ; celles à examiner ont leurs boutons. %>
+<%# L'historique des décisions, dessous, garde aussi celles des lectures précédentes (emails/_decisions, #175). %>
 <section class="mail-suggestions">
   <h3 class="mail-section-title">Suggestions de l'agent</h3>
 
@@ -51,12 +53,10 @@
 
         <% if suggestion.status == "pending" && suggestion.project_id == project.id %>
           <footer class="mail-suggestion-actions">
-            <% if %w[event task].include?(suggestion.kind) %>
-              <%= button_to "Ajouter à la Timeline",
-                            accept_project_suggestion_path(project, suggestion),
-                            method: :post,
-                            class: "ps-pill ps-pill--dark" %>
-            <% end %>
+            <%= button_to suggestion_accept_label(suggestion),
+                          accept_project_suggestion_path(project, suggestion),
+                          method: :post,
+                          class: "ps-pill ps-pill--dark" %>
             <%= button_to "Refuser",
                           reject_project_suggestion_path(project, suggestion),
                           method: :post,
