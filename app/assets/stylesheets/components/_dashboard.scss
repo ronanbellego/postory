@@ -109,11 +109,18 @@ body.project-shell .db {
     transform: rotate(90deg);
   }
 
-  .db-mail-text {
+  // L'expéditeur et l'objet ouvrent le mail : seul le reste de la ligne plie et déplie
+  .db-mail-link {
     display: flex;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     flex-direction: column;
     min-width: 0;
+    color: var(--ps-label);
+    text-decoration: none;
+
+    &:hover .db-mail-subject {
+      text-decoration: underline;
+    }
   }
 
   .db-mail-from,
@@ -136,26 +143,18 @@ body.project-shell .db {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
+    margin-left: auto;
     gap: 10px;
     font-size: 13px;
     color: var(--ps-label-secondary);
   }
 
-  // État de lecture du fil par l'agent : vert lu, orange en cours, gris à lire (jamais bleu : rien à cliquer)
   .db-mail-count {
     font-weight: 600;
     color: var(--ps-label);
   }
 
-  .db-mail-open {
-    font-size: 14px;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
-
+  // État de lecture du fil par l'agent : vert lu, orange en cours, gris à lire (jamais bleu : rien à cliquer)
   .db-reading {
     padding: 2px 8px;
     border-radius: 999px;

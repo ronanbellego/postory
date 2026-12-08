@@ -210,12 +210,13 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".db-count", /3 suggestions/
     assert_select "[data-controller='dashboard'] details.db-mail[open]", 2
     assert_select ".db-list > li:nth-child(1) details.db-mail" do
-      assert_select "summary .db-mail-from", "banque@credit.fr"
-      assert_select "summary .db-mail-subject", "Offre de prêt"
+      assert_select "summary a.db-mail-link[href=?][data-turbo-frame='modal']", project_email_path(@project, unread) do
+        assert_select ".db-mail-from", "banque@credit.fr"
+        assert_select ".db-mail-subject", "Offre de prêt"
+      end
       assert_select "summary .db-mail-count", "2 suggestions"
       assert_select "summary time", "il y a 1 h"
       assert_select "summary .db-reading--unread", /À lire/
-      assert_select "summary a.db-mail-open[href=?][data-turbo-frame='modal']", project_email_path(@project, unread)
     end
     assert_select ".db-list > li:nth-child(2) details.db-mail" do
       assert_select ".db-mail-from", "Maître Claire"
@@ -320,6 +321,8 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
             assert_select "input[name=return_to][value=dashboard]", 1
             assert_select "button", "Ajouter à la Timeline"
           end
+          # L'intitulé ouvre le mail, où la suggestion est détaillée avec la lecture de l'agent
+          assert_select "a.db-item-title[href=?][data-turbo-frame='modal']", project_email_path(@project, email), 3
           assert_select "button", text: "Ajouter à la Timeline", count: 3
           assert_select "button", text: "Refuser", count: 3
         end

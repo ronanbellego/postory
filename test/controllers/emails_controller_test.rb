@@ -86,7 +86,7 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mail-suggestion-actions button.ps-pill--dark", "Ajouter à la Timeline"
   end
 
-  test "keeps the history of what was validated or refused, whatever the reading that proposed it (#175)" do
+  test "keeps the history of what was accepted or refused, whatever the reading that proposed it (#175)" do
     @project.project_emails.create!(email: @email)
     first = @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed",
                                           created_at: 2.days.ago)
@@ -101,14 +101,19 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     end
     latest.suggestions.create!(email: @email, project: @project, kind: "task", status: "pending",
                                source_type: "body", fingerprint: "c", payload: { "title" => "Signer" })
-    @other_project.suggestions.create!(email: @email, email_analysis: latest, kind: "task", status: "rejected",
-                                       source_type: "body", fingerprint: "d", payload: { "title" => "Autre projet" })
+    other = @email.email_analyses.create!(project: @other_project, trigger_source: "manual", status: "completed",
+                                          created_at: 1.day.ago)
+    other.suggestions.create!(email: @email, project: @other_project, kind: "task", status: "rejected",
+                              source_type: "body", fingerprint: "d", payload: { "title" => "Autre projet" })
     sign_in @user
 
     get project_email_path(@project, @email)
 
-    assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion", 1
-    assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion-title", "Signer"
+    # La dernière lecture garde toutes ses suggestions, avec leur détail et leur état, comme avant #175
+    assert_equal %w[DPE.pdf Signer],
+                 css_select(".mail-suggestions:not(.mail-decisions) .mail-suggestion-title").map(&:text).sort
+    assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion-status--rejected", "Refusée"
+    assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion-actions button", "Refuser"
     assert_select "#email-decisions" do
       assert_select "h3", /Historique des décisions\s*\(2\)/
       assert_select ".mail-decision", 2
@@ -118,7 +123,7 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
         assert_select ".mail-decision-date", "le 8 déc. 2026 à 14 h 05"
       end
       assert_select ".mail-decision:nth-child(2)" do
-        assert_select ".mail-suggestion-status--accepted", "Validée"
+        assert_select ".mail-suggestion-status--accepted", "Acceptée"
         assert_select ".mail-suggestion-title", "Envoyer le RIB"
         assert_select ".mail-decision-date", "le 7 déc. 2026 à 09 h 30 · ajoutée à la Timeline"
       end

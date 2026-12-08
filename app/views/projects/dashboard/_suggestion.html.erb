@@ -1,9 +1,11 @@
 <%# Une suggestion à examiner. Celles de la Timeline s'y ajoutent ici ; les pièces citées se refusent seulement %>
-<%# en attendant #40. Après l'action, retour ici. %>
+<%# en attendant #40. Après l'action, retour ici. Un clic sur l'intitulé ouvre le mail, où la suggestion est %>
+<%# détaillée (passage du mail qui la justifie, confiance) avec la lecture de l'agent. %>
 <% nature, title, detail = dashboard_suggestion_line(suggestion, today: dashboard.today) %>
 <li class="db-item db-item--suggestion">
   <span class="db-item-kind"><%= nature %></span>
-  <span class="db-item-title"><%= title %></span>
+  <%= link_to title, project_email_path(project, suggestion.email_id), class: "db-item-title",
+                     data: { turbo_frame: "modal" } %>
   <% if detail %><span class="db-item-detail"><%= detail %></span><% end %>
   <span class="db-item-actions">
     <% if suggestion.view == "timeline" %>

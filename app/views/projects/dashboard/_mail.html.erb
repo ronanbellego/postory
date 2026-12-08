@@ -1,5 +1,6 @@
 <%# Un mail qui porte des suggestions à traiter : expéditeur, objet, nombre de suggestions, ancienneté, état de %>
-<%# lecture de son fil. Un clic sur la ligne plie ou déplie ; « Ouvrir » l'ouvre dans le panneau latéral (#126). %>
+<%# lecture de son fil. Un clic sur l'expéditeur ou l'objet ouvre le mail et la lecture de l'agent dans le panneau %>
+<%# latéral, comme dans la Timeline (#126) ; un clic ailleurs sur la ligne plie ou déplie ses suggestions. %>
 <%# Dessous, les suggestions groupées par vue, avec les pièces que le mail a apportées à la Bibliothèque. %>
 <% state = dashboard.reading_state(email) %>
 <% suggestions = dashboard.suggestions(email) %>
@@ -10,10 +11,10 @@
            data-dashboard-target="mail" data-action="toggle->dashboard#remember">
     <summary class="db-mail-line">
       <span class="db-mail-chevron" aria-hidden="true"><%= project_icon(:chevron_right, size: 16) %></span>
-      <span class="db-mail-text">
+      <%= link_to project_email_path(project, email), class: "db-mail-link", data: { turbo_frame: "modal" } do %>
         <span class="db-mail-from"><%= email.from_name.presence || email.from_address %></span>
         <span class="db-mail-subject"><%= email.subject.presence || "(Sans objet)" %></span>
-      </span>
+      <% end %>
       <span class="db-mail-meta">
         <span class="db-mail-count"><%= pluralize(count, "suggestion") %></span>
         <% if email.sent_at %>
@@ -22,9 +23,6 @@
         <span class="db-reading db-reading--<%= state %>">
           <span class="visually-hidden">Lecture par l'agent :</span> <%= dashboard_reading_label(state) %>
         </span>
-        <%= link_to project_email_path(project, email), class: "db-mail-open", data: { turbo_frame: "modal" } do %>
-          Ouvrir<span class="visually-hidden"> le mail <%= email.subject %></span>
-        <% end %>
       </span>
     </summary>
 

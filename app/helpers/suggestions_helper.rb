@@ -1,7 +1,7 @@
 # Libellés français des suggestions de l'agent, dans la fenêtre d'un mail (#137)
 module SuggestionsHelper
   SUGGESTION_KINDS = { "event" => "Événement", "task" => "Tâche", "document" => "Pièce", "amount" => "Montant" }.freeze
-  SUGGESTION_STATUSES = { "pending" => "À examiner", "accepted" => "Validée", "rejected" => "Refusée" }.freeze
+  SUGGESTION_STATUSES = { "pending" => "À examiner", "accepted" => "Acceptée", "rejected" => "Refusée" }.freeze
 
   def suggestion_kind_label(suggestion)
     SUGGESTION_KINDS.fetch(suggestion.kind, suggestion.kind.humanize)

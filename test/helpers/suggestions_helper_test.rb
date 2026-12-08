@@ -5,7 +5,7 @@ class SuggestionsHelperTest < ActionView::TestCase
     suggestion = Suggestion.new(kind: "task", status: "accepted", payload: {})
 
     assert_equal "Tâche", suggestion_kind_label(suggestion)
-    assert_equal "Validée", suggestion_status_label(suggestion)
+    assert_equal "Acceptée", suggestion_status_label(suggestion)
     assert_equal "Tâche", suggestion_title(suggestion)
   end
 
