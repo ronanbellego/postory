@@ -80,10 +80,11 @@ module ProjectsHelper
     ProjectEmail.active.where(project: projects).group(:project_id).count # sans les mails retirés (#19)
   end
 
-  # Bandeau dessiné en tête des pages d'un projet : une maison pour un achat immobilier, des enveloppes sinon
+  # Halo coloré en tête des pages d'un projet, décoratif : bleu et violet pour un achat immobilier,
+  # rose et orangé sinon (components/_project_shell.scss)
   def project_banner(project)
-    kind = project.kind == "achat_immo" ? "house" : "mail"
-    tag.div(render("projects/banners/#{kind}"), class: "ps-banner ps-banner--#{kind}", 'aria-hidden': true)
+    tone = project.kind == "achat_immo" ? "sky" : "dawn"
+    tag.div(tag.span(class: "ps-halo-orb"), class: "ps-halo ps-halo--#{tone}", 'aria-hidden': true)
   end
 
   def project_kind_label(project)
