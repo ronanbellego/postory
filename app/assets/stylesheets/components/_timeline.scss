@@ -8,13 +8,14 @@ $tl-family-colors: (
   event: yellow,
   task: green
 );
-// Phases : cinq couleurs bien distinctes de celles des familles
+// Phases : les cinq couleurs de la frise de la maquette V5, dans son ordre (bleu #22709F, indigo #555CB8,
+// vert #2E7548, ambre #8F5A0C, rouille #B0492C). Ce sont les variantes -text de la palette, d'où leur teinte.
 $tl-phase-colors: (
   0: blue,
-  1: pink,
-  2: brown,
-  3: mint,
-  4: purple
+  1: indigo,
+  2: green,
+  3: yellow,
+  4: orange
 );
 
 body.project-shell {
@@ -536,13 +537,14 @@ body.project-shell {
 
   // Couleurs des phases : la barre, la pastille du filtre et le badge de chaque élément
   @each $index, $color in $tl-phase-colors {
+    // La barre : la couleur de la phase à 28 %, comme les barres de phase de la maquette
     .tl-bar.tl-c#{$index} {
-      background: ps-color($color, 24%);
+      background: ps-color(#{$color}-text, 28%);
     }
 
     .tl-phase.tl-c#{$index},
     .tl-chip--phase.tl-c#{$index}[aria-pressed="true"] {
-      background: ps-color($color, 16%);
+      background: ps-color(#{$color}-text, 16%);
     }
   }
 
