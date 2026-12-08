@@ -6,9 +6,6 @@
          data-action="turbo:morph@document->timeline#restore">
   <header class="tl-header">
     <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>
-    <p class="tl-counts">
-      <%= TimelineHelper::FAMILY_PLURALS.map { |family, label| "#{label} : #{timeline.counts[family]}" }.join(" · ") %>
-    </p>
   </header>
 
   <%= turbo_stream_from @project, :reading %>

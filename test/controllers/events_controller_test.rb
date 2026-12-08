@@ -51,7 +51,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".tl-day--empty", 62
       assert_select ".tl-today", 1
       assert_select ".tl-day--today[data-date='2026-12-01'] .tl-today", text: /Aujourd'hui · 1 déc\./
-      assert_select ".tl-item--task .tl-status.visually-hidden", "À faire"
+      assert_select ".tl-item--task .tl-item-status.visually-hidden", "À faire"
       assert_select ".tl-badge", 0
       assert_select ".tl-item--mail time[datetime='2026-10-02']", "2 oct."
       assert_select ".tl-board[data-view='condensed']"
@@ -120,7 +120,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
       assert_select "button.tl-dot--check[aria-label=?]", "Marquer « Projet d'acte » comme reçue"
       assert_select "button.tl-dot--check[aria-label='Rouvrir « Signer le compromis »'][aria-pressed='true']"
       assert_select ".tl-item--late .tl-title", "Envoyer le RIB"
-      assert_select ".tl-item--late .tl-status", "En retard, À faire"
+      assert_select ".tl-item--late .tl-item-status", "En retard, À faire"
       assert_select ".tl-item--done .tl-title", "Signer le compromis"
     end
   end

@@ -189,8 +189,19 @@ body.project-shell {
     }
   }
 
-  .tl-status {
+  // Nombre d'éléments affichés à gauche, détail par famille à droite
+  .tl-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
     margin: 0 0 13px;
+  }
+
+  .tl-status,
+  .tl-summary .tl-counts {
+    margin: 0;
     font-size: 13px;
     color: var(--ps-label-secondary);
   }

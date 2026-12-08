@@ -11,7 +11,7 @@
 <% end %>
 <%# Seule la phase s'affiche en badge ; le statut (en retard, à faire…) reste lu par les lecteurs d'écran %>
 <% if (statuses = timeline_badges(item, today: timeline.today)).any? %>
-  <span class="tl-status visually-hidden"><%= statuses.join(", ") %></span>
+  <span class="tl-item-status visually-hidden"><%= statuses.join(", ") %></span>
 <% end %>
 <span class="tl-badges">
   <% if item.phase %>

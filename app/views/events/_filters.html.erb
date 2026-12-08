@@ -55,4 +55,10 @@
     </div>
   <% end %>
 </div>
-<p class="tl-status" role="status" data-timeline-target="status"></p>
+<%# Le nombre d'éléments affichés, et sur la même ligne le détail par famille %>
+<div class="tl-summary">
+  <p class="tl-status" role="status" data-timeline-target="status"></p>
+  <p class="tl-counts">
+    <%= TimelineHelper::FAMILY_PLURALS.map { |family, label| "#{label} : #{timeline.counts[family]}" }.join(" · ") %>
+  </p>
+</div>
