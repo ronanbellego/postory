@@ -61,16 +61,12 @@ class TimelineTest < ApplicationSystemTestCase
     assert_no_text "Aucun élément ne correspond à la recherche ou aux filtres."
   end
 
-  test "reverses the order, the today marker moving along" do
+  test "shows the most recent first, history further down, without a sort button" do
     visit project_events_path(@project)
-    assert_equal ["Votre offre est acceptée", "Signature du compromis", "Aujourd'hui", "Envoyer les bulletins de salaire"],
-                 timeline_rows
 
-    click_button "Plus ancien en haut"
-
-    assert_button "Plus récent en haut"
     assert_equal ["Envoyer les bulletins de salaire", "Aujourd'hui", "Signature du compromis", "Votre offre est acceptée"],
                  timeline_rows
+    assert_no_button "Plus ancien en haut"
   end
 
   test "switches between the condensed and the calendar views" do
@@ -119,7 +115,7 @@ class TimelineTest < ApplicationSystemTestCase
   end
 
   test "filters tasks by status" do
-    @project.events.create!(kind: "task", title: "Attente : Offre de prêt", starts_on: 3.days.ago, status: "open")
+    @project.events.create!(kind: "task", title: "Recevoir l'offre de prêt", starts_on: 3.days.ago, status: "open")
     @project.events.create!(kind: "task", title: "Signer le compromis", ends_on: 15.days.ago, status: "done")
     visit project_events_path(@project)
     assert_text "5 éléments affichés"
@@ -127,11 +123,11 @@ class TimelineTest < ApplicationSystemTestCase
     click_button "Terminées"
     within(".tl-board") { assert_no_text "Signer le compromis" }
 
-    click_button "En attente"
-    within(".tl-board") { assert_no_text "Offre de prêt" }
-    assert_text "Envoyer les bulletins de salaire"
+    click_button "En cours"
+    within(".tl-board") { assert_no_text "Recevoir l'offre de prêt" }
+    within(".tl-board") { assert_no_text "Envoyer les bulletins de salaire" }
     assert_text "Votre offre est acceptée", normalize_ws: true
-    assert_text "3 éléments affichés sur 5"
+    assert_text "2 éléments affichés sur 5"
   end
 
   test "searches without minding case or accents" do

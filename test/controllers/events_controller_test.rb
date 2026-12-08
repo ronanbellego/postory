@@ -45,7 +45,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
       get project_events_path(@project)
 
-      assert_equal ["Votre offre est acceptée", "Signature du compromis", "Envoyer le RIB"],
+      assert_equal ["Envoyer le RIB", "Signature du compromis", "Votre offre est acceptée"],
                    css_select(".tl-item .tl-title").map { |title| title.text.strip }
       assert_select ".tl-day", 65, "one line per day, from October 2nd to December 5th"
       assert_select ".tl-day--empty", 62
@@ -83,8 +83,10 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
       get project_events_path(@project)
 
       assert_select ".tl-bar", 2
-      assert_select ".tl-bar[data-phase='Offre et compromis'][data-row-start='1'][data-row-end='9']", text: "Offre et compromis"
-      assert_select ".tl-bar[data-phase='Financement'][data-row-start='11'][data-row-end='11']"
+      # 30 jours, du 2 novembre au 1er décembre, le plus récent en haut : le 1er décembre est la rangée 1
+      assert_select ".tl-day", 30
+      assert_select ".tl-bar[data-phase='Offre et compromis'][style*='grid-row: 22 / 31']", text: "Offre et compromis"
+      assert_select ".tl-bar[data-phase='Financement'][style*='grid-row: 20 / 21']"
       assert_select ".tl-item--event .tl-phase.tl-c0", "Offre et compromis"
       assert_select ".tl-item--task .tl-phase.tl-c1", "Financement"
     end

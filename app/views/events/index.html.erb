@@ -25,25 +25,25 @@
     </p>
 
     <% if timeline.days.any? %>
-      <%# Une rangée de grille par jour ; les barres de phase couvrent les rangées de leurs jours. %>
-      <div class="tl-board" data-timeline-target="board" data-view="condensed" data-order="asc"
+      <%# Une rangée de grille par jour, le plus récent en haut : on descend pour remonter l'historique. %>
+      <%# Les barres de phase couvrent les rangées de leurs jours. %>
+      <% day_count = timeline.days.size %>
+      <div class="tl-board" data-timeline-target="board" data-view="condensed"
            style="grid-template-columns: <%= timeline_columns(timeline) %>">
         <% timeline.phase_spans.each do |span| %>
-          <% row_start = timeline.row_of(span.starts_on) %>
-          <% row_end = timeline.row_of(span.ends_on) %>
+          <% row_start = day_count - timeline.row_of(span.ends_on) + 1 %>
+          <% row_end = day_count - timeline.row_of(span.starts_on) + 1 %>
           <div class="tl-bar <%= timeline_phase_color(timeline, span.name) %>" aria-hidden="true"
                data-timeline-target="bar" data-phase="<%= span.name %>"
-               data-row-start="<%= row_start %>" data-row-end="<%= row_end %>"
                style="grid-column: <%= span.lane + 1 %>; grid-row: <%= row_start %> / <%= row_end + 1 %>">
             <span class="tl-bar-label"><%= span.name %></span>
           </div>
         <% end %>
 
-        <ol class="tl-days" role="list" data-timeline-target="list">
-          <% last_index = timeline.days.size - 1 %>
-          <% timeline.days.each_with_index do |day, index| %>
+        <ol class="tl-days" role="list">
+          <% timeline.days.reverse.each_with_index do |day, index| %>
             <%= render "events/day", day: day, timeline: timeline, row: index + 1,
-                                     months: timeline_month_markers(day, first: index.zero?, last: index == last_index) %>
+                                     month_heading: timeline_month_heading?(day, latest: index.zero?) %>
           <% end %>
         </ol>
       </div>

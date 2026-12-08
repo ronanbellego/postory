@@ -44,13 +44,10 @@ module TimelineHelper
     ((["24px"] * timeline.lane_count) + ["minmax(0, 1fr)"]).join(" ")
   end
 
-  # Intertitre de mois en vue calendrier : au premier jour du mois (ordre croissant)
-  # et au dernier (ordre décroissant), ainsi qu'aux extrémités de la frise.
-  def timeline_month_markers(day, first:, last:)
-    markers = []
-    markers << "start" if first || day.date.day == 1
-    markers << "end" if last || day.date == day.date.end_of_month
-    markers
+  # Intertitre de mois en vue calendrier, le plus récent en haut : au dernier jour de chaque mois, qui
+  # ouvre le mois en descendant, et au jour le plus récent de la frise.
+  def timeline_month_heading?(day, latest:)
+    latest || day.date == day.date.end_of_month
   end
 
   def timeline_month(date)

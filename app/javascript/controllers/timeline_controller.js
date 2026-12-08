@@ -1,15 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Timeline d'un projet : recherche, filtres par famille, statut de tâche et phase, tri,
+// Timeline d'un projet : recherche, filtres par famille, statut de tâche et phase,
 // vue condensée ou calendrier, compteur et ouverture sur « Aujourd'hui ».
 //
-// Tout est déjà dans la page : une rangée de grille par jour, et les barres de phase qui
-// couvrent les rangées de leurs jours. Le contrôleur ne fait que montrer, cacher et inverser.
+// Tout est déjà dans la page, le plus récent en haut : une rangée de grille par jour, et les barres
+// de phase qui couvrent les rangées de leurs jours. Le contrôleur ne fait que montrer et cacher.
 // La vue condensée cache les jours sans élément visible (règle CSS sur data-visible).
 // Rien n'est enregistré : un rechargement revient à l'affichage complet, en vue condensée.
 export default class extends Controller {
-  static targets = ["board", "list", "day", "today", "item", "bar", "familyToggle", "statusToggle", "phaseToggle",
-                    "viewToggle", "sortToggle", "search", "status", "undated", "noMatch"]
+  static targets = ["board", "day", "today", "item", "bar", "familyToggle", "statusToggle", "phaseToggle",
+                    "viewToggle", "search", "status", "undated", "noMatch"]
 
   connect() {
     this.hiddenFamilies = new Set()
@@ -17,7 +17,6 @@ export default class extends Controller {
     this.hiddenPhases = new Set()
     this.query = ""
     this.typed = ""
-    this.newestFirst = false
     this.view = "condensed"
     this.refresh()
     if (!this.scrollToTarget()) this.scrollToToday()
@@ -52,7 +51,7 @@ export default class extends Controller {
   }
 
   // Après une mise à jour sur place (une tâche cochée, reportée, supprimée), la page revient
-  // telle que le serveur l'envoie : on réapplique les filtres, la vue et l'ordre choisis.
+  // telle que le serveur l'envoie : on réapplique les filtres et la vue choisis.
   restore() {
     this.familyToggleTargets.forEach((button) =>
       button.setAttribute("aria-pressed", !this.hiddenFamilies.has(button.dataset.family)))
@@ -63,36 +62,7 @@ export default class extends Controller {
     if (this.hasSearchTarget) this.searchTarget.value = this.typed
     this.itemTargets.forEach((item) => { delete item.searchText })
     this.applyView()
-    if (this.newestFirst) {
-      this.newestFirst = false
-      this.reverse()
-    }
     this.refresh()
-  }
-
-  // Inverse l'ordre des jours (et des éléments d'un même jour) ; les barres de phase suivent.
-  reverse() {
-    this.newestFirst = !this.newestFirst
-    this.sortToggleTarget.setAttribute("aria-pressed", this.newestFirst)
-    this.sortToggleTarget.querySelector("[data-label]").textContent =
-      this.newestFirst ? "Plus récent en haut" : "Plus ancien en haut"
-    if (!this.hasBoardTarget) return
-
-    this.boardTarget.dataset.order = this.newestFirst ? "desc" : "asc"
-    const total = this.dayTargets.length
-    const place = (row) => (this.newestFirst ? total - row + 1 : row)
-
-    this.dayTargets.forEach((day) => {
-      day.style.gridRow = place(Number(day.dataset.row))
-      const items = day.querySelector(".tl-day-items")
-      if (items) items.append(...Array.from(items.children).reverse())
-    })
-    this.barTargets.forEach((bar) => {
-      const [start, end] = [place(Number(bar.dataset.rowStart)), place(Number(bar.dataset.rowEnd))].sort((a, b) => a - b)
-      bar.style.gridRow = `${start} / ${end + 1}`
-    })
-    // L'ordre du document suit l'ordre affiché, pour la lecture au clavier et à l'écran
-    this.listTarget.append(...Array.from(this.listTarget.children).reverse())
   }
 
   // Remet tous les filtres et vide la recherche

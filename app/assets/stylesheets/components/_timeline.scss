@@ -144,7 +144,7 @@ body.project-shell {
       outline-offset: 2px;
     }
 
-    &[aria-pressed="false"]:not(.tl-sort, .tl-view) {
+    &[aria-pressed="false"]:not(.tl-view) {
       border: 1px dashed var(--ps-control-border);
       background: transparent;
       color: var(--ps-label-secondary);
@@ -330,11 +330,6 @@ body.project-shell {
     .tl-date {
       display: none;
     }
-  }
-
-  .tl-board[data-order="asc"] .tl-month--end,
-  .tl-board[data-order="desc"] .tl-month--start {
-    display: none;
   }
 
   .tl-undated {
