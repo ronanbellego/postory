@@ -83,6 +83,12 @@ module ProjectsHelper
     ProjectEmail.active.where(project: projects).group(:project_id).count # sans les mails retirés (#19)
   end
 
+  # Bandeau dessiné en tête des pages d'un projet : une maison pour un achat immobilier, des enveloppes sinon
+  def project_banner(project)
+    kind = project.kind == "achat_immo" ? "house" : "mail"
+    tag.div(render("projects/banners/#{kind}"), class: "ps-banner ps-banner--#{kind}", 'aria-hidden': true)
+  end
+
   def project_kind_label(project)
     PROJECT_KINDS.fetch(project.kind) { project.kind&.humanize }
   end

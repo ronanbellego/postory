@@ -1,10 +1,13 @@
-// Gabarit commun des vues d'un projet. Une seule page de fond, blanche, où le contenu s'affiche
-// directement ; seuls les éléments de navigation (barre du haut, barre de conversation, bouton « + »,
-// menus) sont en Liquid Glass et flottent au-dessus du contenu qui défile dessous.
-// Couleurs et police : config/_apple.scss. Tout est limité à body.project-shell.
+// Gabarit commun des vues d'un projet (direction V5) : une page couleur papier, granitée, un bandeau
+// dessiné en tête, puis le contenu posé sur une feuille blanche aux grands arrondis. Les éléments de
+// navigation (barre du haut, barre de conversation, bouton « + », menus) flottent au-dessus, en verre blanc.
+// Couleurs et polices : config/_theme.scss. Tout est limité à body.project-shell.
 
 body.project-shell {
-  background: var(--ps-bg);
+  position: relative;
+  background-color: var(--ps-paper);
+  background-image: var(--ps-grain);
+  background-size: 213px 213px;
   color: var(--ps-label);
   font-family: var(--ps-font);
   -webkit-font-smoothing: antialiased;
@@ -23,23 +26,55 @@ body.project-shell {
     outline-offset: 2px;
   }
 
+  // Bandeau dessiné : un aplat pastel granité, le dessin au trait à l'encre
+  .ps-banner {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    height: 220px;
+    overflow: hidden;
+    border-radius: var(--ps-radius-xl);
+    background-color: var(--ps-pastel-blue);
+    background-image: var(--ps-grain);
+    background-size: 213px 213px;
+    color: var(--ps-label);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05), 0 3px 10px rgba(0, 0, 0, 0.08);
+  }
+
+  .ps-banner--mail {
+    background-color: var(--ps-pastel-peach);
+  }
+
+  .ps-banner-drawing {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   .ps-page {
     position: relative;
     max-width: 1280px;
     min-height: 100vh;
     margin: 0 auto;
-    padding: 16px 24px 0;
+    padding: 30px 28px 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 24px;
   }
 
+  // La feuille : le contenu de la vue, posé sur le bas du bandeau
   .ps-main {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     gap: 16px;
+    margin-top: 48px;
+    padding: 48px 56px 56px;
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-bg);
+    box-shadow: var(--ps-sheet-shadow);
   }
 
   // Liquid Glass : translucide, flou et saturation de ce qui passe dessous, reflet en haut
@@ -130,9 +165,8 @@ body.project-shell {
     }
 
     &[aria-current="page"] {
-      background: ps-color(blue, 12%);
-      color: var(--ps-accent-on-fill);
-      font-weight: 600;
+      background: var(--ps-accent-fill);
+      color: var(--ps-on-accent);
     }
   }
 
@@ -153,11 +187,9 @@ body.project-shell {
     margin-top: 10px !important;
     padding: 8px;
     border-radius: var(--ps-radius-l);
-    background: var(--ps-glass-bg-strong);
-    -webkit-backdrop-filter: var(--ps-glass-blur);
-    backdrop-filter: var(--ps-glass-blur);
-    border: 1px solid var(--ps-glass-border);
-    box-shadow: var(--ps-glass-shadow);
+    background: var(--ps-bg);
+    border: 0;
+    box-shadow: var(--ps-menu-shadow);
     color: var(--ps-label);
 
     &.show {
@@ -207,7 +239,7 @@ body.project-shell {
 
     &:hover,
     &.is-current {
-      background: var(--ps-fill-quaternary);
+      background: var(--ps-bg-secondary);
       color: var(--ps-label);
     }
   }
@@ -263,10 +295,15 @@ body.project-shell {
     }
   }
 
-  // Action principale : l'accent en fond, comme les boutons proéminents d'Apple
+  // Action principale : un bouton plein à l'encre
   .ps-pill--dark {
     background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
+
+    &:not([aria-disabled="true"]):hover {
+      background: var(--ps-accent-fill-hover);
+      color: var(--ps-on-accent);
+    }
   }
 
   // Action secondaire : un remplissage gris, le texte en bleu (il se clique)
@@ -317,8 +354,11 @@ body.project-shell {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 4px 4px 18px;
+    height: 52px;
+    padding: 0 5px 0 18px;
     border-radius: 999px;
+    background: var(--ps-glass-bg-strong);
+    box-shadow: var(--ps-glass-highlight), 0 14px 30px rgba(3, 3, 2, 0.16);
     color: var(--ps-label-secondary);
   }
 
@@ -341,28 +381,34 @@ body.project-shell {
   }
 
   .ps-ask-send {
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
     border: 0;
     border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--ps-fill-tertiary);
-    color: var(--ps-label-secondary);
+    background: var(--ps-accent-fill);
+    color: var(--ps-on-accent);
+
+    &:hover {
+      background: var(--ps-accent-fill-hover);
+    }
 
     &:disabled {
       cursor: not-allowed;
     }
   }
 
-  // Bouton « + » : l'action principale, en accent
+  // Bouton « + » : un bouton rond en verre, comme les autres boutons flottants
   .ps-actions-toggle {
-    border: 0;
-    background: var(--ps-accent-fill);
-    color: var(--ps-on-accent);
-    box-shadow: 0 8px 24px ps-color(blue-text, 30%);
+    background: var(--ps-glass-bg-strong);
+    -webkit-backdrop-filter: var(--ps-glass-blur);
+    backdrop-filter: var(--ps-glass-blur);
+    border: 1px solid var(--ps-glass-border);
+    box-shadow: var(--ps-glass-shadow), var(--ps-glass-highlight);
+    color: var(--ps-label);
 
     .ps-icon-open { display: none; }
 
@@ -372,29 +418,44 @@ body.project-shell {
     }
   }
 
-  // Le menu Actions s'ouvre vers le haut : une pile de pastilles en verre alignées à droite
+  // Le menu Actions s'ouvre vers le haut : une carte blanche, une ligne par action
   .ps-actions-menu {
+    min-width: 260px;
     margin-bottom: 12px !important;
-    padding: 0;
+    padding: 10px;
     border: 0;
-    background: transparent;
-    box-shadow: none;
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-bg);
+    box-shadow: var(--ps-menu-shadow);
     list-style: none;
 
     &.show {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
+      gap: 2px;
     }
 
     .ps-pill {
-      background: var(--ps-glass-bg-strong);
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0 12px;
+      border: 0;
+      border-radius: var(--ps-radius-m);
+      background: transparent;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      text-decoration: none;
       transition: background 0.15s;
 
       &:hover {
-        background: var(--ps-bg);
+        background: var(--ps-bg-secondary);
+        color: var(--ps-label);
       }
+    }
+
+    .ps-soon {
+      margin-left: auto;
     }
   }
 
@@ -403,12 +464,14 @@ body.project-shell {
     padding: 8px 4px 0;
   }
 
+  // Titre d'une vue : en serif, grand et léger
   .ps-tile-title {
     margin: 0 0 12px;
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-family: var(--ps-font-serif);
+    font-size: 54px;
+    font-weight: 400;
+    letter-spacing: -0.022em;
+    line-height: 1.1;
   }
 
   // Tablette : les onglets passent sous les boutons
@@ -424,9 +487,24 @@ body.project-shell {
   }
 
   // Téléphone : onglets en icônes seules, menus à la largeur de l'écran
+  @media (max-width: 900px) {
+    .ps-main {
+      padding: 32px 24px 40px;
+    }
+
+    .ps-tile-title {
+      font-size: 38px;
+    }
+  }
+
   @media (max-width: 640px) {
     .ps-page {
-      padding: 12px 16px 0;
+      padding: 26px 12px 0;
+    }
+
+    .ps-main {
+      margin-top: 32px;
+      padding: 24px 18px 32px;
     }
 
     .ps-topbar {

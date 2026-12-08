@@ -1,0 +1,35 @@
+<%# Bandeau d'un achat immobilier : des maisons et des arbres dessinés au trait, comme au crayon %>
+<svg class="ps-banner-drawing" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="bn-house">
+      <path d="M-60 -50 L-3 -97 Q1 -100 5 -96 L60 -51"/>
+      <path d="M-46 -59 L-47 1"/>
+      <path d="M46 -61 L48 1"/>
+      <path d="M-11 1 L-10 -32 Q0 -39 10 -33 L11 1"/>
+      <path d="M-37 -45 L-20 -46 L-19 -28 L-36 -27 Z M-28 -46 L-27 -28"/>
+      <path d="M20 -46 L37 -45 L36 -28 L21 -29 Z M21 -37 L36 -37"/>
+      <path d="M25 -77 L25 -95 L38 -95 L38 -66"/>
+      <path d="M32 -104 q-7 -6 0 -12 q7 -6 0 -12"/>
+    </g>
+    <g id="bn-tree">
+      <path d="M0 1 L1 -30"/>
+      <path d="M1 -30 C-22 -29 -25 -61 -5 -65 C1 -84 27 -79 24 -60 C39 -50 27 -28 1 -30"/>
+    </g>
+    <path id="bn-bird" d="M0 0 q6 -7 12 0 q6 -7 12 0"/>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-20 151 C200 147 420 155 720 150 S1240 146 1460 152"/>
+    <use href="#bn-house" x="110" y="150"/>
+    <use href="#bn-tree" x="232" y="150"/>
+    <use href="#bn-house" transform="translate(395 150) scale(.82)"/>
+    <use href="#bn-tree" transform="translate(540 150) scale(.9)"/>
+    <use href="#bn-house" x="720" y="150"/>
+    <use href="#bn-tree" x="890" y="150"/>
+    <use href="#bn-house" transform="translate(1030 150) scale(.86)"/>
+    <use href="#bn-tree" transform="translate(1180 150) scale(.95)"/>
+    <use href="#bn-house" x="1330" y="150"/>
+    <use href="#bn-bird" x="270" y="44"/>
+    <use href="#bn-bird" transform="translate(304 60) scale(.8)"/>
+    <use href="#bn-bird" x="1110" y="50"/>
+  </g>
+</svg>

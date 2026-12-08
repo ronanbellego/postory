@@ -1,0 +1,194 @@
+// Design system d'Emailia.me, direction V5 « Craft, version tricot » (maquette V5 du canevas de design).
+//
+// Une page couleur papier crème, légèrement granitée ; le contenu posé sur une feuille blanche aux grands
+// arrondis ; des titres en serif (Source Serif 4) et un texte en grotesque (Hanken Grotesk) ; l'encre
+// presque noire pour le texte et les boutons pleins ; des aplats pastel pour les chiffres clés et les
+// bandeaux dessinés. Les éléments qui flottent (barre du haut, barre de conversation, bouton « + »,
+// menus, panneau latéral) gardent un verre blanc léger.
+//
+// Toutes les couleurs passent par ces variables CSS, nommées par rôle (--ps-label, --ps-separator,
+// --ps-fill-*…). Les noms hérités de la direction précédente sont gardés : les composants n'ont rien à
+// changer quand la palette change.
+//
+// Contraste (WCAG) : texte secondaire 6,6:1 sur la feuille, liens 6,8:1, textes colorés (variante -text)
+// au moins 4,8:1 sur la feuille et sur leurs teintes à 12-18 %.
+//
+// Mode sombre (#134) : le système de l'appareil décide (prefers-color-scheme). Le bloc en fin de fichier
+// redéfinit les mêmes variables en tons chauds (papier brun-noir, encre crème) ; l'encre et le papier
+// s'inversent, donc un bouton plein devient crème avec un texte sombre.
+
+// Texte : Hanken Grotesk ; titres : Source Serif 4 (hébergées dans l'app, config/_fonts.scss)
+$ps-font-stack: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+                Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+$ps-font-serif-stack: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+// Couleurs de données, en RVB : teinte (fonds, pastilles) et variante texte (contraste renforcé), mode clair.
+// Les noms reprennent ceux des couleurs système pour que ps-color(blue) reste valable partout.
+$ps-colors: (
+  red:    (default: (212, 85, 58),   contrast: (184, 58, 30)),
+  orange: (default: (224, 122, 79),  contrast: (176, 73, 44)),
+  yellow: (default: (232, 185, 49),  contrast: (143, 90, 12)),
+  green:  (default: (62, 154, 94),   contrast: (46, 117, 72)),
+  mint:   (default: (79, 179, 154),  contrast: (35, 112, 94)),
+  teal:   (default: (74, 175, 194),  contrast: (31, 107, 122)),
+  cyan:   (default: (91, 184, 224),  contrast: (28, 95, 136)),
+  blue:   (default: (61, 139, 194),  contrast: (34, 112, 159)),
+  indigo: (default: (112, 119, 208), contrast: (85, 92, 184)),
+  purple: (default: (154, 106, 196), contrast: (122, 75, 163)),
+  pink:   (default: (210, 100, 140), contrast: (166, 58, 98)),
+  brown:  (default: (168, 130, 106), contrast: (125, 90, 68))
+);
+
+// Les mêmes couleurs en mode sombre : plus claires, pour rester lisibles sur le papier sombre
+$ps-colors-dark: (
+  red:    (default: (232, 120, 96),  contrast: (244, 150, 128)),
+  orange: (default: (236, 150, 110), contrast: (246, 172, 138)),
+  yellow: (default: (236, 200, 90),  contrast: (244, 214, 120)),
+  green:  (default: (100, 190, 130), contrast: (132, 208, 156)),
+  mint:   (default: (100, 200, 176), contrast: (136, 216, 196)),
+  teal:   (default: (100, 196, 212), contrast: (136, 210, 224)),
+  cyan:   (default: (120, 196, 232), contrast: (150, 210, 240)),
+  blue:   (default: (110, 170, 220), contrast: (140, 196, 234)),
+  indigo: (default: (150, 156, 230), contrast: (176, 180, 240)),
+  purple: (default: (186, 146, 222), contrast: (206, 174, 234)),
+  pink:   (default: (226, 136, 170), contrast: (238, 166, 194)),
+  brown:  (default: (196, 160, 136), contrast: (214, 184, 162))
+);
+
+// Couleur en CSS : ps-color(blue) donne var(--ps-blue), ps-color(blue, 12%) sa teinte à 12 %
+// (color-mix, que Sass laisse passer tel quel ; rgb() avec une variable CSS ne passe pas sassc).
+@function ps-color($name, $alpha: null) {
+  @if $alpha {
+    @return unquote("color-mix(in srgb, var(--ps-#{$name}) #{$alpha}, transparent)");
+  }
+  @return unquote("var(--ps-#{$name})");
+}
+
+@mixin ps-color-variables($colors) {
+  @each $name, $variants in $colors {
+    $default: map-get($variants, default);
+    $contrast: map-get($variants, contrast);
+    --ps-#{$name}: rgb(#{nth($default, 1)}, #{nth($default, 2)}, #{nth($default, 3)});
+    --ps-#{$name}-text: rgb(#{nth($contrast, 1)}, #{nth($contrast, 2)}, #{nth($contrast, 3)});
+  }
+}
+
+:root {
+  color-scheme: light dark;
+
+  @include ps-color-variables($ps-colors);
+
+  // Fonds : le papier de la page, la feuille où se pose le contenu, un fond secondaire chaud
+  --ps-paper: #fcf9f7;
+  --ps-bg: #fffefc;
+  --ps-bg-secondary: #f7f3ef;
+  --ps-grain: #{image-url("grain.webp")};
+
+  // Texte : l'encre et ses nuances
+  --ps-label: #030302;
+  --ps-label-secondary: #5e5a55;
+  --ps-label-tertiary: rgba(3, 3, 2, 0.32);
+
+  // Séparateurs, contours de champ (3,3:1 sur la feuille) et remplissages, en gris chaud
+  --ps-separator: #ebe5df;
+  --ps-control-border: #8e8780;
+  --ps-fill: rgba(94, 80, 66, 0.2);
+  --ps-fill-secondary: rgba(94, 80, 66, 0.15);
+  --ps-fill-tertiary: rgba(94, 80, 66, 0.1);
+  --ps-fill-quaternary: rgba(94, 80, 66, 0.06);
+
+  // Accent : le bleu, réservé aux liens et au focus. Les boutons pleins prennent l'encre.
+  --ps-accent: var(--ps-blue);
+  --ps-accent-strong: #1c5f88;
+  --ps-accent-fill: #030302;
+  --ps-accent-fill-hover: #33312e;
+  --ps-on-accent: #fffefc;
+  --ps-focus: #22709f;
+
+  // États
+  --ps-danger: var(--ps-red-text);
+  --ps-success: var(--ps-green-text);
+
+  // Texte coloré posé sur un fond gris ou teinté : les variantes -text y gardent au moins 4,5:1
+  --ps-accent-on-fill: var(--ps-accent-strong);
+  --ps-danger-on-fill: color-mix(in srgb, var(--ps-danger) 90%, #000000);
+  --ps-success-on-fill: color-mix(in srgb, var(--ps-success) 90%, #000000);
+
+  // Aplats pastel (chiffres clés, bandeaux) et le texte posé dessus
+  --ps-pastel-yellow: #fde99b;
+  --ps-pastel-peach: #ffdbc5;
+  --ps-pastel-blue: #c5e5f5;
+  --ps-pastel-green: #bfe6c8;
+  --ps-pastel-periwinkle: #cdd3f7;
+  --ps-on-pastel: #030302;
+
+  // Verre des éléments qui flottent : blanc presque opaque, un liseré fin et une ombre douce
+  --ps-glass-bg: rgba(255, 254, 252, 0.78);
+  --ps-glass-bg-strong: rgba(255, 254, 252, 0.94);
+  --ps-glass-border: rgba(255, 255, 255, 0.95);
+  --ps-glass-highlight: 0 0 0 1px rgba(3, 3, 2, 0.07);
+  --ps-glass-shadow: 0 8px 12px 1px rgba(3, 3, 2, 0.07), 0 2px 4px -1px rgba(3, 3, 2, 0.06);
+  --ps-glass-blur: blur(14px) saturate(140%);
+
+  // Feuille et menus
+  --ps-sheet-shadow: 0 50px 40px rgba(0, 0, 0, 0.02), 0 20px 40px rgba(0, 0, 0, 0.05), 0 3px 10px rgba(0, 0, 0, 0.08);
+  --ps-menu-shadow: 0 18px 50px rgba(3, 3, 2, 0.22);
+
+  // Police et rayons
+  --ps-font: #{$ps-font-stack};
+  --ps-font-serif: #{$ps-font-serif-stack};
+  --ps-radius-s: 8px;
+  --ps-radius-m: 12px;
+  --ps-radius-l: 20px;
+  --ps-radius-xl: 28px;
+}
+
+// Mode sombre (#134) : papier brun-noir, encre crème. Contrastes vérifiés (WCAG) : texte secondaire 6,9:1
+// sur la feuille, liens 8:1, textes colorés au moins 6:1, texte sombre sur bouton crème 15:1.
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include ps-color-variables($ps-colors-dark);
+
+    --ps-paper: #141210;
+    --ps-bg: #1d1a17;
+    --ps-bg-secondary: #27231f;
+    --ps-grain: none;
+
+    --ps-label: #f6f1ea;
+    --ps-label-secondary: #b7aea4;
+    --ps-label-tertiary: rgba(246, 241, 234, 0.32);
+
+    --ps-separator: #3a3530;
+    --ps-control-border: #857c72;
+    --ps-fill: rgba(200, 184, 168, 0.24);
+    --ps-fill-secondary: rgba(200, 184, 168, 0.18);
+    --ps-fill-tertiary: rgba(200, 184, 168, 0.13);
+    --ps-fill-quaternary: rgba(200, 184, 168, 0.08);
+
+    --ps-accent-strong: #8cc4ea;
+    --ps-accent-fill: #f6f1ea;
+    --ps-accent-fill-hover: #dcd5cc;
+    --ps-on-accent: #141210;
+    --ps-focus: #8cc4ea;
+
+    --ps-accent-on-fill: var(--ps-accent-strong);
+    --ps-danger-on-fill: var(--ps-danger);
+    --ps-success-on-fill: var(--ps-success);
+
+    --ps-pastel-yellow: #453a17;
+    --ps-pastel-peach: #48301f;
+    --ps-pastel-blue: #1d3542;
+    --ps-pastel-green: #1f3a28;
+    --ps-pastel-periwinkle: #282e4a;
+    --ps-on-pastel: #f6f1ea;
+
+    --ps-glass-bg: rgba(39, 35, 31, 0.8);
+    --ps-glass-bg-strong: rgba(39, 35, 31, 0.95);
+    --ps-glass-border: rgba(255, 255, 255, 0.08);
+    --ps-glass-highlight: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    --ps-glass-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.3);
+
+    --ps-sheet-shadow: 0 20px 40px rgba(0, 0, 0, 0.35), 0 3px 10px rgba(0, 0, 0, 0.3);
+    --ps-menu-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+  }
+}

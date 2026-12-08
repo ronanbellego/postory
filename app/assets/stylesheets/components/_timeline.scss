@@ -1,20 +1,20 @@
 // Timeline verticale d'un projet : un rail, une pastille par élément, le repère « Aujourd'hui ».
-// Couleurs des familles et des phases : les couleurs système d'Apple (config/_apple.scss). Leur teinte
-// sert de fond ; le texte posé dessus reste en couleur de label pour garder le contraste.
+// Couleurs des familles et des phases : les couleurs de données de la V5 (config/_theme.scss). Leur
+// teinte sert de fond ; le texte posé dessus reste en couleur de label pour garder le contraste.
 
-// Familles : une couleur chacune, que l'accent bleu n'utilise pas
+// Familles : les couleurs de données de la maquette V5 (indigo, ambre, vert)
 $tl-family-colors: (
   mail: indigo,
-  event: orange,
+  event: yellow,
   task: green
 );
-// Phases : cinq couleurs système bien distinctes de celles des familles
+// Phases : cinq couleurs bien distinctes de celles des familles
 $tl-phase-colors: (
-  0: teal,
-  1: purple,
+  0: blue,
+  1: pink,
   2: brown,
   3: mint,
-  4: pink
+  4: purple
 );
 
 body.project-shell {
@@ -662,12 +662,16 @@ body.project-shell {
     }
   }
 
+  // L'étiquette prend le rouge en fond, comme dans la maquette V5 ; --ps-bg s'inverse avec le mode
   .tl-today-label {
     order: 1;
     flex: 0 0 auto;
+    padding: 2px 10px;
+    border-radius: 9px;
+    background: var(--ps-danger);
     font-size: 13px;
     font-weight: 600;
-    color: var(--ps-danger);
+    color: var(--ps-bg);
   }
 
   @media (max-width: 640px) {
