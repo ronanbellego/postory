@@ -23,7 +23,7 @@
 
   <% if analysis.status == "completed" %>
     <%= render "emails/suggestions",
-               suggestions: analysis.suggestions.order(:kind, :created_at),
+               suggestions: analysis.suggestions.pending.order(:kind, :created_at),
                project: project,
                analysis_result: analysis.result %>
 

@@ -1,8 +1,10 @@
+<%# Suggestions de la dernière lecture qui attendent une décision ; celles déjà validées ou refusées sont dans %>
+<%# l'historique des décisions, sous la lecture de l'agent (emails/_decisions, #175). %>
 <section class="mail-suggestions">
   <h3 class="mail-section-title">Suggestions de l'agent</h3>
 
   <% if suggestions.blank? %>
-    <p class="mail-muted">Aucune suggestion pour ce mail.</p>
+    <p class="mail-muted">Aucune suggestion à examiner pour ce mail.</p>
   <% else %>
     <% suggestions.each do |suggestion| %>
       <% payload = suggestion.payload || {} %>

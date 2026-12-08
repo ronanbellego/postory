@@ -86,6 +86,55 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mail-suggestion-actions button.ps-pill--dark", "Ajouter à la Timeline"
   end
 
+  test "keeps the history of what was validated or refused, whatever the reading that proposed it (#175)" do
+    @project.project_emails.create!(email: @email)
+    first = @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed",
+                                          created_at: 2.days.ago)
+    latest = @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed")
+    travel_to Time.zone.local(2026, 12, 7, 9, 30) do
+      first.suggestions.create!(email: @email, project: @project, kind: "task", status: "accepted",
+                                source_type: "body", fingerprint: "a", payload: { "title" => "Envoyer le RIB" })
+    end
+    travel_to Time.zone.local(2026, 12, 8, 14, 5) do
+      latest.suggestions.create!(email: @email, project: @project, kind: "document", status: "rejected",
+                                 source_type: "body", fingerprint: "b", payload: { "filename" => "DPE.pdf" })
+    end
+    latest.suggestions.create!(email: @email, project: @project, kind: "task", status: "pending",
+                               source_type: "body", fingerprint: "c", payload: { "title" => "Signer" })
+    @other_project.suggestions.create!(email: @email, email_analysis: latest, kind: "task", status: "rejected",
+                                       source_type: "body", fingerprint: "d", payload: { "title" => "Autre projet" })
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion", 1
+    assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion-title", "Signer"
+    assert_select "#email-decisions" do
+      assert_select "h3", /Historique des décisions\s*\(2\)/
+      assert_select ".mail-decision", 2
+      assert_select ".mail-decision:nth-child(1)" do
+        assert_select ".mail-suggestion-status--rejected", "Refusée"
+        assert_select ".mail-suggestion-title", "DPE.pdf"
+        assert_select ".mail-decision-date", "le 8 déc. 2026 à 14 h 05"
+      end
+      assert_select ".mail-decision:nth-child(2)" do
+        assert_select ".mail-suggestion-status--accepted", "Validée"
+        assert_select ".mail-suggestion-title", "Envoyer le RIB"
+        assert_select ".mail-decision-date", "le 7 déc. 2026 à 09 h 30 · ajoutée à la Timeline"
+      end
+      assert_select ".mail-decision", text: /Autre projet/, count: 0
+    end
+  end
+
+  test "shows no history while nothing was decided (#175)" do
+    @project.project_emails.create!(email: @email)
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select "#email-decisions", 0
+  end
+
   test "offers a first reading when the agent has not read the mail" do
     @project.project_emails.create!(email: @email)
     sign_in @user
