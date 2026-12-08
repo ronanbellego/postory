@@ -1,13 +1,8 @@
 // Timeline verticale d'un projet : un rail, une pastille par élément, le repère « Aujourd'hui ».
-// Couleurs des familles et des phases : les couleurs de données de la V5 (config/_theme.scss). Leur
-// teinte sert de fond ; le texte posé dessus reste en couleur de label pour garder le contraste.
+// Seules les phases sont en couleur, comme dans la maquette V5 ; les familles (mail, événement, tâche) se
+// distinguent par leur icône, sur un gris chaud neutre. La teinte d'une phase sert de fond ; le texte posé
+// dessus reste en couleur de label pour garder le contraste.
 
-// Familles : les couleurs de données de la maquette V5 (indigo, ambre, vert)
-$tl-family-colors: (
-  mail: indigo,
-  event: yellow,
-  task: green
-);
 // Phases : les cinq couleurs de la frise de la maquette V5, dans son ordre (bleu #22709F, indigo #555CB8,
 // vert #2E7548, ambre #8F5A0C, rouille #B0492C). Ce sont les variantes -text de la palette, d'où leur teinte.
 $tl-phase-colors: (
@@ -154,12 +149,6 @@ body.project-shell {
       background: transparent;
       color: var(--ps-label-secondary);
       text-decoration: line-through;
-    }
-  }
-
-  @each $family, $color in $tl-family-colors {
-    .tl-chip--#{$family}[aria-pressed="true"] {
-      background: ps-color($color, 16%);
     }
   }
 
@@ -375,12 +364,10 @@ body.project-shell {
     color: var(--ps-label);
   }
 
-  // Une pastille opaque (le rail ne doit pas se voir au travers), teintée de la couleur de sa famille
-  @each $family, $color in $tl-family-colors {
-    .tl-item--#{$family} .tl-dot {
-      background: linear-gradient(ps-color($color, 18%), ps-color($color, 18%)), var(--ps-bg);
-      color: ps-color(#{$color}-text);
-    }
+  // Une pastille opaque (le rail ne doit pas se voir au travers), en gris chaud neutre quelle que soit la famille
+  .tl-item .tl-dot {
+    background: linear-gradient(var(--ps-fill-tertiary), var(--ps-fill-tertiary)), var(--ps-bg);
+    color: var(--ps-label-secondary);
   }
 
   // Pastille d'une tâche : un bouton qui la coche ou la rouvre
