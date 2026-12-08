@@ -28,13 +28,8 @@ body.project-shell {
 
   // Halo coloré en tête de page, à la manière de mymind : un voile teinté qui se fond dans le papier, et un orbe
   // flou et irisé au centre, dessiné en dégradés radiaux (aucune image). Décoratif : sous le contenu, sans clic.
+  // Sa palette change d'une vue à l'autre.
   .ps-halo {
-    --halo-veil: #{ps-color(pink, 20%)};
-    --halo-top: #{ps-color(purple, 70%)};
-    --halo-left: #{ps-color(pink, 75%)};
-    --halo-right: #{ps-color(orange, 70%)};
-    --halo-ring: #{ps-color(indigo, 60%)};
-
     position: absolute;
     top: 0;
     left: 0;
@@ -45,12 +40,22 @@ body.project-shell {
     background: linear-gradient(to bottom, var(--halo-veil) 0%, var(--halo-veil) 35%, transparent 100%);
   }
 
-  .ps-halo--sky {
-    --halo-veil: #{ps-color(blue, 16%)};
-    --halo-top: #{ps-color(indigo, 65%)};
-    --halo-left: #{ps-color(blue, 70%)};
-    --halo-right: #{ps-color(teal, 60%)};
-    --halo-ring: #{ps-color(purple, 60%)};
+  // Une palette par vue (ProjectsHelper::HALO_PALETTES) : voile, haut de l'orbe, gauche, droite, anneau
+  $ps-halo-palettes: (
+    green: (veil: mint, top: green, left: yellow, right: teal, ring: blue),
+    orange: (veil: yellow, top: orange, left: yellow, right: red, ring: pink),
+    blue: (veil: cyan, top: blue, left: indigo, right: teal, ring: purple),
+    purple: (veil: pink, top: purple, left: pink, right: red, ring: indigo)
+  );
+
+  @each $name, $palette in $ps-halo-palettes {
+    .ps-halo--#{$name} {
+      --halo-veil: #{ps-color(map-get($palette, veil), 18%)};
+      --halo-top: #{ps-color(map-get($palette, top), 70%)};
+      --halo-left: #{ps-color(map-get($palette, left), 70%)};
+      --halo-right: #{ps-color(map-get($palette, right), 65%)};
+      --halo-ring: #{ps-color(map-get($palette, ring), 60%)};
+    }
   }
 
   // L'orbe, large et aplati : la feuille en couvre le bas, on le voit au-dessus et sur les côtés

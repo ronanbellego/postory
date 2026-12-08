@@ -1,17 +1,14 @@
 require "test_helper"
 
 class ProjectsHelperTest < ActionView::TestCase
-  test "un achat immobilier a le halo bleu et violet" do
-    html = project_banner(Project.new(title: "Appartement", kind: "achat_immo"))
+  test "chaque vue a la palette de son halo" do
+    { "events" => "green", "documents" => "orange", "contacts" => "blue", "raw_emails" => "purple" }.each do |name, palette|
+      define_singleton_method(:controller_name) { name }
+      html = project_banner
 
-    assert_includes html, "ps-halo ps-halo--sky"
-    assert_includes html, "ps-halo-orb"
-    assert_includes html, 'aria-hidden="true"'
-  end
-
-  test "un projet sans type a le halo rose et orangé" do
-    html = project_banner(Project.new(title: "Succession"))
-
-    assert_includes html, "ps-halo ps-halo--dawn"
+      assert_includes html, "ps-halo ps-halo--#{palette}"
+      assert_includes html, "ps-halo-orb"
+      assert_includes html, 'aria-hidden="true"'
+    end
   end
 end

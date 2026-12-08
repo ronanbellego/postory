@@ -80,11 +80,13 @@ module ProjectsHelper
     ProjectEmail.active.where(project: projects).group(:project_id).count # sans les mails retirés (#19)
   end
 
-  # Halo coloré en tête des pages d'un projet, décoratif : bleu et violet pour un achat immobilier,
-  # rose et orangé sinon (components/_project_shell.scss)
-  def project_banner(project)
-    tone = project.kind == "achat_immo" ? "sky" : "dawn"
-    tag.div(tag.span(class: "ps-halo-orb"), class: "ps-halo ps-halo--#{tone}", 'aria-hidden': true)
+  # Palette du halo de chaque vue : elle change à chaque changement de vue (components/_project_shell.scss)
+  HALO_PALETTES = { "events" => "green", "documents" => "orange", "contacts" => "blue" }.freeze
+
+  # Halo coloré en tête des pages d'un projet, décoratif. Les autres pages (Données brutes…) prennent le violet.
+  def project_banner
+    palette = HALO_PALETTES.fetch(controller_name, "purple")
+    tag.div(tag.span(class: "ps-halo-orb"), class: "ps-halo ps-halo--#{palette}", 'aria-hidden': true)
   end
 
   def project_kind_label(project)
