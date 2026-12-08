@@ -252,6 +252,73 @@ module Ai
       assert_equal 80, @conversation.reload.title.length
     end
 
+    test "sends the passage of a long document that holds the answer, not its beginning (#173)" do
+      filler = "Clause générale sans rapport avec la question posée par l'acquéreur. " * 300
+      @project.documents.create!(
+        name: "compromis-long.pdf",
+        extracted_text: "[PAGE 1]\nCompromis de vente. Le montant du prix est fixé ci-après.\n#{filler}" \
+                        "[PAGE 9]\nDépôt de garantie : l'acquéreur versera un dépôt de garantie de 23 800 euros.\n#{filler}"
+      )
+      client = FakeClient.new(response: JSON.generate("answer" => "23 800 euros.", "citations" => []))
+
+      SearchAssistant.new(user: @user, conversation: @conversation, client:,
+                          query: "Quel est le montant du dépôt de garantie à verser ?").call
+
+      source = JSON.parse(client.arguments.fetch(:input)).fetch("sources")
+                   .find { |candidate| candidate.fetch("title") == "compromis-long.pdf" }
+      assert_includes source.fetch("excerpt"), "dépôt de garantie de 23 800 euros"
+      assert_operator source.fetch("excerpt").length, :<=, SearchAssistant::MAX_SOURCE_CHARS
+    end
+
+    test "searches a follow-up question with the words of the previous one, not with its empty words (#173)" do
+      @conversation.search_messages.create!(role: "user", content: "Quels devis de travaux avons-nous reçus ?")
+      @conversation.search_messages.create!(role: "assistant", content: "Un devis de plomberie.")
+      assistant = SearchAssistant.new(user: @user, conversation: @conversation, query: "Et lesquels ?",
+                                      client: FakeClient.new)
+
+      queries = assistant.send(:search_queries, assistant.send(:conversation_history))
+
+      assert_equal ["Quels devis de travaux avons-nous reçus ?", "devis", "travaux", "reçus"], queries
+      assert_equal %w[devis travaux reçus], assistant.send(:excerpt_terms, assistant.send(:conversation_history))
+    end
+
+    test "keeps the useful words and at most fifteen searches per question (#173)" do
+      query = "Est-ce que tu peux me dire quand le notaire, la banque, le courtier, l'agence, le syndic, le géomètre, " \
+              "l'huissier, l'assureur, le vendeur, le maire, le clerc, le voisin et le gardien signent l'acte ?"
+      assistant = SearchAssistant.new(user: @user, conversation: @conversation, query:, client: FakeClient.new)
+
+      queries = assistant.send(:search_queries, [])
+
+      assert_equal SearchAssistant::MAX_SEARCH_QUERIES, queries.size
+      assert_equal query, queries.first
+      assert_operator query.length, :<=, 200
+      assert_equal %w[notaire banque courtier agence syndic], queries[1, 5]
+      assert_empty queries & %w[est ce que tu peux me dire quand le la et]
+    end
+
+    test "links a cited version of a piece to its first version, the page that opens it (#173)" do
+      first = @project.documents.create!(name: "bail.pdf", extracted_text: "Bail, version 1 : loyer de 700 euros.")
+      second = @project.documents.create!(name: "bail.pdf", original: first,
+                                          extracted_text: "Bail, version 2 : loyer de 720 euros.")
+      client = FakeClient.new(response: lambda do |arguments|
+        ids = JSON.parse(arguments.fetch(:input)).fetch("sources").map { |source| source.fetch("source_id") }
+        JSON.generate("answer" => "720 euros.", "citations" => ids & ["document:#{second.id}"])
+      end)
+
+      message = SearchAssistant.new(user: @user, conversation: @conversation, query: "loyer du bail", client:).call
+
+      cited = message.sources.sole
+      assert_equal "document:#{second.id}", cited.fetch("source_id")
+      assert_equal first.id, cited.fetch("record_id")
+    end
+
+    test "answers within 20 seconds by default, while the analyses keep 60 seconds (#173)" do
+      client = SearchAssistant.new(user: @user, conversation: @conversation, query: "x").instance_variable_get(:@client)
+
+      assert_in_delta 20.0, client.instance_variable_get(:@configuration).read_timeout
+      assert_in_delta 60.0, Configuration.new.read_timeout
+    end
+
     private
 
     def valid_client

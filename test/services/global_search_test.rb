@@ -112,6 +112,16 @@ class GlobalSearchTest < ActiveSupport::TestCase
     assert_not_includes results.emails, shared_email
   end
 
+  test "searches the useful words of a question, not its empty words (#173)" do
+    signing = create_email(@user, "Rendez-vous de signature", "Le notaire propose de signer l'acte le 18 décembre.")
+    chatter = create_email(@user, "Question", "Est-ce que tu peux me dire quelle heure il est ?")
+
+    result = GlobalSearch.new(user: @user, query: "Est-ce que tu peux me dire quand le notaire doit signer ?").call
+
+    assert_equal signing, result.emails.first
+    assert_not_includes result.emails, chatter
+  end
+
   test "returns no results for a blank query" do
     results = GlobalSearch.new(user: @user, query: "   ").call
 

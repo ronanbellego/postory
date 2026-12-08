@@ -30,8 +30,9 @@ class GlobalSearch
     @project_ids ||= @user.projects.select(:id)
   end
 
+  # Les mots utiles seulement : un mot vide (« est », « que »…) ramènerait presque tous les mails
   def terms
-    @terms ||= @query.downcase.scan(/[[:alnum:]]{2,}/).uniq
+    @terms ||= SearchTerms.extract(@query)
   end
 
   def patterns

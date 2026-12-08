@@ -11,11 +11,19 @@ module Ai
     MAX_SOURCE_CHARS = 5_000
     MAX_HISTORY_MESSAGES = 12
     MAX_HISTORY_MESSAGE_CHARS = 2_000
-    def initialize(user:, conversation:, query:, client: Client.new)
+    # Requêtes GlobalSearch au plus par question : chacune parcourt les mails et les pièces sans index
+    MAX_SEARCH_QUERIES = 15
+    # Marge avant le premier mot trouvé, dans l'extrait d'une source
+    EXCERPT_MARGIN = 500
+    # L'assistant répond pendant la requête web : sous les 30 s après lesquelles Heroku coupe la requête.
+    # L'analyse des mails et des pièces, faite dans un job, garde le délai par défaut (OPENAI_READ_TIMEOUT, 60 s).
+    READ_TIMEOUT = ENV.fetch("OPENAI_SEARCH_READ_TIMEOUT", "20")
+
+    def initialize(user:, conversation:, query:, client: nil)
       @user = user
       @conversation = conversation
       @query = query.to_s.strip.first(200)
-      @client = client
+      @client = client || Client.new(configuration: Configuration.new(read_timeout: READ_TIMEOUT))
     end
 
     def call
@@ -68,28 +76,30 @@ module Ai
       end
     end
 
+    # Les questions, de la plus récente à la plus ancienne ; pour chacune, la question entière (ses mots utiles
+    # reliés par OU, classés par pertinence), puis chacun de ses mots utiles. Une question de suivi sans mot utile
+    # (« Et lesquels ? ») s'appuie ainsi sur les précédentes.
     def search_queries(history)
-      previous_questions = history
-                           .select { |message| message.fetch("role") == "user" }
-                           .map { |message| message.fetch("content") }
-
-      questions = (previous_questions + [@query]).uniq
-      queries = []
-
-      questions.reverse_each do |question|
-        queries << question
-
-        words = question.downcase.scan(/[[:alnum:]À-ÿ'-]+/)
-
-        words.each do |word|
-          queries << word
-        end
+      queries = questions(history).reverse.flat_map do |question|
+        terms = SearchTerms.extract(question)
+        terms.any? ? [question, *terms] : []
       end
+      queries.uniq.first(MAX_SEARCH_QUERIES)
+    end
 
-      queries.reject(&:blank?).uniq
+    def questions(history)
+      previous = history.select { |message| message.fetch("role") == "user" }.map { |message| message.fetch("content") }
+      (previous + [@query]).uniq
+    end
+
+    # Les mots qui choisissent l'extrait d'une source : ceux de la question, ou à défaut ceux de la dernière
+    # question qui en a
+    def excerpt_terms(history)
+      questions(history).reverse.lazy.map { |question| SearchTerms.extract(question) }.find(&:any?) || []
     end
 
     def collect_sources(history)
+      @excerpt_terms = excerpt_terms(history).map { |term| SearchTerms.fold(term) }
       emails_by_id = {}
       documents_by_id = {}
 
@@ -179,20 +189,40 @@ module Ai
         Document.where(email_id: email.id, project_id: project_ids).pick(:project_id)
     end
 
+    # Le passage de MAX_SOURCE_CHARS caractères qui contient le plus de mots différents de la question (à égalité,
+    # le plus d'occurrences, puis le premier), avec une marge avant le premier mot : sur un long document, la
+    # réponse n'est pas forcément là où un mot de la question apparaît pour la première fois.
     def excerpt(content)
       text = content.to_s
-      terms = search_queries([]).flat_map do |query|
-        query.scan(/[[:alnum:]À-ÿ'-]+/)
+      return text.first(MAX_SOURCE_CHARS) if text.length <= MAX_SOURCE_CHARS
+
+      positions = term_positions(SearchTerms.fold(text))
+      starts = positions.values.flatten.map { |position| [position - EXCERPT_MARGIN, 0].max }.uniq
+      best = starts.max_by { |start| [*window_score(positions, start), -start] }
+
+      text[best || 0, MAX_SOURCE_CHARS].to_s
+    end
+
+    # Pour chaque mot de la question, ses positions dans le texte (au plus 200 par mot)
+    def term_positions(folded)
+      @excerpt_terms.to_h do |term|
+        found = []
+        index = folded.index(term)
+        while index && found.size < 200
+          found << index
+          index = folded.index(term, index + term.length)
+        end
+        [term, found]
       end
+    end
 
-      positions = terms.filter_map do |term|
-        text.downcase.index(term.downcase)
+    # [mots différents, occurrences] dans le passage qui commence à start
+    def window_score(positions, start)
+      finish = start + MAX_SOURCE_CHARS
+      counts = positions.map do |term, list|
+        list.count { |position| position >= start && position + term.length <= finish }
       end
-
-      position = positions.min
-      start = position ? [position - 500, 0].max : 0
-
-      text[start, MAX_SOURCE_CHARS].to_s
+      [counts.count(&:positive?), counts.sum]
     end
 
     def generate_answer(sources, history)
