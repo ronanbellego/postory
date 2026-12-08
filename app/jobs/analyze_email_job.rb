@@ -56,12 +56,7 @@ class AnalyzeEmailJob < ApplicationJob
   end
 
   def mark_analysis_running!(analysis)
-    analysis.update!(
-      status: "running",
-      started_at: Time.current,
-      completed_at: nil,
-      error_message: nil
-    )
+    analysis.update!(status: "running", started_at: Time.current, completed_at: nil, error_message: nil)
   end
 
   def build_analyzer
@@ -118,35 +113,17 @@ class AnalyzeEmailJob < ApplicationJob
   end
 
   def mark_analysis_failed!(analysis, error)
-    analysis.update!(
-      status: "failed",
-      completed_at: Time.current,
-      error_message: "Échec de l'analyse (#{error.class})"
-    )
-
-    Rails.logger.error(
-      "[AnalyzeEmailJob] Analysis #{analysis.id} failed: #{error.class}"
-    )
+    analysis.update!(status: "failed", completed_at: Time.current, error_message: "Échec de l'analyse (#{error.class})")
+    Rails.logger.error("[AnalyzeEmailJob] Analysis #{analysis.id} failed: #{error.class}")
   end
 
+  # Fenêtre du mail ouverte : sa section « Lecture de l'agent » montre la dernière analyse du mail dans ce projet
   def broadcast_email_analysis(analysis)
-    latest_analysis = analysis.email.email_analyses
-                              .where(project: [analysis.project, nil])
-                              .order(created_at: :desc)
-                              .first
+    latest = analysis.email.email_analyses.where(project: [analysis.project, nil]).order(created_at: :desc).first
+    return unless latest
 
-    return unless latest_analysis
-
-    Turbo::StreamsChannel.broadcast_replace_to(
-      analysis.project,
-      :email_analysis,
-      analysis.email,
-      target: "email-analysis",
-      partial: "emails/analysis",
-      locals: {
-        analysis: latest_analysis,
-        project: analysis.project
-      }
-    )
+    Turbo::StreamsChannel.broadcast_replace_to(analysis.project, :email_analysis, analysis.email,
+                                               target: "email-analysis", partial: "emails/analysis",
+                                               locals: { analysis: latest, project: analysis.project })
   end
 end

@@ -19,45 +19,33 @@ module Ai
     def call(analysis:)
       document = analysis.document
       text = document.extracted_text.to_s
-
       raise Ai::Errors::ResponseError, "Document text is empty" if text.blank?
 
       context = build_context(document, text)
-
-      response = @client.create_response(
-        input: JSON.generate(context),
-        instructions: prompt,
-        text_format: schema,
-        max_output_tokens: MAX_OUTPUT_TOKENS
-      )
-
-      result = parse_result(@client.output_text(response))
+      result = request(context)
       validate_result!(result)
-
-      {
-        "summary" => result.fetch("summary"),
-        "result" => result,
-        "context_snapshot" => context.except("extracted_text"),
-        "provider" => "openai",
-        "model" => @client.model,
-        "prompt_version" => PROMPT_VERSION
-      }
+      output(result, context)
     end
 
     private
 
     def build_context(document, text)
-      {
-        "document_id" => document.id,
-        "filename" => document.name,
-        "file_type" => document.file_type,
-        "received_at" => document.received_at&.iso8601,
-        "project_id" => document.project_id,
-        "original_document_id" => document.original_id,
-        "version_count" => document.version_count,
-        "extracted_text" => text.first(MAX_INPUT_CHARS),
-        "text_truncated" => text.length > MAX_INPUT_CHARS
-      }
+      { "document_id" => document.id, "filename" => document.name, "file_type" => document.file_type,
+        "received_at" => document.received_at&.iso8601, "project_id" => document.project_id,
+        "original_document_id" => document.original_id, "version_count" => document.version_count,
+        "extracted_text" => text.first(MAX_INPUT_CHARS), "text_truncated" => text.length > MAX_INPUT_CHARS }
+    end
+
+    def request(context)
+      response = @client.create_response(input: JSON.generate(context), instructions: prompt, text_format: schema,
+                                         max_output_tokens: MAX_OUTPUT_TOKENS)
+      parse_result(@client.output_text(response))
+    end
+
+    def output(result, context)
+      { "summary" => result.fetch("summary"), "result" => result,
+        "context_snapshot" => context.except("extracted_text"), "provider" => "openai", "model" => @client.model,
+        "prompt_version" => PROMPT_VERSION }
     end
 
     def prompt

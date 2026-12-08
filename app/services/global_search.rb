@@ -7,7 +7,7 @@ class GlobalSearch
   def initialize(user:, query:, limit: DEFAULT_LIMIT)
     @user = user
     @query = query.to_s.strip.first(MAX_QUERY_LENGTH)
-    @limit = [[limit.to_i, 1].max, 100].min
+    @limit = limit.to_i.clamp(1, 100)
   end
 
   def call
@@ -50,13 +50,13 @@ class GlobalSearch
   end
 
   def matching_condition(expression)
-    conditions = patterns.keys.map.with_index do |value, index|
+    conditions = patterns.keys.map.with_index do |_value, index|
       "unaccent(#{expression}) ILIKE unaccent(:pattern_#{index})"
     end
 
     sql = conditions.join(" OR ")
     binds = patterns.values.each_with_index.to_h do |pattern, index|
-      ["pattern_#{index}".to_sym, pattern]
+      [:"pattern_#{index}", pattern]
     end
 
     [sql, binds]
@@ -76,41 +76,26 @@ class GlobalSearch
     scores.join(" + ")
   end
 
+  # Mails importés par l'utilisateur, ou rattachés (rattachement en vigueur) à l'un de ses projets
   def matching_emails
-    owned_emails = Email.where(user_id: @user.id)
-    shared_email_ids = ProjectEmail.active
-                                   .where(project_id: project_ids)
-                                   .select(:email_id)
-
-    accessible_emails = owned_emails.or(Email.where(id: shared_email_ids))
-
-    expression = searchable_expression(
-      "emails",
-      %w[subject body_text from_name from_address]
-    )
-
-    condition, binds = matching_condition(expression)
-
-    accessible_emails
-      .where(condition, binds)
-      .order(Arel.sql("#{relevance_order(expression)} DESC"))
-      .order(Arel.sql("emails.sent_at DESC NULLS LAST, emails.id DESC"))
-      .limit(@limit)
+    shared_email_ids = ProjectEmail.active.where(project_id: project_ids).select(:email_id)
+    accessible = Email.where(user_id: @user.id).or(Email.where(id: shared_email_ids))
+    ranked(accessible, searchable_expression("emails", %w[subject body_text from_name from_address]),
+           "emails.sent_at DESC NULLS LAST, emails.id DESC")
   end
 
   def matching_documents
-    expression = searchable_expression(
-      "documents",
-      %w[name extracted_text note tag]
-    )
+    ranked(Document.where(project_id: project_ids),
+           searchable_expression("documents", %w[name extracted_text note tag]),
+           "documents.received_at DESC NULLS LAST, documents.id DESC")
+  end
 
+  # Les enregistrements qui contiennent la question ou l'un de ses mots utiles, les plus pertinents d'abord
+  def ranked(scope, expression, tie_breaker)
     condition, binds = matching_condition(expression)
-
-    Document
-      .where(project_id: project_ids)
-      .where(condition, binds)
-      .order(Arel.sql("#{relevance_order(expression)} DESC"))
-      .order(Arel.sql("documents.received_at DESC NULLS LAST, documents.id DESC"))
-      .limit(@limit)
+    scope.where(condition, binds)
+         .order(Arel.sql("#{relevance_order(expression)} DESC"))
+         .order(Arel.sql(tie_breaker))
+         .limit(@limit)
   end
 end

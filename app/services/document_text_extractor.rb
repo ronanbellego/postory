@@ -20,21 +20,18 @@ class DocumentTextExtractor
     blob = @document.file.blob
     raise FileTooLarge if blob.byte_size > MAX_FILE_SIZE
 
-    content = @document.file.download
-
-    text = case extension(blob.filename.to_s)
-           when "pdf"
-             extract_pdf(content)
-           when "docx"
-             extract_docx(content)
-           else
-             raise UnsupportedFormat
-           end
-
-    normalize(text).first(MAX_EXTRACTED_CHARS)
+    normalize(extract(extension(blob.filename.to_s), @document.file.download)).first(MAX_EXTRACTED_CHARS)
   end
 
   private
+
+  def extract(extension, content)
+    case extension
+    when "pdf" then extract_pdf(content)
+    when "docx" then extract_docx(content)
+    else raise UnsupportedFormat
+    end
+  end
 
   def extension(filename)
     File.extname(filename).delete_prefix(".").downcase
@@ -48,25 +45,33 @@ class DocumentTextExtractor
     end.join("\n\n")
   end
 
+  # Le texte de word/document.xml, un paragraphe par ligne ; le XML est lu sans accès réseau et avec une taille
+  # plafonnée (une archive peut cacher un très gros fichier)
+  # (open_buffer renvoie l'archive, pas la valeur du bloc)
   def extract_docx(content)
-    extracted_text = nil
-
+    text = nil
     Zip::File.open_buffer(StringIO.new(content)) do |archive|
-      entry = archive.find_entry("word/document.xml")
-      raise UnsupportedFormat, "Document Word invalide" unless entry
-      raise FileTooLarge if entry.size > MAX_DOCX_XML_SIZE
-
-      xml = entry.get_input_stream.read(MAX_DOCX_XML_SIZE + 1)
-      raise FileTooLarge if xml.bytesize > MAX_DOCX_XML_SIZE
-
-      xml_document = Nokogiri::XML(xml) { |config| config.nonet }
-
-      extracted_text = xml_document.xpath("//*[local-name()='p']").map do |paragraph|
-        paragraph.xpath(".//*[local-name()='t']").map(&:text).join
-      end.join("\n")
+      text = paragraphs(Nokogiri::XML(document_xml(archive), &:nonet))
     end
+    text
+  end
 
-    extracted_text
+  def document_xml(archive)
+    entry = archive.find_entry("word/document.xml")
+    raise UnsupportedFormat, "Document Word invalide" unless entry
+    raise FileTooLarge if entry.size > MAX_DOCX_XML_SIZE
+
+    xml = entry.get_input_stream.read(MAX_DOCX_XML_SIZE + 1)
+    raise FileTooLarge if xml.bytesize > MAX_DOCX_XML_SIZE
+
+    xml
+  end
+
+  def paragraphs(xml_document)
+    xml_document.xpath("//*[local-name()='p']").map do |paragraph|
+      paragraph.xpath(".//*[local-name()='t']").map(&:text).join
+    end.join("
+")
   end
 
   def normalize(text)

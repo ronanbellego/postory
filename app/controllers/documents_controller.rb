@@ -16,53 +16,12 @@ class DocumentsController < ApplicationController
                      .find(params[:id])
   end
 
+  # « Analyser cette pièce » : la version en vigueur, par l'agent (#173)
   def analyze
     @piece = @project.documents.pieces.find(params[:id])
-    version = @piece.current_version
+    flash_type, message = DocumentAnalysisRequester.new(@piece, requested_by: current_user).call
 
-    unless version.file.attached?
-      redirect_to project_document_path(@project, @piece),
-                  alert: "Aucun fichier disponible pour cette pièce."
-      return
-    end
-
-    extension = File.extname(version.file.filename.to_s).downcase
-    unless %w[.pdf .docx].include?(extension)
-      redirect_to project_document_path(@project, @piece),
-                  alert: "Ce format de document n'est pas encore pris en charge."
-      return
-    end
-
-    analysis = version.document_analyses
-                      .where(status: %w[queued running])
-                      .latest_first
-                      .first
-
-    analysis ||= version.document_analyses.create!(
-      requested_by: current_user,
-      status: "queued"
-    )
-
-    if version.extraction_status == "completed" && version.extracted_text.present?
-      AnalyzeDocumentJob.perform_later(analysis.id) if analysis.status == "queued"
-      message = "L'analyse de la pièce a été mise en route."
-    elsif version.extraction_status == "processing"
-      message = "L'extraction du texte est déjà en cours. L'analyse suivra automatiquement."
-    elsif version.extraction_status == "empty"
-      analysis.update!(
-        status: "failed",
-        completed_at: Time.current,
-        error_message: "Aucun texte exploitable n'a été extrait."
-      )
-      redirect_to project_document_path(@project, @piece),
-                  alert: "Aucun texte exploitable n'a été trouvé dans ce document."
-      return
-    else
-      ExtractDocumentTextJob.perform_later(version.id)
-      message = "Extraction du texte en cours. L'analyse démarrera automatiquement ensuite."
-    end
-
-    redirect_to project_document_path(@project, @piece), notice: message
+    redirect_to project_document_path(@project, @piece), flash_type => message
   end
 
   private

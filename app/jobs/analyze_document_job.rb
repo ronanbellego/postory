@@ -7,45 +7,35 @@ class AnalyzeDocumentJob < ApplicationJob
   retry_on Ai::Errors::TemporaryApiError, wait: :polynomially_longer, attempts: 5
   retry_on ActiveRecord::Deadlocked, wait: 2.seconds, attempts: 3
 
+  # Champs du résultat de Ai::DocumentAnalyzer recopiés dans l'analyse ; un champ manquant fait échouer l'analyse
+  RESULT_KEYS = %w[summary result context_snapshot provider model prompt_version].freeze
+
   def perform(analysis_id)
     analysis = DocumentAnalysis.find(analysis_id)
     execute_analysis(analysis)
-  rescue StandardError => error
-    mark_failed(analysis, error)
+  rescue StandardError => e
+    mark_failed(analysis, e)
     raise
   end
 
   private
 
   def execute_analysis(analysis)
-    claimed = analysis.with_lock do
-      return false if %w[running completed].include?(analysis.status)
-
-      analysis.update!(
-        status: "running",
-        started_at: Time.current,
-        completed_at: nil,
-        error_message: nil
-      )
-      true
-    end
-
-    return unless claimed
+    return unless claim(analysis)
 
     output = build_analyzer.call(analysis: analysis)
     validate_output!(output)
+    analysis.update!(status: "completed", completed_at: Time.current, error_message: nil,
+                     **RESULT_KEYS.to_h { |key| [key.to_sym, output.fetch(key)] })
+  end
 
-    analysis.update!(
-      status: "completed",
-      summary: output.fetch("summary"),
-      result: output.fetch("result"),
-      context_snapshot: output.fetch("context_snapshot"),
-      provider: output.fetch("provider"),
-      model: output.fetch("model"),
-      prompt_version: output.fetch("prompt_version"),
-      completed_at: Time.current,
-      error_message: nil
-    )
+  # Passe l'analyse en « running », sauf si elle l'est déjà ou si elle est terminée
+  def claim(analysis)
+    analysis.with_lock do
+      next false if %w[running completed].include?(analysis.status)
+
+      analysis.update!(status: "running", started_at: Time.current, completed_at: nil, error_message: nil)
+    end
   end
 
   def build_analyzer

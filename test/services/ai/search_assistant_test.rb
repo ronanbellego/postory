@@ -267,31 +267,24 @@ module Ai
       source = JSON.parse(client.arguments.fetch(:input)).fetch("sources")
                    .find { |candidate| candidate.fetch("title") == "compromis-long.pdf" }
       assert_includes source.fetch("excerpt"), "dépôt de garantie de 23 800 euros"
-      assert_operator source.fetch("excerpt").length, :<=, SearchAssistant::MAX_SOURCE_CHARS
+      assert_operator source.fetch("excerpt").length, :<=, SourceExcerpt::MAX_CHARS
     end
 
     test "searches a follow-up question with the words of the previous one, not with its empty words (#173)" do
-      @conversation.search_messages.create!(role: "user", content: "Quels devis de travaux avons-nous reçus ?")
-      @conversation.search_messages.create!(role: "assistant", content: "Un devis de plomberie.")
-      assistant = SearchAssistant.new(user: @user, conversation: @conversation, query: "Et lesquels ?",
-                                      client: FakeClient.new)
+      sources = SearchSources.new(user: @user, questions: ["Quels devis de travaux avons-nous reçus ?", "Et lesquels ?"])
 
-      queries = assistant.send(:search_queries, assistant.send(:conversation_history))
-
-      assert_equal ["Quels devis de travaux avons-nous reçus ?", "devis", "travaux", "reçus"], queries
-      assert_equal %w[devis travaux reçus], assistant.send(:excerpt_terms, assistant.send(:conversation_history))
+      assert_equal ["Quels devis de travaux avons-nous reçus ?", "devis", "travaux", "reçus"], sources.search_queries
+      assert_equal %w[devis travaux reçus], sources.excerpt_terms
     end
 
     test "keeps the useful words and at most fifteen searches per question (#173)" do
       query = "Est-ce que tu peux me dire quand le notaire, la banque, le courtier, l'agence, le syndic, le géomètre, " \
               "l'huissier, l'assureur, le vendeur, le maire, le clerc, le voisin et le gardien signent l'acte ?"
-      assistant = SearchAssistant.new(user: @user, conversation: @conversation, query:, client: FakeClient.new)
 
-      queries = assistant.send(:search_queries, [])
+      queries = SearchSources.new(user: @user, questions: [query]).search_queries
 
-      assert_equal SearchAssistant::MAX_SEARCH_QUERIES, queries.size
+      assert_equal SearchSources::MAX_SEARCH_QUERIES, queries.size
       assert_equal query, queries.first
-      assert_operator query.length, :<=, 200
       assert_equal %w[notaire banque courtier agence syndic], queries[1, 5]
       assert_empty queries & %w[est ce que tu peux me dire quand le la et]
     end
