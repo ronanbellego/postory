@@ -24,7 +24,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Claire Dubois", response.body
   end
 
-  test "shows organization cards and the contacts with their mail count and last exchange" do
+  test "shows the views, the search, the organizations as filters and the contacts with their mails" do
     @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", role: "Notaire",
                               organization: "Étude Dubois")
     email = @user.emails.create!(message_id: "<1@example.com>", from_address: "claire@etude-dubois.fr",
@@ -35,16 +35,19 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
     get project_contacts_path(@project)
 
+    assert_select ".ps-view-header h1", "Annuaire"
+    assert_select ".ps-view-header .ps-views button.ps-view", 2
+    assert_select ".ps-view[data-view='contacts'][aria-pressed='true']", "Contacts"
+    assert_select ".ps-view[data-view='web'][aria-pressed='false']", "Toile des échanges"
+    assert_select "input#directory-search[type=search]"
     assert_select ".dir-counts", /2 contacts\s+·\s+1 organisation/
-    assert_select ".dir-org", 2
-    assert_select ".dir-org:first-child button.dir-org-filter[aria-pressed='false'][data-organization='Étude Dubois']",
-                  "Étude Dubois"
-    stats = %w[th td].map { |cell| css_select(".dir-org:first-child table.dir-org-stats #{cell}").map { |c| c.text.strip } }
-    assert_equal [%w[Fils Mails Pièces Contacts], %w[1 1 0 1]], stats
-    assert_select ".dir-org:first-child a.dir-org-site[href='https://etude-dubois.fr'][target='_blank'][rel~='noopener']"
-    assert_select ".dir-org--others .dir-org-name", "Autres interlocuteurs"
-    assert_select ".dir-org--others button[data-organization='']"
-    assert_select ".dir-org--others a.dir-org-site", 0
+    # Les organisations ne sont plus que des étiquettes de filtre, sans indicateurs ni site
+    assert_select "button.dir-org-filter", 2
+    assert_select "button.dir-org-filter[aria-pressed='false'][data-organization='Étude Dubois']", "Étude Dubois"
+    assert_select "button.dir-org-filter[data-organization='']", "Autres interlocuteurs"
+    assert_select ".dir-org-stats, .dir-org-site", 0
+    assert_select "[data-directory-target='panel'][data-view='web'][hidden] .dir-web"
+    assert_select ".dir-table tbody tr[data-search='Claire Dubois claire@etude-dubois.fr Notaire Étude Dubois']", 1
     assert_select ".dir-table tbody tr[data-organization='Étude Dubois']", 1
     assert_select "table.dir-table tbody tr", 2
     assert_select ".dir-table tbody tr:first-child th", "Claire Dubois"

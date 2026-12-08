@@ -1,15 +1,20 @@
 <%# Après une modification (rôle, organisation), Turbo met la page à jour sur place %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
+<%# Annuaire : le nom de la page et le choix de la vue (contacts ou toile des échanges), la recherche, %>
+<%# les organisations en étiquettes, le nombre de contacts affichés, puis la vue choisie. La recherche %>
+<%# et l'organisation choisie filtrent les deux vues (contrôleur Stimulus directory). %>
 <section class="ps-tile dir" id="directory" aria-labelledby="directory-title" data-controller="directory"
          data-action="turbo:morph@document->directory#restore">
-  <header class="dir-header">
+  <header class="ps-view-header">
     <h1 class="ps-tile-title" id="directory-title">Annuaire</h1>
     <% unless @directory.empty? %>
-      <p class="dir-counts">
-        <%= directory_count(@directory.rows.size, "contact") %> ·
-        <%= directory_count(@directory.organizations.count(&:name), "organisation") %>
-      </p>
+      <div class="ps-views" role="group" aria-label="Vue">
+        <% DirectoryHelper::VIEWS.each do |view, label| %>
+          <button type="button" class="ps-view" aria-pressed="<%= view == "contacts" %>" data-view="<%= view %>"
+                  data-directory-target="viewToggle" data-action="directory#setView"><%= label %></button>
+        <% end %>
+      </div>
     <% end %>
   </header>
 
@@ -19,39 +24,37 @@
       des mails rattachés au projet.
     </p>
   <% else %>
-    <section class="dir-section" aria-labelledby="directory-organizations" data-controller="carousel">
-      <div class="dir-section-header">
-        <h2 class="dir-section-title" id="directory-organizations">Organisations</h2>
-        <div class="dir-carousel-nav" data-carousel-target="nav" hidden>
-          <button type="button" class="dir-carousel-button" data-carousel-target="previous"
-                  data-action="carousel#previous" aria-label="Organisations précédentes">
-            <%= project_icon(:chevron_left, size: 18, stroke_width: 2) %>
-          </button>
-          <button type="button" class="dir-carousel-button" data-carousel-target="next"
-                  data-action="carousel#next" aria-label="Organisations suivantes">
-            <%= project_icon(:chevron_right, size: 18, stroke_width: 2) %>
-          </button>
-        </div>
-      </div>
-      <ul class="dir-orgs" role="list" data-carousel-target="track" data-action="scroll->carousel#update">
-        <% @directory.organizations.each_with_index do |organization, index| %>
-          <%= render "contacts/organization", organization: organization, index: index %>
+    <div class="ps-search">
+      <label class="visually-hidden" for="directory-search">Rechercher dans l'Annuaire</label>
+      <%= project_icon(:search, size: 16) %>
+      <input type="search" id="directory-search" class="ps-search-input" autocomplete="off"
+             placeholder="Rechercher un contact, une adresse, un rôle…"
+             data-directory-target="search" data-action="input->directory#search">
+    </div>
+
+    <%# Une étiquette par organisation : un clic filtre les contacts et la toile, un second clic retire le filtre %>
+    <div class="ps-filters">
+      <div class="ps-filter-group" role="group" aria-label="Organisations">
+        <span class="ps-filter-label" aria-hidden="true">Organisations</span>
+        <% @directory.organizations.each do |organization| %>
+          <button type="button" class="ps-chip ps-chip--pick dir-org-filter" aria-pressed="false"
+                  data-directory-target="filter" data-organization="<%= organization.name %>"
+                  data-label="<%= directory_organization_name(organization) %>"
+                  data-action="directory#filter"><%= directory_organization_name(organization) %></button>
         <% end %>
-      </ul>
-    </section>
-
-    <%= render "contacts/web", web: @web %>
-
-    <section class="dir-section" aria-labelledby="directory-contacts">
-      <div class="dir-section-header">
-        <h2 class="dir-section-title" id="directory-contacts">Contacts</h2>
-        <p class="dir-filter-status" role="status">
-          <span data-directory-target="status"></span>
-          <button type="button" class="dir-filter-reset" data-directory-target="reset" data-action="directory#reset" hidden>
-            Tout afficher
-          </button>
-        </p>
       </div>
+    </div>
+
+    <div class="ps-summary">
+      <p role="status" data-directory-target="status"></p>
+      <p class="dir-counts">
+        <%= directory_count(@directory.rows.size, "contact") %> ·
+        <%= directory_count(@directory.organizations.count(&:name), "organisation") %>
+      </p>
+    </div>
+
+    <div class="dir-view" data-directory-target="panel" data-view="contacts">
+      <h2 class="visually-hidden">Contacts</h2>
       <%# Valeurs déjà utilisées dans le projet, proposées pendant la modification d'un contact %>
       <% { "contact-roles" => @project.contact_roles,
            "contact-organizations" => @project.contact_organizations }.each do |id, values| %>
@@ -61,6 +64,7 @@
           <% end %>
         </datalist>
       <% end %>
+      <p class="dir-empty" data-directory-target="noMatch" hidden>Aucun contact ne correspond à la recherche ou au filtre.</p>
       <div class="dir-table-wrap">
         <table class="dir-table">
           <thead>
@@ -82,6 +86,10 @@
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
+
+    <div class="dir-view" data-directory-target="panel" data-view="web" hidden>
+      <%= render "contacts/web", web: @web %>
+    </div>
   <% end %>
 </section>

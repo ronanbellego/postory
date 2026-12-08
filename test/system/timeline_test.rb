@@ -75,7 +75,7 @@ class TimelineTest < ApplicationSystemTestCase
 
     click_button "Calendrier"
 
-    assert_selector ".tl-view[aria-pressed='true']", text: "Calendrier"
+    assert_selector ".ps-view[aria-pressed='true']", text: "Calendrier"
     assert_selector ".tl-day", count: 26 # du premier élément, il y a 20 jours, au dernier, dans 5 jours
     assert_selector ".tl-day-label", count: 26
 
@@ -106,7 +106,7 @@ class TimelineTest < ApplicationSystemTestCase
     assert_button "Rouvrir « Envoyer les bulletins de salaire »"
     assert_field "Rechercher dans la Timeline", with: "bulletins"
     assert_text "1 élément affiché sur 3"
-    assert_selector ".tl-view[aria-pressed='true']", text: "Calendrier"
+    assert_selector ".ps-view[aria-pressed='true']", text: "Calendrier"
 
     click_button "Rouvrir « Envoyer les bulletins de salaire »"
 

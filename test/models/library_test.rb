@@ -48,7 +48,7 @@ class LibraryTest < ActiveSupport::TestCase
     assert_equal 4, library.total
   end
 
-  test "counts each shortcut with the search and the filter of the other group" do
+  test "counts each filter with the search and the filter of the other group" do
     library = Library.new(@project, tag: "plans et photos", file_type: "pdf")
 
     assert_equal({ "pdf" => 0, "lien" => 1 }, library.counts("file_type"))
@@ -61,9 +61,9 @@ class LibraryTest < ActiveSupport::TestCase
     assert_equal %w[pdf lien], Library.new(@project).values("file_type")
   end
 
-  test "shows the tag shortcuts on demand and falls back to file types otherwise" do
-    assert_equal "tag", Library.new(@project, group: "tag").group
-    assert_equal "file_type", Library.new(@project, group: "name").group
+  test "shows the cards on demand and falls back to the table otherwise" do
+    assert_equal "cards", Library.new(@project, view: "cards").view
+    assert_equal "table", Library.new(@project, view: "liste").view
     assert_equal({}, Library.new(@project).counts("name"))
   end
 

@@ -1,5 +1,9 @@
-# Bibliothèque (maquette V4) : libellés, icônes des raccourcis et liens qui posent ou retirent un filtre.
+# Bibliothèque : libellés, icônes des étiquettes de filtre, liens qui posent ou retirent un filtre, teintes des cartes.
 module LibraryHelper
+  VIEWS = { "table" => "Tableau", "cards" => "Cartes" }.freeze
+  # Pastels des cartes (maquette V5), une teinte par étiquette de pièce dans l'ordre des plus fréquentes
+  CARD_TONES = %w[blue peach green yellow periwinkle].freeze
+
   # Icônes au trait de la maquette V4 (viewBox 24 × 24). Le contenu est fixe, écrit ici :
   # aucune donnée de l'utilisateur n'y entre.
   LIBRARY_ICONS = {
@@ -54,20 +58,20 @@ module LibraryHelper
     end
   end
 
-  # Lien d'un raccourci : pose son filtre (en remplaçant celui du même groupe), ou le retire s'il est déjà posé
+  # Lien d'une étiquette de filtre : pose son filtre (à la place de celui du même groupe), ou le retire s'il est posé
   def library_toggle_path(library, column, value)
     library_filter_path(library, column.to_sym => (library.selected(column) == value ? nil : value))
   end
 
   # URL de la Bibliothèque avec les filtres en cours, en remplaçant ceux passés en argument
   def library_filter_path(library, **changes)
-    filters = { q: library.query, group: library.group, file_type: library.file_type, tag: library.tag }
+    filters = { q: library.query, view: library.view, file_type: library.file_type, tag: library.tag }
     project_documents_path(library.project, filters.merge(changes).compact_blank)
   end
 
-  # Options d'une liste déroulante de la barre de filtres
-  def library_options(library, column)
-    library.values(column).map { |value| [library_label(column, value), value] }
+  # Teinte de la carte de chaque étiquette de pièce ; une pièce sans étiquette prend le fond neutre
+  def library_card_tones(library)
+    library.values("tag").each_with_index.to_h { |value, index| [value, CARD_TONES[index % CARD_TONES.size]] }
   end
 
   # « v1 », « v2 »… : le rang d'une version, la pièce d'origine étant la v1

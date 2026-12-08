@@ -1,0 +1,196 @@
+// En-tête commun aux vues natives (Timeline, Bibliothèque, Annuaire), dans cet ordre :
+// le nom de la page et, à sa droite, le choix de la vue ; la barre de recherche ; les filtres en
+// étiquettes ; le nombre d'éléments affichés. Viennent ensuite les éléments, en tableau ou autrement.
+
+body.project-shell {
+  .ps-view-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 21px;
+    margin-bottom: 21px;
+
+    .ps-tile-title {
+      margin: 0;
+    }
+  }
+
+  // Choix de la vue : un sélecteur à positions, la vue active posée en blanc
+  .ps-views {
+    display: inline-flex;
+    flex-wrap: wrap;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--ps-fill-tertiary);
+  }
+
+  .ps-view {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font: 500 14px var(--ps-font);
+    color: var(--ps-label);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--ps-label);
+      background: var(--ps-fill-secondary);
+    }
+
+    &[aria-pressed="true"],
+    &[aria-current="true"] {
+      background: var(--ps-bg);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+      font-weight: 600;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ps-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  // Recherche
+  .ps-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0 0 13px;
+
+    svg {
+      position: absolute;
+      left: 16px;
+      color: var(--ps-label-secondary);
+      pointer-events: none;
+    }
+  }
+
+  .ps-search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 44px;
+    border: 1px solid var(--ps-control-border);
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg);
+    font: 400 16px var(--ps-font);
+    color: var(--ps-label);
+
+    &::placeholder {
+      color: var(--ps-label-secondary);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ps-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  // Filtres en étiquettes, une ligne par famille de filtres
+  .ps-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 21px;
+    margin-bottom: 8px;
+  }
+
+  .ps-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  // Groupe posé seul sur sa ligne (phases de la Timeline, étiquettes de la Bibliothèque)
+  .ps-filter-group--line {
+    flex-basis: 100%;
+  }
+
+  .ps-filter-label {
+    margin-right: 3px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ps-label-secondary);
+  }
+
+  .ps-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--ps-fill-tertiary);
+    font: 500 14px var(--ps-font);
+    color: var(--ps-label);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+
+    &:hover {
+      color: var(--ps-label);
+      background: var(--ps-fill-secondary);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ps-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  .ps-chip-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--ps-label-secondary);
+  }
+
+  // Étiquette qu'on choisit (Bibliothèque, Annuaire) : choisie, elle passe en encre
+  .ps-chip--pick[aria-pressed="true"],
+  .ps-chip--pick[aria-current="true"] {
+    background: var(--ps-accent-fill);
+    color: var(--ps-on-accent);
+
+    &:hover {
+      background: var(--ps-accent-fill-hover);
+      color: var(--ps-on-accent);
+    }
+
+    .ps-chip-count {
+      color: var(--ps-on-accent);
+    }
+  }
+
+  // Nombre d'éléments affichés à gauche, détail à droite
+  .ps-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin: 0 0 13px;
+
+    p {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 13px;
+      margin: 0;
+      font-size: 13px;
+      color: var(--ps-label-secondary);
+    }
+
+    a,
+    button {
+      padding: 0;
+      border: 0;
+      background: none;
+      font-weight: 600;
+      color: var(--ps-accent-strong);
+    }
+  }
+}

@@ -30,41 +30,64 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     get project_documents_path(@project)
 
     assert_match "La Bibliothèque est vide", response.body
-    assert_select ".lib-filters", 0
+    assert_select ".lib-search", 0
+    assert_select ".ps-views", 0
   end
 
-  test "shows the number of pieces per file type" do
+  test "shows the title, the choice of view, the search, then the filters by file type and by tag" do
     create_pieces
     sign_in @user
     get project_documents_path(@project)
 
-    assert_select ".lib-seg--on", "Type de fichier"
-    assert_select ".lib-chip", 2
-    assert_select ".lib-chip", text: /PDF\s+2/
-    assert_select ".lib-chip", text: /Lien\s+1/
+    assert_select ".ps-view-header h1", "Bibliothèque"
+    assert_select ".ps-view-header .ps-views a.ps-view[aria-current='true']", "Tableau"
+    assert_select ".ps-view-header .ps-views a.ps-view[href=?]", project_documents_path(@project, view: "cards"), "Cartes"
+    assert_select "form.lib-search input[type=search][name=q]"
+    assert_select ".ps-filter-group[aria-label='Type de fichier'] .lib-chip", 2
+    assert_select ".ps-filter-group[aria-label='Type de fichier'] .lib-chip", text: /PDF\s+2/
+    assert_select ".ps-filter-group[aria-label='Type de fichier'] .lib-chip", text: /Lien\s+1/
+    assert_select ".ps-filter-group[aria-label='Étiquette'] .lib-chip", 3
+    assert_select ".ps-filter-group[aria-label='Étiquette'] .lib-chip", text: /Offre de prêt\s+1/
     assert_select ".lib-count", text: /3 pièces sur 3/
+    assert_select ".lib-table"
+    assert_select ".lib-cards", 0
   end
 
-  test "switches the shortcuts to tags" do
+  test "shows the pieces as cards, each opening the piece in a window" do
     create_pieces
+    @project.documents.create!(name: "Compromis signé.pdf", file_type: "pdf", original: @compromis,
+                               received_at: 1.hour.ago, email: create_email("Compromis signé", "Me Bernard"))
     sign_in @user
-    get project_documents_path(@project), params: { group: "tag" }
+    get project_documents_path(@project), params: { view: "cards" }
 
-    assert_select ".lib-seg--on", "Étiquette"
-    assert_select ".lib-chip", 3
-    assert_select ".lib-chip", text: /Offre de prêt\s+1/
+    assert_select ".ps-views a.ps-view[aria-current='true']", "Cartes"
+    assert_select ".lib-table", 0
+    assert_select ".lib-card", 3
+    assert_select ".lib-card a[href=?][data-turbo-frame='modal']", project_document_path(@project, @compromis) do
+      assert_select ".lib-card-name", "Compromis de vente.pdf"
+      assert_select ".lib-card-versions", "v2"
+      assert_select ".lib-card-meta", text: /Me Bernard/
+    end
+    # Une teinte par étiquette ; une pièce sans étiquette garde le fond neutre
+    assert_select ".lib-card-cover.lib-tone--blue", 1
+    assert_select ".lib-card-cover.lib-tone--neutral", 0
+    # La même teinte sur l'étiquette de filtre, posée seule sur sa ligne
+    assert_select ".ps-filter-group--line[aria-label='Étiquette'] a.lib-chip.lib-tone--blue", text: /Contrat et acte/
+    # Les filtres et la recherche gardent la vue
+    assert_select "a.lib-chip[href=?]", project_documents_path(@project, view: "cards", file_type: "lien")
+    assert_select "form.lib-search input[type=hidden][name=view][value=cards]"
   end
 
-  test "filters with a shortcut, replaces it with another and removes it with a second click" do
+  test "filters with a tag, replaces it with another and removes it with a second click" do
     create_pieces
     sign_in @user
     get project_documents_path(@project), params: { file_type: "lien" }
 
     assert_select ".lib-row", 1
     assert_select ".lib-row .lib-name", "Annonce de l'appartement"
-    assert_select "a.lib-chip.lib-chip--on[href=?]", project_documents_path(@project, group: "file_type")
-    assert_select "a.lib-chip:not(.lib-chip--on)[href=?]",
-                  project_documents_path(@project, group: "file_type", file_type: "pdf")
+    assert_select "a.lib-chip[aria-current='true'][href=?]", project_documents_path(@project, view: "table")
+    assert_select "a.lib-chip:not([aria-current])[href=?]",
+                  project_documents_path(@project, view: "table", file_type: "pdf")
   end
 
   test "combines the search with a file type and a tag" do
@@ -77,7 +100,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".lib-count", text: /1 pièce sur 3/
   end
 
-  test "counts each shortcut with the other filters" do
+  test "counts each filter with the other filters" do
     create_pieces
     sign_in @user
     get project_documents_path(@project), params: { tag: "plans et photos" }
@@ -86,15 +109,16 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".lib-chip", text: /Lien\s+1/
   end
 
-  test "keeps the chosen filters in the filter bar" do
+  test "keeps the chosen filters and view in the search" do
     create_pieces
     sign_in @user
-    get project_documents_path(@project), params: { q: "offre", file_type: "pdf", tag: "offre de prêt", group: "tag" }
+    get project_documents_path(@project), params: { q: "offre", file_type: "pdf", tag: "offre de prêt", view: "cards" }
 
-    assert_select "form.lib-filters input[type=search][name=q][value=offre]"
-    assert_select "form.lib-filters select[name=file_type] option[selected][value=pdf]"
-    assert_select "form.lib-filters select[name=tag] option[selected][value=?]", "offre de prêt"
-    assert_select "form.lib-filters input[type=hidden][name=group][value=tag]"
+    assert_select "form.lib-search input[type=search][name=q][value=offre]"
+    assert_select "form.lib-search input[type=hidden][name=file_type][value=pdf]"
+    assert_select "form.lib-search input[type=hidden][name=tag][value=?]", "offre de prêt"
+    assert_select "form.lib-search input[type=hidden][name=view][value=cards]"
+    assert_select "a.lib-chip[aria-current='true']", 2
   end
 
   test "clears all the filters in one click" do
@@ -102,7 +126,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     get project_documents_path(@project), params: { q: "offre", tag: "offre de prêt" }
 
-    assert_select "a.lib-clear[href=?]", project_documents_path(@project, group: "file_type")
+    assert_select "a.lib-clear[href=?]", project_documents_path(@project, view: "table")
   end
 
   test "says when nothing matches" do

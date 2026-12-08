@@ -4,8 +4,16 @@
 
 <section class="ps-tile tl" id="timeline" aria-labelledby="timeline-title" data-controller="timeline"
          data-action="turbo:morph@document->timeline#restore">
-  <header class="tl-header">
+  <header class="ps-view-header">
     <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>
+    <% unless timeline.empty? %>
+      <div class="ps-views" role="group" aria-label="Vue">
+        <% TimelineHelper::VIEWS.each do |view, label| %>
+          <button type="button" class="ps-view" aria-pressed="<%= view == "condensed" %>" data-view="<%= view %>"
+                  data-timeline-target="viewToggle" data-action="timeline#setView"><%= label %></button>
+        <% end %>
+      </div>
+    <% end %>
   </header>
 
   <%= turbo_stream_from @project, :reading %>

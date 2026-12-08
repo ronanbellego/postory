@@ -1,7 +1,13 @@
 # Affichage de l'Annuaire
 module DirectoryHelper
-  # Libellé de la carte des contacts sans organisation
+  # Libellé de l'étiquette des contacts sans organisation
   NO_ORGANIZATION = "Autres interlocuteurs".freeze
+  VIEWS = { "contacts" => "Contacts", "web" => "Toile des échanges" }.freeze
+
+  # Texte sur lequel porte la recherche de l'Annuaire : nom, adresse, rôle et organisation
+  def directory_search_text(contact)
+    [contact.name, contact.address, contact.role, contact.organization].compact_blank.join(" ")
+  end
 
   def directory_count(count, singular, plural = "#{singular}s")
     "#{count} #{count > 1 ? plural : singular}"

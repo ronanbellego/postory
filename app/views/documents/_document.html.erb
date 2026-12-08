@@ -1,6 +1,7 @@
 <%# Une pièce du tableau, dans son propre <tbody> : sa ligne, puis ses versions repliées (maquette V4). %>
 <%# Type, étiquette et nom sont ceux de la pièce ; expéditeur, mail source, date, taille et boutons Ouvrir et %>
 <%# Télécharger ceux de la version en vigueur. Chaque version dépliée a aussi ses boutons. %>
+<%# locals: (document:, tone:) %>
 <% history = document.history %>
 <% current = history.last %>
 <% multi = history.size > 1 %>
@@ -24,7 +25,7 @@
     <td><%= document.file_type.present? ? library_label("file_type", document.file_type) : "—" %></td>
     <td>
       <% if document.tag.present? %>
-        <span class="lib-badge"><%= library_label("tag", document.tag) %></span>
+        <span class="lib-badge lib-tone--<%= tone %>"><%= library_label("tag", document.tag) %></span>
       <% else %>
         —
       <% end %>

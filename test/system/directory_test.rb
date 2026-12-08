@@ -20,10 +20,8 @@ class DirectoryTest < ApplicationSystemTestCase
     visit project_contacts_path(@project)
 
     assert_text "2 contacts · 2 organisations"
-    within(".dir-orgs") do
-      assert_selector ".dir-org", text: "Étude Dubois"
-      assert_selector ".dir-org", text: "Agence Lilas"
-    end
+    assert_selector ".dir-org-filter", text: "Étude Dubois"
+    assert_selector ".dir-org-filter", text: "Agence Lilas"
     within(".dir-table") do
       assert_selector "tbody tr", count: 2
       assert_selector "th", text: "Claire Dubois"
@@ -32,7 +30,7 @@ class DirectoryTest < ApplicationSystemTestCase
     end
   end
 
-  test "filters the contacts by organization from its card" do
+  test "filters the contacts by organization from its tag, and by a search without minding accents" do
     @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", organization: "Étude Dubois")
     @project.contacts.create!(name: "Clerc", address: "clerc@etude-dubois.fr", organization: "Étude Dubois")
     @project.contacts.create!(name: "Sophie Bernard", address: "sophie@banque-horizon.fr", organization: "Banque Horizon")
@@ -52,9 +50,16 @@ class DirectoryTest < ApplicationSystemTestCase
     find(".dir-org-filter", text: "Autres interlocuteurs").click
     within(".dir-table tbody") { assert_selector "tr", count: 1, text: "Voisin" }
 
-    click_button "Tout afficher"
+    # Un second clic sur l'étiquette choisie retire le filtre
+    find(".dir-org-filter", text: "Autres interlocuteurs").click
     assert_selector ".dir-table tbody tr", count: 4
     assert_no_selector ".dir-org-filter[aria-pressed='true']"
+
+    fill_in "Rechercher dans l'Annuaire", with: "etude"
+    assert_text "2 contacts"
+    within(".dir-table tbody") { assert_no_text "Sophie Bernard" }
+    fill_in "Rechercher dans l'Annuaire", with: "banque"
+    within(".dir-table tbody") { assert_selector "tr", count: 1, text: "Sophie Bernard" }
   end
 
   test "edits the role and the organization in the row, keeping the organization filter" do
@@ -83,7 +88,7 @@ class DirectoryTest < ApplicationSystemTestCase
     click_button "Modifier Sophie Bernard"
     row_field("Organisation de Sophie Bernard").set("Banque Horizon Lyon")
     click_button "Enregistrer Sophie Bernard"
-    assert_selector ".dir-org", text: "Banque Horizon Lyon"
+    assert_selector ".dir-org-filter", text: "Banque Horizon Lyon"
   end
 
   test "cancels an edit with Escape, restoring the values" do
@@ -181,10 +186,44 @@ class DirectoryTest < ApplicationSystemTestCase
     marc = @project.contacts.find_by!(address: "marc@banque.fr")
     visit project_contacts_path(@project)
 
+    assert_no_selector ".dir-web"
+    click_button "Toile des échanges"
+    assert_selector ".ps-view[aria-pressed='true']", text: "Toile des échanges"
+    assert_no_selector ".dir-table"
     within(".dir-web") { click_link "Marc Lefèvre" }
 
     assert_current_path project_contact_path(@project, marc)
     assert_selector "h1", text: "Marc Lefèvre"
+  end
+
+  test "filters the exchange web by organization and search, keeping the members of the project" do
+    email = @user.emails.create!(message_id: "<pret@example.com>", from_address: "marc@banque.fr",
+                                 from_name: "Marc Lefèvre", to_addresses: [@user.email],
+                                 cc_addresses: ["claire@etude-dubois.fr"], subject: "Offre de prêt", sent_at: 2.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.find_by!(address: "marc@banque.fr").update!(organization: "Banque")
+    @project.contacts.find_by!(address: "claire@etude-dubois.fr").update!(name: "Claire Dubois", organization: "Étude Dubois")
+    visit project_contacts_path(@project)
+    click_button "Toile des échanges"
+
+    within(".dir-web") do
+      assert_link "Marc Lefèvre"
+      assert_link "Claire Dubois"
+    end
+
+    find(".dir-org-filter", text: "Banque").click
+    within(".dir-web") do
+      assert_link "Marc Lefèvre"
+      assert_no_link "Claire Dubois"
+      assert_selector ".dir-web-node--center" # vous, toujours affiché
+    end
+
+    find(".dir-org-filter", text: "Banque").click
+    fill_in "Rechercher dans l'Annuaire", with: "claire"
+    within(".dir-web") do
+      assert_link "Claire Dubois"
+      assert_no_link "Marc Lefèvre"
+    end
   end
 
   private
@@ -193,43 +232,6 @@ class DirectoryTest < ApplicationSystemTestCase
   def close_window
     within("dialog[open]") { find(".ps-dialog-close").click }
     assert_no_selector "turbo-frame#modal dialog", visible: :all
-  end
-
-  # Carrousel des organisations (contrôleur carousel, #123) : flèches affichées seulement si tout ne tient pas,
-  # et désactivées en bout de piste
-  test "scrolls the organizations with the arrows, disabled at both ends" do
-    8.times do |index|
-      @project.contacts.create!(name: "Contact #{index}", address: "contact#{index}@example.com",
-                                organization: "Organisation #{index}")
-    end
-    visit project_contacts_path(@project)
-
-    assert_selector ".dir-org", count: 8
-    previous = "button[aria-label='Organisations précédentes']"
-    following = "button[aria-label='Organisations suivantes']"
-    assert_selector "#{previous}[disabled]"
-    assert_selector "#{following}:not([disabled])"
-
-    # Chaque clic avance d'une page, en défilement doux : on clique tant que la flèche reste active
-    10.times { has_selector?("#{following}:not([disabled])", wait: 1) ? find(following).click : break }
-    assert_selector "#{following}[disabled]"
-    assert_selector "#{previous}:not([disabled])"
-    assert page.evaluate_script(<<~JS)
-      (() => { const t = document.querySelector(".dir-orgs"); return t.scrollLeft >= t.scrollWidth - t.clientWidth - 1 })()
-    JS
-
-    10.times { has_selector?("#{previous}:not([disabled])", wait: 1) ? find(previous).click : break }
-    assert_selector "#{previous}[disabled]"
-    assert_selector "#{following}:not([disabled])"
-    assert page.evaluate_script("document.querySelector('.dir-orgs').scrollLeft <= 1")
-  end
-
-  test "hides the arrows when every organization fits" do
-    @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", organization: "Étude Dubois")
-    visit project_contacts_path(@project)
-
-    assert_selector ".dir-org", text: "Étude Dubois"
-    assert_no_selector "button[aria-label='Organisations suivantes']"
   end
 
   # Les champs d'une ligne de l'Annuaire n'ont pas de <label> visible : ils sont nommés par aria-label

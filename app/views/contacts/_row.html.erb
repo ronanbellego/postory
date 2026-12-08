@@ -6,6 +6,7 @@
 <% form_id = dom_id(contact, :form) %>
 <% name = contact.display_name %>
 <tr id="<%= dom_id(contact) %>" data-directory-target="row" data-organization="<%= contact.organization.presence %>"
+    data-search="<%= directory_search_text(contact) %>"
     data-controller="contact-row" data-action="keydown.esc->contact-row#cancel">
   <%# Sans nom connu, l'en-tête de ligne garde l'adresse pour les lecteurs d'écran, qui annoncent la ligne par lui ; %>
   <%# le lien vers la fiche passe alors sur l'adresse %>

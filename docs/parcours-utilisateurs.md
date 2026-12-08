@@ -70,7 +70,7 @@ En tant qu'utilisateur, je veux retrouver une pièce et ses versions successives
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Bibliothèque** | trouver vite la pièce cherchée | des raccourcis par type ou par étiquette, une recherche par nom et des filtres combinables | V1 |
+| **Bibliothèque** | trouver vite la pièce cherchée | des étiquettes de filtre par type et par étiquette de pièce, une recherche par nom, et les pièces en tableau ou en cartes | V1 |
 | **Bibliothèque** | retrouver la bonne version d'un document | les versions de la pièce déroulées sous sa ligne, la version en vigueur étant marquée | V1 |
 | **Bibliothèque** | ouvrir la pièce | un lien pour la télécharger ou l'ouvrir dans un nouvel onglet, et un lien vers le mail source | V1 |
 | **Bibliothèque** | consulter la pièce sans quitter la liste | un panneau latéral avec son aperçu, ses métadonnées et le lien vers le mail source | V3 |
@@ -81,7 +81,7 @@ En tant qu'utilisateur, je veux voir qui intervient dans mon projet et qui écha
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Annuaire** | avoir une vision synthétique des personnes qui interviennent | la liste des contacts avec leur rôle, leur organisation, le nombre de mails échangés et la date du dernier échange, et des cartes qui les regroupent par organisation | V1 |
+| **Annuaire** | avoir une vision synthétique des personnes qui interviennent | la liste des contacts avec leur rôle, leur organisation, le nombre de mails échangés et la date du dernier échange, une recherche, les organisations en étiquettes de filtre et le choix entre la liste et la toile des échanges | V1 |
 | **Annuaire** | maîtriser qui participe au projet | pour chaque contact, son apparition dans le projet (la date du premier mail où il figure) ; un clic sur cette date, sur celle du dernier échange ou sur le nombre de mails ouvre les mails concernés ; chacun s'ouvre dans une fenêtre, sans quitter l'Annuaire ; et la possibilité de modifier son rôle et son organisation directement dans la liste (l'étiquette viendra avec les suggestions de l'agent) | V1 |
 | **Annuaire** | comprendre qui échange avec qui | la toile des échanges, où chaque trait relie deux personnes et s'épaissit avec le nombre de mails, y compris les échanges dont il n'est qu'en copie | V1 |
 | **Annuaire** | retrouver tout ce qui concerne une personne | une fiche par contact qui rassemble ses coordonnées, ses mails, les pièces qu'elle a envoyées et les tâches de la Timeline qui la concernent | V1 |
