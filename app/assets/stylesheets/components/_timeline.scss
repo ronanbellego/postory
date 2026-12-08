@@ -495,7 +495,6 @@ body.project-shell {
     margin-left: auto;
   }
 
-  .tl-badge,
   .tl-phase {
     display: inline-flex;
     align-items: center;
@@ -505,14 +504,6 @@ body.project-shell {
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-  }
-
-  .tl-badge {
-    background: var(--ps-fill-tertiary);
-    color: var(--ps-label);
-  }
-
-  .tl-phase {
     background: var(--ps-fill-quaternary);
     color: var(--ps-label);
   }

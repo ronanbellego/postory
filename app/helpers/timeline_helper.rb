@@ -61,7 +61,8 @@ module TimelineHelper
     l(date, format: "%a", locale: :fr)
   end
 
-  # Pastilles affichées à côté du titre : « En cours », « En retard », puis le statut d'une tâche.
+  # Statuts d'un élément : « En cours », « En retard », puis le statut d'une tâche. Ils ne s'affichent plus
+  # en badges (seule la phase en a un) mais restent dans la page pour les lecteurs d'écran.
   def timeline_badges(item, today:)
     badges = []
     badges << "En cours" if item.state == "ongoing" && !(item.family == "task" && item.record.waiting?)
