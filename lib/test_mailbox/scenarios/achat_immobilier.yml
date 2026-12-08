@@ -1,0 +1,442 @@
+# Achat d'un appartement à Brest (#149). Personnes, adresses et organisations fictives. 33 mails en 11 fils.
+# Couvre : un fil de six messages avec changement d'interlocuteur (l'agence passe la main au notaire), une pièce
+# envoyée en deux versions sous le même nom (compromis.pdf), une clerc qui n'apparaît qu'en copie, une lettre
+# d'information sans rapport avec le projet sous le même libellé, et un mail rattaché aussi à la succession.
+label: Achat appartement Brest
+
+people:
+  moi: { name: Léa Martin }
+  agent: { name: Julien Morvan, address: julien.morvan@lilas-immobilier.example.com }
+  agence: { name: Lilas Immobilier, address: contact@lilas-immobilier.example.com }
+  vendeur: { name: Patrick Guillou, address: patrick.guillou@example.org }
+  notaire: { name: Anne Le Gall, address: anne.legall@etude-legall.example.org }
+  clerc: { name: Sophie Riou, address: sophie.riou@etude-legall.example.org }
+  courtier: { name: Thomas Kerjean, address: thomas.kerjean@courtage-iroise.example.com }
+  banque: { name: Banque du Ponant, address: credit-immobilier@banque-ponant.example.com }
+  diagnostiqueur: { name: Erwan Tanguy — Diag Iroise, address: erwan.tanguy@diag-iroise.example.com }
+  syndic: { name: Cabinet Abgrall — Syndic, address: copropriete@cabinet-abgrall.example.org }
+  assureur: { name: Mutuelle des Abers, address: emprunteur@mutuelle-abers.example.com }
+
+threads:
+  - subject: Offre d'achat — appartement rue de Siam
+    messages:
+      - from: agent
+        to: moi
+        date: 2026-10-03 18:12
+        body: |
+          Bonjour Madame Martin,
+
+          Merci pour la visite de ce matin. Comme convenu, le prix affiché de l'appartement du 14 rue de Siam
+          (T3, 68 m², 3e étage) est de 245 000 €. Le vendeur, M. Guillou, souhaite une réponse avant le 10 octobre.
+
+          Bien cordialement,
+          Julien Morvan — Lilas Immobilier
+      - from: moi
+        to: agent
+        date: 2026-10-05 21:40
+        body: |
+          Bonjour Monsieur Morvan,
+
+          Je vous confirme mon intérêt. Je fais une offre à 232 000 €, sous condition d'obtention d'un prêt.
+
+          Léa Martin
+      - from: agent
+        to: moi
+        date: 2026-10-07 10:05
+        body: |
+          Madame Martin,
+
+          M. Guillou ne descendra pas sous 238 000 €. Pouvez-vous me dire si ce prix vous convient ?
+
+          Julien Morvan
+      - from: moi
+        to: agent
+        date: 2026-10-08 08:30
+        body: |
+          Bonjour,
+
+          C'est d'accord pour 238 000 €. Pouvez-vous me dire quelle est la suite ?
+
+          Léa Martin
+      - from: agent
+        to: [moi, notaire]
+        cc: vendeur
+        date: 2026-10-09 14:22
+        body: |
+          Bonjour à tous,
+
+          L'offre de Mme Martin à 238 000 € est acceptée par M. Guillou. Je mets en copie Maître Le Gall, notaire,
+          qui rédigera le compromis de vente. Je reste à votre disposition.
+
+          Julien Morvan
+      - from: notaire
+        to: moi
+        cc: agent
+        date: 2026-10-10 11:47
+        body: |
+          Madame,
+
+          Je prends le dossier. Merci de me transmettre une pièce d'identité, un justificatif de domicile et, le
+          cas échéant, votre contrat de mariage ou de PACS. Je vous adresserai un projet de compromis d'ici deux
+          semaines.
+
+          Maître Anne Le Gall, notaire
+
+  - subject: Projet de compromis de vente
+    messages:
+      - from: notaire
+        to: moi
+        cc: clerc
+        date: 2026-10-20 16:03
+        attachments:
+          - name: compromis.pdf
+            text: |
+              Projet de compromis de vente — version du 20 octobre 2026
+              Vendeur : Patrick Guillou
+              Acquéreur : Lea Martin
+              Bien : appartement, 14 rue de Siam, 29200 Brest
+              Prix : 238 000 euros
+              Condition suspensive de prêt : 200 000 euros, avant le 15 décembre 2026
+        body: |
+          Madame,
+
+          Vous trouverez ci-joint le projet de compromis. Merci de le relire et de me faire part de vos remarques.
+          Ma clerc, Sophie Riou, suit le dossier avec moi.
+
+          Maître Anne Le Gall
+      - from: moi
+        to: notaire
+        cc: clerc
+        date: 2026-10-22 09:15
+        body: |
+          Maître,
+
+          Mon prénom est mal orthographié (Léa et non Lea), et le montant du prêt est de 190 000 € et non
+          200 000 €. Pouvez-vous corriger ?
+
+          Léa Martin
+      - from: notaire
+        to: moi
+        cc: clerc
+        date: 2026-10-27 17:40
+        attachments:
+          - name: compromis.pdf
+            text: |
+              Projet de compromis de vente — version du 27 octobre 2026
+              Vendeur : Patrick Guillou
+              Acquéreur : Léa Martin
+              Bien : appartement, 14 rue de Siam, 29200 Brest
+              Prix : 238 000 euros
+              Condition suspensive de prêt : 190 000 euros, avant le 15 décembre 2026
+              Signature du compromis : 6 novembre 2026, à l'étude
+        body: |
+          Madame,
+
+          Voici la version corrigée du compromis. Je vous propose de le signer le 6 novembre à 10 h à l'étude.
+
+          Maître Anne Le Gall
+      - from: moi
+        to: notaire
+        cc: clerc
+        date: 2026-10-28 08:02
+        body: |
+          Parfait, je serai présente le 6 novembre à 10 h. Merci.
+
+          Léa Martin
+
+  - subject: Votre offre de prêt immobilier
+    messages:
+      - from: courtier
+        to: moi
+        date: 2026-11-12 12:30
+        attachments:
+          - name: offre-de-pret.pdf
+            text: |
+              Offre de prêt immobilier — Banque du Ponant
+              Emprunteur : Léa Martin
+              Montant : 190 000 euros sur 25 ans
+              Taux nominal : 3,10 %
+              Délai de réflexion : 10 jours, acceptation au plus tôt le 23 novembre 2026
+        body: |
+          Bonjour Léa,
+
+          Bonne nouvelle : la Banque du Ponant vous fait une offre de prêt de 190 000 € sur 25 ans à 3,10 %.
+          Vous la recevrez aussi par courrier. Vous ne pourrez l'accepter qu'après dix jours de réflexion.
+
+          Thomas Kerjean, courtier
+      - from: moi
+        to: courtier
+        cc: banque
+        date: 2026-11-13 19:20
+        body: |
+          Merci Thomas, c'est une excellente nouvelle. Je la renverrai signée le 23 novembre.
+
+          Léa
+
+  - subject: Nos nouveaux biens à Brest — novembre
+    messages:
+      - from: agence
+        to: moi
+        date: 2026-11-15 07:00
+        body: |
+          Découvrez nos nouveaux biens du mois : maison de pêcheur au Conquet, studio quartier Saint-Martin,
+          T4 avec vue sur la rade. Rendez-vous sur notre site pour les visites virtuelles.
+
+          Lilas Immobilier — pour ne plus recevoir cette lettre, répondez « STOP ».
+
+  - subject: Rendez-vous à l'étude — signature et succession
+    also_labels: [Succession Le Bihan]
+    messages:
+      - from: notaire
+        to: moi
+        date: 2026-11-24 10:10
+        body: |
+          Madame,
+
+          Je vous propose de fixer la signature de l'acte de vente de l'appartement au 18 décembre 2026 à 14 h.
+          Nous pourrons, le même jour, faire le point sur la succession de votre mère, Mme Jeanne Le Bihan,
+          dont je règle aussi le dossier.
+
+          Maître Anne Le Gall
+      - from: moi
+        to: notaire
+        date: 2026-11-24 18:45
+        body: |
+          Maître,
+
+          C'est noté pour le 18 décembre à 14 h, pour les deux dossiers. Merci.
+
+          Léa Martin
+
+  - subject: Dossier de prêt — pièces à fournir
+    messages:
+      - from: courtier
+        to: moi
+        date: 2026-10-11 09:05
+        body: |
+          Bonjour Léa,
+
+          Pour monter votre dossier de prêt, j'ai besoin de vos trois derniers bulletins de salaire, de votre
+          dernier avis d'imposition et de vos trois derniers relevés de compte.
+
+          Thomas Kerjean, courtier
+      - from: moi
+        to: courtier
+        date: 2026-10-12 20:30
+        attachments:
+          - name: bulletins-de-salaire.pdf
+            text: |
+              Bulletins de salaire de Léa Martin — juillet, août et septembre 2026
+              Salaire net mensuel : 3 150 euros
+          - name: avis-imposition-2026.pdf
+            text: |
+              Avis d'impôt 2026 sur les revenus 2025 — Léa Martin
+              Revenu fiscal de référence : 38 900 euros
+        body: |
+          Bonjour Thomas,
+
+          Voici mes bulletins de salaire et mon avis d'imposition. Les relevés de compte suivent demain.
+
+          Léa
+      - from: courtier
+        to: moi
+        date: 2026-10-14 11:42
+        body: |
+          Merci Léa. Il me manque toujours les relevés de compte : je ne peux pas déposer le dossier sans eux.
+          Les banques répondent en général sous trois semaines.
+
+          Thomas
+      - from: moi
+        to: courtier
+        date: 2026-10-15 07:55
+        attachments:
+          - name: releves-de-compte.pdf
+            text: |
+              Relevés de compte de Léa Martin — juillet, août et septembre 2026
+        body: |
+          Désolée pour le retard, voici les relevés. Bonne journée,
+
+          Léa
+
+  - subject: Diagnostics techniques — 14 rue de Siam
+    messages:
+      - from: diagnostiqueur
+        to: agent
+        cc: moi
+        date: 2026-10-16 15:20
+        attachments:
+          - name: dossier-diagnostics.pdf
+            text: |
+              Dossier de diagnostic technique — 14 rue de Siam, 3e étage
+              DPE : classe D (212 kWh/m2/an)
+              Amiante : présence dans les dalles de sol du cellier
+              Électricité : deux anomalies à corriger
+        body: |
+          Bonjour,
+
+          Veuillez trouver le dossier de diagnostic technique de l'appartement. Le DPE est en classe D. Des
+          dalles amiantées sont présentes dans le cellier, en bon état.
+
+          Erwan Tanguy — Diag Iroise
+      - from: moi
+        to: [agent, diagnostiqueur]
+        date: 2026-10-17 10:10
+        body: |
+          Bonjour,
+
+          Les dalles amiantées du cellier présentent-elles un risque ? Faut-il prévoir des travaux avant d'y
+          entreposer des affaires ?
+
+          Léa Martin
+      - from: diagnostiqueur
+        to: moi
+        cc: agent
+        date: 2026-10-19 08:45
+        body: |
+          Madame,
+
+          En bon état et sans travaux dessus, les dalles ne présentent pas de risque. Une nouvelle évaluation est
+          à faire dans trois ans. Si vous rénovez le cellier, il faudra faire intervenir une entreprise certifiée.
+
+          Erwan Tanguy
+
+  - subject: Documents de copropriété — résidence Siam
+    messages:
+      - from: syndic
+        to: notaire
+        cc: moi
+        date: 2026-10-23 14:00
+        attachments:
+          - name: pv-assemblee-generale-2026.pdf
+            text: |
+              Procès-verbal de l'assemblée générale du 12 juin 2026 — résidence Siam
+              Résolution 7 : ravalement de façade voté, 84 000 euros, appel de fonds en mars 2027
+              Charges courantes du lot 12 : 1 680 euros par an
+        body: |
+          Maître,
+
+          Comme demandé, voici le procès-verbal de la dernière assemblée générale de la résidence. L'état daté
+          suivra sous dix jours.
+
+          Cabinet Abgrall, syndic
+      - from: moi
+        to: [notaire, syndic]
+        date: 2026-10-24 19:15
+        body: |
+          Bonjour,
+
+          Le procès-verbal mentionne un ravalement voté pour 84 000 €. Quelle sera la quote-part du lot 12, et
+          qui la paiera : le vendeur ou moi ?
+
+          Léa Martin
+      - from: syndic
+        to: moi
+        cc: notaire
+        date: 2026-10-29 09:30
+        body: |
+          Madame,
+
+          La quote-part du lot 12 est de 2 940 €, appelée en mars 2027.
+
+          Cabinet Abgrall
+      - from: notaire
+        to: moi
+        cc: [syndic, clerc]
+        date: 2026-10-30 11:05
+        body: |
+          Madame,
+
+          Les travaux ayant été votés avant la vente, je propose que la quote-part de 2 940 € reste à la charge du
+          vendeur ; je l'ajoute au compromis. M. Guillou, par son agent, est d'accord.
+
+          Maître Anne Le Gall
+
+  - subject: Votre assurance emprunteur
+    messages:
+      - from: assureur
+        to: moi
+        date: 2026-11-02 10:00
+        attachments:
+          - name: devis-assurance-emprunteur.pdf
+            text: |
+              Devis d'assurance emprunteur — Léa Martin
+              Capital assuré : 190 000 euros, quotité 100 %
+              Cotisation : 21,40 euros par mois
+        body: |
+          Madame,
+
+          Suite à votre demande, voici notre devis d'assurance emprunteur. Merci de remplir le questionnaire de
+          santé en ligne pour finaliser votre adhésion.
+
+          Mutuelle des Abers
+      - from: moi
+        to: assureur
+        date: 2026-11-03 21:10
+        body: |
+          Bonjour,
+
+          J'ai rempli le questionnaire de santé. Pouvez-vous m'envoyer l'attestation pour ma banque ?
+
+          Léa Martin
+      - from: assureur
+        to: moi
+        cc: courtier
+        date: 2026-11-05 16:25
+        attachments:
+          - name: attestation-assurance-emprunteur.pdf
+            text: |
+              Attestation d'assurance emprunteur — Léa Martin
+              Garanties : décès, invalidité, incapacité de travail
+              Prise d'effet : à la date de déblocage des fonds
+        body: |
+          Madame,
+
+          Votre adhésion est acceptée. Voici l'attestation, que nous adressons aussi à votre courtier.
+
+          Mutuelle des Abers
+
+  - subject: Compromis signé — délai de rétractation
+    messages:
+      - from: agent
+        to: moi
+        cc: vendeur
+        date: 2026-11-06 17:30
+        body: |
+          Bonjour Madame Martin,
+
+          Félicitations pour la signature du compromis ce matin. Vous recevrez la notification par lettre
+          recommandée électronique ; votre délai de rétractation de dix jours courra à partir de demain.
+
+          Julien Morvan
+      - from: moi
+        to: agent
+        date: 2026-11-07 09:00
+        body: |
+          Merci pour votre accompagnement ! J'ai bien reçu la lettre recommandée ce matin.
+
+          Léa Martin
+
+  - subject: Déblocage des fonds — prêt de Mme Martin
+    messages:
+      - from: notaire
+        to: banque
+        cc: moi
+        date: 2026-12-01 10:20
+        body: |
+          Madame, Monsieur,
+
+          La signature de l'acte de vente de Mme Léa Martin est fixée au 18 décembre 2026. Merci de verser les
+          fonds du prêt (190 000 €) sur le compte de l'étude au plus tard le 16 décembre.
+
+          Maître Anne Le Gall
+      - from: banque
+        to: notaire
+        cc: moi
+        date: 2026-12-03 14:50
+        body: |
+          Maître,
+
+          Nous avons bien reçu l'offre acceptée et l'attestation d'assurance de Mme Martin. Les fonds seront
+          virés sur le compte de l'étude le 15 décembre.
+
+          Banque du Ponant — Crédit immobilier

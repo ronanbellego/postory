@@ -2,16 +2,17 @@
 #
 #   raw = RawData.new(project, filter: "amounts")
 #   raw.emails           # mails du filtre, les plus récents d'abord, les non datés à la fin
-#   raw.counts           # { "all" => 12, "pieces" => 4, "amounts" => 2, "removed" => 1 }
+#   raw.counts           # { "all" => 12, "pieces" => 4, "amounts" => 2, "suggestions" => 3, "removed" => 1 }
 #   raw.analysis(email)  # dernière lecture terminée de l'agent dans le contexte du projet, ou nil
 #   raw.elements(email)  # { "amounts" => 2, "events" => 1 } : éléments repérés par l'agent, par type
 #   raw.link(email)      # rattachement au projet (ProjectEmail) : origine et date de retrait
 #   raw.pieces(email)    # pièces du projet issues du mail
 #
-# « Tous », « Avec pièces jointes » et « Avec montants » ne montrent que les mails en vigueur (project.emails) ;
+# « Avec suggestions » garde les mails dont une suggestion de l'agent attend d'être examinée (Tableau de bord, #152).
+# Tous ces filtres ne montrent que les mails en vigueur (project.emails), sauf « Retirés » :
 # « Retirés » montre les mails écartés par « Retirer de ce projet », qu'on peut y remettre.
 class RawData
-  FILTERS = %w[all pieces amounts removed].freeze
+  FILTERS = %w[all pieces amounts suggestions removed].freeze
 
   # Types d'éléments repérés par l'agent (Ai::EmailAnalyzer::RESULT_ARRAY_FIELDS), dans l'ordre d'affichage
   ELEMENTS = %w[participants events deadlines tasks amounts decisions documents project_updates open_questions].freeze
@@ -67,6 +68,7 @@ class RawData
     when "removed" then Email.where(id: project.project_emails.where.not(removed_at: nil).select(:email_id))
     when "pieces" then project.emails.where(id: project.documents.select(:email_id))
     when "amounts" then project.emails.where(id: latest_analyses.where(AMOUNTS_FOUND).select(:email_id))
+    when "suggestions" then project.emails.where(id: project.suggestions.to_examine.select(:email_id))
     else project.emails
     end
   end

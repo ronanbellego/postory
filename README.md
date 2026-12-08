@@ -54,6 +54,30 @@ bin/brakeman --no-pager  # analyse de sécurité
 
 La CI lance ces vérifications sur chaque pull request.
 
+## Boîte Gmail de test
+
+Pour essayer l'import Gmail sur une vraie boîte, `lib/test_mailbox` génère des fils de mails fictifs (scénarios YAML dans `lib/test_mailbox/scenarios` : achat d'un appartement, succession) et les importe dans une boîte Gmail de test, sous les libellés `Postory-test/…`, à leur date d'origine (#149). C'est un outil de développement, lancé à la main, jamais dans la CI.
+
+**Préparer le compte de test, une fois :**
+
+1. Créer une boîte Gmail réservée aux essais et l'ajouter aux utilisateurs de test du client OAuth, dans Google Cloud.
+2. Dans le même projet Google Cloud, créer un client OAuth de type « Application de bureau » : il accepte le retour sur `http://127.0.0.1:8765`, adresse locale où la tâche `authorize` attend la réponse de Google.
+3. Dans `.env` (jamais versionné), renseigner `TEST_MAILBOX_ADDRESS` (l'adresse de la boîte de test), `TEST_MAILBOX_CLIENT_ID` et `TEST_MAILBOX_CLIENT_SECRET`.
+4. Lancer `bin/rails test_mailbox:authorize`, ouvrir l'adresse affichée, se connecter avec la boîte de test et accepter. Copier dans `.env` la ligne `TEST_MAILBOX_REFRESH_TOKEN=…` affichée.
+
+L'outil demande l'autorisation `gmail.modify` (importer, créer des libellés, mettre à la corbeille). L'application, elle, ne demande jamais que `gmail.readonly` à ses utilisateurs. L'outil vérifie à chaque fois que le jeton ouvre bien la boîte `TEST_MAILBOX_ADDRESS`, et ne touche à aucune autre.
+
+**Les tâches :**
+
+```bash
+bin/rails test_mailbox:generate   # écrit les .eml dans tmp/test_mailbox, sans appeler Google
+bin/rails test_mailbox:import     # génère, puis importe ; un mail déjà présent (même Message-ID) n'est pas réimporté
+bin/rails test_mailbox:reset      # met à la corbeille les mails des libellés Postory-test/… et supprime ces libellés
+                                  # (après confirmation ; CONFIRM=1 pour ne pas la demander)
+```
+
+Ensuite, dans l'application, relier la boîte de test et choisir les libellés `Postory-test/…`, comme le ferait un utilisateur.
+
 ## Organisation du travail
 
 Le travail est suivi dans les [issues](https://github.com/ronanbellego/postory/issues), une par ligne des parcours V1 à V3, et sur le board du projet, organisé en colonnes Backlog, Ready, In progress, In review et Done.

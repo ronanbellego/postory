@@ -23,6 +23,11 @@ module HomeHelper
     others.positive? ? "Partagé avec #{pluralize(others, 'personne')}" : "Privé"
   end
 
+  # Seul le propriétaire invite des membres ; les membres du projet sont déjà chargés avec la carte
+  def home_owner?(project)
+    project.memberships.any? { |membership| membership.user_id == current_user.id && membership.role == "owner" }
+  end
+
   # Filtre de l'accueil auquel appartient un projet : en cours ou archivé, et partagé ou non
   def home_filters(project)
     [project.archived? ? "archived" : "active", ("shared" if project.shared?)].compact.join(" ")

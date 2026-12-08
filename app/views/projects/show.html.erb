@@ -1,34 +1,15 @@
-<section class="ps-tile">
-  <h1 class="ps-tile-title">Tableau de bord</h1>
-
-  <ul>
-    <li><%= pluralize(@project.events.count, "événement") %> dans la Timeline</li>
-    <li><%= pluralize(@project.documents.count, "pièce") %> dans la Bibliothèque</li>
-    <li><%= pluralize(@project.contacts.count, "contact") %> dans l'Annuaire</li>
-  </ul>
-</section>
-
-<% if @project.memberships.exists?(user: current_user, role: "owner") %>
-  <section class="ps-tile">
-    <h2 class="ps-tile-title">Inviter un membre</h2>
-
-    <p>
-      Invitez une personne à rejoindre ce projet.
-      Elle pourra créer un compte si elle n'en possède pas encore.
-    </p>
-
-    <%= form_with url: project_invitations_path(@project),
-                  scope: :invitation,
-                  method: :post do |form| %>
-      <div>
-        <%= form.label :email, "Adresse email" %>
-        <%= form.email_field :email,
-                             required: true,
-                             placeholder: "nom@exemple.fr",
-                             autocomplete: "email" %>
-      </div>
-
-      <%= form.submit "Envoyer l'invitation" %>
+<%# Tableau de bord du projet (#152) : la page d'arrivée d'un projet. En haut, ce qu'il faut surveiller ; dessous, %>
+<%# les derniers mails, chacun avec l'état de sa lecture par l'agent et ce que l'agent en tire pour chaque vue. %>
+<%# L'onglet actif dit déjà qu'on est sur le Tableau de bord : le titre de la page est celui du projet. %>
+<% dashboard = @dashboard %>
+<section class="ps-tile db" aria-labelledby="dashboard-title">
+  <h1 class="db-context" id="dashboard-title">
+    <span class="db-context-title"><%= @project.title %></span>
+    <% if (kind = project_kind_label(@project)) %>
+      <span aria-hidden="true">·</span> <span><%= kind %></span>
     <% end %>
-  </section>
-<% end %>
+  </h1>
+
+  <%= render "projects/dashboard/watch", project: @project, dashboard: dashboard %>
+  <%= render "projects/dashboard/mails", project: @project, dashboard: dashboard %>
+</section>

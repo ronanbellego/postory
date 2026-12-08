@@ -9,7 +9,7 @@ class SuggestionsController < ApplicationController
       project: @project
     ).call
 
-    redirect_to_email(notice: "La suggestion a été ajoutée à la Timeline.")
+    redirect_to_email(notice: "« #{helpers.suggestion_title(@suggestion)} » a été ajoutée à la Timeline.")
   rescue Ai::SuggestionAcceptor::InvalidSuggestion, ActiveRecord::RecordInvalid,
          KeyError => e
     redirect_to_email(alert: "Impossible d'accepter cette suggestion : #{e.message}")
@@ -36,10 +36,13 @@ class SuggestionsController < ApplicationController
     @suggestion = @project.suggestions.find(params[:id])
   end
 
+  # Retour à la fenêtre du mail ; au Tableau de bord quand la suggestion y a été traitée (#152)
   def redirect_to_email(notice: nil, alert: nil)
-    redirect_to project_email_path(@project, @suggestion.email),
-                notice: notice,
-                alert: alert,
-                status: :see_other
+    destination = if params[:return_to] == "dashboard"
+                    project_path(@project)
+                  else
+                    project_email_path(@project, @suggestion.email)
+                  end
+    redirect_to destination, notice: notice, alert: alert, status: :see_other
   end
 end

@@ -73,4 +73,30 @@ class EventTest < ActiveSupport::TestCase
     assert_not event.waiting?
     assert_equal "Envoyer le RIB", action.label
   end
+
+  test "watches the due date of an action and the expected answer of a waiting" do
+    today = Date.new(2026, 12, 7)
+    action = @project.events.new(kind: "task", title: "Envoyer le RIB", starts_on: today - 3, ends_on: today + 2)
+    undated_end = @project.events.new(kind: "task", title: "Appeler la banque", starts_on: today - 1)
+    waiting = @project.events.new(kind: "task", title: "Attente : Offre de prêt", starts_on: today - 10)
+
+    assert_equal today + 2, action.deadline
+    assert_equal today - 1, undated_end.deadline
+    assert_nil waiting.deadline # pas de date de réponse attendue : la date de la demande ne compte pas
+    assert_nil @project.events.new(kind: "event", title: "Signature", starts_on: today).deadline
+
+    waiting.ends_on = today - 1
+    assert_equal today - 1, waiting.deadline
+  end
+
+  test "is late when it is open and its deadline has passed" do
+    today = Date.new(2026, 12, 7)
+    late = @project.events.new(kind: "task", title: "Envoyer le RIB", ends_on: today - 1)
+
+    assert late.late?(today)
+    assert_not @project.events.new(kind: "task", title: "Envoyer le RIB", ends_on: today).late?(today)
+    assert_not @project.events.new(kind: "task", title: "Envoyer le RIB", ends_on: today - 1, status: "done").late?(today)
+    assert_not @project.events.new(kind: "event", title: "Signature", starts_on: today - 1).late?(today)
+    assert_not @project.events.new(kind: "task", title: "Attente : Offre", starts_on: today - 9).late?(today)
+  end
 end

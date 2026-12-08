@@ -1,0 +1,169 @@
+# Succession de Jeanne Le Bihan (#149). Personnes, adresses et organisations fictives.
+# Couvre : un fil de cinq messages où le frère entre dans la conversation, une pièce envoyée en deux versions sous le
+# même nom (attestation-devolution.pdf), une sœur qui n'apparaît qu'en copie, une confirmation de commande sans
+# rapport avec la succession sous le même libellé, et un mail rattaché aussi à l'achat de l'appartement.
+label: Succession Le Bihan
+
+people:
+  moi: { name: Léa Martin }
+  notaire: { name: Anne Le Gall, address: anne.legall@etude-legall.example.org }
+  frere: { name: Yann Le Bihan, address: yann.lebihan@example.org }
+  soeur: { name: Maud Le Bihan, address: maud.lebihan@example.net }
+  banque: { name: Banque du Ponant — Service successions, address: successions@banque-ponant.example.com }
+  boutique: { name: Papeterie de l'Iroise, address: commandes@papeterie-iroise.example.com }
+
+threads:
+  - subject: Succession de Mme Jeanne Le Bihan — ouverture du dossier
+    messages:
+      - from: moi
+        to: notaire
+        date: 2026-09-14 09:30
+        body: |
+          Maître,
+
+          Ma mère, Jeanne Le Bihan, est décédée le 2 septembre 2026 à Quimper. Mon frère, ma sœur et moi
+          souhaitons vous confier le règlement de sa succession.
+
+          Léa Martin
+      - from: notaire
+        to: moi
+        date: 2026-09-16 15:12
+        body: |
+          Madame,
+
+          Toutes mes condoléances. Je veux bien ouvrir le dossier. Merci de m'adresser l'acte de décès, le livret de
+          famille et les coordonnées de vos frère et sœur. Un premier rendez-vous est possible le 1er octobre.
+
+          Maître Anne Le Gall
+      - from: moi
+        to: notaire
+        cc: [frere, soeur]
+        date: 2026-09-18 20:05
+        body: |
+          Maître,
+
+          Je mets en copie mon frère Yann et ma sœur Maud. L'acte de décès suit par courrier. Le 1er octobre nous
+          convient.
+
+          Léa Martin
+      - from: frere
+        to: [notaire, moi]
+        cc: soeur
+        date: 2026-09-19 07:48
+        body: |
+          Bonjour Maître,
+
+          Je serai présent le 1er octobre. Notre mère avait aussi un compte à la Banque du Ponant et une
+          assurance vie dont je n'ai pas le détail.
+
+          Yann Le Bihan
+      - from: notaire
+        to: [moi, frere]
+        cc: soeur
+        date: 2026-09-22 11:20
+        body: |
+          Madame, Monsieur,
+
+          C'est noté pour le 1er octobre à 9 h 30. J'interrogerai la banque et le fichier des contrats d'assurance
+          vie. La déclaration de succession devra être déposée avant le 2 mars 2027.
+
+          Maître Anne Le Gall
+
+  - subject: Attestation de dévolution successorale
+    messages:
+      - from: notaire
+        to: [moi, frere]
+        cc: soeur
+        date: 2026-10-06 14:00
+        attachments:
+          - name: attestation-devolution.pdf
+            text: |
+              Attestation de dévolution successorale — version du 6 octobre 2026
+              Défunte : Jeanne Le Bihan, décédée le 2 septembre 2026
+              Héritiers : Léa Martin, Yann Le Bihan, Maude Le Bihan, chacun pour un tiers
+        body: |
+          Madame, Monsieur,
+
+          Veuillez trouver ci-joint l'attestation de dévolution successorale, à présenter à la banque.
+
+          Maître Anne Le Gall
+      - from: frere
+        to: notaire
+        cc: [moi, soeur]
+        date: 2026-10-07 08:15
+        body: |
+          Maître,
+
+          Le prénom de notre sœur est Maud, sans e. Pouvez-vous corriger l'attestation ?
+
+          Yann
+      - from: notaire
+        to: [moi, frere]
+        cc: soeur
+        date: 2026-10-09 10:30
+        attachments:
+          - name: attestation-devolution.pdf
+            text: |
+              Attestation de dévolution successorale — version du 9 octobre 2026
+              Défunte : Jeanne Le Bihan, décédée le 2 septembre 2026
+              Héritiers : Léa Martin, Yann Le Bihan, Maud Le Bihan, chacun pour un tiers
+        body: |
+          Toutes mes excuses : voici l'attestation corrigée, qui remplace la précédente.
+
+          Maître Anne Le Gall
+
+  - subject: Comptes de Mme Jeanne Le Bihan
+    messages:
+      - from: moi
+        to: banque
+        date: 2026-10-12 17:00
+        attachments:
+          - name: attestation-devolution.pdf
+            text: |
+              Attestation de dévolution successorale — version du 9 octobre 2026
+              Défunte : Jeanne Le Bihan, décédée le 2 septembre 2026
+              Héritiers : Léa Martin, Yann Le Bihan, Maud Le Bihan, chacun pour un tiers
+        body: |
+          Madame, Monsieur,
+
+          Je vous transmets l'attestation de dévolution successorale de ma mère, Mme Jeanne Le Bihan. Pouvez-vous
+          m'indiquer le solde de ses comptes au 2 septembre 2026 ?
+
+          Léa Martin
+      - from: banque
+        to: moi
+        date: 2026-10-20 09:40
+        body: |
+          Madame,
+
+          Nous avons bien reçu l'attestation. Le solde des comptes au 2 septembre 2026 est de 18 452,30 €. Le
+          relevé vous parviendra par courrier ; nous l'adressons aussi à Maître Le Gall.
+
+          Service successions — Banque du Ponant
+
+  - subject: Votre commande n° 48213 est expédiée
+    messages:
+      - from: boutique
+        to: moi
+        date: 2026-11-03 13:05
+        body: |
+          Bonjour,
+
+          Votre commande (50 cartes de remerciement, enveloppes ivoire) a été expédiée. Livraison prévue le
+          6 novembre.
+
+          Papeterie de l'Iroise
+
+  - subject: Point sur vos deux dossiers
+    also_labels: [Achat appartement Brest]
+    messages:
+      - from: notaire
+        to: moi
+        date: 2026-11-26 16:30
+        body: |
+          Madame,
+
+          Pour préparer notre rendez-vous du 18 décembre : la déclaration de succession est prête, il manque la
+          signature de M. Yann Le Bihan. Pour l'appartement, merci de m'envoyer l'offre de prêt acceptée.
+
+          Maître Anne Le Gall
