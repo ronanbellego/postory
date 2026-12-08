@@ -17,7 +17,8 @@
 // redéfinit les mêmes variables en tons chauds (papier brun-noir, encre crème) ; l'encre et le papier
 // s'inversent, donc un bouton plein devient crème avec un texte sombre.
 
-// Texte : Hanken Grotesk ; titres : Source Serif 4 (hébergées dans l'app, config/_fonts.scss)
+// Texte : Hanken Grotesk ; titres : Source Serif 4 (hébergées dans l'app, config/_fonts.scss). Les variables CSS
+// passent par inspect() : sans guillemets, « Source Serif 4 » (un chiffre) rendrait la règle invalide.
 $ps-font-stack: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
                 Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 $ps-font-serif-stack: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -135,8 +136,8 @@ $ps-colors-dark: (
   --ps-menu-shadow: 0 18px 50px rgba(3, 3, 2, 0.22);
 
   // Police et rayons
-  --ps-font: #{$ps-font-stack};
-  --ps-font-serif: #{$ps-font-serif-stack};
+  --ps-font: #{inspect($ps-font-stack)};
+  --ps-font-serif: #{inspect($ps-font-serif-stack)};
   --ps-radius-s: 8px;
   --ps-radius-m: 12px;
   --ps-radius-l: 20px;
