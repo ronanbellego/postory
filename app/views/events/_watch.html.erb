@@ -1,0 +1,23 @@
+<%# Bandeau « À surveiller » (#152, déplacé du Tableau de bord en #175) : la prochaine échéance et les tâches en %>
+<%# retard. Un clic amène la tâche au centre de la frise et la met en évidence. %>
+<%# Les alertes de sécurité (RIB envoyé en clair) viendront plus tard. %>
+<% next_deadline = timeline.next_deadline %>
+<% late_tasks = timeline.late_tasks %>
+<section class="tl-watch" aria-labelledby="timeline-watch-title">
+  <h2 class="tl-watch-title" id="timeline-watch-title">À surveiller</h2>
+
+  <% if next_deadline || late_tasks.any? %>
+    <ul class="tl-watch-list" role="list">
+      <% if next_deadline %>
+        <%= render "events/watch_task", project: project, timeline: timeline, task: next_deadline,
+                                        kind: "Prochaine échéance", modifier: "next" %>
+      <% end %>
+      <% late_tasks.each do |task| %>
+        <%= render "events/watch_task", project: project, timeline: timeline, task: task,
+                                        kind: "En retard", modifier: "late" %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="tl-watch-quiet">Aucune échéance à venir ni tâche en retard.</p>
+  <% end %>
+</section>

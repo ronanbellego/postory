@@ -1,20 +1,18 @@
-<%# Une suggestion en attente. Celles de la Timeline s'y ajoutent ici ; les autres se refusent seulement en %>
-<%# attendant #40. Un montant n'a pas encore de vue : il est montré sans bouton. Après l'action, retour ici. %>
+<%# Une suggestion à examiner. Celles de la Timeline s'y ajoutent ici ; les pièces citées se refusent seulement %>
+<%# en attendant #40. Après l'action, retour ici. %>
 <% nature, title, detail = dashboard_suggestion_line(suggestion, today: dashboard.today) %>
 <li class="db-item db-item--suggestion">
   <span class="db-item-kind"><%= nature %></span>
   <span class="db-item-title"><%= title %></span>
   <% if detail %><span class="db-item-detail"><%= detail %></span><% end %>
-  <% if suggestion.view %>
-    <span class="db-item-actions">
-      <% if suggestion.view == "timeline" %>
-        <%= button_to "Ajouter à la Timeline", accept_project_suggestion_path(project, suggestion),
-                      params: { return_to: "dashboard" }, class: "ps-pill ps-pill--dark db-action",
-                      form: { data: { turbo_frame: "_top" } } %>
-      <% end %>
-      <%= button_to "Refuser", reject_project_suggestion_path(project, suggestion),
-                    params: { return_to: "dashboard" }, class: "ps-pill ps-pill--quiet db-action",
+  <span class="db-item-actions">
+    <% if suggestion.view == "timeline" %>
+      <%= button_to "Ajouter à la Timeline", accept_project_suggestion_path(project, suggestion),
+                    params: { return_to: "dashboard" }, class: "ps-pill ps-pill--dark db-action",
                     form: { data: { turbo_frame: "_top" } } %>
-    </span>
-  <% end %>
+    <% end %>
+    <%= button_to "Refuser", reject_project_suggestion_path(project, suggestion),
+                  params: { return_to: "dashboard" }, class: "ps-pill ps-pill--quiet db-action",
+                  form: { data: { turbo_frame: "_top" } } %>
+  </span>
 </li>

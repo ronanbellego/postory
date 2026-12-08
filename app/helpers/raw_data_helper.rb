@@ -22,6 +22,11 @@ module RawDataHelper
     "open_questions" => ["question ouverte", "questions ouvertes"]
   }.freeze
 
+  # État des suggestions d'un mail (RawData::SUGGESTION_STATES)
+  RAW_SUGGESTION_STATES = {
+    "pending" => "À traiter", "accepted" => "Validé", "rejected" => "Refusé", "partial" => "Partiellement validé"
+  }.freeze
+
   RAW_ORIGINS = { "label" => "Libellé Gmail", "file" => "Fichier .eml" }.freeze
 
   def raw_filter_label(filter)
@@ -36,6 +41,10 @@ module RawDataHelper
   def raw_element_label(type, count)
     singular, plural = RAW_ELEMENTS.fetch(type) { [type, type] }
     "#{count} #{count == 1 ? singular : plural}"
+  end
+
+  def raw_suggestion_state_label(state)
+    RAW_SUGGESTION_STATES.fetch(state)
   end
 
   def raw_origin_label(source)

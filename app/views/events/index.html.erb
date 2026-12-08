@@ -11,6 +11,8 @@
     </p>
   </header>
 
+  <%= render "events/watch", project: @project, timeline: timeline %>
+
   <%= turbo_stream_from @project, :reading %>
   <%= render "events/reading", project: @project, reading: @reading %>
 

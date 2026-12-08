@@ -193,29 +193,85 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", project_invitations_path(@project), 0
   end
 
-  test "lists the latest mails of the dashboard with the reading state of their thread (#152)" do
+  test "lists every mail with suggestions to process, newest first, with the reading state of its thread (#175)" do
     read = attach_mail("<lu@n.fr>", "Compromis signé", 2.hours.ago, from_name: "Maître Claire")
     unread = attach_mail("<a-lire@n.fr>", "Offre de prêt", 1.hour.ago)
+    attach_mail("<rien@n.fr>", "Sans suggestion", 30.minutes.ago)
     analysis = @project.email_analyses.create!(email: read, trigger_source: "manual", status: "completed")
     @project.thread_readings.create!(thread_key: read.message_id, email: read, email_analysis: analysis)
+    suggestion_for(@project, read, title: "Signer")
+    suggestion_for(@project, unread, title: "Relancer")
+    suggestion_for(@project, unread, title: "Payer")
     sign_in @user
 
     get project_path(@project)
 
-    assert_select ".db-mail", 2
-    assert_select ".db-mail:nth-child(1)" do
-      assert_select "a.db-mail-link[href=?][data-turbo-frame='modal']", project_email_path(@project, unread)
-      assert_select ".db-mail-from", "banque@credit.fr"
-      assert_select ".db-mail-subject", "Offre de prêt"
-      assert_select "time", "il y a 1 h"
-      assert_select ".db-reading--unread", /À lire/
+    assert_select "#dashboard-suggestions-title", "Suggestions à traiter"
+    assert_select ".db-count", /3 suggestions/
+    assert_select "[data-controller='dashboard'] details.db-mail[open]", 2
+    assert_select ".db-list > li:nth-child(1) details.db-mail" do
+      assert_select "summary .db-mail-from", "banque@credit.fr"
+      assert_select "summary .db-mail-subject", "Offre de prêt"
+      assert_select "summary .db-mail-count", "2 suggestions"
+      assert_select "summary time", "il y a 1 h"
+      assert_select "summary .db-reading--unread", /À lire/
+      assert_select "summary a.db-mail-open[href=?][data-turbo-frame='modal']", project_email_path(@project, unread)
     end
-    assert_select ".db-mail:nth-child(2)" do
+    assert_select ".db-list > li:nth-child(2) details.db-mail" do
       assert_select ".db-mail-from", "Maître Claire"
       assert_select ".db-reading--read", /Lu/
     end
-    assert_select "a.db-more[href=?]", project_events_path(@project), text: "Tous les mails dans la Timeline"
+    assert_select "button[data-action='dashboard#expandAll']", "Tout déplier"
+    assert_select "button[data-action='dashboard#collapseAll']", "Tout replier"
     assert_select ".db-empty", 0
+    assert_select ".tl-watch", 0 # « À surveiller » est passé dans la Timeline
+  end
+
+  test "shows every suggestion, whatever the age of its mail (#175)" do
+    old = attach_mail("<ancien@n.fr>", "Ancien", 3.months.ago)
+    suggestion_for(@project, old, title: "Relancer le notaire")
+    10.times { |i| attach_mail("<#{i}@n.fr>", "Mail #{i}", i.hours.ago) }
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select "details.db-mail", 1
+    assert_select ".db-item-title", "Relancer le notaire"
+  end
+
+  test "drops a mail once all its suggestions are processed, and keeps their state in all the mails (#175)" do
+    email = attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
+    suggestion_for(@project, email, title: "Signer", status: "accepted")
+    suggestion_for(@project, email, title: "Payer", status: "rejected")
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select "details.db-mail", 0
+    assert_select ".db-suggestions .db-quiet", /Aucune suggestion à traiter/
+    assert_select ".db-count", 0
+    assert_select "turbo-frame#raw_emails[data-turbo-action='advance']" do
+      assert_select "h2", "Tous les mails"
+      assert_select "tr##{ActionView::RecordIdentifier.dom_id(email, :raw)} .raw-suggestions--partial",
+                    "Partiellement validé"
+    end
+  end
+
+  test "shows all the mails of the project with the filters of the raw data, which stay on the dashboard (#175)" do
+    attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
+    piece = attach_mail("<compromis@n.fr>", "Compromis", 2.hours.ago)
+    @project.documents.create!(name: "Compromis.pdf", email: piece)
+    sign_in @user
+
+    get project_path(@project, filter: "pieces")
+
+    assert_select "turbo-frame#raw_emails" do
+      assert_select "a.lib-chip[href=?]", project_path(@project), text: /Tous les mails/
+      assert_select "a.lib-chip--on[href=?]", project_path(@project, filter: "pieces"), text: /Avec pièces jointes/
+      assert_select "a[href=?][data-turbo='false']", project_raw_emails_path(@project, filter: "pieces", format: :csv)
+      assert_select ".raw-row", 1
+      assert_select ".raw-row", text: /Compromis/
+    end
   end
 
   test "invites to choose the Gmail labels of a project without mail (#152)" do
@@ -237,40 +293,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".db-empty a[href=?][data-turbo-frame='modal']", new_mail_account_path, text: "Connecter Gmail"
   end
 
-  test "watches the next deadline and the late tasks, with links to the Timeline (#152)" do
-    travel_to Time.zone.local(2026, 12, 7, 10) do
-      @project.events.create!(kind: "task", status: "open", title: "Envoyer le RIB", ends_on: Date.new(2026, 12, 12))
-      waiting = @project.events.create!(kind: "task", status: "open", title: "Attente : Offre de prêt",
-                                        starts_on: Date.new(2026, 12, 1), ends_on: Date.new(2026, 12, 9))
-      late = @project.events.create!(kind: "task", status: "open", title: "Appeler la banque",
-                                     ends_on: Date.new(2026, 12, 6))
-      sign_in @user
-
-      get project_path(@project)
-
-      assert_select ".db-task--next" do
-        assert_select "a.db-task-title[href=?]", project_events_path(@project, anchor: "timeline-task-#{waiting.id}"),
-                      text: "Offre de prêt"
-      end
-      assert_equal "Réponse attendue 9 déc. · dans 2 jours", css_select(".db-task--next .db-task-date").text.squish
-      assert_select ".db-task--late", 1 do
-        assert_select "a.db-task-title[href=?]", project_events_path(@project, anchor: "timeline-task-#{late.id}"),
-                      text: "Appeler la banque"
-      end
-      assert_equal "Échéance 6 déc. · hier", css_select(".db-task--late .db-task-date").text.squish
-    end
-  end
-
-  test "says there is nothing to watch nor to examine on a quiet project (#152)" do
-    sign_in @user
-
-    get project_path(@project)
-
-    assert_select ".db-watch .db-quiet", "Aucune échéance à venir ni tâche en retard."
-    assert_select ".db-count", 0
-  end
-
-  test "shows under each mail what the agent draws from it, by view and in the words of that view (#152)" do
+  test "shows the suggestions of a mail by view and in the words of that view, with its pieces (#152, #175)" do
     travel_to Time.zone.local(2026, 12, 7, 10) do
       email = attach_mail("<compromis@n.fr>", "Compromis signé", 1.hour.ago, from_name: "Maître Claire")
       event = suggestion_for(@project, email, kind: "event", title: "Signature de l'acte",
@@ -282,15 +305,13 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
                                       payload: { "amount" => 25_000, "currency" => "EUR" })
       suggestion_for(@project, email, title: "Payer", status: "rejected")
       piece = @project.documents.create!(name: "Compromis.pdf", file_type: "pdf", email:)
-      contact = @project.contacts.find_by!(address: "claire@notaire.fr")
-      contact.update!(role: "Notaire", organization: "Étude Durand")
       sign_in @user
 
       get project_path(@project)
 
-      assert_select ".db-count", /4 suggestions à examiner/ # le montant n'a pas encore de vue
+      assert_select ".db-count", /4 suggestions/ # le montant n'est pas exploité dans cette version
       assert_select ".db-mail .db-views" do
-        assert_select ".db-view-name", 4
+        assert_select ".db-view-name", 2
         assert_select ".db-view--timeline" do
           assert_select ".db-view-name", "Timeline"
           assert_equal [["Événement", "Signature de l'acte", "15 janv. 2027"], ["À faire", "Envoyer le RIB", "échéance 12 déc."],
@@ -309,42 +330,10 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
           assert_select "button", text: "Ajouter à la Timeline", count: 0
           assert_select "button", text: "Refuser", count: 1
         end
-        assert_select ".db-view--directory" do
-          assert_select ".db-view-name", "Annuaire"
-          assert_equal [["Nouveau contact", "Maître Claire", "Notaire · Étude Durand"]], item_lines(".db-view--directory")
-          assert_select "a[href=?]", project_contact_path(@project, contact)
-        end
-        assert_select ".db-view--other" do
-          assert_select ".db-view-name", "Autres informations"
-          assert_equal [["Montant", "Dépôt de garantie", "25 000 EUR"]], item_lines(".db-view--other")
-          assert_select "button", 0
-        end
       end
+      assert_select ".db-views", text: /Dépôt de garantie/, count: 0
+      assert_select ".db-view--directory", 0
     end
-  end
-
-  test "shows a mail without anything to examine on a single line (#152)" do
-    attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
-    @project.contacts.update_all(reviewed_at: Time.current)
-    sign_in @user
-
-    get project_path(@project)
-
-    assert_select ".db-mail", 1
-    assert_select ".db-views", 0
-  end
-
-  test "links to the older mails that still carry suggestions (#152)" do
-    old = attach_mail("<ancien@n.fr>", "Ancien", 10.days.ago)
-    suggestion_for(@project, old)
-    Dashboard::RECENT_EMAILS_LIMIT.times { |i| attach_mail("<#{i}@n.fr>", "Mail #{i}", i.hours.ago) }
-    sign_in @user
-
-    get project_path(@project)
-
-    assert_select ".db-count", /1 suggestion à examiner/
-    assert_select "a.db-more[href=?]", project_raw_emails_path(@project, filter: "suggestions"),
-                  text: "1 mail plus ancien porte des suggestions"
   end
 
   test "returns 404 for a project of another user" do

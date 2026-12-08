@@ -108,6 +108,17 @@ export default class extends Controller {
     this.refresh()
   }
 
+  // Bandeau « À surveiller » : la tâche choisie vient au centre de la frise et se met en évidence,
+  // quitte à effacer les filtres qui la cachaient
+  reveal(event) {
+    event.preventDefault()
+    const url = new URL(event.currentTarget.href)
+    history.replaceState(history.state, "", url.hash)
+    const id = decodeURIComponent(url.hash.slice(1))
+    if (this.itemTargets.find((element) => element.id === id)?.hidden) this.reset()
+    this.scrollToTarget()
+  }
+
   // private
 
   applyView() {

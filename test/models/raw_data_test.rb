@@ -40,6 +40,26 @@ class RawDataTest < ActiveSupport::TestCase
     assert_equal [@offre], RawData.new(@project, filter: "suggestions").emails
   end
 
+  test "gives the state of the suggestions of each mail, without the amounts (#175)" do
+    suggestion_for(@project, @offre, title: "Signer", status: "accepted")
+    suggestion_for(@project, @offre, title: "Relancer", status: "pending")
+    suggestion_for(@project, @compromis, title: "Signer", status: "accepted")
+    suggestion_for(@project, @compromis, title: "Payer", status: "rejected")
+    suggestion_for(@project, @compromis, title: "Prix", kind: "amount") # un montant n'alimente encore aucune vue
+    suggestion_for(@project, @undated, title: "Payer", status: "rejected")
+    suggestion_for(@other_project, @undated, title: "Signer") # suggestion faite pour un autre projet
+
+    raw = RawData.new(@project)
+
+    assert_equal "pending", raw.suggestion_state(@offre)
+    assert_equal "partial", raw.suggestion_state(@compromis)
+    assert_equal "rejected", raw.suggestion_state(@undated)
+    assert_nil RawData.new(@project, filter: "removed").suggestion_state(@pub)
+
+    @project.suggestions.where(email: @offre).update_all(status: "accepted")
+    assert_equal "accepted", RawData.new(@project).suggestion_state(@offre)
+  end
+
   test "an unknown filter falls back on every mail" do
     assert_equal "all", RawData.new(@project, filter: "drop table").filter
   end

@@ -1,6 +1,6 @@
-// Tableau de bord d'un projet (#152), sur la page blanche. Deux sections bien distinctes : le bandeau
-// « À surveiller » sur fond gris (l'état du projet), puis les derniers mails, chacun suivi de ce que l'agent en
-// tire, groupé sous le nom et l'icône de la vue qu'il alimente. Couleurs : config/_apple.scss.
+// Tableau de bord d'un projet (#152, #175), sur la page blanche : les suggestions à traiter, mail par mail, chaque
+// mail repliable et suivi de ce que l'agent en tire, groupé sous le nom et l'icône de la vue qu'il alimente ; puis
+// tous les mails, le tableau des Données brutes (_raw_data.scss). Couleurs : config/_apple.scss.
 
 body.project-shell .db {
   display: flex;
@@ -30,59 +30,7 @@ body.project-shell .db {
     color: var(--ps-label-secondary);
   }
 
-  // À surveiller : un bandeau gris, comme celui de la lecture par l'agent dans la Timeline
-  .db-watch {
-    padding: 14px 20px;
-    border-radius: var(--ps-radius-l);
-    background: var(--ps-bg-secondary);
-  }
-
-  .db-watch-title {
-    margin: 0 0 6px;
-    font-size: 17px;
-    font-weight: 600;
-  }
-
-  .db-watch-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 40px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .db-task {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    padding: 4px 0;
-  }
-
-  .db-task-kind {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: var(--ps-label-secondary);
-  }
-
-  .db-task--late .db-task-kind {
-    color: var(--ps-danger);
-  }
-
-  .db-task-title {
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .db-task-date {
-    font-size: 14px;
-    color: var(--ps-label-secondary);
-  }
-
-  // Derniers mails
+  // Suggestions à traiter
   .db-section-header {
     display: flex;
     flex-wrap: wrap;
@@ -107,6 +55,25 @@ body.project-shell .db {
     color: ps-color(orange-text);
   }
 
+  .db-toggles {
+    display: flex;
+    gap: 16px;
+    margin-left: auto;
+  }
+
+  .db-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 15px;
+    color: var(--ps-accent-strong);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .db-list {
     margin: 0;
     padding: 0;
@@ -118,23 +85,35 @@ body.project-shell .db {
     border-bottom: 1px solid var(--ps-separator);
   }
 
+  // La ligne du mail plie et déplie ses suggestions ; le chevron tourne quand le mail est déplié
   .db-mail-line {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
   }
 
-  .db-mail-link {
+  .db-mail-chevron {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--ps-label-secondary);
+    transition: transform 0.15s ease;
+  }
+
+  .db-mail[open] .db-mail-chevron {
+    transform: rotate(90deg);
+  }
+
+  .db-mail-text {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
-    color: var(--ps-label);
-    text-decoration: none;
-
-    &:hover .db-mail-subject {
-      text-decoration: underline;
-    }
   }
 
   .db-mail-from,
@@ -163,6 +142,20 @@ body.project-shell .db {
   }
 
   // État de lecture du fil par l'agent : vert lu, orange en cours, gris à lire (jamais bleu : rien à cliquer)
+  .db-mail-count {
+    font-weight: 600;
+    color: var(--ps-label);
+  }
+
+  .db-mail-open {
+    font-size: 14px;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .db-reading {
     padding: 2px 8px;
     border-radius: 999px;
@@ -191,7 +184,7 @@ body.project-shell .db {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin: 10px 0 2px 16px;
+    margin: 10px 0 2px 34px;
     padding-left: 14px;
     border-left: 2px solid var(--ps-fill-secondary);
   }
@@ -256,18 +249,6 @@ body.project-shell .db {
     font-size: 14px;
   }
 
-  .db-more-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    margin: 12px 0 0;
-  }
-
-  .db-more {
-    font-size: 15px;
-    text-decoration: none;
-  }
-
   .db-empty {
     display: flex;
     flex-direction: column;
@@ -278,8 +259,7 @@ body.project-shell .db {
 
   @media (max-width: 640px) {
     .db-mail-line {
-      flex-direction: column;
-      align-items: flex-start;
+      flex-wrap: wrap;
     }
 
     .db-views {
