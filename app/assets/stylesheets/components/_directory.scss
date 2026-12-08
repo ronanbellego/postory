@@ -26,10 +26,8 @@ body.project-shell {
   }
 
   .dir-section-title {
+    @include ps-heading(30px);
     margin: 0 0 10px;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
     color: var(--ps-label);
   }
 

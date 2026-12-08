@@ -126,11 +126,8 @@ body.project-shell {
   }
 
   .lib-title {
+    @include ps-heading(27px);
     margin: 0;
-    font-family: var(--ps-font);
-    font-size: 26px;
-    line-height: 1.15;
-    font-weight: 500;
   }
 
   .lib-pieces-status {
@@ -491,12 +488,11 @@ body.project-shell {
   }
 
   .mail-section-title {
+    @include ps-heading(22px);
     display: flex;
     align-items: center;
     gap: 5px;
     margin: 0 0 8px;
-    font-size: 17px;
-    font-weight: 600;
 
     .mail-analysis-header & {
       margin: 0;

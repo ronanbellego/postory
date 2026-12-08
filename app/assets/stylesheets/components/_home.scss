@@ -253,11 +253,8 @@ body.project-shell {
   }
 
   .home-heading-title {
+    @include ps-heading(30px);
     margin: 0;
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
   }
 
   .home-filters {
@@ -357,11 +354,8 @@ body.project-shell {
   }
 
   .home-card-title {
+    @include ps-heading(30px);
     min-width: 0;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.2;
     overflow-wrap: anywhere;
   }
 
@@ -527,10 +521,8 @@ body.project-shell {
   }
 
   .home-create-title {
+    @include ps-heading(24px);
     display: block;
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.2;
   }
 
   .home-create-hint {
@@ -594,7 +586,7 @@ body.project-shell {
     }
 
     .home-card-title {
-      font-size: 20px;
+      font-size: 24px;
     }
 
     .home-create {

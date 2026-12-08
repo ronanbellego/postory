@@ -74,6 +74,16 @@ $ps-colors-dark: (
   }
 }
 
+// Titre en serif, comme ceux de la maquette V5 : graisse normale, approche resserrée. Sert aux titres de
+// section (h2, h3) ; le titre d'une vue (.ps-tile-title) suit les mêmes règles en plus grand.
+@mixin ps-heading($size) {
+  font-family: var(--ps-font-serif);
+  font-size: $size;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+}
+
 :root {
   color-scheme: light dark;
 

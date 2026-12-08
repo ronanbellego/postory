@@ -62,10 +62,8 @@ body.project-shell {
   }
 
   .tl-subtitle {
-    margin: 21px 0 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ps-label-secondary);
+    @include ps-heading(27px);
+    margin: 28px 0 10px;
   }
 
   // Recherche
