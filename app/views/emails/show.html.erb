@@ -4,6 +4,8 @@
 <% content_for :modal, "true" %>
 
 <%= turbo_frame_tag "modal" do %>
+  <%= turbo_stream_from @project, :email_analysis, @email %>
+
   <dialog class="ps-dialog ps-panel mail-dialog"
           aria-labelledby="mail-title"
           data-controller="modal"
@@ -81,36 +83,24 @@
       <% end %>
     </div>
 
-    <section class="mail-analysis">
-      <header class="mail-analysis-header">
-        <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
-        <%= button_to @analysis ? "Relire" : "Faire lire par l'agent",
-                      analyze_project_email_path(@project, @email),
-                      method: :post,
-                      class: "ps-pill ps-pill--quiet" %>
-      </header>
-
-      <% if @analysis&.status == "completed" %>
-        <p><%= @analysis.summary %></p>
-      <% elsif @analysis&.status == "running" %>
-        <p class="mail-muted">L'agent lit ce mail…</p>
-      <% elsif @analysis&.status == "queued" %>
-        <p class="mail-muted">Lecture en attente…</p>
-      <% elsif @analysis&.status == "failed" %>
-        <p class="mail-failure">La dernière lecture a échoué.</p>
-      <% else %>
-        <p class="mail-muted">L'agent n'a pas encore lu ce mail.</p>
-      <% end %>
-    </section>
-
-    <% if @analysis&.status == "completed" %>
-      <%= render "suggestions",
-                 suggestions: @suggestions,
-                 project: @project,
-                 analysis_result: @analysis.result %>
+    <% if @analysis %>
+      <%= render "analysis", analysis: @analysis, project: @project %>
+    <% else %>
+      <div id="email-analysis">
+        <section class="mail-analysis">
+          <header class="mail-analysis-header">
+            <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
+            <%= button_to "Faire lire par l'agent",
+                          analyze_project_email_path(@project, @email),
+                          method: :post,
+                          class: "ps-pill ps-pill--quiet" %>
+          </header>
+          <p class="mail-muted">L'agent n'a pas encore lu ce mail.</p>
+        </section>
+      </div>
     <% end %>
 
-    <%# Éléments techniques du mail et résultat complet de l'agent, repliés (#19) %>
+    <%# Éléments techniques du mail, repliés (#19) %>
     <details class="mail-raw">
       <summary>Données brutes</summary>
       <dl class="mail-facts">
@@ -125,10 +115,6 @@
           <dd><%= raw_origin_label(@link.source) %></dd>
         <% end %>
       </dl>
-      <% if @analysis&.status == "completed" %>
-        <p class="mail-raw-label">Résultat de l'agent (JSON)</p>
-        <pre class="mail-raw-json"><code><%= JSON.pretty_generate(@analysis.result) %></code></pre>
-      <% end %>
     </details>
 
     <%# Rattachement au projet (#19) : retirer le mail, ou le remettre s'il a été retiré %>
