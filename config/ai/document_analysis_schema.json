@@ -1,0 +1,169 @@
+{
+  "type": "json_schema",
+  "name": "document_analysis",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "summary": { "type": "string" },
+      "document_type": { "type": "string" },
+      "parties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "role": { "type": "string" },
+            "organization": { "type": ["string", "null"] },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] },
+            "confidence": { "type": "number" }
+          },
+          "required": ["name", "role", "organization", "evidence", "page", "confidence"]
+        }
+      },
+      "dates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string" },
+            "date": { "type": ["string", "null"] },
+            "description": { "type": "string" },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] },
+            "confidence": { "type": "number" }
+          },
+          "required": ["label", "date", "description", "evidence", "page", "confidence"]
+        }
+      },
+      "amounts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": { "type": "string" },
+            "amount": { "type": ["number", "null"] },
+            "currency": { "type": ["string", "null"] },
+            "nature": { "type": "string" },
+            "payment_status": {
+              "type": "string",
+              "enum": ["paid", "due", "planned", "partially_paid", "unknown"]
+            },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] },
+            "confidence": { "type": "number" }
+          },
+          "required": ["label", "amount", "currency", "nature", "payment_status", "evidence", "page", "confidence"]
+        }
+      },
+      "obligations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": { "type": "string" },
+            "responsible_party": { "type": ["string", "null"] },
+            "due_date": { "type": ["string", "null"] },
+            "status": {
+              "type": "string",
+              "enum": ["pending", "completed", "conditional", "unknown"]
+            },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] },
+            "confidence": { "type": "number" }
+          },
+          "required": ["description", "responsible_party", "due_date", "status", "evidence", "page", "confidence"]
+        }
+      },
+      "clauses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string" },
+            "description": { "type": "string" },
+            "importance": { "type": "string", "enum": ["high", "medium", "low"] },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] },
+            "confidence": { "type": "number" }
+          },
+          "required": ["title", "description", "importance", "evidence", "page", "confidence"]
+        }
+      },
+      "conditions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": { "type": "string" },
+            "condition_status": {
+              "type": "string",
+              "enum": ["fulfilled", "unfulfilled", "pending", "unknown"]
+            },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] },
+            "confidence": { "type": "number" }
+          },
+          "required": ["description", "condition_status", "evidence", "page", "confidence"]
+        }
+      },
+      "risks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": { "type": "string" },
+            "severity": { "type": "string", "enum": ["high", "medium", "low", "unknown"] },
+            "reason": { "type": "string" },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] },
+            "confidence": { "type": "number" }
+          },
+          "required": ["description", "severity", "reason", "evidence", "page", "confidence"]
+        }
+      },
+      "references": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": { "type": "string" },
+            "reference_type": { "type": "string" },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] }
+          },
+          "required": ["value", "reference_type", "evidence", "page"]
+        }
+      },
+      "points_to_verify": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "question": { "type": "string" },
+            "reason": { "type": "string" },
+            "evidence": { "type": "string" },
+            "page": { "type": ["integer", "null"] }
+          },
+          "required": ["question", "reason", "evidence", "page"]
+        }
+      }
+    },
+    "required": [
+      "summary", "document_type", "parties", "dates", "amounts",
+      "obligations", "clauses", "conditions", "risks", "references",
+      "points_to_verify"
+    ]
+  }
+}

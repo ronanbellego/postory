@@ -1,0 +1,21 @@
+{
+  "type": "json_schema",
+  "name": "postory_search_answer",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "answer": {
+        "type": "string"
+      },
+      "citations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": ["answer", "citations"]
+  }
+}

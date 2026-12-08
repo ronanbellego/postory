@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   resources :projects, only: [:index, :show, :new, :create] do
     resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter, cocher, reporter, supprimer une tâche
     resources :documents, only: [:index, :show] do # Bibliothèque ; une pièce en fenêtre
+      post :analyze, on: :member # Demander à l'agent d'analyser la version en vigueur de la pièce (#173)
       resource :file, only: [:show], controller: "document_files" # Ouvrir ou télécharger une version
     end
     resources :emails, only: [:show] do # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
@@ -27,6 +28,11 @@ Rails.application.routes.draw do
     resources :contacts, only: %i[index show update] # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
     resources :invitations, only: %i[new create] # Fenêtre « Régler le partage », ouverte depuis l'accueil (#152)
     resource :labels, only: %i[edit update], controller: "project_labels" # Libellés Gmail du projet (#7)
+  end
+
+  # Assistant de recherche de la barre du bas (#173) : conversations privées de l'utilisateur, questions posées
+  resources :search_conversations, only: %i[index show create] do
+    post :ask, on: :member
   end
 
   # Boîte Gmail reliée (#7) : explication, puis départ vers Google (POST /auth/google_oauth2, géré par OmniAuth).

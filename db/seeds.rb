@@ -149,12 +149,20 @@ def demo_pdf(title)
   pdf << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R >>\nstartxref\n#{xref}\n%%EOF\n".b
 end
 
-# Chaque pièce PDF reçoit son fichier, s'il ne l'a pas déjà : on peut l'ouvrir ou la télécharger
+# Chaque pièce PDF reçoit son fichier, s'il ne l'a pas déjà : on peut l'ouvrir ou le télécharger.
+# Les extractions manquantes sont ensuite mises en file d'attente.
 project.documents.where(file_type: "pdf").find_each do |document|
-  next if document.file.attached?
+  unless document.file.attached?
+    document.file.attach(
+      io: StringIO.new(demo_pdf(document.name.delete_suffix(".pdf"))),
+      filename: document.name,
+      content_type: "application/pdf"
+    )
+  end
 
-  document.file.attach(io: StringIO.new(demo_pdf(document.name.delete_suffix(".pdf"))),
-                       filename: document.name, content_type: "application/pdf")
+  if %w[pending failed].include?(document.extraction_status)
+    ExtractDocumentTextJob.perform_later(document.id)
+  end
 end
 
 # Timeline : événements et tâches

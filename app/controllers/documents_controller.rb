@@ -1,5 +1,6 @@
 # Bibliothèque du projet : recherche par nom et raccourcis par type de fichier ou par étiquette.
-# Les filtres passent dans l'URL (?q=…&file_type=pdf&tag=…) : on peut la partager ou revenir en arrière.
+# Les filtres passent dans l’URL (?q=…&file_type=pdf&tag=…) : on peut la partager ou revenir en arrière.
+
 class DocumentsController < ApplicationController
   include ProjectScoped
 
@@ -8,11 +9,19 @@ class DocumentsController < ApplicationController
   end
 
   # Une pièce et ses versions, dans une fenêtre ouverte depuis une autre vue (fiche contact). Chaque version
-  # s'ouvre ou se télécharge (DocumentFilesController) ; l'aperçu dans la fenêtre viendra avec #62.
+  # s’ouvre ou se télécharge (DocumentFilesController) ; l’aperçu dans la fenêtre viendra avec #62.
   def show
     @piece = @project.documents.pieces
                      .includes(:email, file_attachment: :blob, versions: [:email, { file_attachment: :blob }])
                      .find(params[:id])
+  end
+
+  # « Analyser cette pièce » : la version en vigueur, par l'agent (#173)
+  def analyze
+    @piece = @project.documents.pieces.find(params[:id])
+    flash_type, message = DocumentAnalysisRequester.new(@piece, requested_by: current_user).call
+
+    redirect_to project_document_path(@project, @piece), flash_type => message
   end
 
   private

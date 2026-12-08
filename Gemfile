@@ -57,6 +57,11 @@ gem "google-apis-gmail_v1", "~> 0.4"
 # French translations
 gem "rails-i18n", "~> 8.1.1"
 
+# Extraction du texte des pièces PDF et DOCX (#173) ; rubyzip ici, et pas seulement via selenium-webdriver
+# (groupe test), pour être installé en production
+gem "pdf-reader", "~> 2.16"
+gem "rubyzip", "~> 3.0"
+
 group :development, :test do
   gem "dotenv-rails"
   gem "debug", platforms: %i[mri windows], require: "debug/prelude"

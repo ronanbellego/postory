@@ -1,7 +1,7 @@
 class AnalyzeEmailJob < ApplicationJob
   queue_as :default
 
-  # Une analyse à la fois par projet (#148) : la lecture initiale d'un projet n'envoie pas 80 requêtes d'un coup
+  # Une analyse à la fois par projet (#148) : la lecture initiale d’un projet n’envoie pas 80 requêtes d’un coup
   limits_concurrency to: 1, key: ->(analysis_id) { EmailAnalysis.concurrency_key(analysis_id) }, duration: 15.minutes
 
   discard_on ActiveRecord::RecordNotFound
@@ -16,8 +16,11 @@ class AnalyzeEmailJob < ApplicationJob
     handle_execution_error(analysis, e)
     raise
   ensure
-    # Progression de la lecture des conversations, sur la Timeline ouverte du projet (#148)
-    ProjectReading.new(analysis.project).broadcast if analysis&.project && analysis.thread_readings.exists?
+    if analysis&.project
+      broadcast_email_analysis(analysis)
+      # Progression de la lecture des conversations, sur la Timeline ouverte du projet (#148)
+      ProjectReading.new(analysis.project).broadcast if analysis.thread_readings.exists?
+    end
   end
 
   private
@@ -53,12 +56,7 @@ class AnalyzeEmailJob < ApplicationJob
   end
 
   def mark_analysis_running!(analysis)
-    analysis.update!(
-      status: "running",
-      started_at: Time.current,
-      completed_at: nil,
-      error_message: nil
-    )
+    analysis.update!(status: "running", started_at: Time.current, completed_at: nil, error_message: nil)
   end
 
   def build_analyzer
@@ -115,14 +113,17 @@ class AnalyzeEmailJob < ApplicationJob
   end
 
   def mark_analysis_failed!(analysis, error)
-    analysis.update!(
-      status: "failed",
-      completed_at: Time.current,
-      error_message: "Échec de l'analyse (#{error.class})"
-    )
+    analysis.update!(status: "failed", completed_at: Time.current, error_message: "Échec de l'analyse (#{error.class})")
+    Rails.logger.error("[AnalyzeEmailJob] Analysis #{analysis.id} failed: #{error.class}")
+  end
 
-    Rails.logger.error(
-      "[AnalyzeEmailJob] Analysis #{analysis.id} failed: #{error.class}"
-    )
+  # Fenêtre du mail ouverte : sa section « Lecture de l'agent » montre la dernière analyse du mail dans ce projet
+  def broadcast_email_analysis(analysis)
+    latest = analysis.email.email_analyses.where(project: [analysis.project, nil]).order(created_at: :desc).first
+    return unless latest
+
+    Turbo::StreamsChannel.broadcast_replace_to(analysis.project, :email_analysis, analysis.email,
+                                               target: "email-analysis", partial: "emails/analysis",
+                                               locals: { analysis: latest, project: analysis.project })
   end
 end

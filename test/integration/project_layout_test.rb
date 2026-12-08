@@ -54,7 +54,11 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     assert_select "button[aria-label='Accès aux projets']"
     assert_select "button[aria-label^='Notifications']"
     assert_select "button[aria-label='Profil et paramètres']", text: "L"
-    assert_select ".ps-convbar input#project-question[disabled]"
+    assert_select ".ps-convbar[data-controller~='search-assistant']"
+    assert_select ".ps-convbar input#project-question:not([disabled])"
+    assert_select ".ps-convbar form[data-action='submit->search-assistant#submit']"
+    assert_select ".ps-convbar button[aria-label='Conversations précédentes']"
+    assert_select ".ps-assistant-panel[hidden]"
     assert_select "nav.navbar-lewagon", 0
   end
 
