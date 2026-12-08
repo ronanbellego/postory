@@ -163,12 +163,11 @@ body.project-shell {
   }
 
   // Choix de la vue : un sélecteur à deux positions, la vue active en encre
-  .tl-toolbar-end {
+  // Choix de la vue (Condensée, Calendrier), au-dessus de la recherche, à droite
+  .tl-viewbar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-left: auto;
+    justify-content: flex-end;
+    margin-bottom: 10px;
   }
 
   .tl-views {

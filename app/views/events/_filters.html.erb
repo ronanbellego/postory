@@ -1,4 +1,14 @@
 <% statuses = timeline.items.filter_map { |item| timeline_task_status(item) }.tally %>
+<%# Choix de la vue, au-dessus de la recherche %>
+<div class="tl-viewbar">
+  <div class="tl-filter-group tl-views" role="group" aria-label="Vue">
+    <% TimelineHelper::VIEWS.each do |view, label| %>
+      <button type="button" class="tl-chip tl-view" aria-pressed="<%= view == "condensed" %>" data-view="<%= view %>"
+              data-timeline-target="viewToggle" data-action="timeline#setView"><%= label %></button>
+    <% end %>
+  </div>
+</div>
+
 <div class="tl-search">
   <label class="visually-hidden" for="timeline-search">Rechercher dans la Timeline</label>
   <%= project_icon(:search, size: 16) %>
@@ -44,14 +54,5 @@
       <% end %>
     </div>
   <% end %>
-
-  <div class="tl-toolbar-end">
-    <div class="tl-filter-group tl-views" role="group" aria-label="Vue">
-      <% TimelineHelper::VIEWS.each do |view, label| %>
-        <button type="button" class="tl-chip tl-view" aria-pressed="<%= view == "condensed" %>" data-view="<%= view %>"
-                data-timeline-target="viewToggle" data-action="timeline#setView"><%= label %></button>
-      <% end %>
-    </div>
-  </div>
 </div>
 <p class="tl-status" role="status" data-timeline-target="status"></p>
