@@ -6,15 +6,18 @@ import { Controller } from "@hotwired/stimulus"
 // Tout est déjà dans la page, le plus récent en haut : une rangée de grille par jour, et les barres
 // de phase qui couvrent les rangées de leurs jours. Le contrôleur ne fait que montrer et cacher.
 // La vue condensée cache les jours sans élément visible (règle CSS sur data-visible).
+// Filtres par sélection : tant qu'aucune étiquette d'une ligne n'est choisie, la ligne ne filtre pas ;
+// les étiquettes choisies d'une ligne s'additionnent (phase A OU phase B), les lignes se combinent
+// (famille ET statut ET phase). Choisir un statut ne garde que les tâches.
 // Rien n'est enregistré : un rechargement revient à l'affichage complet, en vue condensée.
 export default class extends Controller {
   static targets = ["board", "day", "today", "item", "bar", "familyToggle", "statusToggle", "phaseToggle",
-                    "viewToggle", "search", "status", "undated", "noMatch"]
+                    "viewToggle", "search", "status", "clear", "undated", "noMatch"]
 
   connect() {
-    this.hiddenFamilies = new Set()
-    this.hiddenStatuses = new Set()
-    this.hiddenPhases = new Set()
+    this.families = new Set()
+    this.statuses = new Set()
+    this.phases = new Set()
     this.query = ""
     this.typed = ""
     this.view = "condensed"
@@ -23,11 +26,11 @@ export default class extends Controller {
   }
 
   toggleFamily(event) {
-    this.toggle(this.hiddenFamilies, event.currentTarget.dataset.family, event.currentTarget)
+    this.toggle(this.families, event.currentTarget.dataset.family, event.currentTarget)
   }
 
   toggleStatus(event) {
-    this.toggle(this.hiddenStatuses, event.currentTarget.dataset.status, event.currentTarget)
+    this.toggle(this.statuses, event.currentTarget.dataset.status, event.currentTarget)
   }
 
   // Recherche sans tenir compte des majuscules ni des accents : « pret » trouve « Prêt »
@@ -38,7 +41,7 @@ export default class extends Controller {
   }
 
   togglePhase(event) {
-    this.toggle(this.hiddenPhases, event.currentTarget.dataset.phase, event.currentTarget)
+    this.toggle(this.phases, event.currentTarget.dataset.phase, event.currentTarget)
   }
 
   setView(event) {
@@ -53,28 +56,22 @@ export default class extends Controller {
   // Après une mise à jour sur place (une tâche cochée, reportée, supprimée), la page revient
   // telle que le serveur l'envoie : on réapplique les filtres et la vue choisis.
   restore() {
-    this.familyToggleTargets.forEach((button) =>
-      button.setAttribute("aria-pressed", !this.hiddenFamilies.has(button.dataset.family)))
-    this.statusToggleTargets.forEach((button) =>
-      button.setAttribute("aria-pressed", !this.hiddenStatuses.has(button.dataset.status)))
-    this.phaseToggleTargets.forEach((button) =>
-      button.setAttribute("aria-pressed", !this.hiddenPhases.has(button.dataset.phase)))
+    this.pressSelected()
     if (this.hasSearchTarget) this.searchTarget.value = this.typed
     this.itemTargets.forEach((item) => { delete item.searchText })
     this.applyView()
     this.refresh()
   }
 
-  // Remet tous les filtres et vide la recherche
+  // Efface les filtres et la recherche
   reset() {
-    this.hiddenFamilies.clear()
-    this.hiddenStatuses.clear()
-    this.hiddenPhases.clear()
+    this.families.clear()
+    this.statuses.clear()
+    this.phases.clear()
     this.query = ""
     this.typed = ""
     if (this.hasSearchTarget) this.searchTarget.value = ""
-    this.familyToggleTargets.concat(this.statusToggleTargets, this.phaseToggleTargets)
-      .forEach((button) => button.setAttribute("aria-pressed", "true"))
+    this.pressSelected()
     this.refresh()
   }
 
@@ -85,23 +82,37 @@ export default class extends Controller {
     this.viewToggleTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === this.view))
   }
 
-  toggle(hiddenSet, value, button) {
-    if (hiddenSet.has(value)) {
-      hiddenSet.delete(value)
+  toggle(selected, value, button) {
+    if (selected.has(value)) {
+      selected.delete(value)
     } else {
-      hiddenSet.add(value)
+      selected.add(value)
     }
-    button.setAttribute("aria-pressed", !hiddenSet.has(value))
+    button.setAttribute("aria-pressed", selected.has(value))
     this.refresh()
+  }
+
+  pressSelected() {
+    this.familyToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", this.families.has(button.dataset.family)))
+    this.statusToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", this.statuses.has(button.dataset.status)))
+    this.phaseToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", this.phases.has(button.dataset.phase)))
+  }
+
+  // Une ligne sans étiquette choisie ne filtre pas
+  passes(selected, value) {
+    return selected.size === 0 || selected.has(value)
   }
 
   refresh() {
     const visiblePhases = new Set()
     let visible = 0
     this.itemTargets.forEach((item) => {
-      const hidden = this.hiddenFamilies.has(item.dataset.family) ||
-        (item.dataset.status !== "" && this.hiddenStatuses.has(item.dataset.status)) ||
-        this.hiddenPhases.has(item.dataset.phase) ||
+      const hidden = !this.passes(this.families, item.dataset.family) ||
+        !this.passes(this.statuses, item.dataset.status) ||
+        !this.passes(this.phases, item.dataset.phase) ||
         !this.matches(item)
       item.hidden = hidden
       if (!hidden) {
@@ -119,6 +130,9 @@ export default class extends Controller {
       this.undatedTarget.hidden = !this.undatedTarget.querySelector("[data-timeline-target='item']:not([hidden])")
     }
     if (this.hasNoMatchTarget) this.noMatchTarget.hidden = visible > 0
+    if (this.hasClearTarget) {
+      this.clearTarget.hidden = this.families.size + this.statuses.size + this.phases.size === 0 && this.query === ""
+    }
 
     const total = this.itemTargets.length
     this.statusTarget.textContent = visible === total

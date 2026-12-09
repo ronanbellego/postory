@@ -166,6 +166,16 @@ body.project-shell {
     }
   }
 
+  // « Effacer les filtres », à côté du nombre d'éléments affichés, dès qu'un filtre ou une recherche est posé
+  .ps-clear {
+    text-decoration: none;
+    cursor: pointer;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   // Nombre d'éléments affichés à gauche, détail à droite
   .ps-summary {
     display: flex;

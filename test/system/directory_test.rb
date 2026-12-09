@@ -47,13 +47,21 @@ class DirectoryTest < ApplicationSystemTestCase
       assert_no_text "Sophie Bernard"
     end
 
+    # Les organisations choisies s'additionnent
     find(".dir-org-filter", text: "Autres interlocuteurs").click
-    within(".dir-table tbody") { assert_selector "tr", count: 1, text: "Voisin" }
+    assert_text "3 contacts · Étude Dubois, Autres interlocuteurs"
+    within(".dir-table tbody") do
+      assert_selector "tr", count: 3
+      assert_no_text "Sophie Bernard"
+    end
 
-    # Un second clic sur l'étiquette choisie retire le filtre
+    # Un second clic retire une organisation ; « Effacer les filtres » retire les autres
     find(".dir-org-filter", text: "Autres interlocuteurs").click
+    assert_selector ".dir-table tbody tr", count: 2
+    click_button "Effacer les filtres"
     assert_selector ".dir-table tbody tr", count: 4
     assert_no_selector ".dir-org-filter[aria-pressed='true']"
+    assert_no_button "Effacer les filtres"
 
     fill_in "Rechercher dans l'Annuaire", with: "etude"
     assert_text "2 contacts"

@@ -6,10 +6,12 @@
          autocomplete="off" data-timeline-target="search" data-action="input->timeline#search">
 </div>
 
+<%# Filtres en étiquettes : rien n'est choisi au départ et tout s'affiche. Un clic choisit une étiquette, un second %>
+<%# la retire ; les étiquettes d'une ligne s'additionnent, les lignes se combinent (contrôleur timeline). %>
 <div class="ps-filters" role="group" aria-label="Filtrer la Timeline">
   <div class="ps-filter-group" role="group" aria-label="Familles">
     <% Timeline::FAMILIES.each do |family| %>
-      <button type="button" class="ps-chip tl-chip tl-chip--<%= family %>" aria-pressed="true" data-family="<%= family %>"
+      <button type="button" class="ps-chip ps-chip--pick tl-chip tl-chip--<%= family %>" aria-pressed="false" data-family="<%= family %>"
               data-timeline-target="familyToggle" data-action="timeline#toggleFamily">
         <%= project_icon(TimelineHelper::FAMILY_ICONS.fetch(family), size: 14) %>
         <%= TimelineHelper::FAMILY_PLURALS.fetch(family) %>
@@ -23,7 +25,7 @@
       <span class="ps-filter-label" aria-hidden="true">Statut</span>
       <% TimelineHelper::STATUS_FILTERS.each do |status, label| %>
         <% next unless statuses[status] %>
-        <button type="button" class="ps-chip tl-chip" aria-pressed="true" data-status="<%= status %>"
+        <button type="button" class="ps-chip ps-chip--pick tl-chip" aria-pressed="false" data-status="<%= status %>"
                 data-timeline-target="statusToggle" data-action="timeline#toggleStatus">
           <%= label %> <span class="ps-chip-count"><%= statuses[status] %></span>
         </button>
@@ -35,19 +37,22 @@
     <div class="ps-filter-group ps-filter-group--line" role="group" aria-label="Phases">
       <span class="ps-filter-label" aria-hidden="true">Phases</span>
       <% timeline.phases.each do |phase| %>
-        <button type="button" class="ps-chip tl-chip tl-chip--phase <%= timeline_phase_color(timeline, phase) %>" aria-pressed="true" data-phase="<%= phase %>"
+        <button type="button" class="ps-chip ps-chip--pick tl-chip tl-chip--phase <%= timeline_phase_color(timeline, phase) %>" aria-pressed="false" data-phase="<%= phase %>"
                 data-timeline-target="phaseToggle" data-action="timeline#togglePhase"><%= phase %></button>
       <% end %>
       <% if timeline.unphased? %>
-        <button type="button" class="ps-chip tl-chip" aria-pressed="true" data-phase=""
+        <button type="button" class="ps-chip ps-chip--pick tl-chip" aria-pressed="false" data-phase=""
                 data-timeline-target="phaseToggle" data-action="timeline#togglePhase">Sans phase</button>
       <% end %>
     </div>
   <% end %>
 </div>
-<%# Le nombre d'éléments affichés, et sur la même ligne le détail par famille %>
+<%# Le nombre d'éléments affichés, le lien qui efface les filtres, et sur la même ligne le détail par famille %>
 <div class="ps-summary">
-  <p class="tl-status" role="status" data-timeline-target="status"></p>
+  <p>
+    <span class="tl-status" role="status" data-timeline-target="status"></span>
+    <button type="button" class="ps-clear" data-timeline-target="clear" data-action="timeline#reset" hidden>Effacer les filtres</button>
+  </p>
   <p class="tl-counts">
     <%= TimelineHelper::FAMILY_PLURALS.map { |family, label| "#{label} : #{timeline.counts[family]}" }.join(" · ") %>
   </p>

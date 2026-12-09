@@ -74,11 +74,11 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     # La même teinte sur l'étiquette de filtre, posée seule sur sa ligne
     assert_select ".ps-filter-group--line[aria-label='Étiquette'] a.lib-chip.lib-tone--blue", text: /Contrat et acte/
     # Les filtres et la recherche gardent la vue
-    assert_select "a.lib-chip[href=?]", project_documents_path(@project, view: "cards", file_type: "lien")
+    assert_select "a.lib-chip[href=?]", project_documents_path(@project, view: "cards", file_type: ["lien"])
     assert_select "form.lib-search input[type=hidden][name=view][value=cards]"
   end
 
-  test "filters with a tag, replaces it with another and removes it with a second click" do
+  test "filters with a tag, adds another of the same group and removes it with a second click" do
     create_pieces
     sign_in @user
     get project_documents_path(@project), params: { file_type: "lien" }
@@ -87,7 +87,18 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".lib-row .lib-name", "Annonce de l'appartement"
     assert_select "a.lib-chip[aria-current='true'][href=?]", project_documents_path(@project, view: "table")
     assert_select "a.lib-chip:not([aria-current])[href=?]",
-                  project_documents_path(@project, view: "table", file_type: "pdf")
+                  project_documents_path(@project, view: "table", file_type: %w[lien pdf])
+  end
+
+  test "shows the pieces of any of the chosen values of a group" do
+    create_pieces
+    sign_in @user
+    get project_documents_path(@project), params: { file_type: %w[lien pdf] }
+
+    assert_select ".lib-row", 3
+    assert_select "a.lib-chip[aria-current='true']", 2
+    assert_select "a.lib-chip[aria-current='true'][href=?]", project_documents_path(@project, view: "table", file_type: ["pdf"]),
+                  text: /Lien/
   end
 
   test "combines the search with a file type and a tag" do
@@ -115,8 +126,8 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     get project_documents_path(@project), params: { q: "offre", file_type: "pdf", tag: "offre de prêt", view: "cards" }
 
     assert_select "form.lib-search input[type=search][name=q][value=offre]"
-    assert_select "form.lib-search input[type=hidden][name=file_type][value=pdf]"
-    assert_select "form.lib-search input[type=hidden][name=tag][value=?]", "offre de prêt"
+    assert_select "form.lib-search input[type=hidden][name='file_type[]'][value=pdf]"
+    assert_select "form.lib-search input[type=hidden][name='tag[]'][value=?]", "offre de prêt"
     assert_select "form.lib-search input[type=hidden][name=view][value=cards]"
     assert_select "a.lib-chip[aria-current='true']", 2
   end
@@ -126,7 +137,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     get project_documents_path(@project), params: { q: "offre", tag: "offre de prêt" }
 
-    assert_select "a.lib-clear[href=?]", project_documents_path(@project, view: "table")
+    assert_select "a.ps-clear[href=?]", project_documents_path(@project, view: "table")
   end
 
   test "says when nothing matches" do

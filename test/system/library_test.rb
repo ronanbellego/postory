@@ -51,7 +51,7 @@ class LibraryTest < ApplicationSystemTestCase
     assert_no_selector ".lib-chip[aria-current='true']"
 
     find(".lib-chip", text: "PDF").click
-    assert_current_path(/file_type=pdf/)
+    assert_current_path(/file_type%5B%5D=pdf/)
     within(".lib-cards") do
       assert_selector ".lib-card", count: 1
       assert_selector ".lib-card-name", text: "Compromis de vente.pdf"

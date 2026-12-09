@@ -46,7 +46,10 @@
     </div>
 
     <div class="ps-summary">
-      <p role="status" data-directory-target="status"></p>
+      <p>
+        <span role="status" data-directory-target="status"></span>
+        <button type="button" class="ps-clear" data-directory-target="clear" data-action="directory#reset" hidden>Effacer les filtres</button>
+      </p>
       <p class="dir-counts">
         <%= directory_count(@directory.rows.size, "contact") %> ·
         <%= directory_count(@directory.organizations.count(&:name), "organisation") %>

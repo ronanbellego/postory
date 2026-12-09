@@ -58,9 +58,10 @@ module LibraryHelper
     end
   end
 
-  # Lien d'une étiquette de filtre : pose son filtre (à la place de celui du même groupe), ou le retire s'il est posé
+  # Lien d'une étiquette de filtre : l'ajoute aux filtres de son groupe, ou l'en retire s'il est posé
   def library_toggle_path(library, column, value)
-    library_filter_path(library, column.to_sym => (library.selected(column) == value ? nil : value))
+    selected = library.selected(column)
+    library_filter_path(library, column.to_sym => (selected.include?(value) ? selected - [value] : selected + [value]))
   end
 
   # URL de la Bibliothèque avec les filtres en cours, en remplaçant ceux passés en argument

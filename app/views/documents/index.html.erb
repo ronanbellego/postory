@@ -27,7 +27,7 @@
         <span class="lib-count"><%= pluralize(documents.size, "pièce", plural: "pièces") %> sur <%= library.total %></span>
         <% if library.filtered? %>
           <%= link_to "Effacer les filtres", project_documents_path(library.project, view: library.view),
-                      class: "lib-clear" %>
+                      class: "ps-clear" %>
         <% end %>
       </p>
     </div>

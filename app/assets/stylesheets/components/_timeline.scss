@@ -58,18 +58,6 @@ body.project-shell {
   // En-tête, recherche, étiquettes et ligne de compte : components/_view_toolbar.scss.
   // Les étiquettes de la Timeline sont toutes actives au départ ; désactivée, une étiquette prend un
   // contour pointillé et un texte barré.
-  .tl-chip[aria-pressed="false"] {
-    border: 1px dashed var(--ps-control-border);
-    background: transparent;
-    color: var(--ps-label-secondary);
-    text-decoration: line-through;
-  }
-
-  // Sur une pastille teintée, le gris secondaire tombe sous 4,5:1 : le nombre passe en couleur de label
-  .tl-chip[aria-pressed="true"] .ps-chip-count {
-    color: var(--ps-label);
-  }
-
   // Suggestions de l'agent sous leur mail : une ligne par suggestion, sur un fond léger, ses boutons au bout
   .tl-suggestions {
     display: flex;
@@ -441,7 +429,7 @@ body.project-shell {
     }
 
     .tl-phase.tl-c#{$index},
-    .tl-chip--phase.tl-c#{$index}[aria-pressed="true"] {
+    .tl-chip--phase.tl-c#{$index}:not([aria-pressed="true"]) {
       background: ps-color(#{$color}-text, 16%);
     }
   }

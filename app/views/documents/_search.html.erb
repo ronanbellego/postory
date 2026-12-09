@@ -1,7 +1,10 @@
 <%# Recherche par nom : elle part avec la touche Entrée et garde la vue et les filtres en cours. %>
 <%= form_with url: project_documents_path(library.project), method: :get, class: "ps-search lib-search", role: "search" do |form| %>
-  <% { view: library.view, file_type: library.file_type, tag: library.tag }.compact_blank.each do |name, value| %>
-    <%= hidden_field_tag name, value, id: nil %>
+  <%= hidden_field_tag :view, library.view, id: nil %>
+  <% { file_type: library.file_type, tag: library.tag }.each do |name, values| %>
+    <% values.each do |value| %>
+      <%= hidden_field_tag "#{name}[]", value, id: nil %>
+    <% end %>
   <% end %>
   <%= form.label :q, "Rechercher dans la Bibliothèque", class: "visually-hidden" %>
   <%= library_icon(:search, size: 16) %>

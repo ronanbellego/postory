@@ -3,15 +3,16 @@ import { Controller } from "@hotwired/stimulus"
 // Annuaire : choix de la vue (contacts ou toile des échanges), recherche et filtre par organisation.
 // La recherche et l'organisation choisie s'appliquent aux deux vues : les lignes du tableau, et dans la
 // toile les contacts et leurs traits. Les membres du projet restent toujours dans la toile.
-// Un second clic sur l'étiquette choisie retire le filtre ; « Autres interlocuteurs » porte une organisation vide.
+// Tant qu'aucune organisation n'est choisie, tout s'affiche ; un clic en choisit une, un second la retire, et les
+// organisations choisies s'additionnent. « Autres interlocuteurs » porte une organisation vide.
 export default class extends Controller {
-  static targets = ["viewToggle", "panel", "search", "filter", "row", "node", "line", "status", "noMatch"]
+  static targets = ["viewToggle", "panel", "search", "filter", "row", "node", "line", "status", "clear", "noMatch"]
 
   // L'état vit dans initialize, appelé une seule fois : lors d'une mise à jour sur place, Stimulus
   // reconnecte le même contrôleur (connect est rappelé) et les choix doivent survivre
   initialize() {
     this.view = "contacts"
-    this.selected = null
+    this.selected = new Set()
     this.typed = ""
     this.query = ""
   }
@@ -33,7 +34,20 @@ export default class extends Controller {
 
   filter(event) {
     const organization = event.currentTarget.dataset.organization
-    this.selected = this.selected === organization ? null : organization
+    if (this.selected.has(organization)) {
+      this.selected.delete(organization)
+    } else {
+      this.selected.add(organization)
+    }
+    this.refresh()
+  }
+
+  // Efface les organisations choisies et la recherche
+  reset() {
+    this.selected.clear()
+    this.typed = ""
+    this.query = ""
+    if (this.hasSearchTarget) this.searchTarget.value = ""
     this.refresh()
   }
 
@@ -52,7 +66,7 @@ export default class extends Controller {
     this.viewToggleTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === this.view))
     this.panelTargets.forEach((panel) => { panel.hidden = panel.dataset.view !== this.view })
     this.filterTargets.forEach((button) =>
-      button.setAttribute("aria-pressed", button.dataset.organization === this.selected))
+      button.setAttribute("aria-pressed", this.selected.has(button.dataset.organization)))
 
     let visible = 0
     this.rowTargets.forEach((row) => {
@@ -72,12 +86,14 @@ export default class extends Controller {
       line.style.display = shown.has(line.dataset.from) && shown.has(line.dataset.to) ? "" : "none"
     })
 
-    const active = this.filterTargets.find((button) => button.dataset.organization === this.selected)
-    this.statusTarget.textContent = active ? `${this.count(visible)} · ${active.dataset.label}` : this.count(visible)
+    const labels = this.filterTargets.filter((button) => this.selected.has(button.dataset.organization))
+      .map((button) => button.dataset.label)
+    this.statusTarget.textContent = labels.length > 0 ? `${this.count(visible)} · ${labels.join(", ")}` : this.count(visible)
+    if (this.hasClearTarget) this.clearTarget.hidden = this.selected.size === 0 && this.query === ""
   }
 
   matches(element) {
-    if (this.selected !== null && (element.dataset.organization || "") !== this.selected) return false
+    if (this.selected.size > 0 && !this.selected.has(element.dataset.organization || "")) return false
     if (this.query === "") return true
     element.searchText ??= this.normalize(element.dataset.search || "")
     return element.searchText.includes(this.query)
