@@ -20,6 +20,11 @@ module ProjectScoped
     end
   end
 
+  # Effacer des données (#165) est réservé au propriétaire du projet
+  def require_owner!
+    head :forbidden unless current_user.memberships.exists?(project: @project, role: "owner")
+  end
+
   # Ne cherche le projet que parmi ceux de l'utilisateur connecté :
   # un identifiant d'un autre projet renvoie une erreur 404.
   def set_project
