@@ -24,6 +24,8 @@ Rails.application.routes.draw do
     resources :raw_emails, only: [:index] # Données brutes : les mails lus, filtrés, exportables en CSV ou JSON (#19)
     # Suggestions de l'agent, sous leur mail dans la Timeline et dans la fenêtre du mail (#137) ;
     # « Modifier » ouvre un formulaire prérempli, dont l'enregistrement accepte la suggestion corrigée (#40)
+    # « Tout accepter » (#41) : les suggestions à examiner d'un mail (email_id) ou de toute la Timeline
+    resources :suggestion_acceptances, only: [:create]
     resources :suggestions, only: %i[edit update] do
       post :accept, on: :member # Ajouter à la Timeline
       post :reject, on: :member # Refuser

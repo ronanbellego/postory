@@ -1,34 +1,61 @@
 <%# Suggestions de l'agent encore à examiner, sous le mail dont elles viennent. Un événement ou une tâche %>
 <%# s'ajoute à la Timeline ; accepter une pièce citée classe sa pièce jointe dans la Bibliothèque (#175). %>
-<%# « Modifier » ouvre le formulaire prérempli (#40). La phase proposée par l'agent (#197) prend la couleur de la %>
-<%# phase si elle existe déjà. Après l'action, retour ici. %>
-<%# locals: (timeline:, suggestions:) %>
+<%# Un bloc par mail (#41) : son titre, « Tout accepter », puis une ligne par suggestion avec trois boutons ronds %>
+<%# (ajouter, « Modifier » qui ouvre le formulaire prérempli #40, refuser). Après l'action, retour ici. %>
+<%# La phase proposée par l'agent (#197) prend la couleur de la phase si elle existe déjà. « Masquer », en tête %>
+<%# de la Timeline, cache tous ces blocs. %>
+<%# locals: (timeline:, email:, suggestions:) %>
 <% project = timeline.project %>
-<ul class="tl-suggestions" role="list" aria-label="Suggestions de l'agent pour ce mail">
-  <% suggestions.each do |suggestion| %>
-    <% nature, title, detail = suggestion_line(suggestion, today: timeline.today) %>
-    <% phase = suggestion.proposed_phase(timeline.phases) %>
-    <li class="tl-suggestion">
-      <%= project_icon(:sparkle, size: 14) %>
-      <span class="tl-suggestion-kind"><%= nature %></span>
-      <span class="tl-suggestion-title"><%= title %></span>
-      <% if detail %><span class="tl-suggestion-detail"><%= detail %></span><% end %>
-      <% if phase %>
-        <span class="tl-phase <%= timeline_phase_color(timeline, phase) if timeline.phase_index(phase) %>"
-              title="Phase proposée"><%= phase %></span>
+<section class="tl-suggestions" aria-label="Suggestions de l'agent pour ce mail">
+  <header class="tl-suggestions-head">
+    <%= project_icon(:sparkle, size: 14) %>
+    <span class="tl-suggestions-title">
+      <%= suggestions.one? ? "Suggestion de l'agent" : "#{suggestions.size} suggestions de l'agent" %>
+    </span>
+    <% if suggestions.many? %>
+      <%= button_to project_suggestion_acceptances_path(project), params: { email_id: email.id, return_to: "timeline" },
+                    class: "tl-suggestions-all", form: { data: { turbo_frame: "_top" } } do %>
+        <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Tout accepter
       <% end %>
-      <span class="tl-suggestion-actions">
-        <%= button_to suggestion_accept_label(suggestion), accept_project_suggestion_path(project, suggestion),
-                      params: { return_to: "timeline" }, class: "ps-pill ps-pill--dark tl-suggestion-action",
-                      form: { data: { turbo_frame: "_top" } } %>
-        <% if suggestion.editable? %>
-          <%= link_to "Modifier", edit_project_suggestion_path(project, suggestion, return_to: "timeline"),
-                      class: "ps-pill ps-pill--quiet tl-suggestion-action", data: { turbo_frame: "modal" } %>
+    <% end %>
+  </header>
+
+  <ul class="tl-suggestion-list" role="list">
+    <% suggestions.each do |suggestion| %>
+      <% nature, title, detail = suggestion_line(suggestion, today: timeline.today) %>
+      <% phase = suggestion.proposed_phase(timeline.phases) %>
+      <% accept = suggestion_accept_label(suggestion) %>
+      <li class="tl-suggestion">
+        <span class="tl-suggestion-kind"><%= nature %></span>
+        <span class="tl-suggestion-title"><%= title %></span>
+        <% if detail %><span class="tl-suggestion-detail"><%= detail %></span><% end %>
+        <% if phase %>
+          <span class="tl-phase <%= timeline_phase_color(timeline, phase) if timeline.phase_index(phase) %>"
+                title="Phase proposée"><%= phase %></span>
         <% end %>
-        <%= button_to "Refuser", reject_project_suggestion_path(project, suggestion),
-                      params: { return_to: "timeline" }, class: "ps-pill ps-pill--quiet tl-suggestion-action",
-                      form: { data: { turbo_frame: "_top" } } %>
-      </span>
-    </li>
-  <% end %>
-</ul>
+        <span class="tl-suggestion-actions">
+          <%= button_to accept_project_suggestion_path(project, suggestion), params: { return_to: "timeline" },
+                        class: "tl-suggestion-action tl-suggestion-action--accept", title: accept,
+                        form: { data: { turbo_frame: "_top" } } do %>
+            <%= project_icon(:check, size: 16, stroke_width: 2.2) %>
+            <span class="visually-hidden"><%= accept %> : <%= title %></span>
+          <% end %>
+          <% if suggestion.editable? %>
+            <%= link_to edit_project_suggestion_path(project, suggestion, return_to: "timeline"),
+                        class: "tl-suggestion-action", title: "Modifier avant d'accepter",
+                        data: { turbo_frame: "modal" } do %>
+              <%= project_icon(:pencil, size: 15) %>
+              <span class="visually-hidden">Modifier : <%= title %></span>
+            <% end %>
+          <% end %>
+          <%= button_to reject_project_suggestion_path(project, suggestion), params: { return_to: "timeline" },
+                        class: "tl-suggestion-action tl-suggestion-action--reject", title: "Refuser",
+                        form: { data: { turbo_frame: "_top" } } do %>
+            <%= project_icon(:close, size: 15) %>
+            <span class="visually-hidden">Refuser : <%= title %></span>
+          <% end %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+</section>

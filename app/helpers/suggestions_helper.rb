@@ -29,6 +29,16 @@ module SuggestionsHelper
     end
   end
 
+  # Message après « Tout accepter » (#41) : ce qui a été accepté, et ce qui reste à corriger
+  def suggestion_batch_notice(result)
+    accepted = pluralize(result.accepted, "suggestion acceptée", plural: "suggestions acceptées")
+    accepted = "Aucune suggestion acceptée" if result.accepted.zero?
+    return "#{accepted}." if result.skipped.zero?
+
+    rest = result.skipped > 1 ? "#{result.skipped} restent à corriger" : "1 reste à corriger"
+    "#{accepted} ; #{rest} avec « Modifier »."
+  end
+
   # Message affiché après l'acceptation : ce qui a changé dans le projet
   def suggestion_accepted_notice(suggestion)
     if suggestion.view == "timeline"

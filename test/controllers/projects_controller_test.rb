@@ -269,18 +269,31 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
           assert_select ".tl-phase[title='Phase proposée']", "Financement"
         end
         assert_select ".tl-suggestion .tl-phase", 1
+        # Boutons ronds (#41) : le libellé en bulle et pour les lecteurs d'écran, avec le titre de la suggestion
         assert_select "form[action=?][data-turbo-frame='_top']", accept_project_suggestion_path(@project, event) do
           assert_select "input[name=return_to][value=timeline]", 1
-          assert_select "button", "Ajouter à la Timeline"
+          assert_select "button.tl-suggestion-action--accept[title=?]", "Ajouter à la Timeline",
+                        text: "Ajouter à la Timeline : Signature de l'acte"
         end
-        assert_select "button", text: "Ajouter à la Timeline", count: 3
-        assert_select "button", text: "Accepter", count: 1 # la pièce citée se classe dans la Bibliothèque (#175)
-        assert_select "button", text: "Refuser", count: 4
-        # « Modifier » (#40) : l'événement et la tâche ; la pièce seulement citée n'a rien à corriger
-        assert_select "a[data-turbo-frame=modal]", text: "Modifier", count: 3
+        assert_select "button[title=?]", "Ajouter à la Timeline", count: 3
+        assert_select "button[title=Accepter]", 1 # la pièce citée se classe dans la Bibliothèque (#175)
+        assert_select "button[title=Refuser]", 4
+        # « Modifier » (#40) : l'événement et les tâches ; la pièce seulement citée n'a rien à corriger
+        assert_select "a[data-turbo-frame=modal][title=?]", "Modifier avant d'accepter", count: 3
         assert_select "a[href=?]", edit_project_suggestion_path(@project, event, return_to: "timeline")
+        # « Tout accepter » pour ce mail (#41)
+        assert_select ".tl-suggestions-head form[action=?]", project_suggestion_acceptances_path(@project) do
+          assert_select "input[name=email_id][value=?]", email.id.to_s
+          assert_select "button", "Tout accepter"
+        end
       end
       assert_select ".tl-suggestion", text: /Dépôt de garantie/, count: 0
+      # En tête de la Timeline : le nombre, « Masquer » et « Tout accepter » après confirmation (#41)
+      assert_select ".tl-suggestions-bar", text: /4 suggestions de l'agent/ do
+        assert_select "button[data-action='timeline#toggleSuggestions']", "Masquer"
+        assert_select "form[action=?][data-turbo-confirm=?]", project_suggestion_acceptances_path(@project),
+                      "Accepter les 4 suggestions de l'agent ?"
+      end
     end
   end
 
