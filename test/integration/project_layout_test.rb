@@ -50,6 +50,10 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     assert_select ".ps-actions-menu form[action=?][method=post] button.ps-pill", project_sync_path(@project),
                   text: "Actualiser les mails"
     assert_select ".ps-actions-menu .ps-pill[aria-disabled='true']", text: /Rattacher un mail/
+    # Un bouton en verre par action, sans panneau commun ; un espace avant la gestion des mails (#195)
+    assert_select "ul.ps-actions-menu.ps-stack.ps-stack--end > li .ps-glass.ps-stack-item", 8
+    assert_select "ul.ps-actions-menu li.ps-stack-break", text: /Libellés Gmail/
+    assert_select ".ps-actions-separator", 0
   end
 
   test "slides the bars in when entering a project, not when moving between its views" do
@@ -68,7 +72,8 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     get project_events_path(@project)
 
     assert_select "a[aria-label='Menu principal'][href=?]", root_path
-    assert_select ".ps-popover a.ps-pill[href=?][data-turbo-frame='modal']", new_project_path, text: /Nouveau projet/
+    assert_select ".ps-stack > a.ps-pill.ps-stack-item[href=?][data-turbo-frame='modal']", new_project_path,
+                  text: /Nouveau projet/
     assert_select "button[aria-label='Accès aux projets']"
     assert_select "button[aria-label^='Notifications']"
     assert_select "button[aria-label='Profil et paramètres']", text: "L"
@@ -90,10 +95,13 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
 
     get project_events_path(@project)
 
-    assert_select ".ps-popover .ps-menu-item .ps-menu-title", text: "Achat appartement"
-    assert_select ".ps-popover .ps-menu-item .ps-menu-title", text: "Succession"
-    assert_select ".ps-popover .ps-menu-item .ps-menu-title", text: "Projet de Paul", count: 0
-    assert_select ".ps-menu-item[aria-current='page'] .ps-menu-title", text: "Achat appartement"
+    # Un bouton en verre par projet, sans panneau commun (#195)
+    assert_select ".ps-stack > a.ps-glass.ps-stack-project", 2
+    assert_select ".ps-stack-project .ps-stack-title", text: "Achat appartement"
+    assert_select ".ps-stack-project .ps-stack-title", text: "Succession"
+    assert_select ".ps-stack-project .ps-stack-title", text: "Projet de Paul", count: 0
+    assert_select ".ps-stack-project[aria-current='page'] .ps-stack-title", text: "Achat appartement"
+    assert_select ".ps-stack-project[aria-current='page'] .ps-stack-meta", text: "Aucun mail"
   end
 
   test "gives the home page the home and projects buttons, without the views of a project nor the name" do
@@ -103,12 +111,12 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".home-topbar a[aria-label='Menu principal'][href=?]", root_path
     assert_select ".home-topbar button[aria-label='Accès aux projets']"
-    assert_select ".home-topbar .ps-menu-item[aria-current]", 0
-    assert_select ".home-topbar .ps-menu-title", text: "Achat appartement"
+    assert_select ".home-topbar .ps-stack-project[aria-current]", 0
+    assert_select ".home-topbar .ps-stack-title", text: "Achat appartement"
     assert_select ".home-topbar button[aria-label='Profil et paramètres']"
     assert_select ".home-topbar", text: /Emailia\.me/, count: 0
     assert_select ".home-topbar a", text: /Nouveau projet/, count: 1 # seulement dans le menu Projets
-    assert_select ".ps-popover a[href=?]", new_project_path
+    assert_select ".ps-stack a[href=?]", new_project_path
     assert_select "nav[aria-label='Vues du projet']", 0
     assert_select "nav.navbar-lewagon", 0
   end

@@ -80,40 +80,40 @@
       <%= project_icon(:close, size: 22, stroke_width: 2, class: "ps-icon-open") %>
     </button>
 
-    <%# Ajouter à une vue native ; puis gérer les mails du projet (libellés Gmail, actualisation, export) %>
-    <ul class="dropdown-menu dropdown-menu-end ps-actions-menu" aria-label="Actions">
+    <%# Un bouton en verre par action, sans panneau commun (#195) : ajouter à une vue native, puis, après un %>
+    <%# espace, gérer les mails du projet (libellés Gmail, actualisation, export) %>
+    <ul class="dropdown-menu dropdown-menu-end ps-actions-menu ps-stack ps-stack--end" aria-label="Actions">
       <% [[:upload, "Ajouter un document", new_project_document_path(project)],
           [:task, "Ajouter une tâche", new_project_event_path(project)],
           [:calendar, "Ajouter un événement", new_project_event_path(project, kind: "event")],
           [:note, "Ajouter une note", new_project_note_path(project)]].each do |icon, label, path| %>
         <li>
-          <%= link_to path, class: "ps-glass ps-pill", data: { turbo_frame: "modal" } do %>
+          <%= link_to path, class: "ps-glass ps-pill ps-stack-item", data: { turbo_frame: "modal" } do %>
             <%= project_icon(icon) %><%= label %>
           <% end %>
         </li>
       <% end %>
 
-      <li><hr class="ps-actions-separator" aria-hidden="true"></li>
-      <li>
-        <%= link_to edit_project_labels_path(project, return_to: "project"), class: "ps-glass ps-pill",
+      <li class="ps-stack-break">
+        <%= link_to edit_project_labels_path(project, return_to: "project"), class: "ps-glass ps-pill ps-stack-item",
                                                                             data: { turbo_frame: "modal" } do %>
           <%= project_icon(:label) %>Libellés Gmail
         <% end %>
       </li>
       <li>
-        <%= button_to project_sync_path(project), class: "ps-glass ps-pill", form: { data: { turbo_frame: "_top" } } do %>
+        <%= button_to project_sync_path(project), class: "ps-glass ps-pill ps-stack-item", form: { data: { turbo_frame: "_top" } } do %>
           <%= project_icon(:refresh) %>Actualiser les mails
         <% end %>
       </li>
       <li>
-        <%= link_to new_project_export_path(project), class: "ps-glass ps-pill", data: { turbo_frame: "modal" } do %>
+        <%= link_to new_project_export_path(project), class: "ps-glass ps-pill ps-stack-item", data: { turbo_frame: "modal" } do %>
           <%= project_icon(:download) %>Exporter les données
         <% end %>
       </li>
 
       <% ProjectsHelper::PROJECT_ACTIONS.each do |action| %>
         <li>
-          <button type="button" class="ps-glass ps-pill"
+          <button type="button" class="ps-glass ps-pill ps-stack-item"
                   aria-disabled="true" title="Bientôt disponible">
             <%= project_icon(action[:icon]) %><%= action[:label] %>
             <span class="ps-soon">Bientôt</span>
