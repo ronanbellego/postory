@@ -561,6 +561,81 @@ body.project-shell {
     color: var(--ps-label-secondary);
   }
 
+  // Aperçu d'une version dans le panneau latéral (#193) : le document en tête, ses boutons dessous
+  .lib-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0 0 20px;
+  }
+
+  .lib-preview-frame {
+    width: 100%;
+    height: 70vh;
+    max-height: 760px;
+    border: 1px solid var(--ps-separator);
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
+  }
+
+  .lib-preview-image {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin: 0 auto;
+    border-radius: var(--ps-radius-m);
+    object-fit: contain;
+  }
+
+  .lib-preview-note {
+    padding: 20px 24px;
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
+    line-height: 1.6;
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .lib-preview-empty {
+    margin: 0;
+    padding: 28px 24px;
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
+    color: var(--ps-label-secondary);
+    text-align: center;
+  }
+
+  .lib-preview-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  // Nom d'une pièce dans le tableau : il ouvre le panneau, sans changer l'allure de la ligne
+  .lib-name-link {
+    color: var(--ps-label);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--ps-accent-strong);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  // Version affichée dans le panneau
+  .dialog-list-item.is-shown {
+    border-left: 3px solid var(--ps-accent-strong);
+    padding-left: 12px;
+  }
+
+  .dialog-list-badge.dialog-list-badge--shown {
+    background: var(--ps-accent-fill);
+    color: var(--ps-on-accent);
+  }
+
   .dialog-list-badge {
     margin-left: 5px;
     padding: 1px 8px;

@@ -73,7 +73,7 @@ En tant qu'utilisateur, je veux retrouver une pièce et ses versions successives
 | **Bibliothèque** | trouver vite la pièce cherchée | des étiquettes de filtre par type et par étiquette de pièce, une recherche par nom, et les pièces en tableau ou en cartes | V1 |
 | **Bibliothèque** | retrouver la bonne version d'un document | les versions de la pièce déroulées sous sa ligne, la version en vigueur étant marquée | V1 |
 | **Bibliothèque** | ouvrir la pièce | un lien pour la télécharger ou l'ouvrir dans un nouvel onglet, et un lien vers le mail source | V1 |
-| **Bibliothèque** | consulter la pièce sans quitter la liste | un panneau latéral avec son aperçu, ses métadonnées et le lien vers le mail source | V3 |
+| **Bibliothèque** | consulter la pièce sans quitter la liste | un panneau latéral avec son aperçu, ses métadonnées et le lien vers le mail source (livré avec #193) | V3 |
 
 ### 6. Faire le point sur ses interlocuteurs
 

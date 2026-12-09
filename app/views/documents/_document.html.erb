@@ -1,6 +1,7 @@
 <%# Une pièce du tableau, dans son propre <tbody> : sa ligne, puis ses versions repliées (maquette V4). %>
 <%# Type, étiquette et nom sont ceux de la pièce ; expéditeur, mail source, date, taille et boutons Ouvrir et %>
-<%# Télécharger ceux de la version en vigueur. Chaque version dépliée a aussi ses boutons. %>
+<%# Télécharger ceux de la version en vigueur. Le nom et « Ouvrir » ouvrent le panneau latéral avec l'aperçu %>
+<%# (#193). Chaque version dépliée a aussi ses boutons. %>
 <%# locals: (document:, tone:) %>
 <% history = document.history %>
 <% current = history.last %>
@@ -19,7 +20,8 @@
         <% else %>
           <span class="lib-toggle-space" aria-hidden="true"></span>
         <% end %>
-        <%= document.name.presence || "Pièce sans nom" %>
+        <%= link_to document.name.presence || "Pièce sans nom", library_panel_path(document.project, current),
+                    class: "lib-name-link", data: { turbo_frame: "modal" } %>
       </span>
     </th>
     <td><%= document.file_type.present? ? library_label("file_type", document.file_type) : "—" %></td>

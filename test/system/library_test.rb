@@ -101,28 +101,43 @@ class LibraryTest < ApplicationSystemTestCase
     assert_current_path project_documents_path(@project)
 
     # Un clic sur la ligne de la pièce replie ses versions
-    find(".lib-row .lib-name", text: "Compromis de vente.pdf").click
+    # (ailleurs que sur son nom, qui ouvre la pièce dans le panneau)
+    find(".lib-row", text: "Compromis de vente.pdf").find("td", text: "PDF").click
     assert_no_selector ".lib-version"
     assert_selector "button.lib-toggle[aria-expanded='false']"
   end
 
-  test "opens a piece in a new tab without leaving the library" do
-    plan = @project.documents.create!(name: "Plan de l'appartement.png", file_type: "image", tag: "plans et photos")
-    # Une image d'un pixel : Chrome sans interface l'affiche, alors qu'il télécharge les PDF
+  test "opens a piece in the side panel with its preview, then an older version, and comes back" do
+    plan = @project.documents.create!(name: "Plan de l'appartement.png", file_type: "image", tag: "plans et photos",
+                                      received_at: 3.days.ago)
+    corrige = @project.documents.create!(name: "Plan corrigé.png", original: plan, received_at: 1.day.ago)
+    # Une image d'un pixel, que Chrome sans interface affiche
     pixel = Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
-    plan.file.attach(io: StringIO.new(pixel), filename: "plan.png", content_type: "image/png")
+    [plan, corrige].each do |document|
+      document.file.attach(io: StringIO.new(pixel), filename: document.name, content_type: "image/png")
+    end
     visit project_documents_path(@project)
 
-    tab = window_opened_by do
-      within("tr.lib-row", text: "Plan de l'appartement.png") { click_link "Ouvrir" }
-    end
-    within_window(tab) do
-      assert_current_path project_document_file_path(@project, plan)
-      assert_selector "img"
-    end
-    tab.close
+    click_link "Plan de l'appartement.png"
+    within("dialog.ps-side[open]") do
+      assert_selector "h2", text: "Plan corrigé.png" # la version en vigueur
+      assert_selector ".lib-preview--image img[src$='#{project_document_file_path(@project, corrige)}']"
+      assert page.evaluate_script("document.querySelector('.lib-preview-image').naturalWidth").positive?
+      assert_link "Nouvel onglet", href: project_document_file_path(@project, corrige)
 
+      within(".dialog-list-item:last-child") { click_link "Ouvrir" }
+      assert_selector "h2", text: "Plan de l'appartement.png"
+      assert_selector ".lib-preview img[src$='#{project_document_file_path(@project, plan)}']"
+      assert_selector ".dialog-list-item[aria-current='true']", text: "v1"
+
+      click_button "Retour"
+      assert_selector "h2", text: "Plan corrigé.png"
+      find("button.ps-side-close").click
+    end
+    assert_no_selector "turbo-frame#modal dialog", visible: :all
     assert_current_path project_documents_path(@project)
-    assert_link "Télécharger", href: project_document_file_path(@project, plan, download: 1)
+
+    within("tr.lib-row", text: "Plan de l'appartement.png") { click_link "Ouvrir" }
+    assert_selector "dialog.ps-side[open] h2", text: "Plan corrigé.png"
   end
 end
