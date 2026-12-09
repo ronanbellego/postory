@@ -375,7 +375,8 @@ body.project-shell {
   }
 }
 
-// Toile des échanges (#30), d'après la maquette V4
+// Toile des échanges (#30), refaite en #203 : posée sur la page blanche, des avatars ronds teintés par
+// organisation, des traits courbes de la même teinte avec leur nombre de mails, deux anneaux autour du centre
 body.project-shell {
   .dir-web-note,
   .dir-web-legend {
@@ -393,13 +394,15 @@ body.project-shell {
     overflow-x: auto;
   }
 
-  // 800 px au moins et des étiquettes de 170 px au plus : avec 12 nœuds, ceux du haut et du bas ne se touchent pas
+  // 800 px au moins et des étiquettes de 150 px au plus : avec 12 personnes, celles du haut et du bas ne se
+  // touchent pas ; la hauteur laisse la place au nom sous l'avatar du bas
   .dir-web {
     position: relative;
     min-width: 800px;
-    height: 460px;
-    border-radius: 21px;
-    background: var(--ps-bg-secondary);
+    height: 520px;
+    margin: 8px 0;
+    // Un halo doux derrière le centre
+    background: radial-gradient(ellipse 22% 26% at 50% 50%, var(--ps-fill-quaternary), transparent 100%);
   }
 
   .dir-web-lines {
@@ -407,56 +410,105 @@ body.project-shell {
     inset: 0;
     width: 100%;
     height: 100%;
-
-    line {
-      stroke: var(--ps-label);
-      stroke-opacity: 0.35;
-      stroke-linecap: round;
-    }
+    overflow: visible;
   }
 
-  .dir-web-node {
+  .dir-web-ring {
+    fill: none;
+    stroke: var(--ps-separator);
+    stroke-width: 1px;
+    stroke-dasharray: 2 5;
+  }
+
+  .dir-web-line {
+    fill: none;
+    stroke: var(--ps-tone-strong, var(--ps-label-tertiary));
+    stroke-linecap: round;
+    transition: opacity 0.2s ease, stroke 0.2s ease;
+  }
+
+  // Nombre de mails d'un trait, en pastille au milieu de la courbe
+  .dir-web-count {
     position: absolute;
+    z-index: 1;
     transform: translate(-50%, -50%);
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border: 1.5px solid var(--ps-tone-strong, var(--ps-separator));
+    border-radius: 999px;
+    background: var(--ps-bg);
+    color: var(--ps-label-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 19px;
+    text-align: center;
+    transition: opacity 0.2s ease;
+  }
+
+  // Une personne : l'avatar centré sur sa position, le nom et le rôle dessous
+  .dir-web-node {
+    --avatar: 48px;
+    position: absolute;
+    z-index: 2;
+    transform: translate(-50%, calc(var(--avatar) / -2));
     display: flex;
     flex-direction: column;
     align-items: center;
-    max-width: 170px;
-    padding: 8px 13px;
-    border: 1px solid var(--ps-separator);
-    border-radius: 999px;
-    background: var(--ps-bg);
-    box-shadow: var(--ps-glass-shadow);
+    gap: 1px;
+    max-width: 150px;
     color: var(--ps-label);
     text-align: center;
     text-decoration: none;
     white-space: nowrap;
+    transition: opacity 0.2s ease;
 
-    &[href]:hover,
     &:focus-visible {
-      background: var(--ps-bg);
-      box-shadow: var(--ps-glass-shadow), 0 0 0 2px var(--ps-accent);
+      outline: none;
+
+      .dir-web-avatar {
+        outline: 3px solid var(--ps-focus);
+        outline-offset: 3px;
+      }
     }
 
-    &:focus-visible {
-      outline: 3px solid var(--ps-focus);
-      outline-offset: 2px;
+    &[href]:hover {
+      color: var(--ps-label);
+    }
+
+    &[href]:hover .dir-web-avatar {
+      transform: scale(1.08);
+      box-shadow: var(--ps-glass-shadow), 0 0 0 4px var(--ps-bg), 0 0 0 6px var(--ps-tone-strong, var(--ps-accent));
     }
   }
 
-  // Vous, au centre : la couleur du texte en fond, celle de la page en texte (s'inverse en mode sombre)
+  .dir-web-avatar {
+    display: grid;
+    place-items: center;
+    width: var(--avatar);
+    height: var(--avatar);
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background: var(--ps-fill-secondary);
+    box-shadow: var(--ps-glass-shadow), 0 0 0 3px var(--ps-bg);
+    color: var(--ps-label);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  // Vous, au centre : plus grand, la couleur du texte en fond (s'inverse en mode sombre), deux halos autour
   .dir-web-node--center {
-    background: var(--ps-label);
-    color: var(--ps-bg);
+    --avatar: 68px;
 
-    .dir-web-role {
-      color: unquote("color-mix(in srgb, var(--ps-bg) 80%, transparent)");
-    }
-
-    &:hover,
-    &:focus-visible {
+    .dir-web-avatar {
       background: var(--ps-label);
       color: var(--ps-bg);
+      font-family: var(--ps-font-serif, var(--ps-font));
+      font-size: 26px;
+      box-shadow: var(--ps-glass-shadow), 0 0 0 8px var(--ps-fill-tertiary), 0 0 0 18px var(--ps-fill-quaternary);
     }
   }
 
@@ -467,6 +519,12 @@ body.project-shell {
     text-overflow: ellipsis;
   }
 
+  // Un liseré de la couleur de la page détache le nom des traits qui passent dessous
+  .dir-web-name,
+  .dir-web-role {
+    text-shadow: 0 0 3px var(--ps-bg), 0 0 3px var(--ps-bg), 0 0 6px var(--ps-bg);
+  }
+
   .dir-web-name {
     font-size: 14px;
     font-weight: 600;
@@ -475,6 +533,79 @@ body.project-shell {
   .dir-web-role {
     font-size: 12px;
     color: var(--ps-label-secondary);
+  }
+
+  // Survol d'une personne : ses traits et ses interlocuteurs ressortent, le reste s'estompe
+  .dir-web--focus {
+    .dir-web-line:not(.is-linked) {
+      opacity: 0.12;
+    }
+
+    .dir-web-count:not(.is-linked),
+    .dir-web-node:not(.is-linked) {
+      opacity: 0.3;
+    }
+
+    .dir-web-count.is-linked {
+      color: var(--ps-label);
+    }
+  }
+
+  // Ouverture : les personnes partent du centre, puis les traits se dessinent et leurs nombres apparaissent
+  .dir-web-node {
+    animation: dir-web-node-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+
+  .dir-web-node--center {
+    animation-name: dir-web-center-in;
+  }
+
+  .dir-web-line {
+    animation: dir-web-line-in 0.6s ease-out both;
+    animation-delay: calc(350ms + var(--i, 0) * 40ms);
+  }
+
+  .dir-web-count {
+    animation: dir-web-count-in 0.3s ease-out both;
+    animation-delay: calc(800ms + var(--i, 0) * 30ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dir-web-node,
+    .dir-web-line,
+    .dir-web-count {
+      animation: none;
+    }
+  }
+}
+
+// Sans « to », l'animation finit sur la position et l'opacité de l'élément
+@keyframes dir-web-node-in {
+  from {
+    top: 50%;
+    left: 50%;
+    opacity: 0;
+  }
+}
+
+@keyframes dir-web-center-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(var(--avatar) / -2)) scale(0.6);
+  }
+}
+
+@keyframes dir-web-line-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dir-web-count-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
   }
 }
 
@@ -495,18 +626,9 @@ body.project-shell {
   }
 
   // La teinte est transparente : posée sur le fond de la page, elle cache les traits qui passent dessous
-  .dir-web-node.ps-tone {
-    border-color: var(--ps-tone-strong);
-    background: linear-gradient(var(--ps-tone-soft), var(--ps-tone-soft)), var(--ps-bg);
+  .dir-web-node.ps-tone .dir-web-avatar {
+    background: linear-gradient(var(--ps-tone-strong), var(--ps-tone-strong)), var(--ps-bg);
     color: var(--ps-tone-ink);
-
-    .dir-web-role {
-      color: unquote("color-mix(in srgb, var(--ps-tone-ink) 75%, transparent)");
-    }
-
-    &[href]:hover {
-      background: linear-gradient(var(--ps-tone-strong), var(--ps-tone-strong)), var(--ps-bg);
-    }
   }
 }
 

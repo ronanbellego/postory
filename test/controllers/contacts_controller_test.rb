@@ -272,7 +272,13 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
     get project_contacts_path(@project)
 
-    assert_select ".dir-web line", 3
+    assert_select ".dir-web path.dir-web-line", 3
+    # Le nombre de mails sur chaque trait, la teinte de l'organisation, les initiales en avatar (#203)
+    assert_select ".dir-web-count", 3
+    assert_select ".dir-web-count[title='2 mails']", "2"
+    assert_select "span.dir-web-node--center .dir-web-avatar", "P"
+    assert_select "a.dir-web-node .dir-web-avatar", "CD"
+    assert_select "span.dir-web-node[data-action*='directory#highlight']", 2
     assert_select "span.dir-web-node--center", text: /Pauline\s+vous/
     assert_select "span.dir-web-node", text: /Stephen\s+membre/
     assert_select "a.dir-web-node[href=?]", project_contact_path(@project, claire), text: /Claire Dubois\s+Notaire/
