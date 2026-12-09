@@ -275,6 +275,22 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "points out a suggestion close to an element already in the Timeline (#172)" do
+    email = attach_mail("<offre@n.fr>", "Offre", 1.hour.ago)
+    signature = @project.events.create!(kind: "event", title: "Signature du compromis", starts_on: Date.new(2027, 1, 15))
+    suggestion_for(@project, email, kind: "event", title: "Signature du compromis de vente")
+    suggestion_for(@project, email, title: "Relancer la banque")
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select ".db-item-similar", 1
+    assert_select ".db-item-similar", "Déjà dans la Timeline : « Signature du compromis »" do
+      assert_select "a[href=?][data-turbo-frame='_top']",
+                    project_events_path(@project, anchor: "timeline-event-#{signature.id}")
+    end
+  end
+
   test "invites to choose the Gmail labels of a project without mail (#152)" do
     @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
     sign_in @user

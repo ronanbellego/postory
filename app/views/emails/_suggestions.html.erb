@@ -17,6 +17,10 @@
           <span class="mail-suggestion-status mail-suggestion-status--<%= suggestion.status %>"><%= suggestion_status_label(suggestion) %></span>
         </header>
 
+        <% if (similar = suggestion_similar_event_link(suggestion, project)) %>
+          <p class="mail-suggestion-similar"><%= similar %></p>
+        <% end %>
+
         <% if payload["description"].present? %>
           <p><%= payload["description"] %></p>
         <% end %>

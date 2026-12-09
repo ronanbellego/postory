@@ -5,6 +5,20 @@ class EventTest < ActiveSupport::TestCase
     @project = Project.create!(title: "Achat appartement")
   end
 
+  test "finds an element of the same kind whose title is the same or contains the other (#172)" do
+    signature = Event.new(kind: "event", title: "Signature du compromis")
+    bulletins = Event.new(kind: "task", title: "Envoi des trois derniers bulletins de salaire à la banque")
+    rendez_vous = Event.new(kind: "event", title: "Rendez-vous")
+    events = [signature, bulletins, rendez_vous]
+
+    assert_equal signature, Event.similar(events, kind: "event", title: "Signature du compromis de vente")
+    assert_equal bulletins, Event.similar(events, kind: "task", title: "Envoi des trois derniers bulletins de salaire")
+    assert_equal signature, Event.similar(events, kind: "event", title: "SIGNATURE DU COMPROMIS !")
+    assert_nil Event.similar(events, kind: "task", title: "Signature du compromis") # pas le même type
+    assert_nil Event.similar(events, kind: "event", title: "Rendez-vous chez le notaire") # moins de trois mots
+    assert_nil Event.similar(events, kind: "event", title: "")
+  end
+
   test "does not require a contact or an email" do
     event = @project.events.create!(kind: "task", title: "Envoyer le RIB", ends_on: Date.new(2026, 12, 10), status: "open")
 

@@ -108,6 +108,21 @@ module Ai
                        Suggestion.fingerprint_for("task", task.merge("due_at" => "2026-10-20"))
     end
 
+    test "does not propose what is already in the Timeline under the same title and date (#172)" do
+      project = Project.create!(title: "Achat appartement")
+      project.project_emails.create!(email: @email, source: "label")
+      @analysis.update!(project:)
+      project.events.create!(kind: "event", title: "Signature du Compromis.", starts_on: Date.new(2026, 10, 20))
+      project.events.create!(kind: "task", title: "Envoyer le dossier") # sans date des deux côtés
+      project.events.create!(kind: "task", title: "Transmettre les justificatifs", ends_on: Date.new(2026, 10, 30))
+
+      SuggestionBuilder.new(analysis: @analysis).call
+
+      # L'échéance diffère : la tâche est proposée ; les deux autres sont déjà dans la Timeline
+      assert_equal ["Transmettre les justificatifs"],
+                   @analysis.suggestions.where(kind: %w[event task]).map { |suggestion| suggestion.payload["title"] }
+    end
+
     private
 
     def valid_result

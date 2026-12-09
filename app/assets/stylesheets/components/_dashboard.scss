@@ -232,6 +232,13 @@ body.project-shell .db {
     color: var(--ps-label-secondary);
   }
 
+  // L'agent propose un élément proche de ce qui est déjà dans la Timeline (#172)
+  .db-item-similar {
+    flex-basis: 100%;
+    font-size: 13px;
+    color: ps-color(orange-text);
+  }
+
   .db-item-actions {
     display: flex;
     gap: 8px;

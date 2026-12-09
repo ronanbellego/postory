@@ -40,10 +40,12 @@ module Ai
     end
 
     # Une proposition déjà faite au projet, par une lecture précédente du fil, n'est pas recréée : une tâche
-    # acceptée ou refusée ne revient pas en attente (#148)
+    # acceptée ou refusée ne revient pas en attente (#148). Un événement ou une tâche déjà dans la Timeline,
+    # sous le même intitulé et à la même date, n'est pas proposé non plus (#172).
     def create_suggestion(item, kind, project)
       attributes = suggestion_attributes(item, kind, project)
       return if already_proposed?(project, attributes.fetch(:fingerprint))
+      return if already_in_timeline?(project, kind, item)
 
       Suggestion.find_or_create_by!(
         email_analysis: @analysis,
@@ -91,7 +93,7 @@ module Ai
 
     def source_attributes(item)
       {
-        source_type: source_type(item["source"]),
+        source_type: Suggestion.source_type_for(item["source"]),
         source_reference: {
           source: item["source"],
           reference: item["source_reference"]
@@ -107,20 +109,18 @@ module Ai
       }
     end
 
-    def source_type(source)
-      value = source.to_s.downcase
-
-      return "metadata" if value.include?("metadata")
-      return "attachment" if value.include?("attachment") || value.include?("document")
-      return "body" if value.include?("body") || value.include?("email")
-
-      "combined"
-    end
-
     def already_proposed?(project, fingerprint)
       return false unless project
 
       project.suggestions.where(fingerprint:).where.not(email_analysis: @analysis).exists?
+    end
+
+    def already_in_timeline?(project, kind, item)
+      return false unless project && Suggestion::VIEWS[kind] == "timeline"
+
+      @timeline_events ||= {}
+      events = @timeline_events[project.id] ||= project.events.to_a
+      Event.same(events, kind:, title: item["title"], on: Suggestion.proposed_date(kind, item)).present?
     end
 
     def fingerprint(kind, item)

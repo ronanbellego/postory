@@ -140,6 +140,19 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#email-decisions", 0
   end
 
+  test "points out a pending suggestion close to an element already in the Timeline (#172)" do
+    @project.project_emails.create!(email: @email)
+    @project.events.create!(kind: "task", title: "Envoyer le RIB")
+    analysis = @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed")
+    analysis.suggestions.create!(email: @email, project: @project, kind: "task", status: "pending",
+                                 source_type: "body", fingerprint: "t", payload: { "title" => "Envoyer le RIB à la banque" })
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-suggestion-similar", "Déjà dans la Timeline : « Envoyer le RIB »"
+  end
+
   test "offers a first reading when the agent has not read the mail" do
     @project.project_emails.create!(email: @email)
     sign_in @user

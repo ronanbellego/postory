@@ -51,6 +51,26 @@ module SuggestionsHelper
     end
   end
 
+  # Événement ou tâche déjà dans la Timeline qui ressemble à une suggestion à examiner (#172), ou nil : l'agent
+  # reformule parfois ce qui y est déjà (« Signature du compromis de vente » pour « Signature du compromis »)
+  def suggestion_similar_event(suggestion)
+    return unless suggestion.status == "pending" && suggestion.project_id
+
+    @suggestion_events ||= {}
+    events = @suggestion_events[suggestion.project_id] ||= Event.where(project_id: suggestion.project_id).to_a
+    suggestion.similar_event(events)
+  end
+
+  # Lien vers cet élément dans la Timeline, qui le place au centre et le met en évidence
+  def suggestion_similar_event_link(suggestion, project)
+    event = suggestion_similar_event(suggestion)
+    return unless event
+
+    link = link_to("« #{event.label} »", project_events_path(project, anchor: "timeline-#{event.kind}-#{event.id}"),
+                   data: { turbo_frame: "_top" })
+    safe_join(["Déjà dans la Timeline : ", link])
+  end
+
   # Une date ISO de l'agent (« 2026-10-20 ») en date française (« 20 octobre 2026 ») ; laissée telle quelle sinon
   def suggestion_date(value)
     l(Date.iso8601(value.to_s), format: :long)

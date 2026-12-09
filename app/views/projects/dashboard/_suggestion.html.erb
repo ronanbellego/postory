@@ -15,4 +15,7 @@
                   params: { return_to: "dashboard" }, class: "ps-pill ps-pill--quiet db-action",
                   form: { data: { turbo_frame: "_top" } } %>
   </span>
+  <% if (similar = suggestion_similar_event_link(suggestion, project)) %>
+    <span class="db-item-similar"><%= similar %></span>
+  <% end %>
 </li>

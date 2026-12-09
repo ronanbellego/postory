@@ -585,6 +585,13 @@ body.project-shell {
     color: var(--ps-label-secondary);
   }
 
+  // L'agent propose un élément proche de ce qui est déjà dans la Timeline (#172)
+  .mail-suggestion-similar {
+    margin: 0 0 5px;
+    font-size: 13px;
+    color: ps-color(orange-text);
+  }
+
   // Le passage du mail sur lequel l'agent s'appuie
   .mail-evidence {
     margin: 5px 0;
