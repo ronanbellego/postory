@@ -71,7 +71,9 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         assert_select "a.home-btn[href=?]", project_raw_emails_path(@project), text: /Données brutes/
         assert_select "a.home-btn[href=?][data-turbo-frame='modal']", new_project_invitation_path(@project),
                       text: /Régler le partage/
-        assert_select ".home-btn[aria-disabled='true']", 2
+        # Seul « Exporter » attend encore ; les vues complémentaires sont retirées de l'interface
+        assert_select ".home-btn[aria-disabled='true']", 1
+        assert_select ".home-btn", text: /Ajouter une vue complémentaire/, count: 0
       end
     end
     assert_select ".home-filter[aria-pressed='true']", "Tous"

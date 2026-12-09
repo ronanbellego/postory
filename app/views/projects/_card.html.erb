@@ -1,6 +1,6 @@
 <%# Carte d'un projet sur l'accueil. Le titre la déplie (une seule à la fois) : Vues, Partage, Paramétrage. %>
 <%# « Régler le partage » n'ouvre pour l'instant que l'invitation d'un membre (#152), le reste du partage viendra %>
-<%# avec #46 ; les vues complémentaires (#79) et l'export ne sont pas encore branchés. %>
+<%# avec #46 ; l'export n'est pas encore branché. %>
 <% details_id = dom_id(project, :details) %>
 <li class="home-card" data-home-target="card" data-filters="<%= home_filters(project) %>">
   <div class="home-card-head">
@@ -66,11 +66,9 @@
         <%= link_to project_raw_emails_path(project), class: "home-btn" do %>
           <%= project_icon(:database, size: 15) %>Données brutes<span class="visually-hidden"> de <%= project.title %></span>
         <% end %>
-        <% [[:plus, "Ajouter une vue complémentaire"], [:download, "Exporter"]].each do |icon, label| %>
-          <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
-            <%= project_icon(icon, size: 15) %><%= label %>
-          </span>
-        <% end %>
+        <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
+          <%= project_icon(:download, size: 15) %>Exporter
+        </span>
       </div>
     </div>
   </div>

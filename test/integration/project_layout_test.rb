@@ -25,6 +25,7 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       assert_select "nav[aria-label='Vues du projet'] a.ps-tab", 3
+      assert_select "nav[aria-label='Vues du projet'] .ps-tab", 3 # plus de « + » des vues complémentaires
       assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", 1
       assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", text: label
       assert_select "h1", text: label

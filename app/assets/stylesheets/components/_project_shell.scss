@@ -213,17 +213,6 @@ body.project-shell {
     }
   }
 
-  .ps-tab--add {
-    padding: 0 12px;
-    cursor: not-allowed;
-    color: var(--ps-label-secondary);
-
-    &:not([aria-current="page"]):hover {
-      background: transparent;
-      color: var(--ps-label-secondary);
-    }
-  }
-
   // Menus déroulants (Projets, Notifications, Profil)
   .ps-popover {
     width: 340px;
