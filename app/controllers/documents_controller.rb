@@ -35,6 +35,19 @@ class DocumentsController < ApplicationController
     end
   end
 
+  # Changer l'étiquette d'une pièce, depuis son panneau : la Bibliothèque se met à jour sur place
+  def update
+    piece = @project.documents.pieces.find(params[:id])
+    if piece.retag(params.expect(document: [:tag])[:tag])
+      flash[:notice] = if piece.tag then "« #{piece.name} » est étiquetée « #{piece.tag} »."
+                       else "L'étiquette de « #{piece.name} » a été retirée."
+                       end
+    else
+      flash[:alert] = "L'étiquette de « #{piece.name} » n'a pas pu être changée."
+    end
+    refresh_view(project_documents_path(@project))
+  end
+
   # « Analyser cette pièce » : la version en vigueur, par l'agent (#173)
   def analyze
     @piece = @project.documents.pieces.find(params[:id])

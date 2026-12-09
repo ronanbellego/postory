@@ -73,6 +73,18 @@ class Document < ApplicationRecord
     versions.size + 1
   end
 
+  # Change l'étiquette de la pièce depuis la Bibliothèque, et celle de toutes ses versions, qui la reprennent :
+  # en minuscules comme à l'ajout d'une pièce, vide pour la retirer
+  def retag(value)
+    transaction do
+      update!(tag: value.to_s.squish.downcase.presence)
+      versions.update_all(tag:, updated_at: Time.current)
+    end
+    true
+  rescue ActiveRecord::RecordInvalid
+    false
+  end
+
   private
 
   # La pièce reste la première reçue dans l'application, même si la nouvelle version est plus ancienne :

@@ -484,6 +484,88 @@ body.project-shell {
     }
   }
 
+  // « Modifier » sur place, comme une ligne de l'Annuaire : le détail laisse la place à ses champs
+  .tl-edit {
+    display: none;
+  }
+
+  .tl-detail--editing {
+    .tl-view {
+      display: none;
+    }
+
+    .tl-edit {
+      display: flex;
+    }
+  }
+
+  .tl-edit-form {
+    flex-direction: column;
+    gap: 13px;
+    margin: 0;
+    padding: 8px;
+    border-radius: var(--ps-radius-s);
+    background: var(--ps-fill-quaternary);
+  }
+
+  .tl-edit-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 8px 13px;
+  }
+
+  .tl-edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+
+    span {
+      font-weight: 600;
+      color: var(--ps-label-secondary);
+    }
+  }
+
+  .tl-edit-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .tl-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--ps-control-border);
+    border-radius: 10px;
+    background: var(--ps-bg);
+    font: inherit;
+    color: var(--ps-label);
+
+    &:focus-visible {
+      outline: 3px solid var(--ps-focus);
+      outline-offset: 1px;
+    }
+  }
+
+  .tl-edit-buttons {
+    display: flex;
+    gap: 13px;
+  }
+
+  .tl-edit-action {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ps-label);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .tl-edit-action--primary {
+    font-weight: 700;
+  }
+
   .tl-report {
     display: flex;
     flex-wrap: wrap;
