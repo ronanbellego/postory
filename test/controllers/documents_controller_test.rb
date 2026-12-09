@@ -211,56 +211,104 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
                   text: "Compromis signé"
   end
 
-  test "opens or downloads the current version from its row, and each version from its line" do
+  test "opens the current version in the side panel from its name and its row, each version from its line" do
     piece = @project.documents.create!(name: "Compromis de vente.pdf", file_type: "pdf", received_at: 3.days.ago)
     latest = @project.documents.create!(name: "Compromis signé.pdf", original: piece, received_at: 1.day.ago)
     [piece, latest].each { |document| attach_pdf(document) }
     sign_in @user
     get project_documents_path(@project)
 
+    panel = project_document_path(@project, piece, version: latest.id)
+    assert_select "tr.lib-row a.lib-name-link[href=?][data-turbo-frame='modal']", panel, text: "Compromis de vente.pdf"
     within_row = "tr.lib-row .lib-actions"
-    assert_select "#{within_row} a.lib-file-link[href=?][target=_blank][rel=noopener][data-turbo=false]",
-                  project_document_file_path(@project, latest), text: /Ouvrir/
+    assert_select "#{within_row} a.lib-file-link[href=?][data-turbo-frame='modal']:not([target])", panel,
+                  text: /Ouvrir/
     assert_select "#{within_row} a.lib-file-link[href=?]:not([target])",
                   project_document_file_path(@project, latest, download: 1), text: /Télécharger/
-    assert_select "#{within_row} a[aria-label=?]", "Ouvrir « Compromis signé.pdf » dans un nouvel onglet"
-    assert_select ".lib-version:first-child a[href=?]", project_document_file_path(@project, latest)
-    assert_select ".lib-version:last-child a[href=?][target=_blank]", project_document_file_path(@project, piece)
+    assert_select "#{within_row} a[aria-label=?]", "Ouvrir « Compromis signé.pdf »"
+    assert_select "#{within_row} a[target=_blank]", 0
+    assert_select ".lib-version:last-child a[href=?][data-turbo-frame='modal']",
+                  project_document_path(@project, piece, version: piece.id)
     assert_select ".lib-version:last-child a[aria-label=?]", "Télécharger « Compromis de vente.pdf, v1 »"
     assert_select "tr.lib-versions td[colspan='9']"
   end
 
-  test "opens a web link directly in a new tab, but never a script, and shows a dash without file" do
-    @project.documents.create!(name: "Annonce", file_type: "lien", url: "https://agence.example/annonce")
-    @project.documents.create!(name: "Piège", file_type: "lien", url: "javascript:alert(1)")
-    @project.documents.create!(name: "Note du notaire", file_type: "note")
+  test "opens a web link, a note or a piece without file in the panel, never a script link" do
+    annonce = @project.documents.create!(name: "Annonce", file_type: "lien", url: "https://agence.example/annonce")
+    piege = @project.documents.create!(name: "Piège", file_type: "lien", url: "javascript:alert(1)")
+    note = @project.documents.create!(name: "Note du notaire", file_type: "note",
+                                      extracted_text: "Rappeler le notaire.\n\nApporter le RIB.")
     sign_in @user
     get project_documents_path(@project)
 
     assert_select "tr.lib-row", text: /Annonce/ do
-      assert_select ".lib-actions a[href='https://agence.example/annonce'][target=_blank][rel='noopener noreferrer']",
-                    text: /Ouvrir le lien/
+      assert_select ".lib-actions a[data-turbo-frame='modal']", text: /Ouvrir/
+      assert_select ".lib-actions a[href^='https']", 0
     end
+
+    get project_document_path(@project, annonce), headers: { "Turbo-Frame" => "modal" }
+    assert_select ".lib-preview--link", /Lien vers agence\.example/
+    assert_select ".lib-preview a[href='https://agence.example/annonce'][target=_blank][rel='noopener noreferrer']",
+                  text: /Ouvrir le lien/
+
+    get project_document_path(@project, piege), headers: { "Turbo-Frame" => "modal" }
+    assert_select ".lib-preview--none", /Aucun fichier/
     assert_select "a[href^='javascript']", 0
-    assert_select "tr.lib-row", text: /Piège/ do
-      assert_select ".lib-actions", text: "—"
-    end
-    assert_select "tr.lib-row", text: /Note du notaire/ do
-      assert_select ".lib-actions", text: "—"
-    end
+
+    get project_document_path(@project, note), headers: { "Turbo-Frame" => "modal" }
+    assert_select ".lib-preview--note p", 2
+    assert_select ".lib-preview--note", /Apporter le RIB/
+    assert_select ".lib-preview-actions", 0
   end
 
-  test "opens or downloads each version from the window of a piece" do
+  test "previews the chosen version in the side panel, and opens the others in the same panel" do
     piece = @project.documents.create!(name: "Projet d'acte.pdf", received_at: 3.days.ago)
     latest = @project.documents.create!(name: "Projet d'acte v2.pdf", original: piece, received_at: 1.day.ago)
     [piece, latest].each { |document| attach_pdf(document) }
     sign_in @user
-    get project_document_path(@project, piece), headers: { "Turbo-Frame" => "modal" }
 
-    assert_select ".dialog-list-item:first-child .dialog-list-actions a[href=?][target=_blank][data-turbo=false]",
-                  project_document_file_path(@project, latest)
-    assert_select ".dialog-list-item:last-child .dialog-list-actions a[href=?]",
-                  project_document_file_path(@project, piece, download: 1)
+    get project_document_path(@project, piece), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog.ps-side h2", "Projet d'acte v2.pdf" # la version en vigueur par défaut
+    assert_select ".lib-preview--pdf iframe.lib-preview-frame[src=?][title=?]",
+                  project_document_file_path(@project, latest), "Aperçu de « Projet d'acte v2.pdf, v2 »"
+    assert_select ".lib-preview-actions a[href=?][target=_blank][data-turbo=false]",
+                  project_document_file_path(@project, latest), text: /Nouvel onglet/
+    assert_select ".lib-preview-actions a[href=?]", project_document_file_path(@project, latest, download: 1)
+    assert_select ".dialog-list-item[aria-current='true']", text: /v2 · Projet d'acte v2\.pdf.*affichée/m
+    assert_select ".dialog-list-item:last-child .dialog-list-actions a[href=?][data-turbo-frame='modal']",
+                  project_document_path(@project, piece, version: piece.id)
+
+    get project_document_path(@project, piece, version: piece.id), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog.ps-side h2", "Projet d'acte.pdf"
+    assert_select ".lib-preview iframe[src=?]", project_document_file_path(@project, piece)
+    assert_select ".mail-facts", /v1\s*\(remplacée\)/
+  end
+
+  test "previews an image, and offers only the download of a file the browser would not show safely" do
+    photo = @project.documents.create!(name: "Salon.png")
+    photo.file.attach(io: StringIO.new("\x89PNG\r\n\x1A\n".b), filename: "Salon.png", content_type: "image/png")
+    page = @project.documents.create!(name: "Annonce.html")
+    page.file.attach(io: StringIO.new("<html><script>alert(1)</script></html>"), filename: "Annonce.html",
+                     content_type: "text/html")
+    sign_in @user
+
+    get project_document_path(@project, photo), headers: { "Turbo-Frame" => "modal" }
+    assert_select ".lib-preview--image img[src=?][alt=?]", project_document_file_path(@project, photo),
+                  "Aperçu de « Salon.png, v1 »"
+
+    get project_document_path(@project, page), headers: { "Turbo-Frame" => "modal" }
+    assert_select ".lib-preview--none", /Pas d'aperçu/
+    assert_select "iframe", 0
+    assert_select ".lib-preview-actions a[href=?]", project_document_file_path(@project, page, download: 1)
+  end
+
+  test "shows the current version when the version asked for belongs to another piece" do
+    piece = @project.documents.create!(name: "Projet d'acte.pdf")
+    other = @project.documents.create!(name: "Diagnostic.pdf")
+    sign_in @user
+
+    get project_document_path(@project, piece, version: other.id), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog.ps-side h2", "Projet d'acte.pdf"
   end
 
   test "returns 404 for a project of another user" do

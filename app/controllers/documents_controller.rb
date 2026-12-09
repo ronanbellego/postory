@@ -8,12 +8,15 @@ class DocumentsController < ApplicationController
     @library = Library.new(@project, **library_params)
   end
 
-  # Une pièce et ses versions, dans une fenêtre ouverte depuis une autre vue (fiche contact). Chaque version
-  # s’ouvre ou se télécharge (DocumentFilesController) ; l’aperçu dans la fenêtre viendra avec #62.
+  # Une pièce et ses versions, dans le panneau latéral (#193), ouvert depuis la Bibliothèque ou une autre vue :
+  # l'aperçu de la version demandée (?version=, la version en vigueur par défaut), ses métadonnées, puis les
+  # autres versions, chacune s'ouvrant dans le même panneau.
   def show
     @piece = @project.documents.pieces
                      .includes(:email, file_attachment: :blob, versions: [:email, { file_attachment: :blob }])
                      .find(params[:id])
+    @history = @piece.history
+    @version = @history.find { |version| version.id.to_s == params[:version].to_s } || @history.last
   end
 
   # Ajouter une pièce, dans une fenêtre ouverte depuis le bouton « + »

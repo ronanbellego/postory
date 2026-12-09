@@ -1,17 +1,27 @@
-<%# Une pièce et ses versions, dans la fenêtre (<dialog>) du Turbo Frame « modal ». Le mail source d’une version %>
-<%# s’ouvre dans la même fenêtre. Ouverte directement par son adresse, elle ramène à la Bibliothèque à la fermeture. %>
-<%# Chaque version s’ouvre dans un nouvel onglet ou se télécharge (#27) ; l’aperçu dans la fenêtre viendra avec #62. %>
+<%# Une pièce dans le panneau latéral (#193) : l'aperçu de la version affichée, ses métadonnées, l'analyse de la %>
+<%# version en vigueur, puis toutes les versions ; « Ouvrir » sur une autre version l'affiche dans le même panneau %>
+<%# (Retour ramène à la précédente), comme le mail source. Ouvert directement par son adresse, le panneau %>
+<%# ramène à la Bibliothèque à la fermeture. %>
 <% content_for :modal, "true" %>
-<% history = @piece.history %>
+<% history = @history %>
 <% current_version = history.last %>
+<% version_index = history.index(@version) %>
+<% version_label = "#{@version.name.presence || @piece.name}, #{library_version_label(version_index + 1)}" %>
 <% latest_analysis = current_version.document_analyses.latest_first.first %>
 
 <%= turbo_frame_tag "modal" do %>
   <%= render layout: "projects/layout/side_panel",
-             locals: { title: current_version.name.presence || "Pièce sans nom", title_id: "piece-title",
+             locals: { title: @version.name.presence || "Pièce sans nom", title_id: "piece-title",
                        return_url: project_documents_path(@project) } do %>
 
+    <%= render "documents/preview", project: @project, version: @version, label: version_label %>
+
     <dl class="mail-facts">
+      <dt>Version</dt>
+      <dd>
+        <%= library_version_label(version_index + 1) %>
+        <%= @version == current_version ? "(en vigueur)" : "(remplacée)" %>
+      </dd>
       <dt>Type</dt>
       <dd><%= @piece.file_type.present? ? library_label("file_type", @piece.file_type) : "—" %></dd>
       <dt>Étiquette</dt>
@@ -43,12 +53,16 @@
     <h3>Historique des versions</h3>
     <ol class="dialog-list" reversed>
       <% history.each_with_index.reverse_each do |version, index| %>
-        <li class="dialog-list-item">
+        <li class="dialog-list-item<%= ' is-shown' if version == @version %>"
+            <%= tag.attributes("aria-current": ("true" if version == @version)) %>>
           <p class="dialog-list-main">
             <%= library_version_label(index + 1) %> ·
             <%= version.name.presence || "Sans nom" %>
             <% if version == current_version %>
               <span class="dialog-list-badge">en vigueur</span>
+            <% end %>
+            <% if version == @version %>
+              <span class="dialog-list-badge dialog-list-badge--shown">affichée</span>
             <% end %>
           </p>
 

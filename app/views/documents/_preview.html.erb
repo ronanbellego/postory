@@ -1,0 +1,26 @@
+<%# Aperçu d'une version dans le panneau latéral (#193) : un PDF dans un cadre, une image, le texte d'une note %>
+<%# ou le lien Web. Le fichier passe par DocumentFilesController, qui vérifie l'accès au projet ; un type que %>
+<%# le navigateur n'affiche pas sans risque n'a pas d'aperçu, seulement son téléchargement. %>
+<%# locals: (project:, version:, label:) %>
+<% kind = library_preview_kind(version) %>
+<figure class="lib-preview lib-preview--<%= kind %>">
+  <% case kind %>
+  <% when :pdf %>
+    <iframe src="<%= project_document_file_path(project, version) %>" title="Aperçu de « <%= label %> »"
+            class="lib-preview-frame" loading="lazy"></iframe>
+  <% when :image %>
+    <%= image_tag project_document_file_path(project, version), alt: "Aperçu de « #{label} »",
+                                                                class: "lib-preview-image" %>
+  <% when :note %>
+    <div class="lib-preview-note"><%= simple_format(version.extracted_text) %></div>
+  <% when :link %>
+    <p class="lib-preview-empty">Lien vers <strong><%= URI.parse(version.url).host %></strong></p>
+  <% else %>
+    <p class="lib-preview-empty">
+      <%= version.file.attached? ? "Pas d'aperçu pour ce type de fichier." : "Aucun fichier pour cette version." %>
+    </p>
+  <% end %>
+  <% if (links = library_preview_links(project, version, label: label)) %>
+    <figcaption class="lib-preview-actions"><%= links %></figcaption>
+  <% end %>
+</figure>
