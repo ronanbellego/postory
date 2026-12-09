@@ -19,6 +19,18 @@ module Ai
       assert_equal "accepted", suggestion.reload.status
     end
 
+    test "gives the event the phase proposed by the agent, written like the existing one (#197)" do
+      @project.events.create!(kind: "event", title: "Signature", phase: "Financement")
+      task = suggestion_for(@project, @email, title: "Envoyer le RIB", payload: { "phase" => " financement " })
+      event = suggestion_for(@project, @email, title: "Signature de l'acte", kind: "event",
+                                               payload: { "phase" => "Signature  de l'acte" })
+      without = suggestion_for(@project, @email, title: "Appeler la banque", payload: { "phase" => nil })
+
+      assert_equal "Financement", accept(task).phase
+      assert_equal "Signature de l'acte", accept(event).phase
+      assert_nil accept(without).phase
+    end
+
     test "classifies the attached piece in the Library with a known tag and the description (#175)" do
       piece = @project.documents.create!(name: "Diagnostics.pdf", email: @email)
       suggestion = document_suggestion(piece, "diagnostic technique (fictif)", "DPE classe C.")

@@ -37,6 +37,7 @@
           "additionalProperties": false,
           "properties": {
             "title": { "type": "string" },
+            "phase": { "type": ["string", "null"] },
             "starts_at": { "type": ["string", "null"] },
             "ends_at": { "type": ["string", "null"] },
             "location": { "type": ["string", "null"] },
@@ -51,7 +52,7 @@
             "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
           },
           "required": [
-            "title", "starts_at", "ends_at", "location",
+            "title", "phase", "starts_at", "ends_at", "location",
             "description", "urgency", "source",
             "source_reference", "evidence", "confidence"
           ]
@@ -64,6 +65,7 @@
           "additionalProperties": false,
           "properties": {
             "title": { "type": "string" },
+            "phase": { "type": ["string", "null"] },
             "due_at": { "type": ["string", "null"] },
             "urgency": {
               "type": "string",
@@ -76,7 +78,7 @@
             "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
           },
           "required": [
-            "title", "due_at", "urgency", "consequence",
+            "title", "phase", "due_at", "urgency", "consequence",
             "source", "source_reference", "evidence", "confidence"
           ]
         }
@@ -88,6 +90,7 @@
           "additionalProperties": false,
           "properties": {
             "title": { "type": "string" },
+            "phase": { "type": ["string", "null"] },
             "description": { "type": "string" },
             "due_at": { "type": ["string", "null"] },
             "responsible_party": { "type": ["string", "null"] },
@@ -105,7 +108,7 @@
             "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
           },
           "required": [
-            "title", "description", "due_at", "responsible_party",
+            "title", "phase", "description", "due_at", "responsible_party",
             "priority", "status", "source", "source_reference",
             "evidence", "confidence"
           ]

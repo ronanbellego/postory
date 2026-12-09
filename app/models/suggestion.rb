@@ -82,7 +82,17 @@ class Suggestion < ApplicationRecord
             else
               { ends_on: payload_date("due_at", strict:) }
             end
-    project.events.new(email:, kind:, title: payload["title"], status: draft_task_status, **dates)
+    project.events.new(email:, kind:, title: payload["title"], status: draft_task_status,
+                       phase: proposed_phase(project.phase_names), **dates)
+  end
+
+  # Phase proposée par l'agent pour un événement ou une tâche (#197), nil sinon. Une phase déjà utilisée dans le
+  # projet (phases) garde son écriture exacte, même si l'agent en change les majuscules.
+  def proposed_phase(phases)
+    phase = payload.to_h["phase"].to_s.squish.presence
+    return unless phase && view == "timeline"
+
+    phases.find { |name| name.casecmp?(phase) } || phase
   end
 
   # La pièce jointe classée comme l'agent la décrit : son étiquette, si elle n'en a pas et que le type donné par

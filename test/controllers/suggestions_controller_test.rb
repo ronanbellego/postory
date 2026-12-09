@@ -73,6 +73,15 @@ class SuggestionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "prefills the phase proposed by the agent, written like the existing one (#197)" do
+    @project.events.create!(kind: "event", title: "Offre de prêt", phase: "Financement")
+    @suggestion.update!(payload: @suggestion.payload.merge("phase" => "financement"))
+
+    get edit_project_suggestion_path(@project, @suggestion, return_to: "timeline")
+
+    assert_select "input[name='event[phase]'][value=?]", "Financement"
+  end
+
   test "accepts the corrected suggestion and comes back to the mail window (#40)" do
     assert_difference -> { @project.events.count }, 1 do
       patch project_suggestion_path(@project, @suggestion),
