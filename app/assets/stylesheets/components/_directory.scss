@@ -491,12 +491,18 @@ body.project-shell {
 
   .dir-org.ps-tone {
     background: var(--ps-tone-soft);
+    color: var(--ps-tone-ink);
   }
 
   // La teinte est transparente : posée sur le fond de la page, elle cache les traits qui passent dessous
   .dir-web-node.ps-tone {
     border-color: var(--ps-tone-strong);
     background: linear-gradient(var(--ps-tone-soft), var(--ps-tone-soft)), var(--ps-bg);
+    color: var(--ps-tone-ink);
+
+    .dir-web-role {
+      color: unquote("color-mix(in srgb, var(--ps-tone-ink) 75%, transparent)");
+    }
 
     &[href]:hover {
       background: linear-gradient(var(--ps-tone-strong), var(--ps-tone-strong)), var(--ps-bg);

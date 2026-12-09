@@ -417,10 +417,12 @@ body.project-shell {
   // Couleurs des phases (components/_view_toolbar.scss, ps-tone) : la barre plus soutenue que le badge
   .tl-bar.ps-tone {
     background: var(--ps-tone-strong);
+    color: var(--ps-tone-ink);
   }
 
   .tl-phase.ps-tone {
     background: var(--ps-tone-soft);
+    color: var(--ps-tone-ink);
   }
 
   // Détail déplié
