@@ -23,7 +23,7 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     get root_path
 
-    assert_select "a.home-chip--action[href=?][data-turbo-frame='modal']", new_mail_account_path, text: /Connecter Gmail/
+    assert_select ".home-projects a.ps-pill[href=?][data-turbo-frame='modal']", new_mail_account_path, text: /Connecter Gmail/
 
     get new_mail_account_path
     assert_response :success
@@ -47,8 +47,8 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_equal ["gmail", "active", "refresh-1"], [account.provider, account.status, account.refresh_token]
 
     follow_redirect!
-    assert_select ".home-chip", /Gmail relié · lea@gmail.com/
-    assert_select "a.home-chip--action", 0
+    assert_select "a.home-gmail", /Gmail relié · lea@gmail.com/
+    assert_select ".home-projects a[href=?]", new_mail_account_path, 0
   end
 
   test "sends back to the explanation when the right to read mails was not granted" do
@@ -123,7 +123,7 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mailbox form", 0
 
     get root_path
-    assert_select "a.home-chip--link[href=?]", mail_accounts_path, /Gmail à relier de nouveau · lea@gmail.com/
+    assert_select "a.home-gmail[href=?]", mail_accounts_path, /Gmail à relier de nouveau · lea@gmail.com/
   end
 
   test "shows a mailbox unlinked by the user, with a button to link it again, and offers Gmail again at home (#164)" do
@@ -138,8 +138,8 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mailbox form", 0
 
     get root_path
-    assert_select "a.home-chip--action[href=?]", new_mail_account_path, /Connecter Gmail/
-    assert_select "a.home-chip--link", 0
+    assert_select ".home-projects a.ps-pill[href=?]", new_mail_account_path, /Connecter Gmail/
+    assert_select "a.home-gmail", 0
   end
 
   test "offers to connect Gmail when no mailbox is linked, and is reachable from the account menu" do

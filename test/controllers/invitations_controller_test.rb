@@ -63,7 +63,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     get new_project_invitation_path(@project)
 
     assert_response :success
-    assert_select ".home-list" # l'accueil, sous la fenêtre
+    assert_select ".home-projects" # l'accueil, sous la fenêtre
     assert_select "turbo-frame#modal dialog.ps-dialog" do
       assert_select "h2", "Inviter un membre"
       assert_select "form[action=?][method=post][data-turbo-frame='_top']", project_invitations_path(@project) do

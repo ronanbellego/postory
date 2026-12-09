@@ -1,5 +1,17 @@
 # Accueil de l'application : cartes des projets
 module HomeHelper
+  # Données clés d'une carte : [libellé, valeur, mise en avant]. Les suggestions de l'agent à examiner
+  # ressortent quand il y en a.
+  def home_figures(overview)
+    [
+      [overview.mails > 1 ? "Mails" : "Mail", overview.mails, false],
+      [overview.open_tasks > 1 ? "Tâches à faire" : "Tâche à faire", overview.open_tasks, false],
+      [overview.pieces > 1 ? "Pièces" : "Pièce", overview.pieces, false],
+      [overview.suggestions > 1 ? "Suggestions à examiner" : "Suggestion à examiner", overview.suggestions,
+       overview.suggestions.positive?]
+    ]
+  end
+
   # « Dernier mail il y a 5 h », « hier », « le 4 nov. »
   def home_last_mail(time)
     return "Aucun mail rattaché pour l'instant" unless time
@@ -15,10 +27,5 @@ module HomeHelper
     return "hier" if time.to_date == Date.yesterday
 
     "le #{directory_date(time)}"
-  end
-
-  # Filtre de l'accueil auquel appartient un projet : en cours ou archivé
-  def home_filters(project)
-    project.archived? ? "archived" : "active"
   end
 end

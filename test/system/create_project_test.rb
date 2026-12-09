@@ -11,9 +11,9 @@ class CreateProjectTest < ApplicationSystemTestCase
   test "creates a first project from the home page and lands on its Timeline" do
     visit root_path
     assert_text "Bonjour Léa"
-    assert_selector ".home-create", count: 1
+    assert_selector ".home-start"
 
-    click_link "Créer un projet"
+    within(".home-start") { click_link "Créer un projet" }
     within("dialog[open]") do
       click_button "Créer le projet"
       assert_selector "#project_title:invalid" # le navigateur demande un titre avant d'envoyer
@@ -82,29 +82,19 @@ class CreateProjectTest < ApplicationSystemTestCase
     assert_selector "dialog[open] #project_title"
   end
 
-  test "unfolds one project card at a time, and filters the archived projects" do
+  test "opens a view of a project from its card, the archived projects last" do
     achat = Project.create!(title: "Achat appartement")
     achat.memberships.create!(user: @user, role: "owner")
-    succession = Project.create!(title: "Succession")
-    succession.memberships.create!(user: @user, role: "owner")
-    paul = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current)
-    succession.memberships.create!(user: paul, role: "member")
+    ancien = Project.create!(title: "Ancien achat", status: "archived")
+    ancien.memberships.create!(user: @user, role: "owner")
     visit root_path
 
-    click_button "Achat appartement"
-    assert_link "Timeline", href: project_events_path(achat)
-    click_button "Succession"
-    assert_link "Timeline", href: project_events_path(succession)
-    assert_no_link "Timeline", href: project_events_path(achat)
-    assert_selector "button[aria-expanded='true']", count: 1
-
-    click_button "En cours"
-    assert_selector ".home-card", count: 2
-    click_button "Archivés"
-    assert_no_selector ".home-card"
-    assert_text "Aucun projet dans cette catégorie."
-    click_button "Tous"
-    assert_selector ".home-card", count: 2
+    assert_equal ["Achat appartement", "Ancien achat"], all(".home-card-title").map(&:text)
+    within(".home-card", text: "Achat appartement") do
+      assert_selector ".home-figure", count: 4
+      click_link "Bibliothèque"
+    end
+    assert_current_path project_documents_path(achat)
   end
 
   private
