@@ -91,7 +91,7 @@ module ProjectsHelper
 
   # Teintes des valeurs regroupées, dans l'ordre, communes aux trois vues natives : phases de la Timeline,
   # étiquettes de pièce, organisations de l'Annuaire (components/_view_toolbar.scss, $ps-tones)
-  TONES = %w[blue indigo green yellow orange teal pink].freeze
+  TONES = %w[blue purple green orange pink teal yellow].freeze
 
   # Classe de la n-ième teinte ; au-delà de la dernière, la suite recommence
   def project_tone(index)
