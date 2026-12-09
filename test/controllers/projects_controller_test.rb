@@ -71,7 +71,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         assert_select "a.home-btn[href=?]", project_raw_emails_path(@project), text: /Données brutes/
         assert_select "a.home-btn[href=?][data-turbo-frame='modal']", new_project_invitation_path(@project),
                       text: /Régler le partage/
-        assert_select ".home-btn[aria-disabled='true']", 2
+        assert_select ".home-btn[aria-disabled='true']", 1
       end
     end
     assert_select ".home-filter[aria-pressed='true']", "Tous"
