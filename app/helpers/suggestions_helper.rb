@@ -19,7 +19,10 @@ module SuggestionsHelper
 
   # Bouton d'acceptation, dans les mots de la vue qu'alimente la suggestion
   def suggestion_accept_label(suggestion)
-    suggestion.view == "timeline" ? "Ajouter à la Timeline" : "Accepter"
+    if suggestion.view == "timeline" then "Ajouter à la Timeline"
+    elsif suggestion.document_id then "Ajouter à la Bibliothèque"
+    else "Accepter"
+    end
   end
 
   # Message affiché après l'acceptation : ce qui a changé dans le projet
@@ -27,7 +30,7 @@ module SuggestionsHelper
     if suggestion.view == "timeline"
       "« #{suggestion_title(suggestion)} » a été ajoutée à la Timeline."
     elsif suggestion.document
-      "« #{suggestion.document.name} » a été classée dans la Bibliothèque."
+      "« #{suggestion.document.name} » a été ajoutée à la Bibliothèque."
     else
       "« #{suggestion_title(suggestion)} » a été acceptée."
     end
@@ -35,7 +38,7 @@ module SuggestionsHelper
 
   # Historique des décisions (#175) : quand la suggestion a été validée ou refusée, et ce qu'elle a changé.
   # La décision est la dernière modification d'une suggestion : updated_at en donne la date.
-  # « le 8 déc. 2026 à 14 h 05 · ajoutée à la Timeline », « … · classée dans la Bibliothèque »
+  # « le 8 déc. 2026 à 14 h 05 · ajoutée à la Timeline », « … · ajoutée à la Bibliothèque »
   def suggestion_decision(suggestion)
     time = suggestion.updated_at
     date = "le #{l(time.to_date, format: :timeline_with_year)} à #{l(time, format: :hour)}"
@@ -47,7 +50,7 @@ module SuggestionsHelper
     return unless suggestion.status == "accepted"
 
     if suggestion.view == "timeline" then "ajoutée à la Timeline"
-    elsif suggestion.document_id then "classée dans la Bibliothèque"
+    elsif suggestion.document_id then "ajoutée à la Bibliothèque"
     end
   end
 

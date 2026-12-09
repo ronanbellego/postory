@@ -30,7 +30,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     email = @user.emails.create!(message_id: "<1@example.com>", from_address: "claire@etude-dubois.fr",
                                  to_addresses: [@user.email], cc_addresses: ["voisin@gmail.com"],
                                  subject: "Projet de compromis", sent_at: Time.zone.local(Date.current.year, 10, 14, 10, 30))
-    ProjectEmail.create!(project: @project, email: email)
+    attach(email)
     sign_in @user
 
     get project_contacts_path(@project)
@@ -68,7 +68,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
                                  subject: "Votre offre est acceptée", sent_at: Time.zone.local(Date.current.year, 10, 2, 18))
     later = @user.emails.create!(message_id: "<3@example.com>", from_address: "agence@agence-lilas.fr",
                                  subject: "Relance", sent_at: Time.zone.local(Date.current.year, 10, 9, 9))
-    [later, first].each { |email| ProjectEmail.create!(project: @project, email: email) }
+    [later, first].each { |email| attach(email) }
     contact = @project.contacts.find_by!(address: "agence@agence-lilas.fr")
     @project.contacts.create!(name: "Gardien")
     sign_in @user
@@ -163,7 +163,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     email = @user.emails.create!(message_id: "<1@example.com>", from_address: "claire@etude.example",
                                  to_addresses: [@user.email], subject: "Projet d'acte",
                                  sent_at: Time.zone.local(Date.current.year, 3, 12, 9))
-    ProjectEmail.create!(project: @project, email: email)
+    attach(email)
     document = @project.documents.create!(name: "Projet d'acte.pdf", email: email, received_at: email.sent_at)
     task = @project.events.create!(kind: "task", title: "Attente : signer le compromis", contact: contact, status: "open")
     sign_in @user
@@ -238,7 +238,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
      [@user.email, "claire@etude.example", []]].each_with_index do |(from, to, cc), index|
       email = @user.emails.create!(message_id: "<#{index}@example.com>", from_address: from, to_addresses: [to],
                                    cc_addresses: cc)
-      ProjectEmail.create!(project: @project, email: email)
+      attach(email)
     end
     claire = @project.contacts.find_by!(address: "claire@etude.example")
     claire.update!(name: "Claire Dubois", role: "Notaire")
@@ -263,4 +263,14 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".dir-web", 0
     assert_select ".dir-empty", "La toile se dessine dès qu'un mail du projet relie deux personnes."
   end
+
+  private
+
+  # Rattache un mail au projet et accepte les contacts qu'il apporte : sans validation, un contact tiré des
+  # en-têtes n'est pas dans l'Annuaire (#172)
+  def attach(email)
+    ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.pending.update_all(status: "accepted")
+  end
+
 end

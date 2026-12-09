@@ -13,6 +13,25 @@ class DocumentTest < ActiveSupport::TestCase
     assert_equal [version], original.versions
   end
 
+  test "takes its current version among the accepted ones, or among the pending ones before any is accepted (#172)" do
+    original = @project.documents.create!(name: "Compromis v1", received_at: Time.zone.parse("2026-10-01"),
+                                          status: "pending")
+    refused = @project.documents.create!(name: "Compromis v2", received_at: Time.zone.parse("2026-10-15"),
+                                         original:, status: "rejected")
+
+    assert_equal [original], original.reload.history
+
+    accepted = @project.documents.create!(name: "Compromis v3", received_at: Time.zone.parse("2026-11-01"), original:)
+    assert_equal [accepted], original.reload.history
+    assert_equal accepted, original.current_version
+    assert_not_includes original.history, refused
+    assert_equal [original], Document.in_library.to_a
+  end
+
+  test "accepts only the known statuses (#172)" do
+    assert_not @project.documents.new(name: "Compromis", status: "maybe").valid?
+  end
+
   test "rejects the same file twice in a project" do
     @project.documents.create!(name: "Compromis", checksum: "aaa")
 

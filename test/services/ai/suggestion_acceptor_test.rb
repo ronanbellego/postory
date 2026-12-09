@@ -19,12 +19,12 @@ module Ai
       assert_equal "accepted", suggestion.reload.status
     end
 
-    test "classifies the attached piece in the Library with a known tag and the description (#175)" do
-      piece = @project.documents.create!(name: "Diagnostics.pdf", email: @email)
+    test "adds the attached piece to the Library with a known tag and the description (#175, #172)" do
+      piece = @project.documents.create!(name: "Diagnostics.pdf", email: @email, status: "pending")
       suggestion = document_suggestion(piece, "diagnostic technique (fictif)", "DPE classe C.")
 
       assert_equal piece, accept(suggestion)
-      assert_equal ["diagnostic", "DPE classe C."], [piece.reload.tag, piece.note]
+      assert_equal ["diagnostic", "DPE classe C.", "accepted"], [piece.reload.tag, piece.note, piece.status]
       assert_equal "accepted", suggestion.reload.status
     end
 

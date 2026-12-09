@@ -39,6 +39,19 @@ class GlobalSearchTest < ActiveSupport::TestCase
     assert_empty results.emails
   end
 
+  test "leaves out the pieces waiting for validation or refused (#172)" do
+    pending = @project.documents.create!(name: "attente.pdf", extracted_text: "Montant 12500 en attente.",
+                                         status: "pending")
+    rejected = @project.documents.create!(name: "refus.pdf", extracted_text: "Montant 12500 refusé.",
+                                          status: "rejected")
+
+    documents = GlobalSearch.new(user: @user, query: "12500").call.documents
+
+    assert_includes documents, @document
+    assert_not_includes documents, pending
+    assert_not_includes documents, rejected
+  end
+
   test "searches without requiring accents" do
     accented_document = @project.documents.create!(
       name: "reunion.pdf",

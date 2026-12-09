@@ -1,11 +1,13 @@
 <%# Un mail qui porte des suggestions à traiter : expéditeur, objet, nombre de suggestions, ancienneté, état de %>
 <%# lecture de son fil. Un clic sur l'expéditeur ou l'objet ouvre le mail et la lecture de l'agent dans le panneau %>
 <%# latéral, comme dans la Timeline (#126) ; un clic ailleurs sur la ligne plie ou déplie ses suggestions. %>
-<%# Dessous, les suggestions groupées par vue, avec les pièces que le mail a apportées à la Bibliothèque. %>
+<%# Dessous, ce qui attend une décision, groupé par vue : les suggestions de l'agent, les pièces jointes et les %>
+<%# contacts apparus avec ce mail, qui n'entrent dans la Bibliothèque et l'Annuaire qu'une fois acceptés (#172). %>
 <% state = dashboard.reading_state(email) %>
 <% suggestions = dashboard.suggestions(email) %>
 <% pieces = dashboard.pieces(email) %>
-<% count = suggestions.values.sum(&:size) %>
+<% contacts = dashboard.new_contacts(email) %>
+<% count = dashboard.pending_count(email) %>
 <li>
   <details class="db-mail" id="<%= dom_id(email, :dashboard) %>" open
            data-dashboard-target="mail" data-action="toggle->dashboard#remember">
@@ -38,16 +40,18 @@
       <% if suggestions["library"] || pieces.any? %>
         <%= render "projects/dashboard/view_group", view: "library" do %>
           <% pieces.each do |document| %>
-            <% nature, name, detail = dashboard_piece_line(document) %>
-            <li class="db-item">
-              <span class="db-item-kind"><%= nature %></span>
-              <%= link_to name, project_document_path(project, document.original_id || document),
-                          class: "db-item-title", data: { turbo_frame: "modal" } %>
-              <% if detail %><span class="db-item-detail"><%= detail %></span><% end %>
-            </li>
+            <%= render "projects/dashboard/piece", project: project, document: document %>
           <% end %>
           <% Array(suggestions["library"]).each do |suggestion| %>
             <%= render "projects/dashboard/suggestion", project: project, dashboard: dashboard, suggestion: suggestion %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if contacts.any? %>
+        <%= render "projects/dashboard/view_group", view: "directory" do %>
+          <% contacts.each do |contact| %>
+            <%= render "projects/dashboard/contact", project: project, contact: contact %>
           <% end %>
         <% end %>
       <% end %>

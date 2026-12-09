@@ -85,7 +85,7 @@ class GlobalSearch
   end
 
   def matching_documents
-    ranked(Document.where(project_id: project_ids),
+    ranked(Document.accepted.where(project_id: project_ids), # ni en attente ni refusées (#172)
            searchable_expression("documents", %w[name extracted_text note tag]),
            "documents.received_at DESC NULLS LAST, documents.id DESC")
   end

@@ -29,6 +29,14 @@ class DirectoryTest < ActiveSupport::TestCase
     assert_equal 1, Directory.new(@project).rows.sole.mail_count
   end
 
+  test "lists only the accepted contacts (#172)" do
+    add_mail("Projet de compromis", from: "claire@etude-dubois.fr", sent_at: "2026-10-14 10:30")
+    @project.contacts.create!(name: "En attente", address: "attente@n.fr", status: "pending")
+    @project.contacts.create!(name: "Refusé", address: "refuse@n.fr", status: "rejected")
+
+    assert_equal ["claire@etude-dubois.fr"], Directory.new(@project).rows.map { |row| row.contact.address }
+  end
+
   test "lists the most recent exchanges first, contacts without mail last" do
     @project.contacts.create!(name: "Gardien")
     add_mail("Ancien", from: "marc@diag-habitat.fr", sent_at: "2026-10-09 11:45")
@@ -81,6 +89,7 @@ class DirectoryTest < ActiveSupport::TestCase
                                 sent_at: Time.zone.parse(sent_at),
                                 in_reply_to: in_reply_to&.message_id)
     ProjectEmail.create!(project: @project, email: email, removed_at: (Time.current if removed))
+    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     email
   end
 end

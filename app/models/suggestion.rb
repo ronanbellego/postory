@@ -52,6 +52,19 @@ class Suggestion < ApplicationRecord
     VIEWS[kind]
   end
 
+  # Refuse la suggestion. Une pièce citée refuse aussi sa pièce jointe si elle attend encore d'être validée ;
+  # une pièce déjà acceptée reste dans la Bibliothèque : refuser n'enlève rien (#172).
+  def reject!
+    with_lock do
+      unless status == "pending"
+        raise Ai::SuggestionAcceptor::InvalidSuggestion, "Cette suggestion n'est plus en attente."
+      end
+
+      update!(status: "rejected")
+      document.update!(status: "rejected") if document&.pending?
+    end
+  end
+
   private
 
   def document_belongs_to_project

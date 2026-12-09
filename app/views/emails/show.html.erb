@@ -64,11 +64,25 @@
       <% if pieces.any? %>
         <dt>Pièces jointes</dt>
         <dd>
-          <%# Chaque pièce s'ouvre dans la même fenêtre (#126) %>
+          <%# Chaque pièce s'ouvre dans la même fenêtre (#126). Une pièce en attente s'accepte ou se refuse ici ; %>
+          <%# refusée, elle reste une pièce jointe du mail mais n'entre pas dans la Bibliothèque (#172). %>
           <ul class="mail-pieces">
             <% pieces.each do |piece| %>
-              <li><%= link_to piece.name.presence || "Pièce sans nom",
-                              project_document_path(@project, piece.original_id || piece.id) %></li>
+              <li class="mail-piece">
+                <%= link_to piece.name.presence || "Pièce sans nom",
+                            project_document_path(@project, piece.original_id || piece.id) %>
+                <% unless piece.accepted? %>
+                  <span class="mail-suggestion-status mail-suggestion-status--<%= piece.status %>">
+                    <%= piece.pending? ? "À valider" : "Refusée" %>
+                  </span>
+                <% end %>
+                <% if piece.pending? %>
+                  <% [["accepted", "Ajouter à la Bibliothèque", "ps-pill--dark"], ["rejected", "Refuser", "ps-pill--quiet"]].each do |status, label, style| %>
+                    <%= button_to label, project_document_review_path(@project, piece), method: :patch,
+                                  params: { status: }, class: "ps-pill #{style} mail-piece-action" %>
+                  <% end %>
+                <% end %>
+              </li>
             <% end %>
           </ul>
         </dd>

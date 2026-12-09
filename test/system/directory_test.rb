@@ -16,7 +16,7 @@ class DirectoryTest < ApplicationSystemTestCase
                                  from_name: "Claire Dubois", to_addresses: [@user.email],
                                  cc_addresses: ["julien.morel@agence-lilas.fr"], subject: "Projet de compromis",
                                  sent_at: 2.days.ago)
-    ProjectEmail.create!(project: @project, email: email)
+    attach(email)
     visit project_contacts_path(@project)
 
     assert_text "2 contacts · 2 organisations"
@@ -61,7 +61,7 @@ class DirectoryTest < ApplicationSystemTestCase
     email = @user.emails.create!(message_id: "<pret@example.com>", from_address: "sophie@banque-horizon.fr",
                                  from_name: "Sophie Bernard", to_addresses: [@user.email], subject: "Votre offre de prêt",
                                  sent_at: 2.days.ago)
-    ProjectEmail.create!(project: @project, email: email)
+    attach(email)
     @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", organization: "Étude Dubois")
     visit project_contacts_path(@project)
 
@@ -105,7 +105,7 @@ class DirectoryTest < ApplicationSystemTestCase
                                to_addresses: [@user.email], subject: "Dossier de diagnostics", sent_at: 40.days.ago)
     recent = @user.emails.create!(message_id: "<diag2@example.com>", from_address: "marc@diag-habitat.fr",
                                   to_addresses: [@user.email], subject: "Facture", sent_at: 3.days.ago)
-    [old, recent].each { |email| ProjectEmail.create!(project: @project, email: email) }
+    [old, recent].each { |email| attach(email) }
     visit project_contacts_path(@project)
     assert_no_link "Dossier de diagnostics"
 
@@ -129,7 +129,7 @@ class DirectoryTest < ApplicationSystemTestCase
     contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", role: "Notaire")
     email = @user.emails.create!(message_id: "<acte@example.com>", from_address: "claire@etude-dubois.fr",
                                  to_addresses: [@user.email], subject: "Projet d'acte", sent_at: 5.days.ago)
-    ProjectEmail.create!(project: @project, email: email)
+    attach(email)
     @project.documents.create!(name: "Projet d'acte.pdf", file_type: "pdf", email: email, received_at: email.sent_at)
     @project.events.create!(kind: "task", title: "Relire le projet d'acte", contact: contact,
                                    ends_on: 3.days.from_now.to_date, status: "open")
@@ -177,7 +177,7 @@ class DirectoryTest < ApplicationSystemTestCase
     email = @user.emails.create!(message_id: "<pret@example.com>", from_address: "marc@banque.fr",
                                  from_name: "Marc Lefèvre", to_addresses: [@user.email], subject: "Offre de prêt",
                                  sent_at: 2.days.ago)
-    ProjectEmail.create!(project: @project, email: email)
+    attach(email)
     marc = @project.contacts.find_by!(address: "marc@banque.fr")
     visit project_contacts_path(@project)
 
@@ -188,6 +188,13 @@ class DirectoryTest < ApplicationSystemTestCase
   end
 
   private
+
+  # Rattache un mail au projet et accepte les contacts qu'il apporte : sans validation, un contact tiré des
+  # en-têtes n'est pas dans l'Annuaire (#172)
+  def attach(email)
+    ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.pending.update_all(status: "accepted")
+  end
 
   # Ferme la fenêtre, puis attend que son cadre soit vidé (un <dialog> fermé est invisible pour Capybara)
   def close_window

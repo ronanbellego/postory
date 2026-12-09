@@ -26,15 +26,17 @@ class EmailAttacher
 
   private
 
-  # Chaque pièce jointe devient un document du projet (EmailParser écarte déjà les images intégrées au corps) ;
-  # un fichier déjà présent dans le projet (même empreinte) n'est pas rangé deux fois
+  # Chaque pièce jointe devient un document du projet (EmailParser écarte déjà les images intégrées au corps),
+  # en attente de validation avant d'entrer dans la Bibliothèque (#172). Un fichier déjà présent dans le projet
+  # (même empreinte) n'est pas rangé deux fois : une pièce refusée ne revient pas.
   def file_attachments
     attachments.each do |file|
       checksum = Digest::SHA256.hexdigest(file.content)
       next if @project.documents.exists?(checksum:)
 
       document = @project.documents.create!(name: file.filename, file_type: file_type(file.filename),
-                                            email: @email, received_at: @email.sent_at, checksum:)
+                                            email: @email, received_at: @email.sent_at, checksum:,
+                                            status: "pending")
       document.file.attach(io: StringIO.new(file.content), filename: file.filename, content_type: file.content_type)
       ExtractDocumentTextJob.perform_later(document.id)
     end

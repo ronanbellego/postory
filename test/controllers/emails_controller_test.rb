@@ -33,6 +33,20 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mail-body", text: /Voici le compromis\./
   end
 
+  test "lets accept or refuse a pending attachment in the window of the mail (#172)" do
+    @project.project_emails.create!(email: @email)
+    pending = @project.documents.create!(name: "Offre.pdf", email: @email, status: "pending")
+    @project.documents.create!(name: "Pub.pdf", email: @email, status: "rejected")
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-piece", 2
+    assert_select ".mail-piece", text: /Offre\.pdf\s*À valider/
+    assert_select ".mail-piece", text: /Pub\.pdf\s*Refusée/
+    assert_select "form[action=?] button", project_document_review_path(@project, pending), count: 2
+  end
+
   test "shows the source mail of a piece even when the mail is not attached to the project" do
     @project.documents.create!(name: "Compromis corrigé.pdf", email: @email)
     sign_in @user

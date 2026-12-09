@@ -63,8 +63,9 @@ class Library
 
   private
 
+  # Pièces acceptées (#172) : une pièce en attente ou refusée n'est pas dans la Bibliothèque
   def pieces
-    project.documents.pieces
+    project.documents.in_library
   end
 
   # Pièces qui passent la recherche et les filtres, sauf éventuellement celui d'un groupe

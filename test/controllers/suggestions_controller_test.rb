@@ -31,8 +31,8 @@ class SuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "rejected", other.reload.status
   end
 
-  test "accepts a cited piece and classifies its attachment in the Library (#175)" do
-    piece = @project.documents.create!(name: "Diagnostics.pdf", email: @email)
+  test "accepts a cited piece and adds its attachment to the Library (#175, #172)" do
+    piece = @project.documents.create!(name: "Diagnostics.pdf", email: @email, status: "pending")
     suggestion = suggestion_for(@project, @email, kind: "document", title: "Diagnostics",
                                                   payload: { "filename" => "Diagnostics.pdf", "document_type" => "diagnostic" })
     suggestion.update!(document: piece)
@@ -40,8 +40,8 @@ class SuggestionsControllerTest < ActionDispatch::IntegrationTest
     post accept_project_suggestion_path(@project, suggestion), params: { return_to: "dashboard" }
 
     assert_redirected_to project_path(@project)
-    assert_equal "« Diagnostics.pdf » a été classée dans la Bibliothèque.", flash[:notice]
-    assert_equal "diagnostic", piece.reload.tag
+    assert_equal "« Diagnostics.pdf » a été ajoutée à la Bibliothèque.", flash[:notice]
+    assert_equal ["diagnostic", "accepted"], [piece.reload.tag, piece.status]
   end
 
   test "accepts a cited piece without attachment (#175)" do
@@ -51,6 +51,19 @@ class SuggestionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_equal "« Offre » a été acceptée.", flash[:notice]
     assert_equal "accepted", suggestion.reload.status
+  end
+
+  test "refusing a cited piece refuses its pending attachment, never an accepted one (#172)" do
+    pending = @project.documents.create!(name: "DPE.pdf", email: @email, status: "pending")
+    accepted = @project.documents.create!(name: "Compromis.pdf", email: @email)
+    [pending, accepted].each do |piece|
+      suggestion = suggestion_for(@project, @email, kind: "document", title: piece.name,
+                                                    payload: { "filename" => piece.name })
+      suggestion.update!(document: piece)
+      post reject_project_suggestion_path(@project, suggestion)
+    end
+
+    assert_equal %w[rejected accepted], [pending.reload.status, accepted.reload.status]
   end
 
   test "ignores any other return address" do

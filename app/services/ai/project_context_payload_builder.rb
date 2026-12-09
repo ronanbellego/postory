@@ -11,7 +11,7 @@ module Ai
     private
 
     def project_documents(project)
-      project.documents.pieces.order(received_at: :desc).limit(20).map do |document|
+      project.documents.pieces.not_rejected.order(received_at: :desc).limit(20).map do |document|
         {
           id: document.id,
           name: document.name,

@@ -1,0 +1,18 @@
+<%# Une pièce jointe du mail. En attente, elle s'accepte (elle entre dans la Bibliothèque) ou se refuse (#172) ; %>
+<%# acceptée, elle est montrée pour information. Un clic sur son nom l'ouvre dans une fenêtre. %>
+<% nature, name, detail = dashboard_piece_line(document) %>
+<li class="db-item">
+  <span class="db-item-kind"><%= nature %></span>
+  <%= link_to name, project_document_path(project, document.original_id || document),
+              class: "db-item-title", data: { turbo_frame: "modal" } %>
+  <% if detail %><span class="db-item-detail"><%= detail %></span><% end %>
+  <% if document.pending? %>
+    <span class="db-item-actions">
+      <% [["accepted", "Ajouter à la Bibliothèque", "ps-pill--dark"], ["rejected", "Refuser", "ps-pill--quiet"]].each do |status, label, style| %>
+        <%= button_to label, project_document_review_path(project, document), method: :patch,
+                      params: { status:, return_to: "dashboard" }, class: "ps-pill #{style} db-action",
+                      form: { data: { turbo_frame: "_top" } } %>
+      <% end %>
+    </span>
+  <% end %>
+</li>

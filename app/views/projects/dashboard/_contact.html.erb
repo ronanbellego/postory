@@ -1,0 +1,15 @@
+<%# Un contact tiré des en-têtes, apparu dans le projet avec ce mail : il n'entre dans l'Annuaire qu'une fois %>
+<%# accepté (#172). Refusé, il ne revient pas au mail suivant. %>
+<% nature, name, detail = dashboard_contact_line(contact) %>
+<li class="db-item">
+  <span class="db-item-kind"><%= nature %></span>
+  <span class="db-item-title"><%= name %></span>
+  <% if detail %><span class="db-item-detail"><%= detail %></span><% end %>
+  <span class="db-item-actions">
+    <% [["accepted", "Ajouter à l'Annuaire", "ps-pill--dark"], ["rejected", "Refuser", "ps-pill--quiet"]].each do |status, label, style| %>
+      <%= button_to label, project_contact_review_path(project, contact), method: :patch,
+                    params: { status: }, class: "ps-pill #{style} db-action",
+                    form: { data: { turbo_frame: "_top" } } %>
+    <% end %>
+  </span>
+</li>

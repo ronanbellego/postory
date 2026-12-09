@@ -30,7 +30,7 @@ class Directory
 
   # Les contacts, du plus récent échange au plus ancien ; ceux sans mail à la fin, par nom
   def rows
-    @rows ||= project.contacts
+    @rows ||= project.contacts.accepted # un contact en attente ou refusé n'est pas dans l'Annuaire (#172)
                      .map { |contact| Row.new(contact: contact, emails: emails_of(contact)) }
                      .sort_by { |row| row_order(row) }
   end

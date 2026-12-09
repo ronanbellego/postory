@@ -47,6 +47,14 @@ module RawDataHelper
     RAW_SUGGESTION_STATES.fetch(state)
   end
 
+  # Nom d'une pièce jointe, avec son statut tant qu'elle n'est pas dans la Bibliothèque (#172)
+  def raw_piece_label(piece)
+    name = piece.name.presence || "Pièce sans nom"
+    return name if piece.accepted?
+
+    "#{name} (#{piece.pending? ? 'à valider' : 'refusée'})"
+  end
+
   def raw_origin_label(source)
     RAW_ORIGINS.fetch(source.to_s, "—")
   end

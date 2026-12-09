@@ -34,6 +34,16 @@ class ContactExtractorTest < ActiveSupport::TestCase
     assert_not reviewed.new?
   end
 
+  test "creates the new contacts pending, and never brings back a refused one (#172)" do
+    refused = @project.contacts.create!(address: "julien@gmail.com", status: "rejected")
+    email = build_email(from: "claire@etude-dubois.fr", to: ["julien@gmail.com"])
+
+    ContactExtractor.new(@project, email).call
+
+    assert_equal "pending", @project.contacts.find_by!(address: "claire@etude-dubois.fr").status
+    assert_equal "rejected", refused.reload.status
+  end
+
   test "runs when a mail is attached to a project" do
     email = build_email(from: "agence@lilas.fr", to: ["lea@example.com"])
 

@@ -1,4 +1,8 @@
 class Document < ApplicationRecord
+  # Validation d'une pièce jointe avant son entrée dans la Bibliothèque (#172) : l'import la crée en attente ;
+  # les pièces ajoutées autrement, et celles importées avant #172, sont acceptées.
+  STATUSES = %w[pending accepted rejected].freeze
+
   # Étiquettes de la maquette (LibraryHelper::VALUE_ICONS) ; l'utilisateur peut en saisir d'autres
   TAGS = ["contrat et acte", "offre de prêt", "diagnostic", "justificatif", "plans et photos", "copropriété"].freeze
 
@@ -20,6 +24,7 @@ class Document < ApplicationRecord
   has_one_attached :file
 
   validates :checksum, uniqueness: { scope: :project_id }, allow_nil: true
+  validates :status, inclusion: { in: STATUSES }
   validate :original_is_a_piece_of_the_same_project
 
   # Un document qui porte le nom d'une pièce du projet en devient une nouvelle version
@@ -27,6 +32,11 @@ class Document < ApplicationRecord
 
   # Une pièce est un document d'origine ; ses versions successives pointent vers elle par original_id.
   scope :pieces, -> { where(original_id: nil) }
+  scope :accepted, -> { where(status: "accepted") }
+  scope :pending, -> { where(status: "pending") }
+  scope :not_rejected, -> { where.not(status: "rejected") }
+  # Pièces de la Bibliothèque (#172) : celles dont au moins une version est acceptée
+  scope :in_library, -> { pieces.where(id: Document.accepted.select(Arel.sql("COALESCE(original_id, id)"))) }
 
   # Recherche par nom, sans tenir compte des majuscules. Une pièce est aussi trouvée par le nom
   # de l'une de ses versions. sanitize_sql_like neutralise % et _ tapés par l'utilisateur.
@@ -48,10 +58,24 @@ class Document < ApplicationRecord
     I18n.transliterate(base).downcase.gsub(/[\s_-]+/, " ").strip.presence
   end
 
-  # Toutes les versions de la pièce, la pièce d'origine comprise, de la plus ancienne à la plus récente :
-  # la première est la v1.
+  # Versions de la pièce, la pièce d'origine comprise, de la plus ancienne à la plus récente : la première est la v1.
+  # Seules les versions acceptées comptent (#172). Une pièce qui n'en a encore aucune (ouverte depuis le Tableau de
+  # bord pour être validée) montre ses versions en attente, ou à défaut toutes.
   def history
-    [self, *versions].sort_by { |document| [document.received_at || document.created_at, document.id] }
+    all = [self, *versions].sort_by { |document| [document.received_at || document.created_at, document.id] }
+    [all.select(&:accepted?), all.reject(&:rejected?), all].find(&:any?)
+  end
+
+  def accepted?
+    status == "accepted"
+  end
+
+  def pending?
+    status == "pending"
+  end
+
+  def rejected?
+    status == "rejected"
   end
 
   # Version en vigueur : la plus récente, celle qui fait foi
@@ -61,7 +85,7 @@ class Document < ApplicationRecord
 
   # Nombre de versions, la pièce d'origine comprise
   def version_count
-    versions.size + 1
+    history.size
   end
 
   private

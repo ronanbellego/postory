@@ -23,11 +23,12 @@ class SuggestionsHelperTest < ActionView::TestCase
     cited = Suggestion.new(kind: "document", status: "accepted", payload: { "filename" => "offre.pdf" })
     attached = Suggestion.new(kind: "document", status: "accepted", document: Document.new(id: 1, name: "DPE.pdf"))
 
-    assert_equal ["Ajouter à la Timeline", "Accepter"], [task, cited].map { |s| suggestion_accept_label(s) }
+    assert_equal ["Ajouter à la Timeline", "Accepter", "Ajouter à la Bibliothèque"],
+                 [task, cited, attached].map { |s| suggestion_accept_label(s) }
     assert_equal "« Signer » a été ajoutée à la Timeline.", suggestion_accepted_notice(task)
     assert_equal "« offre.pdf » a été acceptée.", suggestion_accepted_notice(cited)
-    assert_equal "« DPE.pdf » a été classée dans la Bibliothèque.", suggestion_accepted_notice(attached)
-    assert_equal ["ajoutée à la Timeline", nil, "classée dans la Bibliothèque"],
+    assert_equal "« DPE.pdf » a été ajoutée à la Bibliothèque.", suggestion_accepted_notice(attached)
+    assert_equal ["ajoutée à la Timeline", nil, "ajoutée à la Bibliothèque"],
                  [task, cited, attached].map { |s| suggestion_outcome(s) }
   end
 

@@ -20,6 +20,24 @@ class LibraryTest < ActiveSupport::TestCase
     assert_equal [@pret, @diagnostic, @compromis, @annonce], Library.new(@project).documents.to_a
   end
 
+  test "shows only the pieces with an accepted version, and only their accepted versions (#172)" do
+    pending = @project.documents.create!(name: "Relevé.pdf", status: "pending")
+    rejected = @project.documents.create!(name: "Publicité.pdf", status: "rejected")
+    refused_version = @project.documents.create!(name: "Diagnostics corrigés.pdf", original: @diagnostic,
+                                                 status: "rejected")
+    late = @project.documents.create!(name: "Mandat.pdf", status: "rejected")
+    accepted_version = @project.documents.create!(name: "Mandat signé.pdf", original: late)
+
+    documents = Library.new(@project).documents
+
+    assert_not_includes documents, pending
+    assert_not_includes documents, rejected
+    assert_includes documents, late # une version acceptée fait entrer la pièce
+    assert_equal [accepted_version], late.history
+    assert_equal [@diagnostic], @diagnostic.reload.history
+    assert_not_includes @diagnostic.history, refused_version
+  end
+
   test "searches by name without case" do
     assert_equal [@compromis], Library.new(@project, query: "  COMPROMIS ").documents.to_a
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -54,8 +54,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
     t.datetime "reviewed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "status", default: "accepted", null: false
     t.index ["project_id", "address"], name: "index_contacts_on_project_id_and_address", unique: true
     t.index ["project_id", "organization"], name: "index_contacts_on_project_id_and_organization"
+    t.index ["project_id", "status"], name: "index_contacts_on_project_id_and_status"
   end
 
   create_table "document_analyses", force: :cascade do |t|
@@ -97,10 +99,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
     t.string "extraction_status", default: "pending", null: false
     t.text "extraction_error"
     t.datetime "extracted_at"
+    t.string "status", default: "accepted", null: false
     t.index ["email_id"], name: "index_documents_on_email_id"
     t.index ["extraction_status"], name: "index_documents_on_extraction_status"
     t.index ["original_id"], name: "index_documents_on_original_id"
     t.index ["project_id", "checksum"], name: "index_documents_on_project_id_and_checksum", unique: true
+    t.index ["project_id", "status"], name: "index_documents_on_project_id_and_status"
   end
 
   create_table "email_analyses", force: :cascade do |t|

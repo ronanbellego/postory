@@ -16,15 +16,7 @@ class SuggestionsController < ApplicationController
   end
 
   def reject
-    @suggestion.with_lock do
-      unless @suggestion.status == "pending"
-        raise Ai::SuggestionAcceptor::InvalidSuggestion,
-              "Cette suggestion n'est plus en attente."
-      end
-
-      @suggestion.update!(status: "rejected")
-    end
-
+    @suggestion.reject!
     redirect_to_email(notice: "La suggestion a été refusée.")
   rescue Ai::SuggestionAcceptor::InvalidSuggestion, ActiveRecord::RecordInvalid => e
     redirect_to_email(alert: "Impossible de refuser cette suggestion : #{e.message}")

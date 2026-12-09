@@ -16,6 +16,10 @@ class Contact < ApplicationRecord
   # Domaines réservés aux exemples et aux tests (RFC 2606) : aucun site derrière
   RESERVED_TOP_LEVELS = %w[example test invalid localhost].freeze
 
+  # Validation d'un contact tiré des en-têtes avant son entrée dans l'Annuaire (#172) : ContactExtractor le crée
+  # en attente ; un contact refusé garde sa ligne, pour ne pas revenir au mail suivant.
+  STATUSES = %w[pending accepted rejected].freeze
+
   # Nom affiché d'un contact qui n'a ni nom ni adresse
   UNNAMED = "Contact sans nom".freeze
 
@@ -28,6 +32,10 @@ class Contact < ApplicationRecord
   normalizes :address, with: ->(address) { address.strip.downcase }
 
   validates :address, uniqueness: { scope: :project_id }, allow_nil: true
+  validates :status, inclusion: { in: STATUSES }
+
+  scope :accepted, -> { where(status: "accepted") }
+  scope :pending, -> { where(status: "pending") }
   validates :role, length: { maximum: 60 }
   validates :organization, length: { maximum: 100 }
 
@@ -83,8 +91,9 @@ class Contact < ApplicationRecord
   def sent_documents
     return Document.none if address.blank?
 
-    project.documents.joins(:email).where(emails: { from_address: address }).where(email_id: project.emails.select(:id))
-           .includes(:email).order(Arel.sql("documents.received_at DESC NULLS LAST"))
+    project.documents.accepted.joins(:email).where(emails: { from_address: address })
+           .where(email_id: project.emails.select(:id)).includes(:email)
+           .order(Arel.sql("documents.received_at DESC NULLS LAST"))
   end
 
   # Nom affiché : le nom s'il est connu, sinon l'adresse ; rien n'impose l'un ou l'autre en base
@@ -94,5 +103,14 @@ class Contact < ApplicationRecord
 
   def new?
     reviewed_at.nil?
+  end
+
+  def pending?
+    status == "pending"
+  end
+
+  # Accepté ou refusé par l'utilisateur (#172) : la décision remplit reviewed_at
+  def review!(decision)
+    update!(status: decision, reviewed_at: Time.current)
   end
 end

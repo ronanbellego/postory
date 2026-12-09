@@ -1,12 +1,13 @@
-# Tableau de bord d'un projet (#152, #175) : libellés de l'état de lecture, et ce que l'agent tire d'un mail, dit
-# avec les mots de la vue qu'il alimente (Timeline, Bibliothèque).
+# Tableau de bord d'un projet (#152, #175, #172) : libellés de l'état de lecture, et ce qu'un mail apporte, dit
+# avec les mots de la vue qu'il alimente (Timeline, Bibliothèque, Annuaire).
 module DashboardHelper
   READING_STATES = { "read" => "Lu", "reading" => "En cours de lecture", "unread" => "À lire" }.freeze
 
   # Nom et icône de chaque vue, ceux de ses onglets
   VIEWS = {
     "timeline" => { label: "Timeline", icon: :timeline },
-    "library" => { label: "Bibliothèque", icon: :library }
+    "library" => { label: "Bibliothèque", icon: :library },
+    "directory" => { label: "Annuaire", icon: :directory }
   }.freeze
 
   def dashboard_reading_label(state)
@@ -29,10 +30,20 @@ module DashboardHelper
     end
   end
 
-  # Pièce de la Bibliothèque venue du mail : [nature, nom, type de fichier]
+  # Pièce jointe du mail : [nature, nom, type de fichier]. En attente (#172), c'est une « Pièce jointe » ou une
+  # « Nouvelle version » à valider ; acceptée, elle est « ajoutée » à la Bibliothèque.
   def dashboard_piece_line(document)
-    nature = document.original_id ? "Nouvelle version" : "Pièce ajoutée"
+    nature = if document.pending?
+               document.original_id ? "Nouvelle version" : "Pièce jointe"
+             else
+               document.original_id ? "Version ajoutée" : "Pièce ajoutée"
+             end
     [nature, document.name, (library_label("file_type", document.file_type) if document.file_type.present?)]
+  end
+
+  # Contact tiré des en-têtes, en attente : [nature, nom, rôle et organisation]
+  def dashboard_contact_line(contact)
+    ["Nouveau contact", contact.display_name, [contact.role, contact.organization].compact_blank.join(" · ").presence]
   end
 
   private

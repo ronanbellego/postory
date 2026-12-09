@@ -1,7 +1,7 @@
-<%# Suggestions à traiter (#175) : tous les mails dont une suggestion attend d'être acceptée ou refusée, du plus %>
-<%# récent au plus ancien. Chaque mail se plie et se déplie ; ce qu'on a replié le reste après une action. %>
-<%# Un mail dont toutes les suggestions sont traitées quitte la liste et garde leur état dans « Tous les mails ». %>
-<% count = dashboard.pending_suggestions_count %>
+<%# Suggestions à traiter (#175, #172) : tous les mails dont une suggestion, une pièce jointe ou un contact attend %>
+<%# d'être accepté ou refusé, du plus récent au plus ancien. Chaque mail se plie et se déplie ; ce qu'on a replié le reste après une action. %>
+<%# Un mail dont tout est décidé quitte la liste et garde l'état de ses suggestions dans « Tous les mails ». %>
+<% count = dashboard.pending_total %>
 <% emails = dashboard.emails_to_process %>
 <section class="db-suggestions" aria-labelledby="dashboard-suggestions-title"
          data-controller="dashboard" data-dashboard-project-value="<%= project.id %>"
@@ -26,6 +26,6 @@
       <% end %>
     </ol>
   <% else %>
-    <p class="db-quiet">Aucune suggestion à traiter : l'agent n'attend aucune décision de votre part.</p>
+    <p class="db-quiet">Aucune suggestion à traiter : rien n'attend de décision de votre part.</p>
   <% end %>
 </section>

@@ -275,6 +275,36 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "lets accept or refuse the pending pieces and contacts of a mail, under the Library and the Directory (#172)" do
+    email = @user.emails.create!(message_id: "<offre@n.fr>", subject: "Offre", sent_at: 1.hour.ago,
+                                 from_address: "banque@credit.fr", from_name: "Banque Crédit")
+    @project.project_emails.create!(email:, source: "label") # le contact de la banque reste en attente
+    piece = @project.documents.create!(name: "Offre.pdf", file_type: "pdf", email:, status: "pending")
+    added = @project.documents.create!(name: "Tableau.pdf", file_type: "pdf", email:)
+    @project.documents.create!(name: "Pub.pdf", email:, status: "rejected")
+    contact = @project.contacts.find_by!(address: "banque@credit.fr")
+    sign_in @user
+
+    get project_path(@project)
+
+    assert_select ".db-count", /2 suggestions/
+    assert_select ".db-view--library" do
+      assert_equal [["Pièce jointe", "Offre.pdf", "PDF"], ["Pièce ajoutée", "Tableau.pdf", "PDF"]],
+                   item_lines(".db-view--library")
+      assert_select "form[action=?]", project_document_review_path(@project, piece) do
+        assert_select "input[name=status][value=accepted]"
+        assert_select "input[name=return_to][value=dashboard]"
+        assert_select "button", "Ajouter à la Bibliothèque"
+      end
+      assert_select "form[action=?]", project_document_review_path(@project, added), 0
+    end
+    assert_select ".db-view--directory" do
+      assert_equal [["Nouveau contact", "Banque Crédit", "Crédit"]], item_lines(".db-view--directory")
+      assert_select "form[action=?] button", project_contact_review_path(@project, contact), count: 2
+      assert_select "button", "Ajouter à l'Annuaire"
+    end
+  end
+
   test "invites to choose the Gmail labels of a project without mail (#152)" do
     @user.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active")
     sign_in @user
@@ -360,6 +390,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     email = @user.emails.create!(message_id:, subject:, sent_at:, from_name:,
                                  from_address: from_name ? "claire@notaire.fr" : "banque@credit.fr")
     @project.project_emails.create!(email:, source: "label")
+    @project.contacts.pending.update_all(status: "accepted") # les contacts à valider ont leurs propres tests (#172)
     email
   end
 end

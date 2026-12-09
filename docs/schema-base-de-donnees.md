@@ -193,12 +193,13 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 
 - **Un mail n'est stocké qu'une fois.** La table de jointure `project_emails` permet de le rattacher à plusieurs projets (parcours 3), et l'index unique sur `message_id` écarte les doublons (#15). Le rattachement suit les libellés Gmail associés au projet (voir plus bas l'import Gmail) ; les « mails à trier » et la colonne `ignored_at` qui les servait ont été supprimés. Un rattachement retiré à la main garde sa ligne, avec `removed_at` : `project.emails` ne renvoie que les rattachements en vigueur.
 - **Les adresses d'un mail sont stockées dans `emails` même** : l'expéditeur dans `from_address` (avec son nom affiché dans `from_name`), les destinataires et les copies dans deux tableaux PostgreSQL, `to_addresses` et `cc_addresses`. Toutes les adresses sont en minuscules et sans espaces ; une méthode de normalisation dans les modèles s'en charge avant chaque enregistrement. Les mails d'un contact se trouvent par `from_address = :a OR to_addresses @> ARRAY[:a] OR cc_addresses @> ARRAY[:a]`, rapide grâce aux index GIN sur les deux tableaux. Le nombre de mails par interlocuteur et la toile des échanges demandent du SQL écrit à la main, qui déplie les tableaux avec `unnest` ; ces requêtes sont à regrouper dans des méthodes des modèles `Email` et `Contact`.
-- **Les contacts appartiennent à un projet.** La même adresse peut ainsi correspondre à un contact différent d'un dossier à l'autre, avec son propre rôle et sa propre étiquette. L'Annuaire montre l'apparition de chaque contact dans le projet : la date du premier mail où figure son adresse, calculée à partir des mails. `reviewed_at` (contact revu par l'utilisateur) n'est pas encore utilisé par l'interface. Chaque mail rattaché à un projet crée les contacts qui manquent (expéditeur, destinataires et copies, hors membres du projet) : c'est le rôle du service `ContactExtractor`, appelé à la création d'un `project_emails`. Un contact existant n'est pas modifié. Le nombre de mails et la date du dernier échange affichés dans l'Annuaire ne sont pas stockés : ils sont recalculés à chaque affichage.
+- **Les contacts appartiennent à un projet.** La même adresse peut ainsi correspondre à un contact différent d'un dossier à l'autre, avec son propre rôle et sa propre étiquette. L'Annuaire montre l'apparition de chaque contact dans le projet : la date du premier mail où figure son adresse, calculée à partir des mails. Chaque mail rattaché à un projet crée les contacts qui manquent (expéditeur, destinataires et copies, hors membres du projet) : c'est le rôle du service `ContactExtractor`, appelé à la création d'un `project_emails`. Un contact ainsi créé est **en attente** (`contacts.status` : `pending`) : il n'entre dans l'Annuaire qu'une fois accepté sur le Tableau de bord, ce qui remplit `reviewed_at` (#172). Un contact existant n'est pas modifié, même refusé : retrouvé par son adresse, un contact refusé ne revient pas au mail suivant. Le nombre de mails et la date du dernier échange affichés dans l'Annuaire ne sont pas stockés : ils sont recalculés à chaque affichage.
 - **L'organisation d'un contact est un texte libre** (`contacts.organization`), prérempli à partir du domaine de son adresse : `etude-martin.fr` donne « Étude Martin ». L'Annuaire regroupe les contacts sur ce texte. Une table `organizations` ne deviendra utile que pour stocker des informations propres à l'organisation (adresse, téléphone, note).
 - **Une seule table `events` pour la Timeline et les actions.** `kind` vaut `event` (un fait daté ou une période : une signature, un délai de rétractation) ou `task` (une tâche, avec `status` : `open` ou `done`). Une tâche dont le titre commence par « Attente : » est une attente envers quelqu'un d'autre (statut « En attente » dans la Timeline) ; les autres tâches sont des actions (« À faire »). C'est une convention de nommage, sans colonne dédiée ; des sous-types pourront venir plus tard. Pour une action, `ends_on` est l'échéance ; pour une attente, `starts_on` est la date de la demande et `ends_on` la date de réponse attendue.
 - **La phase d'un événement est un texte libre** (`events.phase`). Une phase existe dès qu'un événement la porte. Le formulaire propose les phases déjà utilisées dans le projet et celles par défaut de son type (pour un achat immobilier : recherche, offre, compromis, financement, acte), mais accepte toute nouvelle saisie. Les phases sont triées par la date de leur premier événement, et un renommage se fait en une requête.
 - **La réception d'un mail n'est pas recopiée en événement.** Sa date vit dans `emails.sent_at`, et la Timeline affiche ensemble les mails du projet et ses `events`. Recopier chaque mail dans `events` créerait deux sources pour la même date. En revanche, un événement ou une action tirés d'un mail (une signature annoncée, une pièce demandée) gardent le lien vers ce mail par `events.email_id`.
 - **Chaque version d'une pièce est une ligne de `documents`**, avec son fichier (Active Storage), le mail d'où elle vient et une empreinte (`checksum`) qui repère les envois en double. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce ; la première version a un `original_id` vide. Toutes les versions d'une pièce se lisent en une requête, sans parcourir une chaîne de versions, et la version en vigueur est la plus récente. Le rattachement se fait à partir du nom (#26) : un document créé sans `original_id`, qui porte le nom d'une pièce du projet ou de l'une de ses versions, en devient une nouvelle version. Les noms sont comparés par `Document.name_key`, sans tenir compte de l'extension, des majuscules et des accents, et en prenant `_` et `-` pour des espaces. « Compromis de vente.pdf » et « compromis_de_vente.PDF » sont deux versions d'une même pièce, « Compromis signé.pdf » est une autre pièce. Une nouvelle version sans type ni étiquette reprend ceux de sa pièce. La pièce d'origine est la première reçue dans Emailia.me : si une version plus ancienne arrive ensuite (import d'un vieux mail), elle rejoint cette pièce sans la remplacer, et le tri par date en fait la v1. Une version pointe toujours vers une pièce du même projet, jamais vers une autre version. Le rattachement ne se corrige pas encore à la main ; une issue dédiée le prévoit.
+- **Une pièce jointe importée attend une validation** (`documents.status` : `pending`, #172). Elle n'entre dans la Bibliothèque et dans la recherche qu'une fois acceptée, sur le Tableau de bord, dans la fenêtre du mail, ou en acceptant la suggestion de l'agent qui la cite. Une pièce est dans la Bibliothèque dès qu'une de ses versions est acceptée (`Document.in_library`), et seules les versions acceptées comptent : la version en vigueur est la plus récente des versions acceptées. Refusée, la pièce garde sa ligne : l'empreinte l'empêche de revenir, et l'agent la lit toujours avec son mail. Refuser la suggestion qui cite une pièce refuse la pièce si elle est encore en attente, jamais une pièce déjà acceptée. Les pièces ajoutées autrement qu'à l'import sont acceptées d'office (valeur par défaut de la colonne).
 - **Les droits passent par `memberships` dès la V1**, avec un rôle `owner` pour le créateur. Le partage de la V2 n'ajoutera que les rôles `reader` et `contributor`, sans refonte.
 - **L'adresse de réception d'un projet** (`inbound_token`, prévue pour Action Mailbox) est abandonnée : les mails viennent désormais de la boîte Gmail reliée, filtrés par libellé. La colonne a été supprimée par la migration de l'import Gmail (#7).
 - **Les boîtes mail reliées à Emailia.me sont dans `mail_accounts`.** Un utilisateur peut en connecter plusieurs, Gmail d'abord, Outlook ensuite. Chaque compte garde son fournisseur, son adresse, les jetons OAuth chiffrés par Rails (`encrypts :access_token, :refresh_token`), les droits accordés (`scopes`), le point de reprise de la synchronisation (`sync_cursor`, par exemple l'`historyId` de Gmail) et un statut (`active`, `revoked` ou `error`). Un mail importé depuis une boîte connectée garde dans `emails.mail_account_id` la boîte qui l'a importé en premier (vide pour un mail importé en fichier). Cette colonne ne dit pas quelles boîtes ont reçu le mail : quand deux membres reçoivent le même mail, il n'est stocké qu'une fois (`message_id` unique) et chaque boîte a sa ligne dans `mailbox_messages`, avec ses identifiants Gmail et ses libellés. Le code de l'import et de la synchronisation s'appuie sur `mailbox_messages`, jamais sur `emails.mail_account_id`. Révoquer l'accès (parcours 1) efface les jetons et passe le statut à `revoked`, sans toucher aux mails déjà importés. Depuis l'abandon de l'adresse de réception, cette table est la source des mails dès la V1 (parcours 2).
@@ -215,8 +216,8 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 | `mailbox_messages` | Un mail tel qu'une boîte Gmail reliée le voit : ses identifiants Gmail (le mail et son fil) et les libellés que cette boîte y a posés, une ligne par couple mail / boîte | (`mail_account_id`, `gmail_message_id`) unique, index sur (`mail_account_id`, `gmail_thread_id`), index GIN sur `label_ids` | 2, 3 |
 | `project_emails` | Rattachement d'un mail à un ou plusieurs projets, avec son origine (`source` : `label` ou `file`, `file` par défaut) et sa date de retrait à la main (`removed_at`) | (`project_id`, `email_id`) unique | 2, 3 |
 | `project_labels` | Libellés Gmail associés à un projet, chacun lié à la boîte reliée qui le porte | (`project_id`, `mail_account_id`, `gmail_label_id`) unique | 2, 3, 9 |
-| `contacts` | Interlocuteurs d'un projet, avec adresse, organisation, rôle et étiquette | (`project_id`, `address`) unique, index sur (`project_id`, `organization`) | 6 |
-| `documents` | Pièces de la Bibliothèque, une ligne par version, reliées à la première version par `original_id` | index sur `original_id`, (`project_id`, `checksum`) unique | 5 |
+| `contacts` | Interlocuteurs d'un projet, avec adresse, organisation, rôle, étiquette et statut de validation (`status`, #172) | (`project_id`, `address`) unique, index sur (`project_id`, `organization`) et (`project_id`, `status`) | 6 |
+| `documents` | Pièces de la Bibliothèque, une ligne par version, reliées à la première version par `original_id`, avec leur statut de validation (`status`, #172) | index sur `original_id` et (`project_id`, `status`), (`project_id`, `checksum`) unique | 5 |
 | `events` | Événements et tâches (`kind` : `event`, `task`) ; une tâche intitulée « Attente : … » est une attente. Avec leur phase et le mail dont ils viennent | index sur (`project_id`, `kind`, `starts_on`) et (`project_id`, `phase`) | 4 |
 
 ## Import Gmail par libellés (parcours 2 et 3)
@@ -289,7 +290,7 @@ Trois tables, ajoutées par le socle de l'agent (#137) et la lecture des convers
 
 **Une analyse à la fois par projet** (`limits_concurrency` d'`AnalyzeEmailJob`), et les refus temporaires d'OpenAI (429, 5xx) sont réessayés avec une attente croissante. **Les suggestions appartiennent au projet de l'analyse**, même pour un mail rattaché à plusieurs projets ; la fenêtre d'un mail n'affiche que les analyses faites dans le contexte du projet ouvert. **Une proposition déjà faite au projet n'est pas recréée** quand le fil est relu : l'empreinte ne garde que ce qui fait son identité (titre, dates, statut, montant, nom de fichier), pas l'extrait, la description ni la confiance, qui varient d'une lecture à l'autre.
 
-Écarts avec la table `suggestions` prévue ci-dessous, à trancher en équipe : pas de type `contact` (l'Annuaire se remplit déjà à partir des en-têtes), pas de statut `edited` ni de trace de la décision (`decided_by_id`, `decided_at`), et deux types de plus (`task`, `amount`).
+Écarts avec la table `suggestions` prévue ci-dessous, à trancher en équipe : pas de type `contact` (l'Annuaire se remplit à partir des en-têtes, contacts validés sur le Tableau de bord depuis #172), pas de statut `edited` ni de trace de la décision (`decided_by_id`, `decided_at`), et deux types de plus (`task`, `amount`).
 
 ## Pièces lues par l'agent et assistant de recherche (parcours 5 et 8)
 
@@ -313,6 +314,18 @@ Points ouverts, signalés à la relecture de #173 :
 - **Confidentialité** : les extraits des sources citées sont recopiés dans `search_messages.sources`. Un mail retiré d'un projet reste donc lisible dans les conversations où il a été cité.
 - **Blocages** : une extraction ou une analyse interrompue (redémarrage du worker) reste en `processing` ou `running`, sans relance possible.
 - **Performance** : `documents.extracted_text` est lu avec chaque document, y compris dans la Bibliothèque. Une table séparée réglerait ce point.
+
+## Validation des pièces et des contacts (#172)
+
+Une colonne `status` sur `documents` et sur `contacts` : `pending` (en attente), `accepted` (acceptée) ou `rejected` (refusée), `accepted` par défaut, avec un index sur (`project_id`, `status`). L'import (`EmailAttacher`, `ContactExtractor`) crée les pièces jointes et les contacts en `pending`. La migration a accepté les lignes existantes, sauf une pièce dont la suggestion avait été refusée sans qu'une autre suggestion de la même pièce ait été acceptée.
+
+| Où | Ce qui compte |
+| --- | --- |
+| Bibliothèque, recherche (`GlobalSearch`), pièces envoyées d'une fiche contact | les pièces acceptées |
+| Annuaire, toile des échanges, interlocuteur d'une tâche | les contacts acceptés |
+| Tableau de bord | les pièces et les contacts en attente, à accepter ou refuser (`DocumentReviewsController`, `ContactReviewsController`) |
+| Fenêtre du mail, Données brutes | toutes les pièces jointes, avec leur statut |
+| Agent | toutes les pièces jointes du mail qu'il lit ; le contexte du projet écarte les pièces refusées |
 
 ## Ajouts prévus en V2 et en V3
 
@@ -438,8 +451,12 @@ Table contacts {
   phone varchar
   role varchar
   tag varchar
-  reviewed_at timestamp
-  indexes { (project_id, address) [unique] }
+  reviewed_at timestamp [note: 'acceptation ou refus, #172']
+  status varchar [not null, default: 'accepted', note: 'pending, accepted, rejected (#172)']
+  indexes {
+    (project_id, address) [unique]
+    (project_id, status)
+  }
 }
 
 Table documents {
@@ -458,10 +475,12 @@ Table documents {
   extraction_status varchar [not null, default: 'pending', note: 'pending, processing, completed, empty, unsupported, failed']
   extraction_error text
   extracted_at timestamp
+  status varchar [not null, default: 'accepted', note: 'pending, accepted, rejected (#172)']
   indexes {
     original_id
     (project_id, checksum) [unique]
     extraction_status
+    (project_id, status)
   }
 }
 
