@@ -45,6 +45,16 @@ class RawEmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a[href='#{project_raw_emails_path(@project, format: :csv)}']", text: /Exporter en CSV/
   end
 
+  test "renders only the frame, under a second-level title, in the Tableau view of the Timeline (#206)" do
+    sign_in @user
+    get project_raw_emails_path(@project), headers: { "Turbo-Frame" => "raw_emails" }
+
+    assert_response :success
+    assert_select "section.ps-tile", 0
+    assert_select "turbo-frame#raw_emails h2", "Données brutes"
+    assert_select "turbo-frame#raw_emails .raw-row", 1
+  end
+
   test "lists the removed mails with a button to put them back" do
     sign_in @user
     get project_raw_emails_path(@project, filter: "removed")

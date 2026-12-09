@@ -56,4 +56,27 @@ class RawDataTest < ApplicationSystemTestCase
     find(".lib-chip", text: "Tous les mails").click
     assert_selector ".raw-row", count: 2
   end
+
+  test "shows the raw data in the Tableau view of the Timeline, filters stay in it (#206)" do
+    @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open", ends_on: 2.days.from_now)
+    visit project_events_path(@project)
+
+    click_button "Tableau"
+    assert_selector ".ps-view[aria-pressed='true']", text: "Tableau"
+    assert_selector "h2", text: "Données brutes"
+    assert_selector ".raw-row", count: 2
+    assert_no_selector ".tl-board"
+
+    find(".lib-chip", text: "Avec montants").click
+    assert_selector ".raw-row", count: 1
+    assert_current_path project_events_path(@project)
+
+    click_link "Offre de prêt"
+    within("dialog[open]") { assert_text "Banque Martin" }
+    find("button.ps-side-close").click
+
+    click_button "Condensée"
+    assert_selector ".tl-board", text: "Envoyer le RIB"
+    assert_no_selector ".raw-table"
+  end
 end

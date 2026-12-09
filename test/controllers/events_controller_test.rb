@@ -72,6 +72,20 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
                   "Votre offre est acceptée"
   end
 
+  test "offers a Tableau view loading the raw data of the project on demand (#206)" do
+    @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open", ends_on: Date.new(2026, 12, 12))
+    sign_in @user
+
+    get project_events_path(@project)
+
+    assert_select ".ps-views .ps-view", count: 3
+    assert_select ".ps-view[data-view=table][aria-pressed=false]", "Tableau"
+    assert_select "[data-timeline-target=tablePane][hidden]" do
+      assert_select "turbo-frame#raw_emails[src=?][loading=lazy][refresh=morph]", project_raw_emails_path(@project)
+    end
+    assert_select "[data-timeline-target=timelinePane] .tl-board"
+  end
+
   test "draws one bar per phase, on the left of the timeline" do
     travel_to Date.new(2026, 12, 1) do
       @project.events.create!(kind: "event", title: "Offre", starts_on: "2026-11-02", phase: "Offre et compromis")
