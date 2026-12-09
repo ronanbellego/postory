@@ -68,11 +68,10 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".lib-card-versions", "v2"
       assert_select ".lib-card-meta", text: /Me Bernard/
     end
-    # Une teinte par étiquette ; une pièce sans étiquette garde le fond neutre
-    assert_select ".lib-card-cover.lib-tone--blue", 1
-    assert_select ".lib-card-cover.lib-tone--neutral", 0
+    # Une teinte par étiquette, dans l'ordre des étiquettes de filtre
+    assert_select ".lib-card-cover.ps-tone--0", 1
     # La même teinte sur l'étiquette de filtre, posée seule sur sa ligne
-    assert_select ".ps-filter-group--line[aria-label='Étiquette'] a.lib-chip.lib-tone--blue", text: /Contrat et acte/
+    assert_select ".ps-filter-group--line[aria-label='Étiquette'] a.lib-chip.ps-tone--0", text: /Contrat et acte/
     # Les filtres et la recherche gardent la vue
     assert_select "a.lib-chip[href=?]", project_documents_path(@project, view: "cards", file_type: ["lien"])
     assert_select "form.lib-search input[type=hidden][name=view][value=cards]"

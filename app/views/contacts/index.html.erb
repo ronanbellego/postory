@@ -32,12 +32,13 @@
              data-directory-target="search" data-action="input->directory#search">
     </div>
 
-    <%# Une étiquette par organisation : un clic filtre les contacts et la toile, un second clic retire le filtre %>
+    <%# Une étiquette par organisation, dans sa teinte : un clic filtre les contacts et la toile, un second la retire %>
+    <% tones = directory_organization_tones(@directory) %>
     <div class="ps-filters">
       <div class="ps-filter-group" role="group" aria-label="Organisations">
         <span class="ps-filter-label" aria-hidden="true">Organisations</span>
         <% @directory.organizations.each do |organization| %>
-          <button type="button" class="ps-chip ps-chip--pick dir-org-filter" aria-pressed="false"
+          <button type="button" class="ps-chip ps-chip--pick dir-org-filter <%= tones[organization.name] %>" aria-pressed="false"
                   data-directory-target="filter" data-organization="<%= organization.name %>"
                   data-label="<%= directory_organization_name(organization) %>"
                   data-action="directory#filter"><%= directory_organization_name(organization) %></button>
@@ -84,7 +85,7 @@
           </thead>
           <tbody>
             <% @directory.rows.each do |row| %>
-              <%= render "contacts/row", row: row %>
+              <%= render "contacts/row", row: row, tone: tones[row.contact.organization.presence] %>
             <% end %>
           </tbody>
         </table>
@@ -92,7 +93,7 @@
     </div>
 
     <div class="dir-view" data-directory-target="panel" data-view="web" hidden>
-      <%= render "contacts/web", web: @web %>
+      <%= render "contacts/web", web: @web, tones: tones %>
     </div>
   <% end %>
 </section>

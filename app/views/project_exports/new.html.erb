@@ -1,0 +1,32 @@
+<%# « Exporter les données » (#187), dans la fenêtre du Turbo Frame « modal » : les mails du projet et ce que %>
+<%# l'agent y a repéré, en CSV (tableur) ou en JSON. Un fichier à télécharger : pas de navigation Turbo. %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="export-title" data-controller="modal"
+          data-modal-return-url-value="<%= project_events_path(@project) %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="export-title">Exporter les données</h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+
+    <p class="tf-hint">
+      Les mails du projet, avec leurs pièces jointes et ce que l'agent y a repéré. Le CSV s'ouvre dans un tableur ;
+      le JSON sert à un autre logiciel.
+    </p>
+
+    <div class="tf-actions">
+      <% [[:csv, "Télécharger en CSV"], [:json, "Télécharger en JSON"]].each do |format, label| %>
+        <%= link_to project_raw_emails_path(@project, format: format), class: "ps-pill ps-pill--quiet",
+                                                                      data: { turbo: false } do %>
+          <%= project_icon(:download, size: 15) %><%= label %>
+        <% end %>
+      <% end %>
+    </div>
+    <p class="tf-hint">
+      Pour n'exporter qu'une partie des mails, choisissez un filtre dans les
+      <%= link_to "Données brutes", project_raw_emails_path(@project), data: { turbo_frame: "_top" } %>.
+    </p>
+  </dialog>
+<% end %>

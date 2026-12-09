@@ -450,8 +450,19 @@ body.project-shell {
   }
 
   // Le menu Actions s'ouvre vers le haut : une carte blanche, une ligne par action
+  .ps-actions-separator {
+    margin: 4px 8px;
+    border: 0;
+    border-top: 0.5px solid var(--ps-separator);
+    opacity: 1;
+  }
+
   .ps-actions-menu {
     min-width: 260px;
+
+    form {
+      margin: 0;
+    }
     margin-bottom: 12px !important;
     padding: 10px;
     border: 0;

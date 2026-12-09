@@ -34,15 +34,16 @@ module ProjectsHelper
     warning: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
     arrow_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     database: '<ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/>' \
-              '<path d="M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/>'
+              '<path d="M4 11.5v6c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-6"/>',
+    label: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/>' \
+           '<path d="M7.5 7.5h.01"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>'
   }.freeze
 
   # Entrées du menu Actions (barre de conversation). Aucune n'est encore branchée en V1.
+  # Entrées du bouton « + » qui ne sont pas encore branchées
   PROJECT_ACTIONS = [
-    { label: "Rattacher un mail", icon: :mail },
-    { label: "Importer un document", icon: :upload },
-    { label: "Ajouter une note", icon: :note },
-    { label: "Exporter", icon: :download }
+    { label: "Rattacher un mail", icon: :mail }
   ].freeze
 
   PROJECT_KINDS = { "achat_immo" => "Achat immobilier" }.freeze
@@ -86,6 +87,20 @@ module ProjectsHelper
 
   def project_email_counts(projects)
     ProjectEmail.active.where(project: projects).group(:project_id).count # sans les mails retirés (#19)
+  end
+
+  # Teintes des valeurs regroupées, dans l'ordre, communes aux trois vues natives : phases de la Timeline,
+  # étiquettes de pièce, organisations de l'Annuaire (components/_view_toolbar.scss, $ps-tones)
+  TONES = %w[blue indigo green yellow orange teal pink].freeze
+
+  # Classe de la n-ième teinte ; au-delà de la dernière, la suite recommence
+  def project_tone(index)
+    "ps-tone ps-tone--#{index % TONES.size}"
+  end
+
+  # Une teinte par valeur, dans l'ordre donné : { "Financement" => "ps-tone ps-tone--1", … }
+  def project_tones(values)
+    values.each_with_index.to_h { |value, index| [value, project_tone(index)] }
   end
 
   # Palette du halo de chaque vue : elle change à chaque changement de vue (components/_project_shell.scss)

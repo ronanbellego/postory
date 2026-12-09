@@ -1,0 +1,11 @@
+<%# Étiquette d'une pièce ou d'une note : une des étiquettes connues ou du projet, ou une nouvelle %>
+<%# locals: (form:, project:) %>
+<div class="tf-field">
+  <%= form.label :tag, "Étiquette (facultatif)", class: "tf-label" %>
+  <%= form.text_field :tag, list: "document-tags", class: "tf-input", placeholder: "diagnostic" %>
+  <datalist id="document-tags">
+    <% (Document::TAGS + project.documents.where.not(tag: [nil, ""]).distinct.pluck(:tag)).uniq.each do |tag| %>
+      <option value="<%= tag %>"></option>
+    <% end %>
+  </datalist>
+</div>

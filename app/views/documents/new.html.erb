@@ -1,0 +1,36 @@
+<%# Ajouter une pièce à la Bibliothèque (#187), dans la fenêtre du Turbo Frame « modal ». Un fichier qui porte %>
+<%# le nom d'une pièce du projet en devient une nouvelle version. %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="new-document-title" data-controller="modal"
+          data-modal-return-url-value="<%= project_documents_path(@project) %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="new-document-title">Ajouter un document</h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+
+    <%= form_with model: [@project, @document], class: "tf" do |form| %>
+      <%= render "documents/form_errors", document: @document, message: "Le document n'a pas pu être ajouté :" %>
+
+      <div class="tf-field">
+        <%= form.label :file, "Fichier", class: "tf-label" %>
+        <%= form.file_field :file, required: true, class: "tf-input" %>
+        <p class="tf-hint">25 Mo au plus. Un fichier qui porte le nom d'une pièce du projet en devient une nouvelle version.</p>
+      </div>
+
+      <%= render "documents/tag_field", form: form, project: @project %>
+
+      <div class="tf-field">
+        <%= form.label :note, "Note (facultatif)", class: "tf-label" %>
+        <%= form.text_area :note, rows: 3, class: "tf-input", placeholder: "Version signée par les deux parties" %>
+      </div>
+
+      <div class="tf-actions">
+        <%= link_to "Annuler", project_documents_path(@project), class: "tl-link", data: { action: "modal#close" } %>
+        <%= form.submit "Ajouter le document", class: "ps-pill ps-pill--dark tf-submit" %>
+      </div>
+    <% end %>
+  </dialog>
+<% end %>

@@ -32,17 +32,24 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "lists the Actions menu entries, even those not wired yet" do
+  test "lists the Actions menu entries: add to the views, then manage the mails of the project" do
     sign_in @lea
     get project_events_path(@project)
 
-    assert_select ".ps-actions-menu .ps-pill", 5
-    assert_select ".ps-actions-menu a.ps-pill[href='#{new_project_event_path(@project)}'][data-turbo-frame='modal']",
-                  text: /Ajouter une tâche/
-    assert_select ".ps-actions-menu .ps-pill", text: /Gérer le partage/, count: 0
-    ["Rattacher un mail", "Importer un document", "Ajouter une note", "Exporter"].each do |label|
-      assert_select ".ps-actions-menu .ps-pill[aria-disabled='true']", text: /#{label}/
+    assert_equal ["Ajouter un document", "Ajouter une tâche", "Ajouter un événement", "Ajouter une note", "Libellés Gmail",
+                  "Actualiser les mails", "Exporter les données", "Rattacher un mail Bientôt"],
+                 css_select(".ps-actions-menu .ps-pill").map { |pill| pill.text.squish }
+    { new_project_document_path(@project) => "Ajouter un document",
+      new_project_event_path(@project) => "Ajouter une tâche",
+      new_project_event_path(@project, kind: "event") => "Ajouter un événement",
+      new_project_note_path(@project) => "Ajouter une note",
+      edit_project_labels_path(@project, return_to: "project") => "Libellés Gmail",
+      new_project_export_path(@project) => "Exporter les données" }.each do |path, label|
+      assert_select ".ps-actions-menu a.ps-pill[href=?][data-turbo-frame='modal']", path, text: label
     end
+    assert_select ".ps-actions-menu form[action=?][method=post] button.ps-pill", project_sync_path(@project),
+                  text: "Actualiser les mails"
+    assert_select ".ps-actions-menu .ps-pill[aria-disabled='true']", text: /Rattacher un mail/
   end
 
   test "slides the bars in when entering a project, not when moving between its views" do

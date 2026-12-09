@@ -1,8 +1,6 @@
 # Bibliothèque : libellés, icônes des étiquettes de filtre, liens qui posent ou retirent un filtre, teintes des cartes.
 module LibraryHelper
   VIEWS = { "table" => "Tableau", "cards" => "Cartes" }.freeze
-  # Pastels des cartes (maquette V5), une teinte par étiquette de pièce dans l'ordre des plus fréquentes
-  CARD_TONES = %w[blue peach green yellow periwinkle].freeze
 
   # Icônes au trait de la maquette V4 (viewBox 24 × 24). Le contenu est fixe, écrit ici :
   # aucune donnée de l'utilisateur n'y entre.
@@ -70,9 +68,9 @@ module LibraryHelper
     project_documents_path(library.project, filters.merge(changes).compact_blank)
   end
 
-  # Teinte de la carte de chaque étiquette de pièce ; une pièce sans étiquette prend le fond neutre
+  # Teinte de chaque étiquette de pièce (ProjectsHelper#project_tones) ; une pièce sans étiquette n'en a pas
   def library_card_tones(library)
-    library.values("tag").each_with_index.to_h { |value, index| [value, CARD_TONES[index % CARD_TONES.size]] }
+    project_tones(library.values("tag"))
   end
 
   # « v1 », « v2 »… : le rang d'une version, la pièce d'origine étant la v1

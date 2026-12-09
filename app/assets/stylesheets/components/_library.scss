@@ -47,23 +47,16 @@ body.project-shell {
     transition: transform 0.15s;
   }
 
-  // Teinte d'une étiquette de pièce : la même sur son étiquette de filtre, son badge et ses cartes.
-  // Choisie, l'étiquette de filtre passe en encre (components/_view_toolbar.scss).
-  @each $tone in (blue, peach, green, yellow, periwinkle) {
-    .lib-tone--#{$tone},
-    .lib-chip.lib-tone--#{$tone}:not([aria-current="true"]) {
-      border-color: transparent;
-      background-color: var(--ps-pastel-#{$tone});
-      color: var(--ps-on-pastel);
+  // Teinte d'une étiquette de pièce (components/_view_toolbar.scss, ps-tone) : la même sur son étiquette de
+  // filtre, son badge et ses cartes
+  .lib-card-cover.ps-tone {
+    background-color: var(--ps-tone-strong);
+  }
 
-      .ps-chip-count {
-        color: var(--ps-on-pastel);
-      }
-    }
-
-    .lib-chip.lib-tone--#{$tone}:not([aria-current="true"]):hover {
-      background-color: color-mix(in srgb, var(--ps-pastel-#{$tone}) 80%, var(--ps-label));
-    }
+  .lib-badge.ps-tone {
+    border-color: transparent;
+    background: var(--ps-tone-soft);
+    color: var(--ps-label);
   }
 
   .lib-card-page {

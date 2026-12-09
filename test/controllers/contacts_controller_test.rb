@@ -210,6 +210,27 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".dir-sheet-subtitle", "Rôle et organisation à préciser"
   end
 
+  test "gives each organization a tone, the same on its tag, its rows and its nodes of the web" do
+    notary = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example", organization: "Étude Dubois")
+    @project.contacts.create!(name: "Sophie Bernard", address: "sophie@banque.example", organization: "Banque Horizon")
+    @project.contacts.create!(name: "Voisin", address: "voisin@example.com")
+    email = @user.emails.create!(message_id: "<web@example.com>", from_address: notary.address,
+                                 to_addresses: [@user.email], subject: "Projet d'acte", sent_at: 1.day.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    sign_in @user
+
+    get project_contacts_path(@project)
+
+    tone = css_select(".dir-org-filter[data-organization='Étude Dubois']").first["class"][/ps-tone--\d/]
+    assert tone
+    assert_select "tr##{ActionView::RecordIdentifier.dom_id(notary)} .dir-org.#{tone}", "Étude Dubois"
+    assert_select ".dir-web-node.#{tone}", text: /Claire Dubois/
+    other = css_select(".dir-org-filter[data-organization='Banque Horizon']").first["class"][/ps-tone--\d/]
+    assert_not_equal tone, other
+    # « Autres interlocuteurs » n'a pas de teinte
+    assert_select ".dir-org-filter[data-organization='']:not(.ps-tone)", 1
+  end
+
   test "links each contact of the directory to its sheet, by its address when it has no name" do
     named = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example")
     unnamed = @project.contacts.create!(address: "inconnu@example.com")
