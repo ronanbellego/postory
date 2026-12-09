@@ -1,34 +1,36 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Timeline d'un projet : recherche, filtres par famille, statut de tâche et phase, tri,
+// Timeline d'un projet : recherche, filtres par famille, statut de tâche et phase,
 // vue condensée ou calendrier, compteur et ouverture sur « Aujourd'hui ».
 //
-// Tout est déjà dans la page : une rangée de grille par jour, et les barres de phase qui
-// couvrent les rangées de leurs jours. Le contrôleur ne fait que montrer, cacher et inverser.
+// Tout est déjà dans la page, le plus récent en haut : une rangée de grille par jour, et les barres
+// de phase qui couvrent les rangées de leurs jours. Le contrôleur ne fait que montrer et cacher.
 // La vue condensée cache les jours sans élément visible (règle CSS sur data-visible).
+// Filtres par sélection : tant qu'aucune étiquette d'une ligne n'est choisie, la ligne ne filtre pas ;
+// les étiquettes choisies d'une ligne s'additionnent (phase A OU phase B), les lignes se combinent
+// (famille ET statut ET phase). Choisir un statut ne garde que les tâches.
 // Rien n'est enregistré : un rechargement revient à l'affichage complet, en vue condensée.
 export default class extends Controller {
-  static targets = ["board", "list", "day", "today", "item", "bar", "familyToggle", "statusToggle", "phaseToggle",
-                    "viewToggle", "sortToggle", "search", "status", "undated", "noMatch"]
+  static targets = ["board", "day", "today", "item", "bar", "familyToggle", "statusToggle", "phaseToggle",
+                    "viewToggle", "search", "status", "clear", "undated", "noMatch"]
 
   connect() {
-    this.hiddenFamilies = new Set()
-    this.hiddenStatuses = new Set()
-    this.hiddenPhases = new Set()
+    this.families = new Set()
+    this.statuses = new Set()
+    this.phases = new Set()
     this.query = ""
     this.typed = ""
-    this.newestFirst = false
     this.view = "condensed"
     this.refresh()
     if (!this.scrollToTarget()) this.scrollToToday()
   }
 
   toggleFamily(event) {
-    this.toggle(this.hiddenFamilies, event.currentTarget.dataset.family, event.currentTarget)
+    this.toggle(this.families, event.currentTarget.dataset.family, event.currentTarget)
   }
 
   toggleStatus(event) {
-    this.toggle(this.hiddenStatuses, event.currentTarget.dataset.status, event.currentTarget)
+    this.toggle(this.statuses, event.currentTarget.dataset.status, event.currentTarget)
   }
 
   // Recherche sans tenir compte des majuscules ni des accents : « pret » trouve « Prêt »
@@ -39,7 +41,7 @@ export default class extends Controller {
   }
 
   togglePhase(event) {
-    this.toggle(this.hiddenPhases, event.currentTarget.dataset.phase, event.currentTarget)
+    this.toggle(this.phases, event.currentTarget.dataset.phase, event.currentTarget)
   }
 
   setView(event) {
@@ -52,71 +54,25 @@ export default class extends Controller {
   }
 
   // Après une mise à jour sur place (une tâche cochée, reportée, supprimée), la page revient
-  // telle que le serveur l'envoie : on réapplique les filtres, la vue et l'ordre choisis.
+  // telle que le serveur l'envoie : on réapplique les filtres et la vue choisis.
   restore() {
-    this.familyToggleTargets.forEach((button) =>
-      button.setAttribute("aria-pressed", !this.hiddenFamilies.has(button.dataset.family)))
-    this.statusToggleTargets.forEach((button) =>
-      button.setAttribute("aria-pressed", !this.hiddenStatuses.has(button.dataset.status)))
-    this.phaseToggleTargets.forEach((button) =>
-      button.setAttribute("aria-pressed", !this.hiddenPhases.has(button.dataset.phase)))
+    this.pressSelected()
     if (this.hasSearchTarget) this.searchTarget.value = this.typed
     this.itemTargets.forEach((item) => { delete item.searchText })
     this.applyView()
-    if (this.newestFirst) {
-      this.newestFirst = false
-      this.reverse()
-    }
     this.refresh()
   }
 
-  // Inverse l'ordre des jours (et des éléments d'un même jour) ; les barres de phase suivent.
-  reverse() {
-    this.newestFirst = !this.newestFirst
-    this.sortToggleTarget.setAttribute("aria-pressed", this.newestFirst)
-    this.sortToggleTarget.querySelector("[data-label]").textContent =
-      this.newestFirst ? "Plus récent en haut" : "Plus ancien en haut"
-    if (!this.hasBoardTarget) return
-
-    this.boardTarget.dataset.order = this.newestFirst ? "desc" : "asc"
-    const total = this.dayTargets.length
-    const place = (row) => (this.newestFirst ? total - row + 1 : row)
-
-    this.dayTargets.forEach((day) => {
-      day.style.gridRow = place(Number(day.dataset.row))
-      const items = day.querySelector(".tl-day-items")
-      if (items) items.append(...Array.from(items.children).reverse())
-    })
-    this.barTargets.forEach((bar) => {
-      const [start, end] = [place(Number(bar.dataset.rowStart)), place(Number(bar.dataset.rowEnd))].sort((a, b) => a - b)
-      bar.style.gridRow = `${start} / ${end + 1}`
-    })
-    // L'ordre du document suit l'ordre affiché, pour la lecture au clavier et à l'écran
-    this.listTarget.append(...Array.from(this.listTarget.children).reverse())
-  }
-
-  // Remet tous les filtres et vide la recherche
+  // Efface les filtres et la recherche
   reset() {
-    this.hiddenFamilies.clear()
-    this.hiddenStatuses.clear()
-    this.hiddenPhases.clear()
+    this.families.clear()
+    this.statuses.clear()
+    this.phases.clear()
     this.query = ""
     this.typed = ""
     if (this.hasSearchTarget) this.searchTarget.value = ""
-    this.familyToggleTargets.concat(this.statusToggleTargets, this.phaseToggleTargets)
-      .forEach((button) => button.setAttribute("aria-pressed", "true"))
+    this.pressSelected()
     this.refresh()
-  }
-
-  // Bandeau « À surveiller » : la tâche choisie vient au centre de la frise et se met en évidence,
-  // quitte à effacer les filtres qui la cachaient
-  reveal(event) {
-    event.preventDefault()
-    const url = new URL(event.currentTarget.href)
-    history.replaceState(history.state, "", url.hash)
-    const id = decodeURIComponent(url.hash.slice(1))
-    if (this.itemTargets.find((element) => element.id === id)?.hidden) this.reset()
-    this.scrollToTarget()
   }
 
   // private
@@ -126,23 +82,37 @@ export default class extends Controller {
     this.viewToggleTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === this.view))
   }
 
-  toggle(hiddenSet, value, button) {
-    if (hiddenSet.has(value)) {
-      hiddenSet.delete(value)
+  toggle(selected, value, button) {
+    if (selected.has(value)) {
+      selected.delete(value)
     } else {
-      hiddenSet.add(value)
+      selected.add(value)
     }
-    button.setAttribute("aria-pressed", !hiddenSet.has(value))
+    button.setAttribute("aria-pressed", selected.has(value))
     this.refresh()
+  }
+
+  pressSelected() {
+    this.familyToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", this.families.has(button.dataset.family)))
+    this.statusToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", this.statuses.has(button.dataset.status)))
+    this.phaseToggleTargets.forEach((button) =>
+      button.setAttribute("aria-pressed", this.phases.has(button.dataset.phase)))
+  }
+
+  // Une ligne sans étiquette choisie ne filtre pas
+  passes(selected, value) {
+    return selected.size === 0 || selected.has(value)
   }
 
   refresh() {
     const visiblePhases = new Set()
     let visible = 0
     this.itemTargets.forEach((item) => {
-      const hidden = this.hiddenFamilies.has(item.dataset.family) ||
-        (item.dataset.status !== "" && this.hiddenStatuses.has(item.dataset.status)) ||
-        this.hiddenPhases.has(item.dataset.phase) ||
+      const hidden = !this.passes(this.families, item.dataset.family) ||
+        !this.passes(this.statuses, item.dataset.status) ||
+        !this.passes(this.phases, item.dataset.phase) ||
         !this.matches(item)
       item.hidden = hidden
       if (!hidden) {
@@ -160,6 +130,9 @@ export default class extends Controller {
       this.undatedTarget.hidden = !this.undatedTarget.querySelector("[data-timeline-target='item']:not([hidden])")
     }
     if (this.hasNoMatchTarget) this.noMatchTarget.hidden = visible > 0
+    if (this.hasClearTarget) {
+      this.clearTarget.hidden = this.families.size + this.statuses.size + this.phases.size === 0 && this.query === ""
+    }
 
     const total = this.itemTargets.length
     this.statusTarget.textContent = visible === total

@@ -5,8 +5,6 @@
 #   timeline.days         # un jour par ligne, du premier au dernier élément, aujourd'hui compris
 #   timeline.phases       # phases dans l'ordre de leur premier élément
 #   timeline.phase_spans  # étendue de chaque phase et sa colonne, pour la roadmap
-#   timeline.next_deadline  # bandeau « À surveiller » (#175) : tâche ouverte dont la date est la plus proche
-#   timeline.late_tasks     # tâches ouvertes en retard, la plus ancienne d'abord
 #
 # Le filtrage, le tri et le choix de la vue (condensée ou calendrier) se font dans le
 # navigateur : la Timeline fournit tous les éléments et tous les jours.
@@ -80,21 +78,13 @@ class Timeline
     items.empty?
   end
 
-  # Action ouverte dont l'échéance est la plus proche, ou attente dont la réponse est attendue au plus tôt,
-  # à partir d'aujourd'hui : une tâche en retard est dans late_tasks
-  def next_deadline
-    open_tasks.select { |task| task.deadline && task.deadline >= today }.min_by { |task| [task.deadline, task.id] }
-  end
-
-  def late_tasks
-    open_tasks.select { |task| task.late?(today) }.sort_by { |task| [task.deadline, task.id] }
+  # Suggestions de l'agent encore à examiner, affichées sous le mail dont elles viennent : un mail qui en porte
+  # reste « à traiter » tant qu'elles ne sont ni acceptées ni refusées
+  def suggestions_for(email)
+    suggestions_by_email.fetch(email.id, [])
   end
 
   private
-
-  def open_tasks
-    @open_tasks ||= project.events.open_tasks.to_a
-  end
 
   def roadmap
     @roadmap ||= Roadmap.new(dated_items, phases: phases, today: today)
@@ -143,5 +133,10 @@ class Timeline
 
   def family_rank(item)
     FAMILIES.index(item.family)
+  end
+
+  def suggestions_by_email
+    @suggestions_by_email ||= project.suggestions.to_examine.where(email_id: project.emails.select("emails.id"))
+                                     .order(:created_at, :id).group_by(&:email_id)
   end
 end

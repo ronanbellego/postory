@@ -2,14 +2,9 @@
 <%# la même fenêtre. Ouverte directement par son adresse, elle ramène à la Timeline à la fermeture. %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
-  <dialog class="ps-dialog ps-panel mail-dialog" aria-labelledby="event-title" data-controller="modal"
-          data-modal-return-url-value="<%= project_events_path(@project) %>" data-action="close->modal#clear">
-    <header class="ps-dialog-header">
-      <h2 class="ps-tile-title" id="event-title"><%= @event.label.presence || "(Sans titre)" %></h2>
-      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
-        <%= project_icon(:close, size: 20, stroke_width: 2) %>
-      </button>
-    </header>
+  <%= render layout: "projects/layout/side_panel",
+             locals: { title: @event.label.presence || "(Sans titre)", title_id: "event-title",
+                       return_url: project_events_path(@project) } do %>
 
     <dl class="mail-facts">
       <dt>Type</dt>
@@ -41,5 +36,5 @@
       <%= link_to "Voir dans la Timeline", project_events_path(@project, anchor: "timeline-#{@event.kind}-#{@event.id}"),
                   data: { turbo_frame: "_top" } %>
     </p>
-  </dialog>
+  <% end %>
 <% end %>

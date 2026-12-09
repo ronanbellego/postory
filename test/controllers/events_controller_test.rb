@@ -24,38 +24,6 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Signature chez le notaire", response.body
   end
 
-  test "watches the next deadline and the late tasks above the Timeline, with links to the tasks (#175)" do
-    travel_to Time.zone.local(2026, 12, 7, 10) do
-      @project.events.create!(kind: "task", status: "open", title: "Envoyer le RIB", ends_on: Date.new(2026, 12, 12))
-      waiting = @project.events.create!(kind: "task", status: "open", title: "Attente : Offre de prêt",
-                                        starts_on: Date.new(2026, 12, 1), ends_on: Date.new(2026, 12, 9))
-      late = @project.events.create!(kind: "task", status: "open", title: "Appeler la banque",
-                                     ends_on: Date.new(2026, 12, 6))
-      sign_in @user
-
-      get project_events_path(@project)
-
-      assert_select "#timeline .tl-watch .tl-watch-task--next" do
-        assert_select "a.tl-watch-link[href=?][data-action='timeline#reveal']",
-                      project_events_path(@project, anchor: "timeline-task-#{waiting.id}"), text: "Offre de prêt"
-      end
-      assert_equal "Réponse attendue 9 déc. · dans 2 jours", css_select(".tl-watch-task--next .tl-watch-date").text.squish
-      assert_select ".tl-watch-task--late", 1 do
-        assert_select "a.tl-watch-link[href=?]", project_events_path(@project, anchor: "timeline-task-#{late.id}"),
-                      text: "Appeler la banque"
-      end
-      assert_equal "Échéance 6 déc. · hier", css_select(".tl-watch-task--late .tl-watch-date").text.squish
-    end
-  end
-
-  test "says there is nothing to watch on a quiet project (#175)" do
-    sign_in @user
-
-    get project_events_path(@project)
-
-    assert_select ".tl-watch .tl-watch-quiet", "Aucune échéance à venir ni tâche en retard."
-  end
-
   test "returns 404 for a project of another user" do
     sign_in @user
     get project_events_path(@other_project)
@@ -77,13 +45,14 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
       get project_events_path(@project)
 
-      assert_equal ["Votre offre est acceptée", "Signature du compromis", "Envoyer le RIB"],
+      assert_equal ["Envoyer le RIB", "Signature du compromis", "Votre offre est acceptée"],
                    css_select(".tl-item .tl-title").map { |title| title.text.strip }
       assert_select ".tl-day", 65, "one line per day, from October 2nd to December 5th"
       assert_select ".tl-day--empty", 62
       assert_select ".tl-today", 1
       assert_select ".tl-day--today[data-date='2026-12-01'] .tl-today", text: /Aujourd'hui · 1 déc\./
-      assert_select ".tl-item--task .tl-badge", "À faire"
+      assert_select ".tl-item--task .tl-item-status.visually-hidden", "À faire"
+      assert_select ".tl-badge", 0
       assert_select ".tl-item--mail time[datetime='2026-10-02']", "2 oct."
       assert_select ".tl-board[data-view='condensed']"
     end
@@ -114,8 +83,10 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
       get project_events_path(@project)
 
       assert_select ".tl-bar", 2
-      assert_select ".tl-bar[data-phase='Offre et compromis'][data-row-start='1'][data-row-end='9']", text: "Offre et compromis"
-      assert_select ".tl-bar[data-phase='Financement'][data-row-start='11'][data-row-end='11']"
+      # 30 jours, du 2 novembre au 1er décembre, le plus récent en haut : le 1er décembre est la rangée 1
+      assert_select ".tl-day", 30
+      assert_select ".tl-bar[data-phase='Offre et compromis'][style*='grid-row: 22 / 31']", text: "Offre et compromis"
+      assert_select ".tl-bar[data-phase='Financement'][style*='grid-row: 20 / 21']"
       assert_select ".tl-item--event .tl-phase.tl-c0", "Offre et compromis"
       assert_select ".tl-item--task .tl-phase.tl-c1", "Financement"
     end
@@ -149,7 +120,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
       assert_select "button.tl-dot--check[aria-label=?]", "Marquer « Projet d'acte » comme reçue"
       assert_select "button.tl-dot--check[aria-label='Rouvrir « Signer le compromis »'][aria-pressed='true']"
       assert_select ".tl-item--late .tl-title", "Envoyer le RIB"
-      assert_select ".tl-item--late .tl-badge", "En retard"
+      assert_select ".tl-item--late .tl-item-status", "En retard, À faire"
       assert_select ".tl-item--done .tl-title", "Signer le compromis"
     end
   end
@@ -165,12 +136,13 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
 
     get project_events_path(@project)
 
-    assert_select ".tl-item[data-status='todo'] .tl-title", "Envoyer le RIB"
-    assert_select ".tl-item[data-status='waiting'] .tl-title", "Projet d'acte"
+    assert_select ".tl-item[data-status='open'] .tl-title", 2
+    assert_select ".tl-item[data-status='open'] .tl-title", "Envoyer le RIB"
     assert_select ".tl-item[data-status='done'] .tl-title", "Signer"
     assert_select ".tl-item--mail[data-status='']"
     assert_select ".tl-item--mail[data-search='Votre offre Julien Morel agence@lilas.example']"
-    assert_select "button[data-status]", 3
+    assert_equal ["En cours 2", "Terminées 1"],
+                 css_select("button[data-status]").map { |button| button.text.squish }
     assert_select "input#timeline-search[type='search']"
   end
 
@@ -356,7 +328,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get project_event_path(@project, task), headers: { "Turbo-Frame" => "modal" }
 
     assert_response :success
-    assert_select "turbo-frame#modal dialog.ps-dialog h2", "RIB du vendeur"
+    assert_select "turbo-frame#modal dialog.ps-side .ps-side-sheet h2", "RIB du vendeur"
     assert_select ".mail-facts", text: /Attente.*En attente.*Demandé le.*2 novembre 2026.*Attendu le.*Claire Dubois, Étude Dubois/m
     assert_select ".mail-facts a[href=?]:not([data-turbo-frame])", project_email_path(@project, email), "RIB"
     assert_select "a[data-turbo-frame='_top'][href=?]", project_events_path(@project, anchor: "timeline-task-#{task.id}"),

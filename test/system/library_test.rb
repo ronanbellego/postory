@@ -14,7 +14,7 @@ class LibraryTest < ApplicationSystemTestCase
     sign_in @user
   end
 
-  test "filters with a shortcut, shows its count and removes it with a second click" do
+  test "filters with a tag, shows its count and removes it with a second click" do
     visit project_documents_path(@project)
 
     assert_selector ".lib-chip", text: /PDF\s+2/
@@ -22,52 +22,54 @@ class LibraryTest < ApplicationSystemTestCase
     assert_text "3 pièces sur 3"
 
     find(".lib-chip", text: "PDF").click
-    assert_selector ".lib-chip--on", text: "PDF"
+    assert_selector ".lib-chip[aria-current='true']", text: "PDF"
     assert_text "2 pièces sur 3"
     assert_no_selector ".lib-row", text: "Annonce de l'appartement"
 
     find(".lib-chip", text: "PDF").click
-    assert_no_selector ".lib-chip--on"
+    assert_no_selector ".lib-chip[aria-current='true']"
     assert_text "3 pièces sur 3"
     assert_no_link "Effacer les filtres"
   end
 
-  test "combines the tag shortcuts, the search and the file type, then clears them in one click" do
+  test "combines a tag, the search and a file type, keeps the cards view, then clears the filters" do
     visit project_documents_path(@project)
 
-    click_link "Étiquette"
-    assert_selector ".lib-seg--on", text: "Étiquette"
+    click_link "Cartes"
+    assert_selector ".ps-view[aria-current='true']", text: "Cartes"
+    assert_selector ".lib-card", count: 3
+
     find(".lib-chip", text: "Offre de prêt").click
     assert_text "1 pièce sur 3"
 
+    # Chaque clic charge une nouvelle page : on l'attend avant l'action suivante
     fill_in "q", with: "compromis"
-    click_button "Rechercher"
+    find("input[name=q]").send_keys(:enter)
     assert_text "Aucune pièce ne correspond à ces filtres."
 
-    # Chaque clic ou choix charge une nouvelle page : on l'attend avant l'action suivante. Sinon le
-    # formulaire part de l'ancienne page (l'étiquette encore choisie) et Turbo annule la navigation en cours.
-    find(".lib-chip--on", text: "Offre de prêt").click
-    assert_no_selector ".lib-chip--on"
+    find(".lib-chip[aria-current='true']", text: "Offre de prêt").click
+    assert_no_selector ".lib-chip[aria-current='true']"
 
-    # Changer de type applique le filtre sans bouton (contrôleur library-filters). « Aucune pièce » étant
-    # déjà affiché, on attend la nouvelle page par son adresse.
-    select "Lien", from: "file_type"
-    assert_current_path(/file_type=lien/)
-    assert_text "Aucune pièce ne correspond à ces filtres."
-    assert_equal "lien", find("select[name=file_type]").value
-    assert_equal "compromis", find("input[name=q]").value
-
-    select "PDF", from: "file_type"
-    assert_current_path(/file_type=pdf/)
-    within(".lib-table") do
-      assert_selector ".lib-row", count: 1
-      assert_selector ".lib-name", text: "Compromis de vente.pdf"
+    find(".lib-chip", text: "PDF").click
+    assert_current_path(/file_type%5B%5D=pdf/)
+    within(".lib-cards") do
+      assert_selector ".lib-card", count: 1
+      assert_selector ".lib-card-name", text: "Compromis de vente.pdf"
     end
 
     click_link "Effacer les filtres"
     assert_text "3 pièces sur 3"
     assert_equal "", find("input[name=q]").value
-    assert_equal "", find("select[name=file_type]").value
+    assert_selector ".lib-card", count: 3
+  end
+
+  test "opens a piece and its versions in a window from its card" do
+    visit project_documents_path(@project, view: "cards")
+
+    find(".lib-card-link", text: "Compromis de vente.pdf").click
+
+    within("dialog[open]") { assert_selector "h2", text: "Compromis de vente.pdf" }
+    assert_current_path project_documents_path(@project, view: "cards")
   end
 
   test "unfolds the versions of a piece and opens a source mail in a window" do

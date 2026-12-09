@@ -16,6 +16,9 @@
                                                                      data: { turbo_frame: "modal" } do %>
         <%= render "events/item_line", item: item, timeline: timeline %>
       <% end %>
+      <% if (suggestions = timeline.suggestions_for(item.record)).any? %>
+        <%= render "events/suggestions", project: timeline.project, suggestions: suggestions, today: timeline.today %>
+      <% end %>
     </div>
   <% else %>
     <details class="tl-card">

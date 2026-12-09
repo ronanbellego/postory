@@ -1,13 +1,12 @@
-<%# Toile des échanges (#30), d'après la maquette V4 : les traits sont dessinés en SVG, les nœuds sont posés par-dessus %>
-<%# en pourcentage de la surface. Un contact ouvre sa fiche ; un membre du projet n'en a pas. %>
+<%# Toile des échanges (#30) : les traits sont dessinés en SVG, les nœuds sont posés par-dessus en pourcentage %>
+<%# de la surface. Un contact ouvre sa fiche ; un membre du projet n'en a pas. La recherche et l'organisation %>
+<%# choisie cachent les contacts écartés et leurs traits ; les membres du projet restent affichés. %>
 <%# locals: (web:) %>
-<section class="dir-section" aria-labelledby="directory-web">
-  <div class="dir-section-header">
-    <h2 class="dir-section-title" id="directory-web">Toile des échanges</h2>
-    <% if web.truncated? %>
-      <p class="dir-web-note">Les <%= web.nodes.size %> personnes les plus actives, sur <%= web.active_participant_count %></p>
-    <% end %>
-  </div>
+<section class="dir-web-section" aria-labelledby="directory-web">
+  <h2 class="visually-hidden" id="directory-web">Toile des échanges</h2>
+  <% if web.truncated? %>
+    <p class="dir-web-note">Les <%= web.nodes.size %> personnes les plus actives, sur <%= web.active_participant_count %></p>
+  <% end %>
 
   <% if web.empty? %>
     <p class="dir-empty">La toile se dessine dès qu'un mail du projet relie deux personnes.</p>
@@ -16,7 +15,8 @@
       <div class="dir-web">
         <svg class="dir-web-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <% web.links.reverse_each do |link| %>
-            <line x1="<%= link.source.x %>" y1="<%= link.source.y %>" x2="<%= link.target.x %>" y2="<%= link.target.y %>"
+            <line data-directory-target="line" data-from="<%= link.source.participant.key %>"
+                  data-to="<%= link.target.participant.key %>" x1="<%= link.source.x %>" y1="<%= link.source.y %>" x2="<%= link.target.x %>" y2="<%= link.target.y %>"
                   vector-effect="non-scaling-stroke" style="stroke-width: <%= web.stroke_width(link) %>px"></line>
           <% end %>
         </svg>
@@ -24,6 +24,11 @@
           <% participant = node.participant %>
           <% classes = ["dir-web-node", { "dir-web-node--center": node.center? }] %>
           <% style = "left: #{node.x}%; top: #{node.y}%" %>
+          <% filter = { directory_target: "node", key: participant.key } %>
+          <% if participant.contact %>
+            <% filter.merge!(organization: participant.contact.organization.presence.to_s,
+                             search: directory_search_text(participant.contact)) %>
+          <% end %>
           <% mails = "#{directory_count(node.mail_count, 'mail')} échangés" %>
           <% label = capture do %>
             <span class="dir-web-name"><%= participant.name %></span>
@@ -33,9 +38,10 @@
           <% end %>
           <% if participant.contact %>
             <%= link_to label, project_contact_path(participant.contact.project_id, participant.contact),
-                        class: classes, style: style, title: "#{participant.name} : #{mails} ; ouvrir sa fiche" %>
+                        class: classes, style: style, data: filter.merge(turbo_frame: "modal"),
+                        title: "#{participant.name} : #{mails} ; ouvrir sa fiche" %>
           <% else %>
-            <%= tag.span label, class: classes, style: style, title: "#{participant.name} : #{mails}" %>
+            <%= tag.span label, class: classes, style: style, data: filter, title: "#{participant.name} : #{mails}" %>
           <% end %>
         <% end %>
       </div>

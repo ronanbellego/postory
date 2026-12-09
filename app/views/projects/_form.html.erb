@@ -1,5 +1,5 @@
 <%# Titre du projet. Le formulaire sort de la fenêtre (_top) : une création réussie enchaîne sur le choix des %>
-<%# libellés Gmail si une boîte est reliée (#16), sinon ouvre le Tableau de bord. %>
+<%# libellés Gmail si une boîte est reliée (#16), sinon ouvre sa Timeline. %>
 <%= form_with model: project, class: "tf", data: { turbo_frame: "_top" } do |form| %>
   <% if project.errors.any? %>
     <div class="tf-errors" role="alert">

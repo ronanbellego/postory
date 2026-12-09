@@ -27,7 +27,7 @@ class DocumentsController < ApplicationController
   private
 
   def library_params
-    filters = params.permit(:q, :group, :file_type, :tag)
-    { query: filters[:q], group: filters[:group], file_type: filters[:file_type], tag: filters[:tag] }
+    filters = params.permit(:q, :view, :file_type, :tag, file_type: [], tag: [])
+    { query: filters[:q], view: filters[:view], file_type: filters[:file_type], tag: filters[:tag] }
   end
 end

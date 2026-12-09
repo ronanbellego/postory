@@ -13,11 +13,10 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
   end
 
-  test "shows the shared layout on the four native views, with the active tab" do
+  test "shows the shared layout on the three native views, with the active tab" do
     sign_in @lea
 
     {
-      project_path(@project) => "Tableau de bord",
       project_events_path(@project) => "Timeline",
       project_documents_path(@project) => "Bibliothèque",
       project_contacts_path(@project) => "Annuaire"
@@ -25,11 +24,11 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
       get path
 
       assert_response :success
-      assert_select "nav[aria-label='Vues du projet'] a.ps-tab", 4
+      assert_select "nav[aria-label='Vues du projet'] a.ps-tab", 3
+      assert_select "nav[aria-label='Vues du projet'] .ps-tab", 3 # plus de « + » des vues complémentaires
       assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", 1
       assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", text: label
-      # Le Tableau de bord prend le titre du projet : l'onglet actif dit déjà quelle vue est ouverte (#152)
-      assert_select "h1", text: (label == "Tableau de bord" ? /\A#{@project.title}/ : label)
+      assert_select "h1", text: label
     end
   end
 
@@ -48,7 +47,7 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
 
   test "shows the top bar buttons and the conversation bar" do
     sign_in @lea
-    get project_path(@project)
+    get project_events_path(@project)
 
     assert_select "a[aria-label='Menu principal'][href=?]", root_path
     assert_select ".ps-popover a.ps-pill[href=?][data-turbo-frame='modal']", new_project_path, text: /Nouveau projet/
@@ -71,7 +70,7 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     Membership.create!(user: @lea, project: second, role: "owner")
     sign_in @lea
 
-    get project_path(@project)
+    get project_events_path(@project)
 
     assert_select ".ps-popover .ps-menu-item .ps-menu-title", text: "Achat appartement"
     assert_select ".ps-popover .ps-menu-item .ps-menu-title", text: "Succession"

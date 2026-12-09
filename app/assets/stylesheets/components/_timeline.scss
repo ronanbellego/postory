@@ -1,95 +1,19 @@
 // Timeline verticale d'un projet : un rail, une pastille par élément, le repère « Aujourd'hui ».
-// Couleurs des familles et des phases : les couleurs système d'Apple (config/_apple.scss). Leur teinte
-// sert de fond ; le texte posé dessus reste en couleur de label pour garder le contraste.
+// Seules les phases sont en couleur, comme dans la maquette V5 ; les familles (mail, événement, tâche) se
+// distinguent par leur icône, sur un gris chaud neutre. La teinte d'une phase sert de fond ; le texte posé
+// dessus reste en couleur de label pour garder le contraste.
 
-// Familles : une couleur chacune, que l'accent bleu n'utilise pas
-$tl-family-colors: (
-  mail: indigo,
-  event: orange,
-  task: green
-);
-// Phases : cinq couleurs système bien distinctes de celles des familles
+// Phases : les cinq couleurs de la frise de la maquette V5, dans son ordre (bleu #22709F, indigo #555CB8,
+// vert #2E7548, ambre #8F5A0C, rouille #B0492C). Ce sont les variantes -text de la palette, d'où leur teinte.
 $tl-phase-colors: (
-  0: teal,
-  1: purple,
-  2: brown,
-  3: mint,
-  4: pink
+  0: blue,
+  1: indigo,
+  2: green,
+  3: yellow,
+  4: orange
 );
 
 body.project-shell {
-  .tl-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 21px;
-    margin-bottom: 13px;
-
-    .ps-tile-title {
-      margin: 0;
-    }
-  }
-
-  // À surveiller (#175) : prochaine échéance et tâches en retard, sur le même fond gris que la lecture par l'agent
-  .tl-watch {
-    margin: 0 0 13px;
-    padding: 14px 20px;
-    border-radius: var(--ps-radius-l);
-    background: var(--ps-bg-secondary);
-  }
-
-  .tl-watch-title {
-    margin: 0 0 6px;
-    font-size: 17px;
-    font-weight: 600;
-  }
-
-  .tl-watch-quiet {
-    margin: 0;
-    font-size: 15px;
-    color: var(--ps-label-secondary);
-  }
-
-  .tl-watch-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 40px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .tl-watch-task {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    padding: 4px 0;
-  }
-
-  .tl-watch-kind {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: var(--ps-label-secondary);
-  }
-
-  .tl-watch-task--late .tl-watch-kind {
-    color: var(--ps-danger);
-  }
-
-  .tl-watch-link {
-    font-size: 16px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .tl-watch-date {
-    font-size: 14px;
-    color: var(--ps-label-secondary);
-  }
-
   // Lecture des conversations par l'agent (#148)
   .tl-reading {
     display: flex;
@@ -113,7 +37,13 @@ body.project-shell {
     }
   }
 
-  .tl-counts,
+  .tl-start {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+  }
+
   .tl-empty {
     margin: 0;
     font-size: 14px;
@@ -121,150 +51,67 @@ body.project-shell {
   }
 
   .tl-subtitle {
-    margin: 21px 0 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ps-label-secondary);
+    @include ps-heading(27px);
+    margin: 28px 0 10px;
   }
 
-  // Recherche
-  .tl-search {
-    position: relative;
+  // En-tête, recherche, étiquettes et ligne de compte : components/_view_toolbar.scss.
+  // Les étiquettes de la Timeline sont toutes actives au départ ; désactivée, une étiquette prend un
+  // contour pointillé et un texte barré.
+  // Suggestions de l'agent sous leur mail : une ligne par suggestion, sur un fond léger, ses boutons au bout
+  .tl-suggestions {
     display: flex;
-    align-items: center;
-    margin-bottom: 13px;
-
-    svg {
-      position: absolute;
-      left: 16px;
-      color: var(--ps-label-secondary);
-      pointer-events: none;
-    }
-  }
-
-  .tl-search-input {
-    width: 100%;
-    height: 44px;
-    padding: 0 16px 0 44px;
-    border: 1px solid var(--ps-control-border);
-    border-radius: var(--ps-radius-m);
-    background: var(--ps-bg);
-    font: 400 16px var(--ps-font);
-    color: var(--ps-label);
-
-    &::placeholder {
-      color: var(--ps-label-secondary);
-    }
-
-    &:focus-visible {
-      outline: 3px solid var(--ps-focus);
-      outline-offset: 2px;
-    }
-  }
-
-  // Barre de filtres et de tri
-  .tl-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 21px;
-    margin-bottom: 8px;
-  }
-
-  .tl-filter-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .tl-filter-label {
-    margin-right: 3px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ps-label-secondary);
-  }
-
-  // Pastille active : pleine ; désactivée : contour pointillé et texte barré
-  .tl-chip {
-    display: inline-flex;
-    align-items: center;
+    flex-direction: column;
     gap: 6px;
-    height: 34px;
-    padding: 0 13px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: var(--ps-fill-tertiary);
-    font: 500 14px var(--ps-font);
-    color: var(--ps-label);
-    cursor: pointer;
-    transition: background 0.15s, opacity 0.15s;
-
-    &:hover {
-      background: var(--ps-fill-secondary);
-    }
-
-    &:focus-visible {
-      outline: 3px solid var(--ps-focus);
-      outline-offset: 2px;
-    }
-
-    &[aria-pressed="false"]:not(.tl-sort, .tl-view) {
-      border: 1px dashed var(--ps-control-border);
-      background: transparent;
-      color: var(--ps-label-secondary);
-      text-decoration: line-through;
-    }
+    margin: 4px 0 8px;
+    padding: 0;
+    list-style: none;
   }
 
-  @each $family, $color in $tl-family-colors {
-    .tl-chip--#{$family}[aria-pressed="true"] {
-      background: ps-color($color, 16%);
-    }
-  }
-
-  .tl-chip-count {
-    font-variant-numeric: tabular-nums;
-    color: var(--ps-label-secondary);
-  }
-
-  // Sur une pastille teintée, le gris secondaire tombe sous 4,5:1 : le nombre passe en couleur de label
-  .tl-chip[aria-pressed="true"] .tl-chip-count {
-    color: var(--ps-label);
-  }
-
-  // Choix de la vue : un sélecteur à deux positions, la vue active en encre
-  .tl-toolbar-end {
+  .tl-suggestion {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin-left: auto;
-  }
+    gap: 4px 10px;
+    padding: 8px 8px 8px 14px;
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
+    font-size: 14px;
 
-  .tl-views {
-    gap: 0;
-    padding: 2px;
-    border-radius: 999px;
-    background: var(--ps-fill-tertiary);
-
-    .tl-chip {
-      height: 30px;
-      border-color: transparent;
-      background: transparent;
-    }
-
-    .tl-chip[aria-pressed="true"] {
-      background: var(--ps-bg);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-      font-weight: 600;
+    > svg {
+      flex: none;
+      color: var(--ps-label-secondary);
     }
   }
 
-  .tl-status {
-    margin: 0 0 13px;
+  .tl-suggestion-kind {
     font-size: 13px;
+    font-weight: 600;
     color: var(--ps-label-secondary);
+  }
+
+  .tl-suggestion-title {
+    font-weight: 600;
+  }
+
+  .tl-suggestion-detail {
+    color: var(--ps-label-secondary);
+  }
+
+  .tl-suggestion-actions {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+
+    form {
+      margin: 0;
+    }
+  }
+
+  .tl-suggestion-action {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 13px;
   }
 
   .tl-link {
@@ -305,7 +152,8 @@ body.project-shell {
     padding: 10px 0;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
-    font-size: 12px;
+    font-family: var(--ps-font-serif); // les noms de phase sont en serif dans la maquette V5
+    font-size: 14px;
     font-weight: 600;
     line-height: 24px;
     white-space: nowrap;
@@ -367,11 +215,10 @@ body.project-shell {
   }
 
   .tl-month {
+    @include ps-heading(22px);
     position: relative;
     z-index: 1;
-    margin: 16px 0 6px;
-    font-size: 17px;
-    font-weight: 700;
+    margin: 20px 0 8px;
   }
 
   // Vue condensée : seulement les jours qui ont des éléments visibles, lignes collées
@@ -403,11 +250,6 @@ body.project-shell {
     }
   }
 
-  .tl-board[data-order="asc"] .tl-month--end,
-  .tl-board[data-order="desc"] .tl-month--start {
-    display: none;
-  }
-
   .tl-undated {
     margin-top: 13px;
   }
@@ -435,12 +277,10 @@ body.project-shell {
     color: var(--ps-label);
   }
 
-  // Une pastille opaque (le rail ne doit pas se voir au travers), teintée de la couleur de sa famille
-  @each $family, $color in $tl-family-colors {
-    .tl-item--#{$family} .tl-dot {
-      background: linear-gradient(ps-color($color, 18%), ps-color($color, 18%)), var(--ps-bg);
-      color: ps-color(#{$color}-text);
-    }
+  // Une pastille opaque (le rail ne doit pas se voir au travers), en gris chaud neutre quelle que soit la famille
+  .tl-item .tl-dot {
+    background: linear-gradient(var(--ps-fill-tertiary), var(--ps-fill-tertiary)), var(--ps-bg);
+    color: var(--ps-label-secondary);
   }
 
   // Pastille d'une tâche : un bouton qui la coche ou la rouvre
@@ -486,11 +326,6 @@ body.project-shell {
   // Passé : un peu en retrait ; en cours : cerné d'encre
   .tl-item--past .tl-card {
     opacity: 0.82;
-  }
-
-  // En cours : un anneau gris ; le bleu reste réservé à ce qui se clique
-  .tl-item--ongoing .tl-dot {
-    box-shadow: 0 0 0 2px var(--ps-label-secondary);
   }
 
   .tl-card {
@@ -573,7 +408,6 @@ body.project-shell {
     margin-left: auto;
   }
 
-  .tl-badge,
   .tl-phase {
     display: inline-flex;
     align-items: center;
@@ -583,27 +417,20 @@ body.project-shell {
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
-  }
-
-  .tl-badge {
-    background: var(--ps-fill-tertiary);
-    color: var(--ps-label);
-  }
-
-  .tl-phase {
     background: var(--ps-fill-quaternary);
     color: var(--ps-label);
   }
 
   // Couleurs des phases : la barre, la pastille du filtre et le badge de chaque élément
   @each $index, $color in $tl-phase-colors {
+    // La barre : la couleur de la phase à 28 %, comme les barres de phase de la maquette
     .tl-bar.tl-c#{$index} {
-      background: ps-color($color, 24%);
+      background: ps-color(#{$color}-text, 28%);
     }
 
     .tl-phase.tl-c#{$index},
-    .tl-chip--phase.tl-c#{$index}[aria-pressed="true"] {
-      background: ps-color($color, 16%);
+    .tl-chip--phase.tl-c#{$index}:not([aria-pressed="true"]) {
+      background: ps-color(#{$color}-text, 16%);
     }
   }
 
@@ -721,12 +548,16 @@ body.project-shell {
     }
   }
 
+  // L'étiquette prend le rouge en fond, comme dans la maquette V5 ; --ps-bg s'inverse avec le mode
   .tl-today-label {
     order: 1;
     flex: 0 0 auto;
+    padding: 2px 10px;
+    border-radius: 9px;
+    background: var(--ps-danger);
     font-size: 13px;
     font-weight: 600;
-    color: var(--ps-danger);
+    color: var(--ps-bg);
   }
 
   @media (max-width: 640px) {

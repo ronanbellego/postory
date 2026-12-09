@@ -17,60 +17,72 @@ class TimelineTest < ApplicationSystemTestCase
     sign_in @user
   end
 
-  test "hides and shows a family" do
+  test "shows only the chosen families, then everything again with a second click" do
     visit project_events_path(@project)
     assert_text "3 éléments affichés"
+    assert_no_selector ".tl-chip[aria-pressed='true']"
+    assert_no_button "Effacer les filtres"
 
     click_button "Mails"
 
-    assert_no_text "Votre offre est acceptée"
-    assert_text "2 éléments affichés sur 3"
-    assert_selector "button[aria-pressed='false']", text: "Mails"
-
-    click_button "Mails"
-
-    assert_text "Votre offre est acceptée"
-    assert_text "3 éléments affichés"
-  end
-
-  test "hides a phase, mails having none" do
-    visit project_events_path(@project)
-
-    click_button "Financement"
-    within(".tl-board") do # le bandeau « À surveiller », au-dessus, garde la tâche (#175)
-      assert_no_text "Envoyer les bulletins de salaire"
-      assert_text "Signature du compromis"
+    within(".tl-board") do
+      assert_text "Votre offre est acceptée"
+      assert_no_text "Signature du compromis"
     end
-
-    click_button "Sans phase"
-    assert_no_text "Votre offre est acceptée"
     assert_text "1 élément affiché sur 3"
-  end
+    assert_selector "button[aria-pressed='true']", text: "Mails"
 
-  test "offers to show everything again when nothing matches" do
-    visit project_events_path(@project)
+    # Les familles choisies s'additionnent
+    click_button "Événements"
+    assert_text "2 éléments affichés sur 3"
 
     click_button "Mails"
     click_button "Événements"
-    click_button "Tâches"
+    assert_text "3 éléments affichés"
+  end
+
+  test "shows only the chosen phases, mails having none" do
+    visit project_events_path(@project)
+
+    click_button "Financement"
+    within(".tl-board") do
+      assert_text "Envoyer les bulletins de salaire"
+      assert_no_text "Signature du compromis"
+      assert_no_text "Votre offre est acceptée"
+    end
+
+    click_button "Sans phase"
+    within(".tl-board") { assert_text "Votre offre est acceptée" }
+    assert_text "2 éléments affichés sur 3"
+  end
+
+  test "combines the lines of filters, and clears them with the search in one click" do
+    visit project_events_path(@project)
+
+    click_button "Événements"
+    click_button "Financement"
     assert_text "Aucun élément ne correspond à la recherche ou aux filtres."
 
     click_button "Tout afficher"
-
     assert_text "3 éléments affichés"
-    assert_no_text "Aucun élément ne correspond à la recherche ou aux filtres."
+    assert_no_selector ".tl-chip[aria-pressed='true']"
+
+    click_button "Tâches"
+    fill_in "Rechercher dans la Timeline", with: "bulletins"
+    assert_text "1 élément affiché sur 3"
+
+    click_button "Effacer les filtres"
+    assert_text "3 éléments affichés"
+    assert_field "Rechercher dans la Timeline", with: ""
+    assert_no_button "Effacer les filtres"
   end
 
-  test "reverses the order, the today marker moving along" do
+  test "shows the most recent first, history further down, without a sort button" do
     visit project_events_path(@project)
-    assert_equal ["Votre offre est acceptée", "Signature du compromis", "Aujourd'hui", "Envoyer les bulletins de salaire"],
-                 timeline_rows
 
-    click_button "Plus ancien en haut"
-
-    assert_button "Plus récent en haut"
     assert_equal ["Envoyer les bulletins de salaire", "Aujourd'hui", "Signature du compromis", "Votre offre est acceptée"],
                  timeline_rows
+    assert_no_button "Plus ancien en haut"
   end
 
   test "switches between the condensed and the calendar views" do
@@ -79,7 +91,7 @@ class TimelineTest < ApplicationSystemTestCase
 
     click_button "Calendrier"
 
-    assert_selector ".tl-view[aria-pressed='true']", text: "Calendrier"
+    assert_selector ".ps-view[aria-pressed='true']", text: "Calendrier"
     assert_selector ".tl-day", count: 26 # du premier élément, il y a 20 jours, au dernier, dans 5 jours
     assert_selector ".tl-day-label", count: 26
 
@@ -88,11 +100,11 @@ class TimelineTest < ApplicationSystemTestCase
     assert_selector ".tl-day", count: 4
   end
 
-  test "hides the bar of a hidden phase" do
+  test "keeps only the bars of the chosen phases" do
     visit project_events_path(@project)
     assert_selector ".tl-bar", count: 2
 
-    click_button "Financement"
+    click_button "Offre et compromis"
 
     assert_selector ".tl-bar", count: 1
     assert_no_selector ".tl-bar", text: "Financement"
@@ -110,7 +122,7 @@ class TimelineTest < ApplicationSystemTestCase
     assert_button "Rouvrir « Envoyer les bulletins de salaire »"
     assert_field "Rechercher dans la Timeline", with: "bulletins"
     assert_text "1 élément affiché sur 3"
-    assert_selector ".tl-view[aria-pressed='true']", text: "Calendrier"
+    assert_selector ".ps-view[aria-pressed='true']", text: "Calendrier"
 
     click_button "Rouvrir « Envoyer les bulletins de salaire »"
 
@@ -119,18 +131,25 @@ class TimelineTest < ApplicationSystemTestCase
   end
 
   test "filters tasks by status" do
-    @project.events.create!(kind: "task", title: "Attente : Offre de prêt", starts_on: 3.days.ago, status: "open")
+    @project.events.create!(kind: "task", title: "Recevoir l'offre de prêt", starts_on: 3.days.ago, status: "open")
     @project.events.create!(kind: "task", title: "Signer le compromis", ends_on: 15.days.ago, status: "done")
     visit project_events_path(@project)
     assert_text "5 éléments affichés"
 
+    # Choisir un statut ne garde que les tâches qui l'ont
     click_button "Terminées"
-    within(".tl-board") { assert_no_text "Signer le compromis" }
+    within(".tl-board") do
+      assert_text "Signer le compromis"
+      assert_no_text "Recevoir l'offre de prêt"
+      assert_no_text "Votre offre est acceptée"
+    end
+    assert_text "1 élément affiché sur 5"
 
-    click_button "En attente"
-    within(".tl-board") { assert_no_text "Offre de prêt" }
-    assert_text "Envoyer les bulletins de salaire"
-    assert_text "Votre offre est acceptée", normalize_ws: true
+    click_button "En cours"
+    within(".tl-board") do
+      assert_text "Recevoir l'offre de prêt"
+      assert_text "Envoyer les bulletins de salaire"
+    end
     assert_text "3 éléments affichés sur 5"
   end
 

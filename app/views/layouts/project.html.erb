@@ -4,6 +4,8 @@
 <% content_for :body_class, "project-shell" %>
 <% content_for :hide_navbar, "true" %>
 <% content_for :content do %>
+  <%= project_banner %>
+
   <div class="ps-page">
     <%= render "projects/layout/top_bar", project: @project %>
 

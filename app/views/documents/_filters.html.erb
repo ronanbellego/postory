@@ -1,0 +1,26 @@
+<%# Filtres en étiquettes, une ligne par groupe (type de fichier, étiquette de la pièce). Un clic sélectionne %>
+<%# l'étiquette, un second la retire ; plusieurs étiquettes d'un groupe s'additionnent, les groupes se combinent. %>
+<%# Tant que rien n'est sélectionné, tout s'affiche. Le nombre dit combien de pièces l'étiquette afficherait. %>
+<%# Les étiquettes des pièces ont leur ligne, chacune dans la teinte de ses cartes, comme les phases de la Timeline. %>
+<% tones = library_card_tones(library) %>
+<div class="ps-filters" role="group" aria-label="Filtrer la Bibliothèque">
+  <% Library::GROUPS.each do |column| %>
+    <% counts = library.counts(column) %>
+    <% next if counts.empty? %>
+    <% group = t(column, scope: "documents.groups") %>
+    <div class="ps-filter-group<%= ' ps-filter-group--line' if column == "tag" %>" role="group" aria-label="<%= group %>">
+      <span class="ps-filter-label" aria-hidden="true"><%= group %></span>
+      <% counts.each do |value, count| %>
+        <% active = library.selected?(column, value) %>
+        <%= link_to library_toggle_path(library, column, value),
+                    class: ["ps-chip ps-chip--pick lib-chip", ("lib-tone--#{tones.fetch(value)}" if column == "tag")],
+                    aria: { current: (active ? "true" : nil) },
+                    title: active ? "Retirer ce filtre" : "Ajouter ce filtre" do %>
+          <%= library_value_icon(column, value) %>
+          <%= library_label(column, value) %>
+          <span class="ps-chip-count"><%= count %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

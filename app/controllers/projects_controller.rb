@@ -1,4 +1,4 @@
-# Accueil de l'application (la liste des projets), création d'un projet et Tableau de bord.
+# Accueil de l'application (la liste des projets) et création d'un projet. Un projet s'ouvre sur sa Timeline.
 class ProjectsController < ApplicationController
   include HomeLoading
 
@@ -8,15 +8,11 @@ class ProjectsController < ApplicationController
     load_home
   end
 
-  # Tableau de bord du projet (#152)
+  # Le Tableau de bord n'existe plus : un projet s'ouvre sur sa Timeline, où les suggestions de l'agent
+  # s'affichent sous leur mail
   def show
-    @project = current_user.projects.find(params[:id])
-    @dashboard = Dashboard.new(@project, today: Date.current)
-    if @dashboard.emails?
-      @raw_data = RawData.new(@project, filter: params[:filter]) # tous les mails, sous les suggestions (#175)
-    else
-      @gmail_linked = gmail_linked?
-    end
+    project = current_user.projects.find(params[:id])
+    redirect_to project_events_path(project)
   end
 
   def new
@@ -26,7 +22,7 @@ class ProjectsController < ApplicationController
   end
 
   # Le créateur devient propriétaire du projet, enregistré avec lui. Avec une boîte Gmail reliée, la fenêtre
-  # « Libellés » s'enchaîne pour choisir les mails qui alimentent le projet (#16) ; sinon, son Tableau de bord.
+  # « Libellés » s'enchaîne pour choisir les mails qui alimentent le projet (#16) ; sinon, sa Timeline.
   def create
     @project = Project.new(project_params)
     @project.memberships.build(user: current_user, role: "owner")
@@ -47,18 +43,15 @@ class ProjectsController < ApplicationController
 
   def redirect_after_create
     if gmail_linked?
-      redirect_to edit_project_labels_path(@project, return_to: "dashboard"),
+      redirect_to edit_project_labels_path(@project, return_to: "project"),
                   notice: "Le projet « #{@project.title} » est créé. Choisissez les libellés Gmail qui l'alimentent."
     else
-      redirect_to project_path(@project), notice: "Le projet « #{@project.title} » est créé."
+      redirect_to project_events_path(@project), notice: "Le projet « #{@project.title} » est créé."
     end
   end
 
-  # Le Tableau de bord prend le gabarit des vues d'un projet ; l'accueil et la création ont le leur.
   # Chargé dans la fenêtre (Turbo Frame « modal »), le formulaire n'a besoin que de son cadre.
   def choose_layout
-    return "project" if action_name == "show"
-
     home_layout
   end
 

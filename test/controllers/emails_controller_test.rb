@@ -27,7 +27,7 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     get project_email_path(@project, @email)
 
     assert_response :success
-    assert_select "turbo-frame#modal dialog.ps-dialog h2", "Compromis corrigé"
+    assert_select "turbo-frame#modal dialog.ps-side .ps-side-sheet h2", "Compromis corrigé"
     assert_select ".mail-facts", text: /Me Bernard.*notaire@etude\.example/m
     assert_select ".mail-facts", text: /Compromis corrigé\.pdf/
     assert_select ".mail-body", text: /Voici le compromis\./

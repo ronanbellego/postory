@@ -25,7 +25,7 @@ class AddTaskTest < ApplicationSystemTestCase
     assert_no_selector "dialog[open]"
     assert_text "« Envoyer le RIB au notaire » a été ajoutée à la Timeline."
     within(".tl-board") { assert_selector ".tl-item--task .tl-title", text: "Envoyer le RIB au notaire" }
-    assert_selector ".tl-view[aria-pressed='true']", text: "Calendrier"
+    assert_selector ".ps-view[aria-pressed='true']", text: "Calendrier"
   end
 
   test "adds a waiting, with the fields of a waiting" do
@@ -39,7 +39,7 @@ class AddTaskTest < ApplicationSystemTestCase
     fill_in "Réponse attendue le", with: 10.days.from_now.to_date
     click_button "Ajouter la tâche"
 
-    assert_selector ".tl-item[data-status='waiting'] .tl-title", text: "Offre de prêt définitive"
+    assert_selector ".tl-item[data-status='open'] .tl-title", text: "Offre de prêt définitive"
     assert_equal "Attente : Offre de prêt définitive", @project.events.find_by!(kind: "task").title
   end
 

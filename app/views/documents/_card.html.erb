@@ -1,0 +1,28 @@
+<%# Une pièce en carte (maquette V5) : une page posée sur un aplat pastel, le nombre de versions s'il y en a %>
+<%# plusieurs, puis le nom, l'expéditeur et la date de la version en vigueur. La carte ouvre la pièce et ses versions. %>
+<%# locals: (document:, tone:) %>
+<% history = document.history %>
+<% current = history.last %>
+<li class="lib-card">
+  <%= link_to project_document_path(document.project, document), class: "lib-card-link",
+              data: { turbo_frame: "modal" } do %>
+    <span class="lib-card-cover lib-tone--<%= tone %>">
+      <span class="lib-card-page" aria-hidden="true">
+        <span class="lib-card-type">
+          <%= document.file_type.present? ? library_label("file_type", document.file_type) : "Pièce" %>
+        </span>
+        <% [92, 100, 78, 95, 60].each do |width| %>
+          <span class="lib-card-line" style="width: <%= width %>%"></span>
+        <% end %>
+      </span>
+      <% if history.size > 1 %>
+        <span class="lib-card-versions"><%= library_version_label(history.size) %></span>
+      <% end %>
+    </span>
+    <span class="lib-card-name"><%= document.name.presence || "Pièce sans nom" %></span>
+    <% meta = [(library_sender(current.email) if current.email), (library_date(current) if current.received_at)].compact %>
+    <% if meta.any? %>
+      <span class="lib-card-meta"><%= safe_join(meta, ", ") %></span>
+    <% end %>
+  <% end %>
+</li>

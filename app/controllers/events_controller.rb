@@ -7,6 +7,7 @@ class EventsController < ApplicationController
   def index
     @timeline = Timeline.new(@project, today: Date.current)
     @reading = ProjectReading.new(@project)
+    @gmail_linked = current_user.mail_accounts.gmail.active.exists? if @timeline.empty?
   end
 
   # Détail d'une tâche ou d'un événement, dans une fenêtre ouverte depuis une autre vue (fiche contact)

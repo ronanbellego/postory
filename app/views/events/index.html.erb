@@ -4,20 +4,35 @@
 
 <section class="ps-tile tl" id="timeline" aria-labelledby="timeline-title" data-controller="timeline"
          data-action="turbo:morph@document->timeline#restore">
-  <header class="tl-header">
+  <header class="ps-view-header">
     <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>
-    <p class="tl-counts">
-      <%= TimelineHelper::FAMILY_PLURALS.map { |family, label| "#{label} : #{timeline.counts[family]}" }.join(" · ") %>
-    </p>
+    <% unless timeline.empty? %>
+      <div class="ps-views" role="group" aria-label="Vue">
+        <% TimelineHelper::VIEWS.each do |view, label| %>
+          <button type="button" class="ps-view" aria-pressed="<%= view == "condensed" %>" data-view="<%= view %>"
+                  data-timeline-target="viewToggle" data-action="timeline#setView"><%= label %></button>
+        <% end %>
+      </div>
+    <% end %>
   </header>
-
-  <%= render "events/watch", project: @project, timeline: timeline %>
 
   <%= turbo_stream_from @project, :reading %>
   <%= render "events/reading", project: @project, reading: @reading %>
 
   <% if timeline.empty? %>
-    <p class="tl-empty">La Timeline est vide pour le moment. Les mails rattachés au projet, les événements et les tâches s'afficheront ici.</p>
+    <div class="tl-start">
+      <p class="tl-empty">La Timeline est vide pour le moment. Les mails rattachés au projet, les événements et les tâches s'afficheront ici.</p>
+      <% unless @project.emails.exists? %>
+        <%# Sans mail rattaché : choisir les libellés Gmail qui alimentent le projet ; la fenêtre ramène ici %>
+        <% if @gmail_linked %>
+          <%= link_to "Choisir les libellés Gmail", edit_project_labels_path(@project, return_to: "project"),
+                      class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } %>
+        <% else %>
+          <%= link_to "Connecter Gmail", new_mail_account_path, class: "ps-pill ps-pill--dark",
+                                                               data: { turbo_frame: "modal" } %>
+        <% end %>
+      <% end %>
+    </div>
   <% else %>
     <%= render "events/filters", timeline: timeline %>
 
@@ -27,25 +42,25 @@
     </p>
 
     <% if timeline.days.any? %>
-      <%# Une rangée de grille par jour ; les barres de phase couvrent les rangées de leurs jours. %>
-      <div class="tl-board" data-timeline-target="board" data-view="condensed" data-order="asc"
+      <%# Une rangée de grille par jour, le plus récent en haut : on descend pour remonter l'historique. %>
+      <%# Les barres de phase couvrent les rangées de leurs jours. %>
+      <% day_count = timeline.days.size %>
+      <div class="tl-board" data-timeline-target="board" data-view="condensed"
            style="grid-template-columns: <%= timeline_columns(timeline) %>">
         <% timeline.phase_spans.each do |span| %>
-          <% row_start = timeline.row_of(span.starts_on) %>
-          <% row_end = timeline.row_of(span.ends_on) %>
+          <% row_start = day_count - timeline.row_of(span.ends_on) + 1 %>
+          <% row_end = day_count - timeline.row_of(span.starts_on) + 1 %>
           <div class="tl-bar <%= timeline_phase_color(timeline, span.name) %>" aria-hidden="true"
                data-timeline-target="bar" data-phase="<%= span.name %>"
-               data-row-start="<%= row_start %>" data-row-end="<%= row_end %>"
                style="grid-column: <%= span.lane + 1 %>; grid-row: <%= row_start %> / <%= row_end + 1 %>">
             <span class="tl-bar-label"><%= span.name %></span>
           </div>
         <% end %>
 
-        <ol class="tl-days" role="list" data-timeline-target="list">
-          <% last_index = timeline.days.size - 1 %>
-          <% timeline.days.each_with_index do |day, index| %>
+        <ol class="tl-days" role="list">
+          <% timeline.days.reverse.each_with_index do |day, index| %>
             <%= render "events/day", day: day, timeline: timeline, row: index + 1,
-                                     months: timeline_month_markers(day, first: index.zero?, last: index == last_index) %>
+                                     month_heading: timeline_month_heading?(day, latest: index.zero?) %>
           <% end %>
         </ol>
       </div>

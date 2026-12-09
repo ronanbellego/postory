@@ -1,228 +1,130 @@
-// Bibliothèque d'un projet, d'après l'écran Bibliothèque de la maquette V4 « Liquid Glass » :
-// une tuile de raccourcis, puis la tuile Pièces avec sa barre de filtres et son tableau.
-// Les variables $ps-… viennent de _project_shell.scss.
+// Bibliothèque d'un projet : en-tête, recherche et filtres communs aux vues (components/_view_toolbar.scss),
+// puis les pièces en tableau ou en cartes (maquette V5).
 
 body.project-shell {
-  // Tuile des raccourcis
-  .lib-shortcuts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 13px;
-    padding: 8px 13px;
-    border-radius: 21px;
-  }
-
-  .lib-chips {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .lib-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 34px;
-    padding: 0 5px 0 13px;
-    border: 1px solid var(--ps-separator);
-    border-radius: 999px;
-    background: var(--ps-bg);
-    font: 600 14px var(--ps-font);
-    color: var(--ps-label);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background 0.15s, color 0.15s;
-
-    &:hover {
-      background: var(--ps-fill-quaternary);
-      color: var(--ps-label);
-    }
-
-    &:focus-visible {
-      outline: 3px solid var(--ps-focus);
-      outline-offset: 2px;
-    }
-  }
-
-  .lib-chip-count {
-    min-width: 24px;
-    height: 24px;
-    padding: 0 8px;
-    box-sizing: border-box;
-    border-radius: 999px;
-    background: var(--ps-fill-tertiary);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .lib-chip--on,
-  .lib-chip--on:hover {
-    background: var(--ps-accent-fill);
-    border-color: var(--ps-accent-strong);
-    color: var(--ps-on-accent);
-
-    .lib-chip-count {
-      background: unquote("color-mix(in srgb, var(--ps-on-accent) 20%, transparent)");
-    }
-  }
-
-  // Sélecteur « Type de fichier / Étiquette »
-  .lib-segmented {
-    flex: 0 0 auto;
-    display: inline-flex;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--ps-fill-tertiary);
-  }
-
-  .lib-seg {
-    display: inline-flex;
-    align-items: center;
-    height: 34px;
-    padding: 0 13px;
-    border-radius: 999px;
-    font: 600 12px var(--ps-font);
-    color: var(--ps-label);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--ps-label);
-    }
-
-    &:focus-visible {
-      outline: 3px solid var(--ps-focus);
-      outline-offset: 2px;
-    }
-  }
-
-  .lib-seg--on {
-    background: var(--ps-bg);
-  }
-
-  // Tuile des pièces
-  .lib-pieces {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-    min-width: 0;
-    padding: 34px;
-  }
-
-  .lib-pieces-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 13px;
-  }
-
-  .lib-title {
-    margin: 0;
-    font-family: var(--ps-font);
-    font-size: 26px;
-    line-height: 1.15;
-    font-weight: 500;
-  }
-
-  .lib-pieces-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .lib-clear {
-    padding: 8px 5px;
-    font: 600 14px var(--ps-font);
-    color: var(--ps-accent-strong);
-    text-decoration: none;
-    text-underline-offset: 3px;
-  }
-
-  .lib-count,
   .lib-empty {
     margin: 0;
     font-size: 14px;
     color: var(--ps-label-secondary);
   }
 
-  // Barre de filtres
-  .lib-filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 13px;
-    padding: 13px;
-    border-radius: 21px;
-    background: var(--ps-bg-secondary);
+  // Cartes : quatre par ligne, une page blanche posée sur un aplat pastel
+  .lib-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 22px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .lib-field {
+  .lib-card-link {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    font-size: 12px;
+    gap: 4px;
+    color: var(--ps-label);
+    text-decoration: none;
+
+    &:hover .lib-card-cover {
+      transform: translateY(-2px);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ps-focus);
+      outline-offset: 4px;
+      border-radius: var(--ps-radius-l);
+    }
+  }
+
+  .lib-card-cover {
+    position: relative;
+    display: block;
+    height: 170px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border-radius: 20px;
+    background-color: var(--ps-bg-secondary);
+    transition: transform 0.15s;
+  }
+
+  // Teinte d'une étiquette de pièce : la même sur son étiquette de filtre, son badge et ses cartes.
+  // Choisie, l'étiquette de filtre passe en encre (components/_view_toolbar.scss).
+  @each $tone in (blue, peach, green, yellow, periwinkle) {
+    .lib-tone--#{$tone},
+    .lib-chip.lib-tone--#{$tone}:not([aria-current="true"]) {
+      border-color: transparent;
+      background-color: var(--ps-pastel-#{$tone});
+      color: var(--ps-on-pastel);
+
+      .ps-chip-count {
+        color: var(--ps-on-pastel);
+      }
+    }
+
+    .lib-chip.lib-tone--#{$tone}:not([aria-current="true"]):hover {
+      background-color: color-mix(in srgb, var(--ps-pastel-#{$tone}) 80%, var(--ps-label));
+    }
+  }
+
+  .lib-card-page {
+    position: absolute;
+    top: 26px;
+    right: 24%;
+    left: 24%;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    height: 170px;
+    padding: 18px 16px;
+    border-radius: 8px 8px 0 0;
+    background: var(--ps-bg);
+    box-shadow: 0 6px 20px rgba(3, 3, 2, 0.14);
+  }
+
+  .lib-card-type {
+    font-size: 14px;
     font-weight: 600;
+  }
+
+  .lib-card-line {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--ps-separator);
+  }
+
+  .lib-card-versions {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    padding: 3px 10px;
+    border-radius: 9px;
+    background: var(--ps-accent-fill);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ps-on-accent);
+  }
+
+  .lib-card-name {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .lib-card-meta {
+    font-size: 14px;
     color: var(--ps-label-secondary);
   }
 
-  .lib-field--search {
-    flex: 1 1 260px;
-  }
-
-  .lib-input,
-  .lib-select {
-    height: 42px;
-    box-sizing: border-box;
-    border-radius: 999px;
-    border: 1px solid var(--ps-control-border);
-    background: var(--ps-bg);
-    color: var(--ps-label);
-  }
-
-  .lib-input {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 13px;
-
-    &:focus-within {
-      box-shadow: 0 0 0 3px var(--ps-focus);
-    }
-
-    input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      font: 400 14px var(--ps-font);
-      color: var(--ps-label);
-      outline: none;
+  @media (max-width: 1100px) {
+    .lib-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
-  .lib-select {
-    padding: 0 13px;
-    font: 600 14px var(--ps-font);
-  }
-
-  .lib-submit {
-    height: 42px;
-    padding: 0 21px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--ps-accent-fill);
-    color: var(--ps-on-accent);
-    font: 600 14px var(--ps-font);
-    cursor: pointer;
+  @media (max-width: 760px) {
+    .lib-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   // Tableau des pièces
@@ -491,12 +393,11 @@ body.project-shell {
   }
 
   .mail-section-title {
+    @include ps-heading(22px);
     display: flex;
     align-items: center;
     gap: 5px;
     margin: 0 0 8px;
-    font-size: 17px;
-    font-weight: 600;
 
     .mail-analysis-header & {
       margin: 0;

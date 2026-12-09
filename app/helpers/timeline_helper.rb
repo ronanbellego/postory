@@ -5,7 +5,7 @@ module TimelineHelper
   FAMILY_ICONS = { "mail" => :mail, "event" => :calendar, "task" => :task }.freeze
   TASK_STATUSES = { "open" => "À faire", "done" => "Faite" }.freeze
   WAITING_STATUSES = { "open" => "En attente", "done" => "Reçue" }.freeze
-  STATUS_FILTERS = { "todo" => "À faire", "waiting" => "En attente", "done" => "Terminées" }.freeze
+  STATUS_FILTERS = { "open" => "En cours", "done" => "Terminées" }.freeze
   PHASE_COLOR_COUNT = 5 # couleurs définies dans components/_timeline.scss
   VIEWS = { "condensed" => "Condensée", "calendar" => "Calendrier" }.freeze
 
@@ -44,13 +44,10 @@ module TimelineHelper
     ((["24px"] * timeline.lane_count) + ["minmax(0, 1fr)"]).join(" ")
   end
 
-  # Intertitre de mois en vue calendrier : au premier jour du mois (ordre croissant)
-  # et au dernier (ordre décroissant), ainsi qu'aux extrémités de la frise.
-  def timeline_month_markers(day, first:, last:)
-    markers = []
-    markers << "start" if first || day.date.day == 1
-    markers << "end" if last || day.date == day.date.end_of_month
-    markers
+  # Intertitre de mois en vue calendrier, le plus récent en haut : au dernier jour de chaque mois, qui
+  # ouvre le mois en descendant, et au jour le plus récent de la frise.
+  def timeline_month_heading?(day, latest:)
+    latest || day.date == day.date.end_of_month
   end
 
   def timeline_month(date)
@@ -61,7 +58,8 @@ module TimelineHelper
     l(date, format: "%a", locale: :fr)
   end
 
-  # Pastilles affichées à côté du titre : « En cours », « En retard », puis le statut d'une tâche.
+  # Statuts d'un élément : « En cours », « En retard », puis le statut d'une tâche. Ils ne s'affichent plus
+  # en badges (seule la phase en a un) mais restent dans la page pour les lecteurs d'écran.
   def timeline_badges(item, today:)
     badges = []
     badges << "En cours" if item.state == "ongoing" && !(item.family == "task" && item.record.waiting?)
@@ -76,12 +74,11 @@ module TimelineHelper
     labels.fetch(task.done? ? "done" : "open")
   end
 
-  # Statut d'une tâche pour le filtre : « todo » (action à faire), « waiting » (attente), « done » (terminée)
+  # Statut d'une tâche pour le filtre : « open » (en cours, action ou attente) ou « done » (terminée)
   def timeline_task_status(item)
     return unless item.family == "task"
-    return "done" if item.record.done?
 
-    item.record.waiting? ? "waiting" : "todo"
+    item.record.done? ? "done" : "open"
   end
 
   # Texte sur lequel porte la recherche : titre, interlocuteur, phase, et pour un mail son expéditeur

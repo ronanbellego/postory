@@ -1,10 +1,13 @@
-// Gabarit commun des vues d'un projet. Une seule page de fond, blanche, où le contenu s'affiche
-// directement ; seuls les éléments de navigation (barre du haut, barre de conversation, bouton « + »,
-// menus) sont en Liquid Glass et flottent au-dessus du contenu qui défile dessous.
-// Couleurs et police : config/_apple.scss. Tout est limité à body.project-shell.
+// Gabarit commun des vues d'un projet (direction V5) : une page couleur papier, granitée, un bandeau
+// dessiné en tête, puis le contenu posé sur une feuille blanche aux grands arrondis. Les éléments de
+// navigation (barre du haut, barre de conversation, bouton « + », menus) flottent au-dessus, en verre blanc.
+// Couleurs et polices : config/_theme.scss. Tout est limité à body.project-shell.
 
 body.project-shell {
-  background: var(--ps-bg);
+  position: relative;
+  background-color: var(--ps-paper);
+  background-image: var(--ps-grain);
+  background-size: 213px 213px;
   color: var(--ps-label);
   font-family: var(--ps-font);
   -webkit-font-smoothing: antialiased;
@@ -23,23 +26,98 @@ body.project-shell {
     outline-offset: 2px;
   }
 
+  // Halo coloré en tête de page, à la manière de mymind : un voile teinté qui se fond dans le papier, et un orbe
+  // flou et irisé au centre, dessiné en dégradés radiaux (aucune image). Décoratif : sous le contenu, sans clic.
+  // Sa palette change d'une vue à l'autre.
+  .ps-halo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 720px;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--halo-veil) 0%, var(--halo-veil) 35%, transparent 100%);
+  }
+
+  // Une palette par vue (ProjectsHelper::HALO_PALETTES) : voile, haut de l'orbe, gauche, droite, anneau
+  $ps-halo-palettes: (
+    green: (veil: mint, top: green, left: yellow, right: teal, ring: blue),
+    orange: (veil: yellow, top: orange, left: yellow, right: red, ring: pink),
+    blue: (veil: cyan, top: blue, left: indigo, right: teal, ring: purple),
+    purple: (veil: pink, top: purple, left: pink, right: red, ring: indigo)
+  );
+
+  @each $name, $palette in $ps-halo-palettes {
+    .ps-halo--#{$name} {
+      --halo-veil: #{ps-color(map-get($palette, veil), 18%)};
+      --halo-top: #{ps-color(map-get($palette, top), 70%)};
+      --halo-left: #{ps-color(map-get($palette, left), 70%)};
+      --halo-right: #{ps-color(map-get($palette, right), 65%)};
+      --halo-ring: #{ps-color(map-get($palette, ring), 60%)};
+    }
+  }
+
+  // L'orbe, large et aplati : la feuille en couvre le bas, on le voit au-dessus et sur les côtés
+  .ps-halo-orb {
+    position: absolute;
+    top: -260px;
+    left: 50%;
+    width: 1100px;
+    max-width: 120vw;
+    height: 620px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    background:
+      radial-gradient(ellipse at 50% 30%, var(--halo-top), transparent 48%),
+      radial-gradient(ellipse at 22% 62%, var(--halo-left), transparent 46%),
+      radial-gradient(ellipse at 80% 64%, var(--halo-right), transparent 44%),
+      radial-gradient(ellipse, transparent 54%, var(--halo-ring) 64%, transparent 72%);
+    filter: blur(40px);
+  }
+
+  // Deux lueurs plus basses, de part et d'autre de la feuille
+  .ps-halo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 22% 38% at 0% 42%, var(--halo-left), transparent 100%),
+      radial-gradient(ellipse 22% 38% at 100% 58%, var(--halo-right), transparent 100%);
+    filter: blur(30px);
+    opacity: 0.55;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .ps-halo-orb,
+    .ps-halo::after {
+      opacity: 0.45;
+    }
+  }
+
   .ps-page {
     position: relative;
     max-width: 1280px;
     min-height: 100vh;
     margin: 0 auto;
-    padding: 16px 24px 0;
+    padding: 30px 28px 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: 24px;
   }
 
+  // La feuille : le contenu de la vue, posé sur le bas du bandeau
   .ps-main {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     gap: 16px;
+    margin-top: 48px;
+    padding: 48px 56px 56px;
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-bg);
+    box-shadow: var(--ps-sheet-shadow);
   }
 
   // Liquid Glass : translucide, flou et saturation de ce qui passe dessous, reflet en haut
@@ -130,9 +208,8 @@ body.project-shell {
     }
 
     &[aria-current="page"] {
-      background: ps-color(blue, 12%);
-      color: var(--ps-accent-on-fill);
-      font-weight: 600;
+      background: var(--ps-accent-fill);
+      color: var(--ps-on-accent);
     }
   }
 
@@ -142,11 +219,9 @@ body.project-shell {
     margin-top: 10px !important;
     padding: 8px;
     border-radius: var(--ps-radius-l);
-    background: var(--ps-glass-bg-strong);
-    -webkit-backdrop-filter: var(--ps-glass-blur);
-    backdrop-filter: var(--ps-glass-blur);
-    border: 1px solid var(--ps-glass-border);
-    box-shadow: var(--ps-glass-shadow);
+    background: var(--ps-bg);
+    border: 0;
+    box-shadow: var(--ps-menu-shadow);
     color: var(--ps-label);
 
     &.show {
@@ -157,9 +232,8 @@ body.project-shell {
   }
 
   .ps-popover-title {
+    @include ps-heading(22px);
     margin: 6px 12px 8px;
-    font-size: 17px;
-    font-weight: 600;
   }
 
   .ps-popover-empty {
@@ -196,7 +270,7 @@ body.project-shell {
 
     &:hover,
     &.is-current {
-      background: var(--ps-fill-quaternary);
+      background: var(--ps-bg-secondary);
       color: var(--ps-label);
     }
   }
@@ -252,10 +326,15 @@ body.project-shell {
     }
   }
 
-  // Action principale : l'accent en fond, comme les boutons proéminents d'Apple
+  // Action principale : un bouton plein à l'encre
   .ps-pill--dark {
     background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
+
+    &:not([aria-disabled="true"]):hover {
+      background: var(--ps-accent-fill-hover);
+      color: var(--ps-on-accent);
+    }
   }
 
   // Action secondaire : un remplissage gris, le texte en bleu (il se clique)
@@ -306,8 +385,11 @@ body.project-shell {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 4px 4px 18px;
+    height: 52px;
+    padding: 0 5px 0 18px;
     border-radius: 999px;
+    background: var(--ps-glass-bg-strong);
+    box-shadow: var(--ps-glass-highlight), 0 14px 30px rgba(3, 3, 2, 0.16);
     color: var(--ps-label-secondary);
   }
 
@@ -330,28 +412,34 @@ body.project-shell {
   }
 
   .ps-ask-send {
-    width: 40px;
-    height: 40px;
-    flex: 0 0 40px;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
     border: 0;
     border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--ps-fill-tertiary);
-    color: var(--ps-label-secondary);
+    background: var(--ps-accent-fill);
+    color: var(--ps-on-accent);
+
+    &:hover {
+      background: var(--ps-accent-fill-hover);
+    }
 
     &:disabled {
       cursor: not-allowed;
     }
   }
 
-  // Bouton « + » : l'action principale, en accent
+  // Bouton « + » : un bouton rond en verre, comme les autres boutons flottants
   .ps-actions-toggle {
-    border: 0;
-    background: var(--ps-accent-fill);
-    color: var(--ps-on-accent);
-    box-shadow: 0 8px 24px ps-color(blue-text, 30%);
+    background: var(--ps-glass-bg-strong);
+    -webkit-backdrop-filter: var(--ps-glass-blur);
+    backdrop-filter: var(--ps-glass-blur);
+    border: 1px solid var(--ps-glass-border);
+    box-shadow: var(--ps-glass-shadow), var(--ps-glass-highlight);
+    color: var(--ps-label);
 
     .ps-icon-open { display: none; }
 
@@ -361,29 +449,44 @@ body.project-shell {
     }
   }
 
-  // Le menu Actions s'ouvre vers le haut : une pile de pastilles en verre alignées à droite
+  // Le menu Actions s'ouvre vers le haut : une carte blanche, une ligne par action
   .ps-actions-menu {
+    min-width: 260px;
     margin-bottom: 12px !important;
-    padding: 0;
+    padding: 10px;
     border: 0;
-    background: transparent;
-    box-shadow: none;
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-bg);
+    box-shadow: var(--ps-menu-shadow);
     list-style: none;
 
     &.show {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
+      gap: 2px;
     }
 
     .ps-pill {
-      background: var(--ps-glass-bg-strong);
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0 12px;
+      border: 0;
+      border-radius: var(--ps-radius-m);
+      background: transparent;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      text-decoration: none;
       transition: background 0.15s;
 
       &:hover {
-        background: var(--ps-bg);
+        background: var(--ps-bg-secondary);
+        color: var(--ps-label);
       }
+    }
+
+    .ps-soon {
+      margin-left: auto;
     }
   }
 
@@ -392,12 +495,14 @@ body.project-shell {
     padding: 8px 4px 0;
   }
 
+  // Titre d'une vue : en serif, grand et léger
   .ps-tile-title {
     margin: 0 0 12px;
-    font-size: 30px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-family: var(--ps-font-serif);
+    font-size: 54px;
+    font-weight: 400;
+    letter-spacing: -0.022em;
+    line-height: 1.1;
   }
 
   // Tablette : les onglets passent sous les boutons
@@ -413,9 +518,24 @@ body.project-shell {
   }
 
   // Téléphone : onglets en icônes seules, menus à la largeur de l'écran
+  @media (max-width: 900px) {
+    .ps-main {
+      padding: 32px 24px 40px;
+    }
+
+    .ps-tile-title {
+      font-size: 38px;
+    }
+  }
+
   @media (max-width: 640px) {
     .ps-page {
-      padding: 12px 16px 0;
+      padding: 26px 12px 0;
+    }
+
+    .ps-main {
+      margin-top: 32px;
+      padding: 24px 18px 32px;
     }
 
     .ps-topbar {

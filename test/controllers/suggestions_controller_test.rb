@@ -21,25 +21,25 @@ class SuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "accepted", @suggestion.reload.status
   end
 
-  test "comes back to the dashboard when the suggestion was examined there (#152)" do
-    post accept_project_suggestion_path(@project, @suggestion), params: { return_to: "dashboard" }
-    assert_redirected_to project_path(@project)
+  test "comes back to the Timeline when the suggestion was examined there, under its mail" do
+    post accept_project_suggestion_path(@project, @suggestion), params: { return_to: "timeline" }
+    assert_redirected_to project_events_path(@project)
 
     other = suggestion_for(@project, @email, title: "Appeler la banque")
-    post reject_project_suggestion_path(@project, other), params: { return_to: "dashboard" }
-    assert_redirected_to project_path(@project)
+    post reject_project_suggestion_path(@project, other), params: { return_to: "timeline" }
+    assert_redirected_to project_events_path(@project)
     assert_equal "rejected", other.reload.status
   end
 
-  test "accepts a cited piece and classifies its attachment in the Library (#175)" do
+  test "accepts a cited piece from the Timeline and classifies its attachment in the Library (#175)" do
     piece = @project.documents.create!(name: "Diagnostics.pdf", email: @email)
     suggestion = suggestion_for(@project, @email, kind: "document", title: "Diagnostics",
                                                   payload: { "filename" => "Diagnostics.pdf", "document_type" => "diagnostic" })
     suggestion.update!(document: piece)
 
-    post accept_project_suggestion_path(@project, suggestion), params: { return_to: "dashboard" }
+    post accept_project_suggestion_path(@project, suggestion), params: { return_to: "timeline" }
 
-    assert_redirected_to project_path(@project)
+    assert_redirected_to project_events_path(@project)
     assert_equal "« Diagnostics.pdf » a été classée dans la Bibliothèque.", flash[:notice]
     assert_equal "diagnostic", piece.reload.tag
   end

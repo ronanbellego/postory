@@ -1,6 +1,6 @@
 require "application_system_test_case"
 
-# Mode sombre (#134) : l'application suit le réglage du système, par les variables de config/_apple.scss
+# Mode sombre (#134) : l'application suit le réglage du système, par les variables de config/_theme.scss
 class DarkModeTest < ApplicationSystemTestCase
   setup do
     @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
@@ -12,12 +12,15 @@ class DarkModeTest < ApplicationSystemTestCase
   test "follows the dark setting of the system" do
     visit project_events_path(@project)
     color_scheme "light"
-    assert_equal "rgb(255, 255, 255)", style("body", "background-color")
+    # Papier crème et encre presque noire (maquette V5)
+    assert_equal "rgb(252, 249, 247)", style("body", "background-color")
+    assert_equal "rgb(3, 3, 2)", style("body", "color")
 
     color_scheme "dark"
 
-    assert_equal "rgb(0, 0, 0)", style("body", "background-color")
-    assert_equal "rgb(255, 255, 255)", style("body", "color")
+    # Papier brun-noir et encre crème
+    assert_equal "rgb(20, 18, 16)", style("body", "background-color")
+    assert_equal "rgb(246, 241, 234)", style("body", "color")
   end
 
   private

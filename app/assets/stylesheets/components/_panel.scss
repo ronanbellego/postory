@@ -44,6 +44,146 @@ body.project-shell {
     }
   }
 
+  // Panneau latéral d'un mail, d'une pièce, d'une tâche ou d'un événement (projects/layout/_side_panel).
+  // Le <dialog> couvre l'écran sans fond : un clic hors du panneau le ferme. Le panneau part du bord gauche
+  // des onglets (--ps-side-left, posé par le contrôleur modal) et les masque ; le bouton qui le ferme est un
+  // rond de verre à sa gauche, centré sur la barre du haut (--ps-side-middle).
+  .ps-side {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    color: var(--ps-label);
+
+    &::backdrop {
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    &[open] .ps-side-sheet {
+      animation: ps-panel-in 0.22s ease-out;
+    }
+  }
+
+  .ps-side-sheet {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    left: var(--ps-side-left, auto);
+    width: auto;
+    min-width: 0;
+    padding: 0 32px 32px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0.5px solid var(--ps-glass-border);
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-glass-bg-strong);
+    -webkit-backdrop-filter: var(--ps-glass-blur);
+    backdrop-filter: var(--ps-glass-blur);
+    box-shadow: var(--ps-glass-highlight), var(--ps-glass-shadow);
+    text-align: left;
+  }
+
+  .ps-side-close.ps-dialog-close {
+    position: absolute;
+    top: calc(var(--ps-side-middle, 36px) - 24px);
+    left: calc(var(--ps-side-left, 100vw) - 60px);
+    width: 48px;
+    height: 48px;
+    background: var(--ps-glass-bg);
+    color: var(--ps-label);
+  }
+
+  // « Retour », sous le bouton de fermeture
+  .ps-side-back {
+    position: absolute;
+    top: calc(var(--ps-side-middle, 36px) + 36px);
+    left: calc(var(--ps-side-left, 100vw) - 60px);
+    background: var(--ps-glass-bg);
+  }
+
+  // Le titre reste en haut du panneau, sur le verre ; il se réduit quand le contenu défile
+  .ps-side-header.ps-dialog-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 0 -32px 13px;
+    padding: 28px 32px 13px;
+    background: var(--ps-glass-bg-strong);
+    -webkit-backdrop-filter: var(--ps-glass-blur);
+    backdrop-filter: var(--ps-glass-blur);
+    transition: padding 0.2s;
+
+    .ps-tile-title {
+      font-size: 31px;
+      transition: font-size 0.2s;
+    }
+  }
+
+  .ps-side--scrolled .ps-side-header.ps-dialog-header {
+    padding-top: 14px;
+    padding-bottom: 10px;
+    border-bottom: 0.5px solid var(--ps-separator);
+
+    .ps-tile-title {
+      font-size: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ps-side[open] .ps-side-sheet {
+      animation: none;
+    }
+  }
+
+  // Téléphone : le panneau prend l'écran ; le bouton de fermeture passe en haut à gauche, sur le panneau
+  @media (max-width: 640px) {
+    .ps-side-sheet {
+      inset: 0;
+      padding: 0 20px 24px;
+      border: 0;
+      border-radius: 0;
+      background: var(--ps-bg);
+      box-shadow: none;
+    }
+
+    // Le titre se place à droite du bouton rond
+    .ps-side-header.ps-dialog-header {
+      min-height: 76px;
+      margin: 0 -20px 13px;
+      padding: 18px 20px 13px 76px;
+      background: var(--ps-bg);
+
+      .ps-tile-title {
+        font-size: 24px;
+      }
+    }
+
+    .ps-side-close.ps-dialog-close {
+      top: 14px;
+      left: 14px;
+      z-index: 3;
+    }
+
+    // Sur téléphone, « Retour » passe à droite du bouton de fermeture, et le titre se décale d'autant
+    .ps-side-back {
+      top: 14px;
+      left: 70px;
+      z-index: 3;
+
+      &:not([hidden]) + .ps-side-sheet .ps-side-header.ps-dialog-header {
+        padding-left: 132px;
+      }
+    }
+  }
+
   @media (max-width: 640px) {
     .ps-panel,
     .ps-dialog.ps-panel {
