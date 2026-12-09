@@ -200,4 +200,19 @@ class TimelineTest < ApplicationSystemTestCase
         .map((el) => (el.classList.contains("tl-today") ? "Aujourd'hui" : el.textContent.trim()))
     JS
   end
+
+  test "edits a task in its details, like a row of the Annuaire" do
+    visit project_events_path(@project)
+
+    within(".tl-board") do
+      find(".tl-summary-line", text: "Envoyer les bulletins de salaire").click
+      click_on "Modifier"
+      fill_in "Intitulé", with: "Envoyer les trois derniers bulletins"
+      fill_in "Phase", with: "Banque"
+      click_on "Enregistrer"
+    end
+
+    assert_text "« Envoyer les trois derniers bulletins » a été modifiée."
+    assert_selector ".tl-item", text: /Envoyer les trois derniers bulletins.*Banque/
+  end
 end

@@ -350,11 +350,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#modal dialog.ps-side .ps-side-sheet h2", "Projet d'acte v2.pdf"
-    assert_select ".mail-facts", text: /PDF.*2/m
-    assert_select "form.lib-tag-form[action=?]", project_document_path(@project, piece) do
-      assert_select "input[name='document[tag]'][value=?]", "contrat et acte"
-      assert_select "input[type=submit][value=Enregistrer]"
-    end
+    assert_select ".mail-facts", text: /PDF.*Contrat et acte.*2/m
     assert_select ".dialog-list-main", 2
     assert_select ".dialog-list-item:first-child", text: /v2 · Projet d'acte v2\.pdf\s+en vigueur.*Me Bernard.*Prix corrigé/m
     assert_select ".dialog-list a[href=?]:not([data-turbo-frame])", project_email_path(@project, email), "Projet d'acte"
@@ -369,6 +365,23 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     get project_document_path(@project, piece)
 
     assert_response :not_found
+  end
+
+  test "offers to change the tag on the row, like in the Annuaire" do
+    piece = @project.documents.create!(name: "Offre.pdf", tag: "offre de prêt")
+    sign_in @user
+
+    get project_documents_path(@project)
+
+    assert_select "tr.lib-row[data-controller=inline-edit]" do
+      assert_select "button[data-action='inline-edit#edit']", text: /Modifier/
+      assert_select "input.lib-edit[name='document[tag]'][value=?][form=?]", "offre de prêt", "form_document_#{piece.id}"
+      assert_select "form#form_document_#{piece.id}[action=?]", project_document_path(@project, piece) do
+        assert_select "button", text: /Enregistrer/
+        assert_select "button[data-action='inline-edit#cancel']", text: /Annuler/
+      end
+    end
+    assert_select "datalist#document-tags option[value=?]", "diagnostic"
   end
 
   test "changes the tag of a piece and of its versions, then refreshes the Library" do

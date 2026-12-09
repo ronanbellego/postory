@@ -275,6 +275,57 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_match "n'a pas pu être modifiée", flash[:alert]
   end
 
+  test "offers to edit an event or a task in its details, like a row of the Annuaire" do
+    event = @project.events.create!(kind: "event", title: "Signature", starts_on: "2026-12-20", phase: "Signature")
+    task = @project.events.create!(kind: "task", title: "Attente : RIB de la banque", status: "open")
+    @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example")
+    sign_in @user
+
+    get project_events_path(@project)
+
+    assert_select ".tl-detail[data-controller=inline-edit]", 2
+    assert_select "button[data-action='inline-edit#edit']", text: /Modifier/, count: 2
+    assert_select "form.tl-edit-form[action=?]", project_event_path(@project, event) do
+      assert_select "input[name='event[title]'][value=Signature]"
+      assert_select "input[name='event[starts_on]'][value='2026-12-20']"
+      assert_select "input[name='event[phase]'][value=Signature][list=timeline-phases]"
+      assert_select "select[name='event[contact_id]'] option", text: "Claire Dubois"
+    end
+    assert_select "form.tl-edit-form[action=?]", project_event_path(@project, task) do
+      assert_select "input[name='event[title]'][value=?]", "RIB de la banque"
+      assert_select "input[type=hidden][name='event[waiting]'][value='1']"
+    end
+    assert_select "datalist#timeline-phases option[value=Signature]"
+  end
+
+  test "edits the title, the dates, the contact and the phase, and keeps a waiting a waiting" do
+    contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example")
+    task = @project.events.create!(kind: "task", title: "Attente : RIB", status: "open")
+    sign_in @user
+
+    patch project_event_path(@project, task),
+          params: { event: { waiting: "1", title: "RIB de la banque", starts_on: "2026-12-01", ends_on: "2026-12-10",
+                             contact_id: contact.id, phase: "Financement" } }
+
+    assert_redirected_to project_events_path(@project)
+    assert_equal "« RIB de la banque » a été modifiée.", flash[:notice]
+    task.reload
+    assert_equal ["Attente : RIB de la banque", Date.new(2026, 12, 1), Date.new(2026, 12, 10), contact, "Financement"],
+                 [task.title, task.starts_on, task.ends_on, task.contact, task.phase]
+  end
+
+  test "keeps the element unchanged when the title is emptied or the contact belongs to another project" do
+    event = @project.events.create!(kind: "event", title: "Signature")
+    stranger = @other_project.contacts.create!(name: "Paul Martin", address: "paul@example.com")
+    sign_in @user
+
+    patch project_event_path(@project, event), params: { event: { title: " " } }
+    assert_match "« Signature » n'a pas pu être modifiée", flash[:alert]
+
+    patch project_event_path(@project, event), params: { event: { title: "Signature", contact_id: stranger.id } }
+    assert_nil event.reload.contact_id
+  end
+
   test "deletes a task" do
     task = @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open")
     sign_in @user

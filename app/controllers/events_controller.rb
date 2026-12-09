@@ -29,13 +29,17 @@ class EventsController < ApplicationController
     end
   end
 
-  # Cocher ou décocher une tâche (status), la reporter (ends_on)
+  # Cocher ou décocher une tâche (status), la reporter (ends_on), ou « Modifier » sur place : intitulé, dates,
+  # interlocuteur et phase (waiting garde le préfixe d'une attente)
   def update
+    label = @event.label
     if @event.update(event_params)
-      redirect_to project_events_path(@project), status: :see_other
+      notice = "« #{@event.label} » a été modifiée." if event_params.key?(:title)
+      redirect_to project_events_path(@project), status: :see_other, notice:
     else
       redirect_to project_events_path(@project), status: :see_other,
-                                                 alert: "« #{@event.label} » n'a pas pu être modifiée."
+                                                 alert: "« #{label} » n'a pas pu être modifiée : " \
+                                                        "#{@event.errors.full_messages.to_sentence}."
     end
   end
 
@@ -51,7 +55,7 @@ class EventsController < ApplicationController
   end
 
   def event_params
-    params.expect(event: %i[status ends_on])
+    params.expect(event: %i[status title waiting starts_on ends_on contact_id phase])
   end
 
   def new_kind

@@ -229,6 +229,73 @@ body.project-shell {
     gap: 5px;
   }
 
+  // « Modifier » sur place, comme dans l'Annuaire : la ligne montre le champ de l'étiquette à la place du badge
+  .lib-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .lib-edit {
+    display: none;
+  }
+
+  .lib-row--editing {
+    > * {
+      background: var(--ps-fill-quaternary);
+    }
+
+    .lib-view {
+      display: none;
+    }
+
+    .lib-edit {
+      display: block;
+    }
+
+    .lib-edit-form {
+      display: inline-flex;
+      gap: 13px;
+    }
+  }
+
+  .lib-edit-form {
+    margin: 0;
+  }
+
+  .lib-input {
+    width: 100%;
+    min-width: 140px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--ps-control-border);
+    border-radius: 10px;
+    background: var(--ps-bg);
+    font: inherit;
+    font-weight: 400;
+    color: var(--ps-label);
+
+    &:focus-visible {
+      outline: 3px solid var(--ps-focus);
+      outline-offset: 1px;
+    }
+  }
+
+  .lib-edit-action {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ps-label);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .lib-edit-action--primary {
+    font-weight: 700;
+  }
+
   .lib-file-link {
     display: inline-flex;
     align-items: center;
@@ -303,17 +370,6 @@ body.project-shell {
     font-size: 12px;
     font-weight: 600;
     vertical-align: middle;
-  }
-
-  // Panneau d'une pièce : l'étiquette se change sur place, le champ et « Enregistrer » sur une ligne
-  .lib-tag-form {
-    flex-direction: row;
-    align-items: flex-end;
-    margin: 0 0 21px;
-
-    .tf-field {
-      flex: 1;
-    }
   }
 
   // Fenêtre du mail source

@@ -140,4 +140,23 @@ class LibraryTest < ApplicationSystemTestCase
     within("tr.lib-row", text: "Plan de l'appartement.png") { click_link "Ouvrir" }
     assert_selector "dialog.ps-side[open] h2", text: "Plan corrigé.png"
   end
+
+  test "changes the tag of a piece on its row, like in the Annuaire, or cancels" do
+    visit project_documents_path(@project)
+
+    within(".lib-row", text: "Compromis de vente.pdf") do
+      click_on "Modifier"
+      fill_in "Étiquette de « Compromis de vente.pdf »", with: "justificatif"
+      click_on "Annuler"
+      assert_selector ".lib-badge", text: "Contrat et acte"
+
+      click_on "Modifier"
+      fill_in "Étiquette de « Compromis de vente.pdf »", with: "justificatif"
+      click_on "Enregistrer"
+    end
+
+    assert_text "« Compromis de vente.pdf » est étiquetée « justificatif »."
+    assert_selector ".lib-row", text: /Compromis de vente\.pdf.*Justificatif/
+    assert_selector ".lib-chip", text: /Justificatif\s+1/
+  end
 end
