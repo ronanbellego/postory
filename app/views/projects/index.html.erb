@@ -47,7 +47,7 @@
     <h2 class="home-heading-title" id="projects-title">Vos projets</h2>
     <% if @projects.any? %>
       <div class="home-filters" role="group" aria-label="Filtrer les projets">
-        <% { "all" => "Tous", "active" => "En cours", "shared" => "Partagés", "archived" => "Archivés" }.each do |key, label| %>
+        <% { "all" => "Tous", "active" => "En cours", "archived" => "Archivés" }.each do |key, label| %>
           <button type="button" class="home-filter" aria-pressed="<%= key == 'all' %>"
                   data-home-target="filter" data-filter="<%= key %>" data-action="home#filter"><%= label %></button>
         <% end %>

@@ -1,0 +1,114 @@
+<%# Tableau des Données brutes (#19). Les filtres restent dans le cadre Turbo : un filtre change le tableau sans %>
+<%# recharger le reste de la page, et l'adresse garde le filtre. %>
+<%# filter_path : adresse de la page avec un filtre (nil pour « Tous les mails »). %>
+<% emails = raw.emails %>
+<% filter_param = raw.filter == "all" ? nil : raw.filter %>
+<%= turbo_frame_tag "raw_emails", class: "raw-data", data: { turbo_action: "advance" } do %>
+  <div class="ps-view-header">
+    <%= content_tag title_tag, title, class: title_class, id: "raw-title" %>
+    <div class="raw-exports">
+      <%# Un fichier à télécharger : pas de navigation Turbo %>
+      <% [[:csv, "Exporter en CSV"], [:json, "Exporter en JSON"]].each do |format, label| %>
+        <%= link_to project_raw_emails_path(project, filter: filter_param, format: format),
+                    class: "ps-pill ps-pill--quiet", data: { turbo: false } do %>
+          <%= project_icon(:download, size: 15) %><%= label %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <p class="raw-intro">
+    Les mails du projet tels que <%= app_name %> les a lus, avec ce que l'agent y a repéré. Ouvrez un mail pour
+    voir ses en-têtes et le résultat complet de l'agent, ou pour le retirer de ce projet.
+  </p>
+
+  <%# Filtres en étiquettes, comme dans les vues du projet (components/_view_toolbar.scss) %>
+  <div class="ps-filters raw-filters" role="group" aria-label="Filtrer les mails">
+    <div class="ps-filter-group">
+      <% RawData::FILTERS.each do |filter| %>
+        <% active = raw.filter == filter %>
+        <%= link_to filter_path.call(filter == "all" ? nil : filter),
+                    class: "ps-chip ps-chip--pick lib-chip", aria: { current: (active ? "true" : nil) } do %>
+          <%= raw_filter_label(filter) %>
+          <span class="ps-chip-count"><%= raw.counts[filter] %></span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if emails.any? %>
+    <div class="lib-table-wrap">
+      <table class="lib-table raw-table" aria-label="<%= raw_filter_label(raw.filter) %>">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Expéditeur</th>
+            <th scope="col">Objet</th>
+            <th scope="col">Repéré par l'agent</th>
+            <th scope="col">Suggestions</th>
+            <th scope="col">Pièces jointes</th>
+            <th scope="col">Origine</th>
+            <% if raw.filter == "removed" %>
+              <th scope="col">Retiré le</th>
+              <th scope="col"><span class="visually-hidden">Remettre dans ce projet</span></th>
+            <% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% emails.each do |email| %>
+            <% link = raw.link(email) %>
+            <% elements = raw.elements(email) %>
+            <% pieces = raw.pieces(email) %>
+            <% state = raw.suggestion_state(email) %>
+            <tr class="lib-row raw-row" id="<%= dom_id(email, :raw) %>">
+              <td class="raw-date"><%= raw_date(email.sent_at) %></td>
+              <td>
+                <%= email.from_name.presence || email.from_address %>
+                <% if email.from_name.present? %>
+                  <span class="lib-sub"><%= email.from_address %></span>
+                <% end %>
+              </td>
+              <td>
+                <%= link_to email.subject.presence || "(Sans objet)", project_email_path(project, email),
+                            class: "lib-mail", data: { turbo_frame: "modal" } %>
+              </td>
+              <td>
+                <% if elements.any? %>
+                  <ul class="raw-elements">
+                    <% elements.each do |type, count| %>
+                      <li class="lib-badge"><%= raw_element_label(type, count) %></li>
+                    <% end %>
+                  </ul>
+                <% elsif raw.analysis(email) %>
+                  <span class="raw-muted">Rien de repéré</span>
+                <% else %>
+                  <span class="raw-muted">Pas encore lu</span>
+                <% end %>
+              </td>
+              <td>
+                <% if state %>
+                  <span class="raw-suggestions raw-suggestions--<%= state %>"><%= raw_suggestion_state_label(state) %></span>
+                <% else %>
+                  <span class="raw-muted">—</span>
+                <% end %>
+              </td>
+              <td><%= pieces.any? ? pieces.map { |piece| piece.name.presence || "Pièce sans nom" }.join(", ") : "—" %></td>
+              <td><%= raw_origin_label(link&.source) %></td>
+              <% if raw.filter == "removed" %>
+                <td class="raw-date"><%= raw_date(link&.removed_at) %></td>
+                <td>
+                  <%# Remettre un mail change aussi les suggestions à traiter : toute la page se recharge %>
+                  <%= button_to "Remettre dans ce projet", project_email_removal_path(project, email),
+                                method: :delete, class: "ps-pill ps-pill--quiet",
+                                form: { data: { turbo_frame: "_top" } } %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="lib-empty"><%= raw_empty_message(raw.filter) %></p>
+  <% end %>
+<% end %>

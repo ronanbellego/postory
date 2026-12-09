@@ -17,8 +17,6 @@ module ProjectsHelper
     sparkle: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/>' \
              '<path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     send: '<path d="M12 19V5M5 12l7-7 7 7"/>',
-    share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/>' \
-           '<path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/>',
     upload: '<path d="M12 20V9M7 14l5-5 5 5"/><path d="M4 5h16"/>',
     note: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/><path d="M8.5 9h7M8.5 12.5h4"/>',
@@ -40,7 +38,6 @@ module ProjectsHelper
 
   # Entrées du menu Actions (barre de conversation). Aucune n'est encore branchée en V1.
   PROJECT_ACTIONS = [
-    { label: "Gérer le partage", icon: :share },
     { label: "Rattacher un mail", icon: :mail },
     { label: "Importer un document", icon: :upload },
     { label: "Ajouter une note", icon: :note },

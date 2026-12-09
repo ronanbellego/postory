@@ -9,7 +9,7 @@ class SuggestionsController < ApplicationController
       project: @project
     ).call
 
-    redirect_to_email(notice: "« #{helpers.suggestion_title(@suggestion)} » a été ajoutée à la Timeline.")
+    redirect_to_email(notice: helpers.suggestion_accepted_notice(@suggestion))
   rescue Ai::SuggestionAcceptor::InvalidSuggestion, ActiveRecord::RecordInvalid,
          KeyError => e
     redirect_to_email(alert: "Impossible d'accepter cette suggestion : #{e.message}")

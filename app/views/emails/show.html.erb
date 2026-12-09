@@ -85,6 +85,8 @@
       </div>
     <% end %>
 
+    <%= render "decisions", decisions: @decisions if @decisions.any? %>
+
     <%# Éléments techniques du mail, repliés (#19) %>
     <details class="mail-raw">
       <summary>Données brutes</summary>

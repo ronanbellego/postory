@@ -171,6 +171,10 @@ class TimelineTest < ActiveSupport::TestCase
 
   private
 
+  def add_task(title, status: "open", **)
+    @project.events.create!(kind: "task", status:, title:, **)
+  end
+
   def build_timeline
     Timeline.new(@project.reload, today: TODAY)
   end

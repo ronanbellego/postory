@@ -112,6 +112,8 @@ erDiagram
     string url
     datetime received_at
     text note
+    text extracted_text
+    string extraction_status
   }
   EVENTS {
     bigint project_id FK
@@ -289,6 +291,29 @@ Trois tables, ajoutées par le socle de l'agent (#137) et la lecture des convers
 
 Écarts avec la table `suggestions` prévue ci-dessous, à trancher en équipe : pas de type `contact` (l'Annuaire se remplit déjà à partir des en-têtes), pas de statut `edited` ni de trace de la décision (`decided_by_id`, `decided_at`), et deux types de plus (`task`, `amount`).
 
+## Pièces lues par l'agent et assistant de recherche (parcours 5 et 8)
+
+Ajouts de la pull request #173 : trois tables, quatre colonnes sur `documents` et l'extension PostgreSQL `unaccent`.
+
+| Table ou colonne | Rôle | Index et contraintes |
+| --- | --- | --- |
+| `documents.extracted_text`, `extraction_status`, `extraction_error`, `extracted_at` | Le texte extrait d'une version de pièce (PDF, avec un repère `[PAGE n]` par page, ou DOCX), plafonné à 500 000 caractères, et l'état de l'extraction (`extraction_status` : `pending` par défaut, `processing`, `completed`, `empty`, `unsupported`, `failed`) | index sur `extraction_status` |
+| `document_analyses` | Une analyse d'une version de pièce par l'agent : qui l'a demandée (`requested_by_id`), son état (`status` : `queued`, `running`, `completed`, `failed`), le résumé, le résultat complet en jsonb (nature du document, parties, dates, montants, obligations, clauses, risques, points à vérifier…), ce qui a été envoyé sans le texte (`context_snapshot`) et le modèle utilisé | index sur (`document_id`, `created_at`) et `status`, contrainte sur les valeurs de `status` |
+| `search_conversations` | Une conversation avec l'assistant de recherche, propre à un utilisateur (`user_id`), avec son titre (la première question) | index sur (`user_id`, `updated_at`) |
+| `search_messages` | Une question (`role` : `user`) ou une réponse (`role` : `assistant`) d'une conversation, avec, pour une réponse, les sources citées (`sources` en jsonb : type, identifiant, projet, titre, date et extrait) | index sur (`search_conversation_id`, `created_at`), contrainte sur les valeurs de `role` |
+
+**Extraction du texte.** Chaque pièce jointe importée met en file son extraction (`ExtractDocumentTextJob`, service `DocumentTextExtractor`) ; `bin/rails documents:extract_text` la lance pour les pièces importées avant #173. Un fichier de plus de 25 Mo n'est pas lu, et une image ou un tableur reste `unsupported`.
+
+**Analyse d'une pièce.** Elle n'est jamais automatique : « Analyser cette pièce », dans la fenêtre de la pièce, analyse la version en vigueur (`DocumentAnalysisRequester`, puis `AnalyzeDocumentJob`). Si le texte n'est pas encore extrait, l'extraction passe d'abord et l'analyse suit. L'analyse porte sur une version, pas sur la pièce : une nouvelle version n'a pas d'analyse tant qu'on ne la demande pas.
+
+**Assistant de recherche.** La barre du bas interroge `GlobalSearch` : les mails importés par l'utilisateur et ceux rattachés (rattachement en vigueur) à l'un de ses projets, et les pièces de ses projets, par leur nom, leur note, leur étiquette et leur texte extrait. La recherche ignore les accents (`unaccent`) et les mots vides (`SearchTerms`). `Ai::SearchSources` envoie au plus douze sources à OpenAI, chacune réduite au passage le plus utile (5 000 caractères), et l'assistant ne peut citer que ces sources. Il répond pendant la requête web, avec un délai de 20 s (`OPENAI_SEARCH_READ_TIMEOUT`) ; l'analyse des mails et des pièces, faite dans un job, garde 60 s. Les conversations sont privées : un autre membre du projet ne les voit pas.
+
+Points ouverts, signalés à la relecture de #173 :
+- **Portée de la barre** : elle interroge tous les projets de l'utilisateur et ses mails importés, même depuis la page d'un projet. À trancher en équipe.
+- **Confidentialité** : les extraits des sources citées sont recopiés dans `search_messages.sources`. Un mail retiré d'un projet reste donc lisible dans les conversations où il a été cité.
+- **Blocages** : une extraction ou une analyse interrompue (redémarrage du worker) reste en `processing` ou `running`, sans relance possible.
+- **Performance** : `documents.extracted_text` est lu avec chaque document, y compris dans la Bibliothèque. Une table séparée réglerait ce point.
+
 ## Ajouts prévus en V2 et en V3
 
 Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles de la V1.
@@ -296,7 +321,7 @@ Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles
 | Version | Table ou colonne | Contenu | Parcours |
 | --- | --- | --- | --- |
 | V2 | `suggestions` | Créée par #137, avec `email_analyses` et `thread_readings` (#148) : voir « Lecture des conversations par l'agent ». Prévu à l'origine : `project_id`, `email_id`, `target_type` (event, document, contact), `payload` en jsonb, `status` (pending, accepted, edited, rejected), `decided_by_id`, `decided_at` | 3, 4, 7 |
-| V2 | `conversations` et `messages` | Questions posées à l'agent ; chaque message a un `role`, un `content` et ses `sources` en jsonb | 8 |
+| V2 | `search_conversations` et `search_messages` | Créées par #173 : voir « Pièces lues par l'agent et assistant de recherche ». Prévu à l'origine : `conversations` et `messages`, questions posées à l'agent ; chaque message a un `role`, un `content` et ses `sources` en jsonb. Les conversations appartiennent à l'utilisateur, pas au projet | 8 |
 | V2 | `notifications` | `user_id`, `project_id`, `kind`, une cible polymorphe, `read_at` | 10 |
 | V3 | `origin` et `author_id` | Sur `events`, `contacts` et `documents` : `email`, `agent` ou `user`, et l'auteur de la saisie | 12, 13 |
 | V3 | `project_views` | `project_id`, `template` (par exemple `budget_immo`), `data` en jsonb | 14 |
@@ -429,9 +454,14 @@ Table documents {
   url varchar
   received_at timestamp
   note text
+  extracted_text text [note: 'texte extrait (PDF, DOCX), #173']
+  extraction_status varchar [not null, default: 'pending', note: 'pending, processing, completed, empty, unsupported, failed']
+  extraction_error text
+  extracted_at timestamp
   indexes {
     original_id
     (project_id, checksum) [unique]
+    extraction_status
   }
 }
 
@@ -496,6 +526,46 @@ Table thread_readings {
   email_analysis_id bigint [ref: > email_analyses.id, not null, note: 'porte l\'état de la lecture']
   indexes {
     (project_id, thread_key) [unique]
+  }
+}
+
+Table document_analyses {
+  id bigint [pk]
+  document_id bigint [ref: > documents.id, not null, note: 'la version analysée']
+  requested_by_id bigint [ref: > users.id]
+  status varchar [not null, default: 'queued', note: 'queued, running, completed, failed']
+  summary text
+  result jsonb [not null, default: '{}']
+  context_snapshot jsonb [not null, default: '{}']
+  provider varchar
+  model varchar
+  prompt_version varchar
+  started_at timestamp
+  completed_at timestamp
+  error_message text
+  indexes {
+    (document_id, created_at)
+    status
+  }
+}
+
+Table search_conversations {
+  id bigint [pk]
+  user_id bigint [ref: > users.id, not null, note: 'conversation privée']
+  title varchar [not null, default: 'Nouvelle conversation']
+  indexes {
+    (user_id, updated_at)
+  }
+}
+
+Table search_messages {
+  id bigint [pk]
+  search_conversation_id bigint [ref: > search_conversations.id, not null]
+  role varchar [not null, note: 'user, assistant']
+  content text [not null]
+  sources jsonb [not null, default: '[]', note: 'sources citées, avec leur extrait']
+  indexes {
+    (search_conversation_id, created_at)
   }
 }
 ```

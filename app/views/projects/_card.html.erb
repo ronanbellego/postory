@@ -1,6 +1,5 @@
-<%# Carte d'un projet sur l'accueil. Le titre la déplie (une seule à la fois) : Vues, Partage, Paramétrage. %>
-<%# « Régler le partage » n'ouvre pour l'instant que l'invitation d'un membre (#152), le reste du partage viendra %>
-<%# avec #46 ; l'export n'est pas encore branché. %>
+<%# Carte d'un projet sur l'accueil. Le titre la déplie (une seule à la fois) : Vues, Paramétrage. %>
+<%# L'export n'est pas encore branché. %>
 <% details_id = dom_id(project, :details) %>
 <li class="home-card" data-home-target="card" data-filters="<%= home_filters(project) %>">
   <div class="home-card-head">
@@ -25,27 +24,6 @@
         <% end %>
       </div>
       <p class="home-card-meta"><%= home_last_mail(last_mail_at) %></p>
-    </div>
-
-    <div class="home-card-col">
-      <p class="home-card-label">Partage</p>
-      <div class="home-share">
-        <span class="home-avatars" aria-hidden="true">
-          <% project.memberships.each do |membership| %>
-            <span class="home-avatar"><%= user_initial(membership.user) %></span>
-          <% end %>
-        </span>
-        <span class="home-share-summary"><%= home_sharing_summary(project) %></span>
-        <% if home_owner?(project) %>
-          <%= link_to new_project_invitation_path(project), class: "home-btn", data: { turbo_frame: "modal" } do %>
-            <%= project_icon(:share, size: 15) %>Régler le partage
-          <% end %>
-        <% else %>
-          <span class="home-btn" aria-disabled="true" title="Réservé au propriétaire du projet">
-            <%= project_icon(:share, size: 15) %>Régler le partage
-          </span>
-        <% end %>
-      </div>
     </div>
 
     <div class="home-card-col">

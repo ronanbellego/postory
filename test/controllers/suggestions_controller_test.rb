@@ -31,6 +31,28 @@ class SuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "rejected", other.reload.status
   end
 
+  test "accepts a cited piece from the Timeline and classifies its attachment in the Library (#175)" do
+    piece = @project.documents.create!(name: "Diagnostics.pdf", email: @email)
+    suggestion = suggestion_for(@project, @email, kind: "document", title: "Diagnostics",
+                                                  payload: { "filename" => "Diagnostics.pdf", "document_type" => "diagnostic" })
+    suggestion.update!(document: piece)
+
+    post accept_project_suggestion_path(@project, suggestion), params: { return_to: "timeline" }
+
+    assert_redirected_to project_events_path(@project)
+    assert_equal "« Diagnostics.pdf » a été classée dans la Bibliothèque.", flash[:notice]
+    assert_equal "diagnostic", piece.reload.tag
+  end
+
+  test "accepts a cited piece without attachment (#175)" do
+    suggestion = suggestion_for(@project, @email, kind: "document", title: "Offre", payload: { "filename" => "offre.pdf" })
+
+    post accept_project_suggestion_path(@project, suggestion)
+
+    assert_equal "« Offre » a été acceptée.", flash[:notice]
+    assert_equal "accepted", suggestion.reload.status
+  end
+
   test "ignores any other return address" do
     post reject_project_suggestion_path(@project, @suggestion), params: { return_to: "https://exemple.fr" }
 

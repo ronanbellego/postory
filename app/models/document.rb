@@ -1,4 +1,13 @@
 class Document < ApplicationRecord
+  # Étiquettes de la maquette (LibraryHelper::VALUE_ICONS) ; l'utilisateur peut en saisir d'autres
+  TAGS = ["contrat et acte", "offre de prêt", "diagnostic", "justificatif", "plans et photos", "copropriété"].freeze
+
+  # Étiquette connue contenue dans un type libre : « diagnostic technique (fictif) » donne « diagnostic »
+  def self.known_tag(text)
+    value = text.to_s.downcase
+    TAGS.find { |tag| value.include?(tag) }
+  end
+
   belongs_to :project
   belongs_to :email, optional: true
   belongs_to :original, class_name: "Document", optional: true, inverse_of: :versions

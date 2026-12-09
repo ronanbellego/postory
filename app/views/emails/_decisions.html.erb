@@ -1,0 +1,20 @@
+<%# Historique des décisions sur les suggestions de l'agent pour ce mail, dans ce projet (#175) : ce qui a été %>
+<%# validé ou refusé, la décision la plus récente d'abord, quelle que soit la lecture qui l'a proposé. %>
+<section class="mail-suggestions mail-decisions" id="email-decisions" aria-labelledby="email-decisions-title">
+  <h3 class="mail-section-title" id="email-decisions-title">
+    Historique des décisions <span class="mail-muted">(<%= decisions.size %>)</span>
+  </h3>
+
+  <ol class="mail-decision-list" role="list">
+    <% decisions.each do |suggestion| %>
+      <li class="mail-decision">
+        <span class="mail-suggestion-status mail-suggestion-status--<%= suggestion.status %>">
+          <%= suggestion_status_label(suggestion) %>
+        </span>
+        <span class="mail-suggestion-kind"><%= suggestion_kind_label(suggestion) %></span>
+        <strong class="mail-suggestion-title"><%= suggestion_title(suggestion) %></strong>
+        <span class="mail-decision-date"><%= suggestion_decision(suggestion) %></span>
+      </li>
+    <% end %>
+  </ol>
+</section>
