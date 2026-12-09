@@ -305,6 +305,17 @@ body.project-shell {
     vertical-align: middle;
   }
 
+  // Panneau d'une pièce : l'étiquette se change sur place, le champ et « Enregistrer » sur une ligne
+  .lib-tag-form {
+    flex-direction: row;
+    align-items: flex-end;
+    margin: 0 0 21px;
+
+    .tf-field {
+      flex: 1;
+    }
+  }
+
   // Fenêtre du mail source
   .mail-facts {
     display: grid;

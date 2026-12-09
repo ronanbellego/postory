@@ -350,7 +350,11 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#modal dialog.ps-side .ps-side-sheet h2", "Projet d'acte v2.pdf"
-    assert_select ".mail-facts", text: /PDF.*Contrat et acte.*2/m
+    assert_select ".mail-facts", text: /PDF.*2/m
+    assert_select "form.lib-tag-form[action=?]", project_document_path(@project, piece) do
+      assert_select "input[name='document[tag]'][value=?]", "contrat et acte"
+      assert_select "input[type=submit][value=Enregistrer]"
+    end
     assert_select ".dialog-list-main", 2
     assert_select ".dialog-list-item:first-child", text: /v2 · Projet d'acte v2\.pdf\s+en vigueur.*Me Bernard.*Prix corrigé/m
     assert_select ".dialog-list a[href=?]:not([data-turbo-frame])", project_email_path(@project, email), "Projet d'acte"
@@ -365,5 +369,39 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     get project_document_path(@project, piece)
 
     assert_response :not_found
+  end
+
+  test "changes the tag of a piece and of its versions, then refreshes the Library" do
+    piece = @project.documents.create!(name: "Offre.pdf", tag: "justificatif")
+    version = @project.documents.create!(name: "Offre v2.pdf", original: piece)
+    sign_in @user
+
+    patch project_document_path(@project, piece), params: { document: { tag: "  Offre de prêt " } },
+                                                  as: :turbo_stream
+
+    assert_select "turbo-stream[action=refresh]"
+    assert_equal "« Offre.pdf » est étiquetée « offre de prêt ».", flash[:notice]
+    assert_equal ["offre de prêt", "offre de prêt"], [piece.reload.tag, version.reload.tag]
+  end
+
+  test "removes the tag of a piece when the field is emptied" do
+    piece = @project.documents.create!(name: "Offre.pdf", tag: "justificatif")
+    sign_in @user
+
+    patch project_document_path(@project, piece), params: { document: { tag: "" } }
+
+    assert_redirected_to project_documents_path(@project)
+    assert_equal "L'étiquette de « Offre.pdf » a été retirée.", flash[:notice]
+    assert_nil piece.reload.tag
+  end
+
+  test "does not change the tag of a piece of another project" do
+    piece = @other_project.documents.create!(name: "Testament.pdf", tag: "justificatif")
+    sign_in @user
+
+    patch project_document_path(@project, piece), params: { document: { tag: "diagnostic" } }
+
+    assert_response :not_found
+    assert_equal "justificatif", piece.reload.tag
   end
 end

@@ -24,11 +24,16 @@
       </dd>
       <dt>Type</dt>
       <dd><%= @piece.file_type.present? ? library_label("file_type", @piece.file_type) : "—" %></dd>
-      <dt>Étiquette</dt>
-      <dd><%= @piece.tag.present? ? library_label("tag", @piece.tag) : "—" %></dd>
       <dt>Versions</dt>
       <dd><%= history.size %></dd>
     </dl>
+
+    <%# L'étiquette se change ici (une des étiquettes connues ou du projet, ou une nouvelle ; vide pour la retirer) %>
+    <%= form_with model: @piece, url: project_document_path(@project, @piece), method: :patch,
+                  class: "tf lib-tag-form" do |form| %>
+      <%= render "documents/tag_field", form: form, project: @project, label: "Étiquette" %>
+      <%= form.submit "Enregistrer", class: "ps-pill ps-pill--quiet lib-tag-save" %>
+    <% end %>
 
     <section aria-labelledby="document-analysis-title">
       <h3 id="document-analysis-title">Analyse documentaire</h3>

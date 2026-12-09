@@ -9,7 +9,7 @@ Rails.application.routes.draw do
   # Un projet et ses vues natives.
   resources :projects, only: [:index, :show, :new, :create, :edit, :update] do
     resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter une tâche ou un événement, cocher, reporter, supprimer
-    resources :documents, only: [:index, :show, :new, :create] do # Bibliothèque ; une pièce en fenêtre, ajouter une pièce
+    resources :documents, only: %i[index show new create update] do # Bibliothèque ; une pièce en fenêtre, ajouter une pièce, changer son étiquette
       post :analyze, on: :member # Demander à l'agent d'analyser la version en vigueur de la pièce (#173)
       resource :file, only: [:show], controller: "document_files" # Ouvrir ou télécharger une version
     end
