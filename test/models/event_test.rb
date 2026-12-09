@@ -64,4 +64,9 @@ class EventTest < ActiveSupport::TestCase
     assert_not @project.events.new(kind: "event", title: "Signature", starts_on: today - 1).late?(today)
     assert_not @project.events.new(kind: "task", title: "Relire le compromis").late?(today)
   end
+
+  test "keeps no empty phase, and squishes it (#197)" do
+    assert_nil @project.events.create!(kind: "task", title: "RIB", phase: "  ").phase
+    assert_equal "Financement", @project.events.create!(kind: "task", title: "Prêt", phase: " Financement ").phase
+  end
 end

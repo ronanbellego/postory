@@ -69,6 +69,7 @@ Les lignes ci-dessous décrivent l'écran de la maquette, pour mémoire : ce qui
 | comprendre l'histoire du projet d'un regard | un planning prévisionnel : un bandeau des grandes phases légendées, puis les tâches regroupées sous chaque phase sur une seule échelle de temps (mois et semaines) |
 | savoir qui fait quoi et quand | une colonne fixe à gauche avec, pour chaque tâche, l'intitulé, l'acteur, la date de début et la date de fin |
 | distinguer le fait, l'en-cours et le prévu | des barres colorées par acteur : pleines si terminées, pleines jusqu'à aujourd'hui si en cours, hachurées si à venir ; des losanges pour les jalons |
+| ranger les tâches et les événements par phase | l'agent propose une phase pour chaque événement et chaque tâche qu'il suggère, en reprenant de préférence une phase déjà utilisée dans le projet ; elle s'affiche à côté de la suggestion (avec la couleur de la phase si elle existe déjà), préremplit le formulaire « Modifier » de la suggestion et est enregistrée quand on l'accepte (#197). Les mails n'ont pas de phase |
 | se situer dans le temps | un trait rouge « Aujourd'hui » qui traverse le planning ; la Timeline s'ouvre en haut de la page, et seul un lien vers un élément précis la fait défiler jusqu'à lui (#189) |
 | remonter dans l'historique | un défilement horizontal vers la gauche, la colonne des tâches restant visible |
 | changer de niveau de détail | trois échelles (Projet, Mois, Semaine) et la possibilité de plier ou déplier chaque phase, ou toutes à la fois |
