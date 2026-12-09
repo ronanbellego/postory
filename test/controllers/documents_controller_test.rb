@@ -291,7 +291,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     get project_document_path(@project, piece), headers: { "Turbo-Frame" => "modal" }
 
     assert_response :success
-    assert_select "turbo-frame#modal dialog.ps-dialog h2", "Projet d'acte v2.pdf"
+    assert_select "turbo-frame#modal dialog.ps-side .ps-side-sheet h2", "Projet d'acte v2.pdf"
     assert_select ".mail-facts", text: /PDF.*Contrat et acte.*2/m
     assert_select ".dialog-list-main", 2
     assert_select ".dialog-list-item:first-child", text: /v2 · Projet d'acte v2\.pdf\s+en vigueur.*Me Bernard.*Prix corrigé/m

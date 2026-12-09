@@ -6,24 +6,9 @@
 <%= turbo_frame_tag "modal" do %>
   <%= turbo_stream_from @project, :email_analysis, @email %>
 
-  <dialog class="ps-dialog ps-panel mail-dialog"
-          aria-labelledby="mail-title"
-          data-controller="modal"
-          data-modal-return-url-value="<%= project_documents_path(@project) %>"
-          data-action="close->modal#clear">
-
-    <header class="ps-dialog-header">
-      <h2 class="ps-tile-title" id="mail-title">
-        <%= @email.subject.presence || "(Sans objet)" %>
-      </h2>
-
-      <button type="button"
-              class="ps-dialog-close"
-              data-action="modal#close"
-              aria-label="Fermer">
-        <%= project_icon(:close, size: 20, stroke_width: 2) %>
-      </button>
-    </header>
+  <%= render layout: "projects/layout/side_panel",
+             locals: { title: @email.subject.presence || "(Sans objet)", title_id: "mail-title",
+                       return_url: project_documents_path(@project) } do %>
 
     <dl class="mail-facts">
       <dt>De</dt>
@@ -145,5 +130,5 @@
                     data: { turbo_frame: "_top" } %>
       </p>
     <% end %>
-  </dialog>
+  <% end %>
 <% end %>

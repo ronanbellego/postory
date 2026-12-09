@@ -328,7 +328,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     get project_event_path(@project, task), headers: { "Turbo-Frame" => "modal" }
 
     assert_response :success
-    assert_select "turbo-frame#modal dialog.ps-dialog h2", "RIB du vendeur"
+    assert_select "turbo-frame#modal dialog.ps-side .ps-side-sheet h2", "RIB du vendeur"
     assert_select ".mail-facts", text: /Attente.*En attente.*Demandé le.*2 novembre 2026.*Attendu le.*Claire Dubois, Étude Dubois/m
     assert_select ".mail-facts a[href=?]:not([data-turbo-frame])", project_email_path(@project, email), "RIB"
     assert_select "a[data-turbo-frame='_top'][href=?]", project_events_path(@project, anchor: "timeline-task-#{task.id}"),

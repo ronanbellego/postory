@@ -67,13 +67,43 @@ class WindowsTest < ApplicationSystemTestCase
   test "opens windows in the side panel, and forms in a centered sheet" do
     visit project_events_path(@project)
     find(".tl-mail-link", text: "Projet de compromis").click
-    assert_selector "dialog.ps-panel[open]"
+    assert_selector "dialog.ps-side[open] .ps-side-sheet"
     find("dialog[open] button.ps-dialog-close").click
     assert_no_selector "dialog[open]"
 
     visit new_project_event_path(@project)
     assert_selector "dialog.ps-dialog[open]"
-    assert_no_selector "dialog.ps-panel"
+    assert_no_selector "dialog.ps-side"
   end
 
+  test "covers the tabs with the panel, its round close button on its left, and closes it on a click outside" do
+    page.driver.browser.manage.window.resize_to(1440, 900)
+    visit project_events_path(@project)
+    link = find(".tl-mail-link", text: "Projet de compromis")
+    link.scroll_to(:center)
+    tabs = rect(".ps-tabs")
+    link.click
+    assert_selector "dialog.ps-side[open]"
+
+    # Le panneau glisse de 24 px à l'ouverture : on mesure une fois l'animation finie
+    page.evaluate_async_script("Promise.all(document.querySelector('dialog[open] .ps-side-sheet')" \
+                               ".getAnimations().map((a) => a.finished)).then(() => arguments[0](true))")
+    sheet = rect("dialog[open] .ps-side-sheet")
+    closer = rect("dialog[open] .ps-side-close")
+    assert_in_delta tabs["left"], sheet["left"], 1 # le panneau part du bord gauche des onglets et les masque
+    assert_operator closer["right"], :<=, sheet["left"] # le bouton est à gauche du panneau
+    assert_in_delta tabs["top"] + (tabs["height"] / 2), closer["top"] + (closer["height"] / 2), 1
+    assert_equal 48, closer["width"].round
+
+    # Un clic hors du panneau le ferme
+    page.driver.browser.action.move_to_location(200, 500).click.perform
+    assert_no_selector "dialog[open]"
+  end
+
+  private
+
+  def rect(selector)
+    page.evaluate_script("(() => { const r = document.querySelector(#{selector.to_json}).getBoundingClientRect(); " \
+                         "return { left: r.left, right: r.right, top: r.top, height: r.height, width: r.width } })()")
+  end
 end
