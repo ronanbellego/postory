@@ -13,7 +13,7 @@
       <% counts.each do |value, count| %>
         <% active = library.selected?(column, value) %>
         <%= link_to library_toggle_path(library, column, value),
-                    class: ["ps-chip ps-chip--pick lib-chip", ("lib-tone--#{tones.fetch(value)}" if column == "tag")],
+                    class: ["ps-chip ps-chip--pick lib-chip", (tones.fetch(value) if column == "tag")],
                     aria: { current: (active ? "true" : nil) },
                     title: active ? "Retirer ce filtre" : "Ajouter ce filtre" do %>
           <%= library_value_icon(column, value) %>

@@ -39,7 +39,7 @@
     <% elsif library.view == "cards" %>
       <ul class="lib-cards" role="list" aria-label="Pièces du projet">
         <% documents.each do |document| %>
-          <%= render "documents/card", document: document, tone: tones.fetch(document.tag, "neutral") %>
+          <%= render "documents/card", document: document, tone: tones[document.tag] %>
         <% end %>
       </ul>
     <% else %>
@@ -60,7 +60,7 @@
           </thead>
           <%# Un <tbody> par pièce : sa ligne et ses versions repliées %>
           <% documents.each do |document| %>
-            <%= render "documents/document", document: document, tone: tones.fetch(document.tag, "neutral") %>
+            <%= render "documents/document", document: document, tone: tones[document.tag] %>
           <% end %>
         </table>
       </div>

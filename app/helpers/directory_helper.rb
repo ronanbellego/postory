@@ -39,4 +39,10 @@ module DirectoryHelper
   def directory_organization_name(organization)
     organization.name || NO_ORGANIZATION
   end
+
+  # Teinte de chaque organisation nommée, dans l'ordre de ses étiquettes de filtre (ProjectsHelper#project_tones) :
+  # la même sur son étiquette, ses lignes et ses nœuds de la toile. « Autres interlocuteurs » n'en a pas.
+  def directory_organization_tones(directory)
+    project_tones(directory.organizations.filter_map(&:name))
+  end
 end

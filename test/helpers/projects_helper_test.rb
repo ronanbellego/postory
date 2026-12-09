@@ -11,4 +11,11 @@ class ProjectsHelperTest < ActionView::TestCase
       assert_includes html, 'aria-hidden="true"'
     end
   end
+
+  test "gives the same tone to the same rank in every view, starting again after the last one" do
+    assert_equal "ps-tone ps-tone--0", project_tone(0)
+    assert_equal "ps-tone ps-tone--0", project_tone(ProjectsHelper::TONES.size)
+    assert_equal({ "Financement" => "ps-tone ps-tone--0", "Signature" => "ps-tone ps-tone--1" },
+                 project_tones(%w[Financement Signature]))
+  end
 end

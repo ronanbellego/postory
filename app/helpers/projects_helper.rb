@@ -77,6 +77,20 @@ module ProjectsHelper
     ProjectEmail.active.where(project: projects).group(:project_id).count # sans les mails retirés (#19)
   end
 
+  # Teintes des valeurs regroupées, dans l'ordre, communes aux trois vues natives : phases de la Timeline,
+  # étiquettes de pièce, organisations de l'Annuaire (components/_view_toolbar.scss, $ps-tones)
+  TONES = %w[blue indigo green yellow orange teal pink].freeze
+
+  # Classe de la n-ième teinte ; au-delà de la dernière, la suite recommence
+  def project_tone(index)
+    "ps-tone ps-tone--#{index % TONES.size}"
+  end
+
+  # Une teinte par valeur, dans l'ordre donné : { "Financement" => "ps-tone ps-tone--1", … }
+  def project_tones(values)
+    values.each_with_index.to_h { |value, index| [value, project_tone(index)] }
+  end
+
   # Palette du halo de chaque vue : elle change à chaque changement de vue (components/_project_shell.scss)
   HALO_PALETTES = { "events" => "green", "documents" => "orange", "contacts" => "blue" }.freeze
 

@@ -6,7 +6,6 @@ module TimelineHelper
   TASK_STATUSES = { "open" => "À faire", "done" => "Faite" }.freeze
   WAITING_STATUSES = { "open" => "En attente", "done" => "Reçue" }.freeze
   STATUS_FILTERS = { "open" => "En cours", "done" => "Terminées" }.freeze
-  PHASE_COLOR_COUNT = 5 # couleurs définies dans components/_timeline.scss
   VIEWS = { "condensed" => "Condensée", "calendar" => "Calendrier" }.freeze
 
   def timeline_icon(item, size: 16)
@@ -34,9 +33,9 @@ module TimelineHelper
     l(date, format: :long, locale: :fr)
   end
 
-  # Classe de couleur d'une phase (tl-c0 à tl-c4), la même pour sa barre, sa pastille et ses badges
+  # Teinte d'une phase, la même pour sa barre, son étiquette de filtre et ses badges (ProjectsHelper#project_tone)
   def timeline_phase_color(timeline, phase)
-    "tl-c#{timeline.phase_index(phase) % PHASE_COLOR_COUNT}"
+    project_tone(timeline.phase_index(phase))
   end
 
   # Une colonne par file de phases, puis la frise

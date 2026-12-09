@@ -1,7 +1,8 @@
 <%# Toile des échanges (#30) : les traits sont dessinés en SVG, les nœuds sont posés par-dessus en pourcentage %>
 <%# de la surface. Un contact ouvre sa fiche ; un membre du projet n'en a pas. La recherche et l'organisation %>
 <%# choisie cachent les contacts écartés et leurs traits ; les membres du projet restent affichés. %>
-<%# locals: (web:) %>
+<%# Un contact prend la teinte de son organisation, comme son étiquette de filtre. %>
+<%# locals: (web:, tones:) %>
 <section class="dir-web-section" aria-labelledby="directory-web">
   <h2 class="visually-hidden" id="directory-web">Toile des échanges</h2>
   <% if web.truncated? %>
@@ -22,7 +23,8 @@
         </svg>
         <% web.nodes.each do |node| %>
           <% participant = node.participant %>
-          <% classes = ["dir-web-node", { "dir-web-node--center": node.center? }] %>
+          <% tone = tones[participant.contact&.organization.presence] unless node.center? %>
+          <% classes = ["dir-web-node", { "dir-web-node--center": node.center? }, tone] %>
           <% style = "left: #{node.x}%; top: #{node.y}%" %>
           <% filter = { directory_target: "node", key: participant.key } %>
           <% if participant.contact %>

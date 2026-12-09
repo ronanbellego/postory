@@ -6,7 +6,7 @@
 <li class="lib-card">
   <%= link_to project_document_path(document.project, document), class: "lib-card-link",
               data: { turbo_frame: "modal" } do %>
-    <span class="lib-card-cover lib-tone--<%= tone %>">
+    <span class="lib-card-cover <%= tone %>">
       <span class="lib-card-page" aria-hidden="true">
         <span class="lib-card-type">
           <%= document.file_type.present? ? library_label("file_type", document.file_type) : "Pièce" %>
