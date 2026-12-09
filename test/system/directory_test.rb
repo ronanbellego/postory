@@ -130,7 +130,7 @@ class DirectoryTest < ApplicationSystemTestCase
     assert_current_path project_contacts_path(@project)
   end
 
-  test "opens the sheet of a contact, then its mails, tasks, events and pieces in a window on the same page" do
+  test "opens the sheet of a contact in the side panel, then its mails, tasks, events and pieces in the same panel" do
     contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", role: "Notaire")
     email = @user.emails.create!(message_id: "<acte@example.com>", from_address: "claire@etude-dubois.fr",
                                  to_addresses: [@user.email], subject: "Projet d'acte", sent_at: 5.days.ago)
@@ -142,37 +142,49 @@ class DirectoryTest < ApplicationSystemTestCase
                                       starts_on: 10.days.from_now.to_date)
     visit project_contacts_path(@project)
 
-    click_link "Claire Dubois"
-    assert_selector "h1", text: "Claire Dubois"
-    assert_selector "#contact-mails", text: /Mails · 1/i # la casse dépend du style
+    open_sheet = lambda do
+      within(".dir-table") { click_link "Claire Dubois" }
+      within("dialog[open]") { assert_selector "h2", text: "Claire Dubois" }
+    end
 
-    sheet = current_path
-
-    within("#contact-mails + .dir-sheet-list") { click_link "Projet d'acte" }
-    within("dialog[open]") { assert_selector ".mail-facts", text: "claire@etude-dubois.fr" }
-    close_window
-
-    click_link "Relire le projet d'acte"
-    within("dialog[open]") { assert_selector ".mail-facts", text: "À faire" }
-    close_window
-
-    click_link "Rendez-vous chez le notaire"
-    within("dialog[open]") { assert_selector ".mail-facts", text: "Événement" }
-    close_window
-
-    # Le mail source d'une version s'ouvre dans la même fenêtre
-    click_link "Projet d'acte.pdf"
+    open_sheet.call
+    assert_current_path project_contacts_path(@project) # la fiche s'ouvre sans quitter l'Annuaire
     within("dialog[open]") do
+      assert_selector "#contact-mails", text: /Mails · 1/i # la casse dépend du style
+      within("#contact-mails + .dir-sheet-list") { click_link "Projet d'acte" }
+      assert_selector ".mail-facts", text: "claire@etude-dubois.fr"
+    end
+    close_window
+
+    open_sheet.call
+    within("dialog[open]") do
+      click_link "Relire le projet d'acte"
+      assert_selector ".mail-facts", text: "À faire"
+    end
+    close_window
+
+    open_sheet.call
+    within("dialog[open]") do
+      click_link "Rendez-vous chez le notaire"
+      assert_selector ".mail-facts", text: "Événement"
+    end
+    close_window
+
+    # Le mail source d'une version s'ouvre dans le même panneau
+    open_sheet.call
+    within("dialog[open]") do
+      click_link "Projet d'acte.pdf"
       assert_selector ".dialog-list-main", text: "v1 · Projet d'acte.pdf"
       click_link "Projet d'acte"
       assert_selector "h2", text: "Projet d'acte"
       assert_selector ".mail-facts", text: "Pièces jointes"
     end
     close_window
-    assert_current_path sheet
+    assert_current_path project_contacts_path(@project)
 
-    # La fenêtre propose d'aller à la vue d'origine
-    click_link "Rendez-vous chez le notaire"
+    # Le panneau propose d'aller à la vue d'origine
+    open_sheet.call
+    within("dialog[open]") { click_link "Rendez-vous chez le notaire" }
     within("dialog[open]") { click_link "Voir dans la Timeline" }
     assert_current_path project_events_path(@project)
     assert_selector "#timeline-event-#{meeting.id}.tl-item--targeted", text: "Rendez-vous chez le notaire"
@@ -190,10 +202,10 @@ class DirectoryTest < ApplicationSystemTestCase
     click_button "Toile des échanges"
     assert_selector ".ps-view[aria-pressed='true']", text: "Toile des échanges"
     assert_no_selector ".dir-table"
-    within(".dir-web") { click_link "Marc Lefèvre" }
+    within(".dir-web") { click_link "Marc Lefèvre", href: project_contact_path(@project, marc) }
 
-    assert_current_path project_contact_path(@project, marc)
-    assert_selector "h1", text: "Marc Lefèvre"
+    within("dialog[open]") { assert_selector "h2#contact-title", text: "Marc Lefèvre" }
+    assert_current_path project_contacts_path(@project)
   end
 
   test "filters the exchange web by organization and search, keeping the members of the project" do

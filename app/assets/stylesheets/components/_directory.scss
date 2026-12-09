@@ -302,59 +302,8 @@ body.project-shell {
     }
   }
 
-  .dir-sheet {
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
-  }
-
-  .dir-back {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--ps-label-secondary);
-    text-decoration: none;
-
-    &:hover {
-      color: var(--ps-label);
-    }
-  }
-
-  .dir-sheet-header {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    min-width: 0;
-
-    .ps-tile-title {
-      margin: 0;
-      overflow-wrap: anywhere;
-    }
-  }
-
-  .dir-sheet-initial {
-    width: 55px;
-    height: 55px;
-    flex: 0 0 55px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background: var(--ps-label-secondary);
-    color: var(--ps-bg); // l'inverse de la page : blanc en clair, noir en sombre
-    font-size: 22px;
-    font-weight: 600;
-  }
-
-  .dir-sheet-identity {
-    min-width: 0;
-  }
-
   .dir-sheet-subtitle {
-    margin: 2px 0 0;
+    margin: -6px 0 13px;
     color: var(--ps-label-secondary);
     font-size: 14px;
   }
@@ -380,11 +329,16 @@ body.project-shell {
     }
   }
 
+  // Fiche d'un contact, dans le panneau latéral : mails, pièces, tâches et événements côte à côte s'il y a la place
   .dir-sheet-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 13px;
-    margin-top: 13px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 21px;
+    margin-top: 21px;
+
+    .dir-section-title {
+      font-size: 22px;
+    }
   }
 
   .dir-sheet-list {
@@ -418,12 +372,6 @@ body.project-shell {
   .dir-sheet-meta {
     font-size: 13px;
     color: var(--ps-label-secondary);
-  }
-
-  @media (max-width: 1080px) {
-    .dir-sheet-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 }
 

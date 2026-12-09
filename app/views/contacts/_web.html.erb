@@ -38,7 +38,7 @@
           <% end %>
           <% if participant.contact %>
             <%= link_to label, project_contact_path(participant.contact.project_id, participant.contact),
-                        class: classes, style: style, data: filter,
+                        class: classes, style: style, data: filter.merge(turbo_frame: "modal"),
                         title: "#{participant.name} : #{mails} ; ouvrir sa fiche" %>
           <% else %>
             <%= tag.span label, class: classes, style: style, data: filter, title: "#{participant.name} : #{mails}" %>

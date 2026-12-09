@@ -1,18 +1,14 @@
-<%# Fiche d'un contact (#31) : ses coordonnées, puis tout ce qui le concerne dans le projet. %>
-<%# Chaque élément s'ouvre dans une fenêtre, sans quitter la fiche ; la fenêtre propose d'aller à sa vue d'origine. %>
+<%# Fiche d'un contact (#31), dans le panneau latéral du Turbo Frame « modal » : ses coordonnées, puis tout ce qui %>
+<%# le concerne dans le projet. Un mail, une pièce, une tâche ou un événement s'ouvre dans le même panneau, qui propose %>
+<%# d'aller à sa vue d'origine. Ouverte directement par son adresse, la fiche ramène à l'Annuaire à la fermeture. %>
+<% content_for :modal, "true" %>
 <% name = @contact.display_name %>
-<section class="ps-tile dir-sheet" aria-labelledby="contact-title">
-  <%= link_to project_contacts_path(@project, anchor: dom_id(@contact)), class: "dir-back" do %>
-    <%= project_icon(:chevron_left, size: 16, stroke_width: 2) %>Annuaire
-  <% end %>
 
-  <header class="dir-sheet-header">
-    <span class="dir-sheet-initial" aria-hidden="true"><%= name.first.upcase %></span>
-    <div class="dir-sheet-identity">
-      <h1 class="ps-tile-title" id="contact-title"><%= name %></h1>
-      <p class="dir-sheet-subtitle"><%= [@contact.role.presence, @contact.organization.presence].compact.join(" · ").presence || "Rôle et organisation à préciser" %></p>
-    </div>
-  </header>
+<%= turbo_frame_tag "modal" do %>
+  <%= render layout: "projects/layout/side_panel",
+             locals: { title: name, title_id: "contact-title",
+                       return_url: project_contacts_path(@project, anchor: dom_id(@contact)) } do %>
+  <p class="dir-sheet-subtitle"><%= [@contact.role.presence, @contact.organization.presence].compact.join(" · ").presence || "Rôle et organisation à préciser" %></p>
 
   <dl class="dir-sheet-facts">
     <div>
@@ -32,10 +28,9 @@
       <dd><%= directory_date(@emails.filter_map(&:sent_at).min) %></dd>
     </div>
   </dl>
-</section>
 
 <div class="dir-sheet-grid">
-  <section class="ps-tile dir-sheet-part" aria-labelledby="contact-mails">
+  <section class="dir-sheet-part" aria-labelledby="contact-mails">
     <h2 class="dir-section-title" id="contact-mails">Mails · <%= @emails.size %></h2>
     <% if @emails.any? %>
       <ul class="dir-sheet-list">
@@ -53,7 +48,7 @@
     <% end %>
   </section>
 
-  <section class="ps-tile dir-sheet-part" aria-labelledby="contact-documents">
+  <section class="dir-sheet-part" aria-labelledby="contact-documents">
     <h2 class="dir-section-title" id="contact-documents">Pièces envoyées · <%= @pieces.size %></h2>
     <% if @pieces.any? %>
       <ul class="dir-sheet-list">
@@ -75,7 +70,7 @@
     <% end %>
   </section>
 
-  <section class="ps-tile dir-sheet-part" aria-labelledby="contact-events">
+  <section class="dir-sheet-part" aria-labelledby="contact-events">
     <h2 class="dir-section-title" id="contact-events">Tâches et événements · <%= @events.size %></h2>
     <% if @events.any? %>
       <ul class="dir-sheet-list">
@@ -95,3 +90,5 @@
     <% end %>
   </section>
 </div>
+  <% end %>
+<% end %>

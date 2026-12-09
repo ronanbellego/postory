@@ -13,7 +13,7 @@
   <th scope="row" class="dir-contact">
     <% if contact.name.present? %>
       <%= link_to contact.name, project_contact_path(contact.project_id, contact), class: "dir-contact-link",
-                  title: "Ouvrir la fiche de #{name}" %>
+                  title: "Ouvrir la fiche de #{name}", data: { turbo_frame: "modal" } %>
     <% else %>
       <span aria-hidden="true">—</span><span class="visually-hidden"><%= name %></span>
     <% end %>
@@ -21,7 +21,7 @@
   <td data-label="Adresse mail" class="dir-address">
     <% if contact.name.blank? && contact.address.present? %>
       <%= link_to contact.address, project_contact_path(contact.project_id, contact), class: "dir-contact-link",
-                  title: "Ouvrir la fiche de #{name}" %>
+                  title: "Ouvrir la fiche de #{name}", data: { turbo_frame: "modal" } %>
     <% else %>
       <%= contact.address.presence || "—" %>
     <% end %>

@@ -160,7 +160,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "shows the sheet of a contact with its mails, pieces and tasks, each linking to its view" do
+  test "shows the sheet of a contact in the side panel, with its mails, pieces and tasks, each opening in it" do
     contact = @project.contacts.create!(name: "Claire Dubois", address: "claire@etude.example", role: "Notaire",
                                         organization: "Étude Dubois")
     email = @user.emails.create!(message_id: "<1@example.com>", from_address: "claire@etude.example",
@@ -175,11 +175,12 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "nav[aria-label='Vues du projet'] a[aria-current='page']", "Annuaire"
-    assert_select "h1", "Claire Dubois"
+    assert_select "turbo-frame#modal dialog.ps-side[data-modal-return-url-value=?] .ps-side-sheet h2#contact-title",
+                  project_contacts_path(@project, anchor: "contact_#{contact.id}"), text: "Claire Dubois"
     assert_select ".dir-sheet-subtitle", "Notaire · Étude Dubois"
     assert_select "a[href=?]", "mailto:claire@etude.example"
     assert_select "#contact-mails", "Mails · 1"
-    # Chaque élément s'ouvre dans une fenêtre, sans quitter la fiche
+    # Chaque élément s'ouvre dans le même panneau
     assert_select "a[data-turbo-frame='modal'][href=?]", project_email_path(@project, email),
                   text: /Projet d'acte\s+Expéditeur · 12 mars/
     assert_select "a[data-turbo-frame='modal'][href=?]", project_document_path(@project, document), text: /Projet d'acte\.pdf/
@@ -196,7 +197,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
     get project_contact_path(@project, contact)
     assert_response :success
-    assert_select "h1", "Contact sans nom"
+    assert_select "h2#contact-title", "Contact sans nom"
   end
 
   test "shows empty sections for a contact without mails" do
@@ -216,8 +217,9 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
     get project_contacts_path(@project)
 
-    assert_select "a.dir-contact-link[href=?]", project_contact_path(@project, named), text: "Claire Dubois"
-    assert_select "a.dir-contact-link[href=?]", project_contact_path(@project, unnamed), text: "inconnu@example.com"
+    assert_select "a.dir-contact-link[data-turbo-frame='modal'][href=?]", project_contact_path(@project, named), text: "Claire Dubois"
+    assert_select "a.dir-contact-link[data-turbo-frame='modal'][href=?]", project_contact_path(@project, unnamed),
+                  text: "inconnu@example.com"
   end
 
   test "returns 404 for the sheet of a contact of another project" do
