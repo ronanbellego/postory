@@ -11,15 +11,22 @@ module SuggestionsHelper
     SUGGESTION_STATUSES.fetch(suggestion.status, suggestion.status.humanize)
   end
 
+  # L'intitulé corrigé par l'utilisateur (#40), sinon celui de l'agent
   def suggestion_title(suggestion)
     payload = suggestion.payload || {}
-    payload["title"].presence || payload["label"].presence || payload["filename"].presence ||
+    corrected = suggestion.corrections["title"].presence
+    corrected || payload["title"].presence || payload["label"].presence || payload["filename"].presence ||
       suggestion_kind_label(suggestion)
   end
 
   # Bouton d'acceptation, dans les mots de la vue qu'alimente la suggestion
+  # Le bouton dit où va l'élément accepté : la Timeline, ou la Bibliothèque pour une pièce jointe au mail.
+  # Une pièce seulement citée, sans fichier, n'a rien à classer : « Accepter ».
   def suggestion_accept_label(suggestion)
-    suggestion.view == "timeline" ? "Ajouter à la Timeline" : "Accepter"
+    if suggestion.view == "timeline" then "Ajouter à la Timeline"
+    elsif suggestion.document then "Ajouter à la Bibliothèque"
+    else "Accepter"
+    end
   end
 
   # Message affiché après l'acceptation : ce qui a changé dans le projet
@@ -42,13 +49,15 @@ module SuggestionsHelper
     [date, suggestion_outcome(suggestion)].compact.join(" · ")
   end
 
-  # Ce qu'une suggestion acceptée a changé dans le projet, ou nil
+  # Ce qu'une suggestion acceptée a changé dans le projet, ou nil ; « modifiée puis … » si l'utilisateur l'a
+  # corrigée avant de l'accepter (#40)
   def suggestion_outcome(suggestion)
     return unless suggestion.status == "accepted"
 
-    if suggestion.view == "timeline" then "ajoutée à la Timeline"
-    elsif suggestion.document_id then "classée dans la Bibliothèque"
-    end
+    outcome = if suggestion.view == "timeline" then "ajoutée à la Timeline"
+              elsif suggestion.document_id then "classée dans la Bibliothèque"
+              end
+    suggestion.corrections.present? && outcome ? "modifiée puis #{outcome}" : outcome
   end
 
   # Une date ISO de l'agent (« 2026-10-20 ») en date française (« 20 octobre 2026 ») ; laissée telle quelle sinon

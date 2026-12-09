@@ -6,19 +6,29 @@ module Ai
   #   n'en a pas. Rien de ce que l'utilisateur a saisi n'est écrasé ;
   # - une pièce citée sans pièce jointe, ou un montant, n'a rien à mettre à jour : l'acceptation est seulement
   #   enregistrée, et figure dans l'historique des décisions du mail (renvoie nil).
+  #
+  # « Modifier » (#40) passe les valeurs corrigées dans corrections : elles remplacent celles de l'agent
+  # (title, starts_on, ends_on, contact_id, phase pour la Timeline ; tag, note pour une pièce). Ce qui diffère
+  # de la proposition de l'agent est noté dans payload["corrections"], qui garde aussi la proposition d'origine.
+  # Une valeur refusée par le modèle lève ActiveRecord::RecordInvalid sur l'élément corrigé, sans rien enregistrer.
   class SuggestionAcceptor
     class InvalidSuggestion < StandardError; end
 
-    def initialize(suggestion:, project:)
+    EVENT_FIELDS = %w[title starts_on ends_on contact_id phase].freeze
+    DOCUMENT_FIELDS = %w[tag note].freeze
+
+    def initialize(suggestion:, project:, corrections: {})
       @suggestion = suggestion
       @project = project
+      @corrections = corrections.to_h.stringify_keys
     end
 
     def call
       @suggestion.with_lock do
         validate_suggestion!
-        record = apply
-        @suggestion.update!(status: "accepted")
+        record, changes = apply
+        payload = changes.present? ? @suggestion.payload.merge("corrections" => changes) : @suggestion.payload
+        @suggestion.update!(status: "accepted", payload:)
         record
       end
     end
@@ -37,66 +47,35 @@ module Ai
       raise InvalidSuggestion, "Une tâche annulée ne peut pas être ajoutée à la Timeline."
     end
 
+    # [élément mis à jour, corrections retenues]
     def apply
       case @suggestion.kind
-      when "event", "task" then create_event
+      when "event", "task" then save_corrected(draft_event, EVENT_FIELDS)
       when "document" then classify_document
+      else [nil, {}]
       end
     end
 
+    # Une pièce citée sans pièce jointe n'a rien à classer
     def classify_document
-      document = @suggestion.document
-      return unless document
+      return [nil, {}] unless @suggestion.document
 
-      document.tag = Document.known_tag(@suggestion.payload["document_type"]) if document.tag.blank?
-      document.note = @suggestion.payload["description"] if document.note.blank?
-      document.save!
-      document
+      save_corrected(@suggestion.draft_document, DOCUMENT_FIELDS)
     end
 
-    def create_event
-      attributes = {
-        project: @project,
-        email: @suggestion.email,
-        kind: @suggestion.kind,
-        title: suggestion_title,
-        status: event_status
-      }.merge(date_attributes)
-
-      Event.create!(attributes)
+    # Une date illisible de l'agent ne bloque pas une acceptation corrigée : le formulaire la laisse à remplir
+    def draft_event
+      @suggestion.draft_event(@project, strict: @corrections.empty?)
+    rescue Suggestion::InvalidDate => e
+      raise InvalidSuggestion, e.message
     end
 
-    def suggestion_title
-      @suggestion.payload.fetch("title")
-    end
-
-    def event_status
-      return unless @suggestion.kind == "task"
-
-      @suggestion.payload["status"] == "completed" ? "done" : "open"
-    end
-
-    def date_attributes
-      if @suggestion.kind == "event"
-        {
-          starts_on: parse_date("starts_at"),
-          ends_on: parse_date("ends_at")
-        }
-      else
-        { ends_on: parse_date("due_at") }
-      end
-    end
-
-    def parse_date(field)
-      value = @suggestion.payload[field]
-      return if value.blank?
-
-      date = Time.zone.parse(value)
-      raise ArgumentError if date.nil?
-
-      date.to_date
-    rescue ArgumentError, TypeError
-      raise InvalidSuggestion, "La date « #{value} » est invalide."
+    def save_corrected(record, fields)
+      proposed = record.attributes.slice(*fields)
+      record.assign_attributes(@corrections.slice(*fields).transform_values(&:presence))
+      record.save!
+      changes = record.attributes.slice(*fields).reject { |field, value| value == proposed[field] }
+      [record, changes.transform_values(&:as_json)]
     end
   end
 end

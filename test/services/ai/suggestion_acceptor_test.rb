@@ -58,10 +58,59 @@ module Ai
       assert_raises(SuggestionAcceptor::InvalidSuggestion) { accept(foreign) }
     end
 
+    test "adds the corrected event to the Timeline and keeps what the agent proposed (#40)" do
+      suggestion = suggestion_for(@project, @email, kind: "event", title: "Signature",
+                                                    payload: { "starts_at" => "2027-01-15" })
+
+      event = accept(suggestion, title: "Signature de l'acte", starts_on: "2027-01-20", ends_on: "",
+                                 phase: "Signature", contact_id: "")
+
+      assert_equal ["event", "Signature de l'acte", Date.new(2027, 1, 20), nil, "Signature", @email],
+                   [event.kind, event.title, event.starts_on, event.ends_on, event.phase, event.email]
+      suggestion.reload
+      assert_equal "accepted", suggestion.status
+      assert_equal "Signature", suggestion.payload["title"]
+      assert_equal({ "title" => "Signature de l'acte", "starts_on" => "2027-01-20", "phase" => "Signature" },
+                   suggestion.corrections)
+    end
+
+    test "records no correction when the form is sent unchanged (#40)" do
+      suggestion = suggestion_for(@project, @email, title: "Envoyer le RIB", payload: { "due_at" => "2026-12-12" })
+
+      accept(suggestion, title: "Envoyer le RIB", ends_on: "2026-12-12", phase: "", contact_id: "")
+
+      assert_empty suggestion.reload.corrections
+    end
+
+    test "lets the user date a task whose date the agent could not read (#40)" do
+      unreadable = suggestion_for(@project, @email, title: "Signer", payload: { "due_at" => "fin du mois" })
+      assert_raises(SuggestionAcceptor::InvalidSuggestion) { accept(unreadable) }
+
+      task = accept(unreadable, title: "Signer", ends_on: "2026-12-31")
+      assert_equal Date.new(2026, 12, 31), task.ends_on
+    end
+
+    test "saves nothing when the correction is invalid (#40)" do
+      suggestion = suggestion_for(@project, @email, title: "Envoyer le RIB")
+
+      assert_no_difference -> { @project.events.count } do
+        assert_raises(ActiveRecord::RecordInvalid) { accept(suggestion, title: " ") }
+      end
+      assert_equal "pending", suggestion.reload.status
+    end
+
+    test "classifies the piece with the corrected tag and note, even over its own (#40)" do
+      piece = @project.documents.create!(name: "Compromis.pdf", email: @email, tag: "justificatif", note: "Ma note")
+
+      accept(document_suggestion(piece, "contrat et acte", "Projet de compromis."), tag: "contrat et acte", note: "Signé")
+
+      assert_equal ["contrat et acte", "Signé"], [piece.reload.tag, piece.note]
+    end
+
     private
 
-    def accept(suggestion)
-      SuggestionAcceptor.new(suggestion:, project: @project).call
+    def accept(suggestion, **corrections)
+      SuggestionAcceptor.new(suggestion:, project: @project, corrections:).call
     end
 
     def document_suggestion(piece, type, description)

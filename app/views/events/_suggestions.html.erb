@@ -1,6 +1,6 @@
 <%# Suggestions de l'agent encore à examiner, sous le mail dont elles viennent. Un événement ou une tâche %>
 <%# s'ajoute à la Timeline ; accepter une pièce citée classe sa pièce jointe dans la Bibliothèque (#175). %>
-<%# Après l'action, retour ici. %>
+<%# « Modifier » ouvre le formulaire prérempli (#40). Après l'action, retour ici. %>
 <%# locals: (project:, suggestions:, today:) %>
 <ul class="tl-suggestions" role="list" aria-label="Suggestions de l'agent pour ce mail">
   <% suggestions.each do |suggestion| %>
@@ -14,6 +14,10 @@
         <%= button_to suggestion_accept_label(suggestion), accept_project_suggestion_path(project, suggestion),
                       params: { return_to: "timeline" }, class: "ps-pill ps-pill--dark tl-suggestion-action",
                       form: { data: { turbo_frame: "_top" } } %>
+        <% if suggestion.editable? %>
+          <%= link_to "Modifier", edit_project_suggestion_path(project, suggestion, return_to: "timeline"),
+                      class: "ps-pill ps-pill--quiet tl-suggestion-action", data: { turbo_frame: "modal" } %>
+        <% end %>
         <%= button_to "Refuser", reject_project_suggestion_path(project, suggestion),
                       params: { return_to: "timeline" }, class: "ps-pill ps-pill--quiet tl-suggestion-action",
                       form: { data: { turbo_frame: "_top" } } %>
