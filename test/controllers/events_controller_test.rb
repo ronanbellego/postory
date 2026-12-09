@@ -87,8 +87,8 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
       assert_select ".tl-day", 30
       assert_select ".tl-bar[data-phase='Offre et compromis'][style*='grid-row: 22 / 31']", text: "Offre et compromis"
       assert_select ".tl-bar[data-phase='Financement'][style*='grid-row: 20 / 21']"
-      assert_select ".tl-item--event .tl-phase.tl-c0", "Offre et compromis"
-      assert_select ".tl-item--task .tl-phase.tl-c1", "Financement"
+      assert_select ".tl-item--event .tl-phase.ps-tone--0", "Offre et compromis"
+      assert_select ".tl-item--task .tl-phase.ps-tone--1", "Financement"
     end
   end
 

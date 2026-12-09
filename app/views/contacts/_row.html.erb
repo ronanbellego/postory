@@ -1,6 +1,7 @@
 <%# Une ligne de l'Annuaire. « Modifier » la passe en édition : le rôle et l'organisation deviennent %>
 <%# des champs, rattachés au formulaire de la dernière cellule par leur attribut form (un <form> ne peut pas %>
-<%# envelopper une ligne de tableau). %>
+<%# envelopper une ligne de tableau). L'organisation prend la teinte de son étiquette de filtre. %>
+<%# locals: (row:, tone:) %>
 <% contact = row.contact %>
 <% first_email = row.first_email %>
 <% form_id = dom_id(contact, :form) %>
@@ -33,7 +34,13 @@
            data-contact-row-target="first">
   </td>
   <td data-label="Organisation">
-    <span class="dir-view"><%= contact.organization.presence || "—" %></span>
+    <span class="dir-view">
+      <% if contact.organization.present? %>
+        <span class="dir-org <%= tone %>"><%= contact.organization %></span>
+      <% else %>
+        —
+      <% end %>
+    </span>
     <input type="text" form="<%= form_id %>" name="contact[organization]" value="<%= contact.organization %>"
            list="contact-organizations" maxlength="100" class="dir-input dir-edit" placeholder="Organisation"
            aria-label="Organisation de <%= name %>">
