@@ -71,4 +71,31 @@
       <%= project_icon(:send, size: 20, stroke_width: 2) %>
     </button>
   </form>
+
+  <div class="dropup">
+    <button type="button" class="ps-round ps-actions-toggle"
+            data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="Actions" title="Actions">
+      <%= project_icon(:plus, size: 24, stroke_width: 2, class: "ps-icon-closed") %>
+      <%= project_icon(:close, size: 22, stroke_width: 2, class: "ps-icon-open") %>
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end ps-actions-menu" aria-label="Actions">
+      <li>
+        <%= link_to new_project_event_path(project), class: "ps-glass ps-pill", data: { turbo_frame: "modal" } do %>
+          <%= project_icon(:task) %>Ajouter une tâche
+        <% end %>
+      </li>
+
+      <% ProjectsHelper::PROJECT_ACTIONS.each do |action| %>
+        <li>
+          <button type="button" class="ps-glass ps-pill"
+                  aria-disabled="true" title="Bientôt disponible">
+            <%= project_icon(action[:icon]) %><%= action[:label] %>
+            <span class="ps-soon">Bientôt</span>
+          </button>
+        </li>
+      <% end %>
+    </ul>
+  </div>
 </div>
