@@ -146,17 +146,17 @@ class LibraryTest < ApplicationSystemTestCase
 
     within(".lib-row", text: "Compromis de vente.pdf") do
       click_on "Modifier"
-      fill_in "Étiquette de « Compromis de vente.pdf »", with: "justificatif"
+      find("input[name='document[tag]']").fill_in(with: "justificatif")
       click_on "Annuler"
       assert_selector ".lib-badge", text: "Contrat et acte"
 
       click_on "Modifier"
-      fill_in "Étiquette de « Compromis de vente.pdf »", with: "justificatif"
+      find("input[name='document[tag]']").fill_in(with: "justificatif")
       click_on "Enregistrer"
     end
 
     assert_text "« Compromis de vente.pdf » est étiquetée « justificatif »."
-    assert_selector ".lib-row", text: /Compromis de vente\.pdf.*Justificatif/
+    assert_selector ".lib-row", text: /Compromis de vente\.pdf.*Justificatif/m
     assert_selector ".lib-chip", text: /Justificatif\s+1/
   end
 end

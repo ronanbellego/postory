@@ -213,6 +213,6 @@ class TimelineTest < ApplicationSystemTestCase
     end
 
     assert_text "« Envoyer les trois derniers bulletins » a été modifiée."
-    assert_selector ".tl-item", text: /Envoyer les trois derniers bulletins.*Banque/
+    assert_selector ".tl-item", text: /Envoyer les trois derniers bulletins.*Banque/m
   end
 end
