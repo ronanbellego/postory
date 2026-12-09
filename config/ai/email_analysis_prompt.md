@@ -90,6 +90,16 @@ L'urgence doit être évaluée selon la proximité de l'échéance, ses conséqu
 
 Si la date ou l'urgence ne peut pas être déterminée, ne l'invente pas.
 
+PHASES DU DOSSIER
+
+Rattache chaque événement, échéance et tâche à la phase du dossier dont il relève : une grande étape, par exemple « Offre et compromis », « Financement » ou « Signature de l'acte » pour un achat immobilier.
+
+Le contexte du projet donne les phases déjà utilisées (project.phases). Reprends en priorité l'une d'elles, écrite exactement de la même façon.
+
+N'en propose une nouvelle que si aucune ne convient : un nom court de deux à quatre mots, sans date ni nom de personne, assez général pour regrouper plusieurs éléments.
+
+Utilise null si l'élément ne relève clairement d'aucune étape.
+
 6. INFORMATIONS FINANCIERES
 
 Identifie les prix, acomptes, frais, soldes, remboursements, échéanciers, pénalités et autres montants.

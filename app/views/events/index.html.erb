@@ -34,48 +34,59 @@
       <% end %>
     </div>
   <% else %>
-    <%= render "events/filters", timeline: timeline %>
+    <div data-timeline-target="timelinePane">
+      <%= render "events/filters", timeline: timeline %>
 
-    <p class="tl-empty" data-timeline-target="noMatch" hidden>
-      Aucun élément ne correspond à la recherche ou aux filtres.
-      <button type="button" class="tl-link" data-action="timeline#reset">Tout afficher</button>
-    </p>
+      <p class="tl-empty" data-timeline-target="noMatch" hidden>
+        Aucun élément ne correspond à la recherche ou aux filtres.
+        <button type="button" class="tl-link" data-action="timeline#reset">Tout afficher</button>
+      </p>
 
-    <% if timeline.days.any? %>
-      <%# Une rangée de grille par jour, le plus récent en haut : on descend pour remonter l'historique. %>
-      <%# Les barres de phase couvrent les rangées de leurs jours. %>
-      <% day_count = timeline.days.size %>
-      <div class="tl-board" data-timeline-target="board" data-view="condensed"
-           style="grid-template-columns: <%= timeline_columns(timeline) %>">
-        <% timeline.phase_spans.each do |span| %>
-          <% row_start = day_count - timeline.row_of(span.ends_on) + 1 %>
-          <% row_end = day_count - timeline.row_of(span.starts_on) + 1 %>
-          <div class="tl-bar <%= timeline_phase_color(timeline, span.name) %>" aria-hidden="true"
-               data-timeline-target="bar" data-phase="<%= span.name %>"
-               style="grid-column: <%= span.lane + 1 %>; grid-row: <%= row_start %> / <%= row_end + 1 %>">
-            <span class="tl-bar-label"><%= span.name %></span>
-          </div>
-        <% end %>
-
-        <ol class="tl-days" role="list">
-          <% timeline.days.reverse.each_with_index do |day, index| %>
-            <%= render "events/day", day: day, timeline: timeline, row: index + 1,
-                                     month_heading: timeline_month_heading?(day, latest: index.zero?) %>
+      <% if timeline.days.any? %>
+        <%# Une rangée de grille par jour, le plus récent en haut : on descend pour remonter l'historique. %>
+        <%# Les barres de phase couvrent les rangées de leurs jours. %>
+        <% day_count = timeline.days.size %>
+        <div class="tl-board" data-timeline-target="board" data-view="condensed"
+             style="grid-template-columns: <%= timeline_columns(timeline) %>">
+          <% timeline.phase_spans.each do |span| %>
+            <% row_start = day_count - timeline.row_of(span.ends_on) + 1 %>
+            <% row_end = day_count - timeline.row_of(span.starts_on) + 1 %>
+            <div class="tl-bar <%= timeline_phase_color(timeline, span.name) %>" aria-hidden="true"
+                 data-timeline-target="bar" data-phase="<%= span.name %>"
+                 style="grid-column: <%= span.lane + 1 %>; grid-row: <%= row_start %> / <%= row_end + 1 %>">
+              <span class="tl-bar-label"><%= span.name %></span>
+            </div>
           <% end %>
-        </ol>
-      </div>
-    <% end %>
 
-    <% if timeline.undated_items.any? %>
-      <div class="tl-undated" data-timeline-target="undated">
-        <h2 class="tl-subtitle">Non daté</h2>
-        <ol class="tl-day-items">
-          <% timeline.undated_items.each do |item| %>
-            <%= render "events/item", item: item, timeline: timeline %>
-          <% end %>
-        </ol>
-      </div>
-    <% end %>
+          <ol class="tl-days" role="list">
+            <% timeline.days.reverse.each_with_index do |day, index| %>
+              <%= render "events/day", day: day, timeline: timeline, row: index + 1,
+                                       month_heading: timeline_month_heading?(day, latest: index.zero?) %>
+            <% end %>
+          </ol>
+        </div>
+      <% end %>
+
+      <% if timeline.undated_items.any? %>
+        <div class="tl-undated" data-timeline-target="undated">
+          <h2 class="tl-subtitle">Non daté</h2>
+          <ol class="tl-day-items">
+            <% timeline.undated_items.each do |item| %>
+              <%= render "events/item", item: item, timeline: timeline %>
+            <% end %>
+          </ol>
+        </div>
+      <% end %>
+
+    </div>
+
+    <%# Vue « Tableau » (#206) : les données brutes (#19), chargées quand on choisit la vue. Ses filtres restent dans %>
+    <%# le cadre sans changer l'adresse de la Timeline ; après une mise à jour sur place, le cadre se recharge. %>
+    <div class="tl-table-pane" data-timeline-target="tablePane" hidden>
+      <%= turbo_frame_tag "raw_emails", src: project_raw_emails_path(@project), loading: :lazy, refresh: :morph do %>
+        <p class="tl-empty">Chargement des données brutes…</p>
+      <% end %>
+    </div>
 
     <%# Phases proposées par « Modifier » sur chaque événement ou tâche %>
     <datalist id="timeline-phases">

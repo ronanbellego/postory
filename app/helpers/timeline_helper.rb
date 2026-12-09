@@ -12,7 +12,8 @@ module TimelineHelper
   FAMILY_ICONS = { "mail" => :mail, "event" => :calendar, "task" => :task }.freeze
   TASK_STATUSES = { "open" => "À faire", "done" => "Faite" }.freeze
   STATUS_FILTERS = { "open" => "En cours", "done" => "Terminées" }.freeze
-  VIEWS = { "condensed" => "Condensée", "calendar" => "Calendrier" }.freeze
+  # « Tableau » (#206) : les données brutes du projet (#19), chargées à la demande
+  VIEWS = { "condensed" => "Condensée", "calendar" => "Calendrier", "table" => "Tableau" }.freeze
 
   def timeline_icon(item, size: 16)
     project_icon(FAMILY_ICONS.fetch(item.family), size: size)

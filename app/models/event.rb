@@ -6,6 +6,9 @@ class Event < ApplicationRecord
   belongs_to :contact, optional: true
   belongs_to :email, optional: true
 
+  # Une phase vide n'en est pas une : « Sans phase » dans la Timeline
+  normalizes :phase, with: ->(phase) { phase.squish.presence }
+
   validates :kind, inclusion: { in: KINDS }
   validates :title, presence: true
   validates :status, inclusion: { in: STATUSES }, allow_nil: true

@@ -3,8 +3,14 @@
 <%# d'où on peut le retirer du projet ; un mail retiré se remet depuis le filtre « Retirés du projet ». %>
 <% content_for :title, "Données brutes · #{@project.title} · #{app_name}" %>
 
-<section class="ps-tile" aria-labelledby="raw-title">
-  <%= render "raw_emails/data", project: @project, raw: @raw_data, title_tag: :h1, title_class: "ps-tile-title",
-                                title: "Données brutes", erasable: @owner,
-                                filter_path: ->(filter) { project_raw_emails_path(@project, filter:) } %>
-</section>
+<% filter_path = ->(filter) { project_raw_emails_path(@project, filter:) } %>
+<% if turbo_frame_request? %>
+  <%# Dans la vue « Tableau » de la Timeline (#206) : seulement le cadre, sous le titre de la Timeline %>
+  <%= render "raw_emails/data", project: @project, raw: @raw_data, title_tag: :h2, title_class: "tl-subtitle",
+                                title: "Données brutes", erasable: @owner, filter_path: %>
+<% else %>
+  <section class="ps-tile" aria-labelledby="raw-title">
+    <%= render "raw_emails/data", project: @project, raw: @raw_data, title_tag: :h1, title_class: "ps-tile-title",
+                                  title: "Données brutes", erasable: @owner, filter_path: %>
+  </section>
+<% end %>

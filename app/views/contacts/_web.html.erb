@@ -13,26 +13,45 @@
     <p class="dir-empty">La toile se dessine dès qu'un mail du projet relie deux personnes.</p>
   <% else %>
     <div class="dir-web-scroll">
-      <div class="dir-web">
+      <%# Survoler ou parcourir au clavier une personne fait ressortir ses traits (#203) %>
+      <div class="dir-web" data-directory-target="web">
         <svg class="dir-web-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <% web.links.reverse_each do |link| %>
-            <line data-directory-target="line" data-from="<%= link.source.participant.key %>"
-                  data-to="<%= link.target.participant.key %>" x1="<%= link.source.x %>" y1="<%= link.source.y %>" x2="<%= link.target.x %>" y2="<%= link.target.y %>"
-                  vector-effect="non-scaling-stroke" style="stroke-width: <%= web.stroke_width(link) %>px"></line>
+          <ellipse class="dir-web-ring" cx="50" cy="50" rx="<%= ExchangeWeb::RADIUS_X %>" ry="<%= ExchangeWeb::RADIUS_Y %>"
+                   vector-effect="non-scaling-stroke"></ellipse>
+          <ellipse class="dir-web-ring" cx="50" cy="50" rx="<%= ExchangeWeb::RADIUS_X / 2 %>"
+                   ry="<%= ExchangeWeb::RADIUS_Y / 2 %>" vector-effect="non-scaling-stroke"></ellipse>
+          <% web.links.reverse_each.with_index do |link, index| %>
+            <path d="<%= exchange_web_curve(link).path %>" pathLength="1"
+                  class="dir-web-line <%= exchange_web_link_tone(link, tones) %>"
+                  data-directory-target="line" data-from="<%= link.source.participant.key %>"
+                  data-to="<%= link.target.participant.key %>" vector-effect="non-scaling-stroke"
+                  style="stroke-width: <%= web.stroke_width(link) %>px; --i: <%= index %>"></path>
           <% end %>
         </svg>
-        <% web.nodes.each do |node| %>
+        <%# Le nombre de mails, au milieu de chaque trait %>
+        <% web.links.each_with_index do |link, index| %>
+          <% curve = exchange_web_curve(link) %>
+          <span class="dir-web-count <%= exchange_web_link_tone(link, tones) %>" aria-hidden="true"
+                data-directory-target="line" data-from="<%= link.source.participant.key %>"
+                data-to="<%= link.target.participant.key %>"
+                style="left: <%= curve.label_x %>%; top: <%= curve.label_y %>%; --i: <%= index %>"
+                title="<%= directory_count(link.mail_count, 'mail') %>"><%= link.mail_count %></span>
+        <% end %>
+        <% web.nodes.each_with_index do |node, index| %>
           <% participant = node.participant %>
           <% tone = tones[participant.contact&.organization.presence] unless node.center? %>
           <% classes = ["dir-web-node", { "dir-web-node--center": node.center? }, tone] %>
-          <% style = "left: #{node.x}%; top: #{node.y}%" %>
-          <% filter = { directory_target: "node", key: participant.key } %>
+          <% style = "left: #{node.x}%; top: #{node.y}%; --i: #{index}" %>
+          <% filter = { directory_target: "node", key: participant.key,
+                        action: "mouseenter->directory#highlight mouseleave->directory#unhighlight " \
+                                "focus->directory#highlight blur->directory#unhighlight" } %>
           <% if participant.contact %>
             <% filter.merge!(organization: participant.contact.organization.presence.to_s,
                              search: directory_search_text(participant.contact)) %>
           <% end %>
           <% mails = "#{directory_count(node.mail_count, 'mail')} échangés" %>
           <% label = capture do %>
+            <span class="dir-web-avatar" aria-hidden="true"><%= exchange_web_initials(participant) %></span>
             <span class="dir-web-name"><%= participant.name %></span>
             <% if (subtitle = exchange_web_subtitle(participant)) %>
               <span class="dir-web-role"><%= subtitle %></span>
@@ -48,7 +67,7 @@
         <% end %>
       </div>
     </div>
-    <p class="dir-web-legend">L'épaisseur d'un trait suit le nombre de mails échangés, copies comprises. Un clic sur une personne ouvre sa fiche.</p>
+    <p class="dir-web-legend">Le nombre sur un trait, et son épaisseur, suivent les mails échangés, copies comprises. Survoler une personne fait ressortir ses échanges ; un clic ouvre sa fiche.</p>
 
     <%# Les mêmes échanges en texte, pour les lecteurs d'écran %>
     <ul class="visually-hidden">

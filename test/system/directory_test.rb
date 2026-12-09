@@ -258,6 +258,25 @@ class DirectoryTest < ApplicationSystemTestCase
     end
   end
 
+  test "brings out the exchanges of the hovered person on the web (#203)" do
+    email = @user.emails.create!(message_id: "<pret@example.com>", from_address: "marc@banque.fr",
+                                 from_name: "Marc Lefèvre", to_addresses: [@user.email], subject: "Offre de prêt",
+                                 sent_at: 2.days.ago)
+    ProjectEmail.create!(project: @project, email: email)
+    marc = @project.contacts.find_by!(address: "marc@banque.fr")
+    visit project_contacts_path(@project)
+    click_button "Toile des échanges"
+
+    find(".dir-web-node[data-key='contact-#{marc.id}']").hover
+    assert_selector ".dir-web.dir-web--focus"
+    assert_selector ".dir-web-node.is-linked[data-key='contact-#{marc.id}']"
+    assert_selector ".dir-web-node--center.is-linked"
+    assert_selector ".dir-web-line.is-linked", visible: :all
+
+    find("#directory-title").hover
+    assert_no_selector ".dir-web--focus"
+  end
+
   private
 
   # Ferme la fenêtre, puis attend que son cadre soit vidé (un <dialog> fermé est invisible pour Capybara)

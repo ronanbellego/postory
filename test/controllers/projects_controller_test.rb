@@ -248,6 +248,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       event = suggestion_for(@project, email, kind: "event", title: "Signature de l'acte",
                                               payload: { "starts_at" => "2027-01-15" })
       suggestion_for(@project, email, title: "Envoyer le RIB", payload: { "due_at" => "2026-12-12" })
+      suggestion_for(@project, email, title: "Relancer la banque", payload: { "phase" => "Financement" })
       suggestion_for(@project, email, kind: "document", title: "Diagnostic", payload: { "filename" => "DPE.pdf" })
       suggestion_for(@project, email, kind: "amount", title: "Dépôt de garantie", payload: { "amount" => 25_000 })
       suggestion_for(@project, email, title: "Payer", status: "rejected")
@@ -262,16 +263,21 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
           %w[kind title detail].filter_map { |part| item.at_css(".tl-suggestion-#{part}")&.text&.squish }
         end
         assert_equal [["Événement", "Signature de l'acte", "15 janv. 2027"], ["À faire", "Envoyer le RIB", "échéance 12 déc."],
-                      ["Pièce citée", "DPE.pdf"]], lines
+                      ["À faire", "Relancer la banque"], ["Pièce citée", "DPE.pdf"]], lines
+        # La phase proposée par l'agent (#197)
+        assert_select ".tl-suggestion", text: /Relancer la banque/ do
+          assert_select ".tl-phase[title='Phase proposée']", "Financement"
+        end
+        assert_select ".tl-suggestion .tl-phase", 1
         assert_select "form[action=?][data-turbo-frame='_top']", accept_project_suggestion_path(@project, event) do
           assert_select "input[name=return_to][value=timeline]", 1
           assert_select "button", "Ajouter à la Timeline"
         end
-        assert_select "button", text: "Ajouter à la Timeline", count: 2
+        assert_select "button", text: "Ajouter à la Timeline", count: 3
         assert_select "button", text: "Accepter", count: 1 # la pièce citée se classe dans la Bibliothèque (#175)
-        assert_select "button", text: "Refuser", count: 3
+        assert_select "button", text: "Refuser", count: 4
         # « Modifier » (#40) : l'événement et la tâche ; la pièce seulement citée n'a rien à corriger
-        assert_select "a[data-turbo-frame=modal]", text: "Modifier", count: 2
+        assert_select "a[data-turbo-frame=modal]", text: "Modifier", count: 3
         assert_select "a[href=?]", edit_project_suggestion_path(@project, event, return_to: "timeline")
       end
       assert_select ".tl-suggestion", text: /Dépôt de garantie/, count: 0
