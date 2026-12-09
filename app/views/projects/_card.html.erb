@@ -66,11 +66,9 @@
         <%= link_to project_raw_emails_path(project), class: "home-btn" do %>
           <%= project_icon(:database, size: 15) %>Données brutes<span class="visually-hidden"> de <%= project.title %></span>
         <% end %>
-        <% [[:plus, "Ajouter une vue complémentaire"], [:download, "Exporter"]].each do |icon, label| %>
-          <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
-            <%= project_icon(icon, size: 15) %><%= label %>
-          </span>
-        <% end %>
+        <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
+          <%= project_icon(:download, size: 15) %>Exporter
+        </span>
       </div>
     </div>
   </div>
