@@ -689,6 +689,29 @@ body.project-shell {
   border-bottom: 1px solid var(--ps-glass-border);
 }
 
+.ps-assistant-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ps-assistant-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ps-fill-tertiary);
+  color: var(--ps-label-secondary);
+
+  &:hover {
+    background: var(--ps-fill);
+  }
+}
+
 .ps-assistant-new {
   border: 0;
   border-radius: 999px;
