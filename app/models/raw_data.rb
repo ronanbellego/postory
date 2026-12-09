@@ -7,12 +7,18 @@
 #   raw.elements(email)  # { "amounts" => 2, "events" => 1 } : éléments repérés par l'agent, par type
 #   raw.link(email)      # rattachement au projet (ProjectEmail) : origine et date de retrait
 #   raw.pieces(email)    # pièces du projet issues du mail
+#   raw.suggestion_state(email)  # "pending", "accepted", "rejected", "partial", ou nil sans suggestion
 #
 # « Avec suggestions » garde les mails dont une suggestion de l'agent attend d'être examinée (Tableau de bord, #152).
+# Le tableau est aussi affiché sous les suggestions à traiter du Tableau de bord (#175).
 # Tous ces filtres ne montrent que les mails en vigueur (project.emails), sauf « Retirés » :
 # « Retirés » montre les mails écartés par « Retirer de ce projet », qu'on peut y remettre.
 class RawData
   FILTERS = %w[all pieces amounts suggestions removed].freeze
+
+  # État des suggestions d'un mail, celles qui alimentent une vue (les montants n'en ont pas encore) :
+  # au moins une à examiner, toutes acceptées, toutes refusées, ou certaines acceptées et d'autres refusées
+  SUGGESTION_STATES = %w[pending accepted rejected partial].freeze
 
   # Types d'éléments repérés par l'agent (Ai::EmailAnalyzer::RESULT_ARRAY_FIELDS), dans l'ordre d'affichage
   ELEMENTS = %w[participants events deadlines tasks amounts decisions documents project_updates open_questions].freeze
@@ -61,6 +67,14 @@ class RawData
     pieces_by_email.fetch(email.id, [])
   end
 
+  def suggestion_state(email)
+    statuses = suggestion_statuses[email.id]
+    return if statuses.blank?
+    return "pending" if statuses.include?("pending")
+
+    statuses.size == 1 ? statuses.first : "partial"
+  end
+
   private
 
   def scope(name)
@@ -88,6 +102,13 @@ class RawData
 
   def links
     @links ||= project.project_emails.where(email_id: emails.map(&:id)).index_by(&:email_id)
+  end
+
+  # Statuts distincts des suggestions de chaque mail, dans ce projet
+  def suggestion_statuses
+    @suggestion_statuses ||= project.suggestions.where(email_id: emails.map(&:id), kind: Suggestion::VIEWS.keys)
+                                    .distinct.pluck(:email_id, :status)
+                                    .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
   end
 
   def pieces_by_email

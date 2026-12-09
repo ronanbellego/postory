@@ -109,11 +109,11 @@ En tant qu'utilisateur, je veux interroger mon projet par écrit et retrouver me
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Toutes les vues** | poser une question sur son projet | une barre de conversation fixe en bas de l'écran, qui accepte une question écrite (« Quel est le montant de la dernière offre de prêt ? ») | V2 |
+| **Toutes les vues** | poser une question sur son projet | une barre de conversation fixe en bas de l'écran, qui accepte une question écrite (« Quel est le montant de la dernière offre de prêt ? »). Livré par #173 : la recherche porte sur les mails et les pièces de tous les projets de l'utilisateur, portée à trancher en équipe | V2 |
 | **Toutes les vues** | retrouver une information clé | une réponse courte qui cite le mail ou la pièce d'où elle vient, avec un lien pour l'ouvrir | V2 |
 | **Toutes les vues** | obtenir une synthèse ou un résumé | une réponse mise en forme selon la demande : résumé d'une période, liste de points, comparaison, état d'avancement d'un sujet | V2 |
 | **Toutes les vues** | poursuivre l'échange | la possibilité de poser une question de suivi sans tout réexpliquer, l'agent gardant le contexte de la conversation | V2 |
-| **Toutes les vues** | retrouver une conversation antérieure | le bouton Historique, à gauche de la barre, qui liste les conversations passées du projet avec leur date et permet de les rouvrir | V3 |
+| **Toutes les vues** | retrouver une conversation antérieure | le bouton Historique, à gauche de la barre, qui liste les conversations passées du projet avec leur date et permet de les rouvrir. Livré en avance par #173, sans la date et pour toutes les conversations de l'utilisateur, privées | V3 |
 | **Toutes les vues** | conserver une réponse utile | un bouton pour enregistrer la réponse comme note du projet | V3 |
 
 ### 9. Partager son projet et en garder la maîtrise

@@ -37,7 +37,7 @@ class TimelineTest < ApplicationSystemTestCase
     visit project_events_path(@project)
 
     click_button "Financement"
-    within(".tl") do
+    within(".tl-board") do # le bandeau « À surveiller », au-dessus, garde la tâche (#175)
       assert_no_text "Envoyer les bulletins de salaire"
       assert_text "Signature du compromis"
     end

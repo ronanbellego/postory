@@ -17,6 +17,40 @@ module SuggestionsHelper
       suggestion_kind_label(suggestion)
   end
 
+  # Bouton d'acceptation, dans les mots de la vue qu'alimente la suggestion
+  def suggestion_accept_label(suggestion)
+    suggestion.view == "timeline" ? "Ajouter à la Timeline" : "Accepter"
+  end
+
+  # Message affiché après l'acceptation : ce qui a changé dans le projet
+  def suggestion_accepted_notice(suggestion)
+    if suggestion.view == "timeline"
+      "« #{suggestion_title(suggestion)} » a été ajoutée à la Timeline."
+    elsif suggestion.document
+      "« #{suggestion.document.name} » a été classée dans la Bibliothèque."
+    else
+      "« #{suggestion_title(suggestion)} » a été acceptée."
+    end
+  end
+
+  # Historique des décisions (#175) : quand la suggestion a été validée ou refusée, et ce qu'elle a changé.
+  # La décision est la dernière modification d'une suggestion : updated_at en donne la date.
+  # « le 8 déc. 2026 à 14 h 05 · ajoutée à la Timeline », « … · classée dans la Bibliothèque »
+  def suggestion_decision(suggestion)
+    time = suggestion.updated_at
+    date = "le #{l(time.to_date, format: :timeline_with_year)} à #{l(time, format: :hour)}"
+    [date, suggestion_outcome(suggestion)].compact.join(" · ")
+  end
+
+  # Ce qu'une suggestion acceptée a changé dans le projet, ou nil
+  def suggestion_outcome(suggestion)
+    return unless suggestion.status == "accepted"
+
+    if suggestion.view == "timeline" then "ajoutée à la Timeline"
+    elsif suggestion.document_id then "classée dans la Bibliothèque"
+    end
+  end
+
   # Une date ISO de l'agent (« 2026-10-20 ») en date française (« 20 octobre 2026 ») ; laissée telle quelle sinon
   def suggestion_date(value)
     l(Date.iso8601(value.to_s), format: :long)

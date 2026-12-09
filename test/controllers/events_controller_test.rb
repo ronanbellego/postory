@@ -24,6 +24,38 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Signature chez le notaire", response.body
   end
 
+  test "watches the next deadline and the late tasks above the Timeline, with links to the tasks (#175)" do
+    travel_to Time.zone.local(2026, 12, 7, 10) do
+      @project.events.create!(kind: "task", status: "open", title: "Envoyer le RIB", ends_on: Date.new(2026, 12, 12))
+      waiting = @project.events.create!(kind: "task", status: "open", title: "Attente : Offre de prêt",
+                                        starts_on: Date.new(2026, 12, 1), ends_on: Date.new(2026, 12, 9))
+      late = @project.events.create!(kind: "task", status: "open", title: "Appeler la banque",
+                                     ends_on: Date.new(2026, 12, 6))
+      sign_in @user
+
+      get project_events_path(@project)
+
+      assert_select "#timeline .tl-watch .tl-watch-task--next" do
+        assert_select "a.tl-watch-link[href=?][data-action='timeline#reveal']",
+                      project_events_path(@project, anchor: "timeline-task-#{waiting.id}"), text: "Offre de prêt"
+      end
+      assert_equal "Réponse attendue 9 déc. · dans 2 jours", css_select(".tl-watch-task--next .tl-watch-date").text.squish
+      assert_select ".tl-watch-task--late", 1 do
+        assert_select "a.tl-watch-link[href=?]", project_events_path(@project, anchor: "timeline-task-#{late.id}"),
+                      text: "Appeler la banque"
+      end
+      assert_equal "Échéance 6 déc. · hier", css_select(".tl-watch-task--late .tl-watch-date").text.squish
+    end
+  end
+
+  test "says there is nothing to watch on a quiet project (#175)" do
+    sign_in @user
+
+    get project_events_path(@project)
+
+    assert_select ".tl-watch .tl-watch-quiet", "Aucune échéance à venir ni tâche en retard."
+  end
+
   test "returns 404 for a project of another user" do
     sign_in @user
     get project_events_path(@other_project)

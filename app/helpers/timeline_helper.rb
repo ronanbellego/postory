@@ -95,4 +95,21 @@ module TimelineHelper
   def timeline_late?(item, today:)
     item.family == "task" && item.record.late?(today)
   end
+
+  # Bandeau « À surveiller » (#175) : ce que la date veut dire, l'échéance d'une action ou la réponse attendue
+  # d'une attente
+  def timeline_deadline_label(task)
+    task.waiting? ? "Réponse attendue" : "Échéance"
+  end
+
+  # « aujourd'hui », « demain », « dans 5 jours » ; « hier », « il y a 3 jours » pour une tâche en retard
+  def timeline_days_from(date, today:)
+    days = (date - today).to_i
+    case days
+    when 0 then "aujourd'hui"
+    when 1 then "demain"
+    when -1 then "hier"
+    else days.positive? ? "dans #{days} jours" : "il y a #{-days} jours"
+    end
+  end
 end
