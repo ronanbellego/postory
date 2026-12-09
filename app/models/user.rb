@@ -28,4 +28,6 @@ class User < ApplicationRecord
            inverse_of: :requested_by,
            dependent: :nullify
   has_many :search_conversations, dependent: :destroy
+  has_many :requested_document_analyses, class_name: "DocumentAnalysis", foreign_key: :requested_by_id,
+                                         inverse_of: :requested_by, dependent: :nullify
 end

@@ -56,4 +56,26 @@ class RawDataTest < ApplicationSystemTestCase
     find(".lib-chip", text: "Tous les mails").click
     assert_selector ".raw-row", count: 2
   end
+
+  test "erases the chosen mails for good, after confirmation (#165)" do
+    visit project_raw_emails_path(@project)
+    assert_button "Effacer la sélection", disabled: true
+
+    find("input[aria-label='Choisir « Promotion de la semaine »']").check
+    assert_button "Effacer la sélection (1)", disabled: false
+
+    accept_confirm(/Effacer définitivement les mails choisis/) { click_button "Effacer la sélection (1)" }
+
+    assert_text "1 mail en cours d'effacement."
+    assert_no_text "Promotion de la semaine"
+    assert_text "Offre de prêt"
+  end
+
+  test "chooses every mail shown with the box of the header (#165)" do
+    visit project_raw_emails_path(@project)
+
+    find("input[aria-label='Choisir tous les mails affichés']").check
+
+    assert_button "Effacer la sélection (2)"
+  end
 end

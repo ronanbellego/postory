@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -147,6 +147,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
     t.index ["message_id"], name: "index_emails_on_message_id", unique: true
     t.index ["to_addresses"], name: "index_emails_on_to_addresses", using: :gin
     t.index ["user_id"], name: "index_emails_on_user_id"
+  end
+
+  create_table "erased_messages", force: :cascade do |t|
+    t.string "message_id_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["message_id_digest"], name: "index_erased_messages_on_message_id_digest", unique: true
   end
 
   create_table "events", force: :cascade do |t|

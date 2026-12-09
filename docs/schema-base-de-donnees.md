@@ -314,6 +314,36 @@ Points ouverts, signalés à la relecture de #173 :
 - **Blocages** : une extraction ou une analyse interrompue (redémarrage du worker) reste en `processing` ou `running`, sans relance possible.
 - **Performance** : `documents.extracted_text` est lu avec chaque document, y compris dans la Bibliothèque. Une table séparée réglerait ce point.
 
+## Effacement des données (#165)
+
+L'utilisateur peut effacer ses données pour de bon, au titre du droit à l'effacement (article 17 du RGPD). Trois points d'entrée, réservés au propriétaire du projet pour les deux premiers ; chacun retire l'accès aussitôt et fait l'effacement en arrière-plan (Solid Queue) :
+
+| Ce qu'on efface | Où | Service et job |
+| --- | --- | --- |
+| Des mails choisis | Données brutes : cases à cocher, puis « Effacer la sélection » | `EmailEraser`, `EraseEmailsJob` |
+| Un projet entier | Accueil, « Renommer le projet », puis « Supprimer le projet… », confirmé en écrivant son nom | `ProjectEraser`, `EraseProjectJob` |
+| Son compte | « Mon compte », « Supprimer mon compte », confirmé par le mot de passe | `AccountEraser`, `EraseAccountJob` |
+
+**Un mail effacé depuis un projet** perd tout ce qui le relie à ce projet : son rattachement, ses pièces jointes (fichiers compris ; si une pièce a d'autres versions, la plus ancienne restante devient la pièce), les lectures de l'agent faites pour ce projet, leurs suggestions et les fils lus. **Les tâches et les événements restent** : c'est le travail de l'utilisateur, ils perdent seulement leur lien vers le mail. Les contacts du projet que plus aucun mail ne mentionne et qu'aucune tâche ne cite partent aussi.
+
+**Le mail lui-même n'est effacé que si aucun autre projet ne le garde** (rattachement en vigueur) : son fichier .eml, ses identifiants Gmail (`mailbox_messages`), et ce qui le concernait dans les projets qui l'avaient retiré. Ses extraits sont retirés des sources citées par l'assistant de recherche (`search_messages.sources`) ; le texte des réponses, lui, n'est pas réécrit.
+
+| Table | Rôle | Index et contraintes |
+| --- | --- | --- |
+| `erased_messages` | L'empreinte SHA-256 du Message-ID d'un mail effacé pour de bon (`message_id_digest`), ni le Message-ID ni le contenu : l'import Gmail (`EmailImporter`) écarte tout mail dont l'empreinte y figure, pour qu'un mail effacé ne revienne pas avec son libellé ou une réponse dans son fil | `message_id_digest` unique |
+
+L'empreinte vaut pour toute l'application : si un autre utilisateur reçoit plus tard le même mail (même Message-ID), il n'est pas importé non plus.
+
+**Supprimer un projet** efface ses mails comme ci-dessus (un mail que garde un autre projet y reste), puis le projet et tout ce qui lui appartient : pièces et fichiers, notes, tâches, contacts, libellés, invitations et accès des membres, qui le perdent dès la confirmation.
+
+**Supprimer son compte** verrouille le compte et déconnecte l'utilisateur, puis :
+- supprime les projets dont il est le seul membre ;
+- le fait quitter les projets partagés ; s'il en était le propriétaire, le membre le plus ancien le devient. Ses mails rattachés à un projet qui continue passent à un propriétaire de ce projet (`emails.user_id`) : ce sont les données du projet ;
+- délie ses boîtes Gmail (accès révoqué chez Google) et les supprime ;
+- efface ses autres mails, ses conversations avec l'assistant, ses invitations envoyées, puis le compte.
+
+**Données envoyées à OpenAI.** Les lectures de l'agent partent avec `store: false` (`Ai::RequestBuilder`) : OpenAI ne garde pas les réponses pour les réutiliser. Les conditions de conservation côté fournisseur (journaux d'abus, 30 jours au plus selon ses conditions d'utilisation de l'API) restent à vérifier et à indiquer dans la politique de confidentialité.
+
 ## Ajouts prévus en V2 et en V3
 
 Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles de la V1.
@@ -567,5 +597,11 @@ Table search_messages {
   indexes {
     (search_conversation_id, created_at)
   }
+}
+
+Table erased_messages {
+  id bigint [pk]
+  message_id_digest varchar [not null, unique, note: 'SHA-256 du Message-ID d\'un mail effacé (#165)']
+  created_at timestamp
 }
 ```

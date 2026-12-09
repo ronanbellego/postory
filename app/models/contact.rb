@@ -87,6 +87,13 @@ class Contact < ApplicationRecord
            .includes(:email).order(Arel.sql("documents.received_at DESC NULLS LAST"))
   end
 
+  # Contacts d'un projet, parmi les adresses données, que plus aucun mail du projet ne mentionne et qu'aucune
+  # tâche ni aucun événement ne cite : ils partent avec les mails effacés (#165).
+  #   project.contacts.without_mail(email.addresses)
+  def self.without_mail(addresses)
+    where(address: addresses).where.missing(:events).reject { |contact| contact.emails.exists? }
+  end
+
   # Nom affiché : le nom s'il est connu, sinon l'adresse ; rien n'impose l'un ou l'autre en base
   def display_name
     name.presence || address.presence || UNNAMED

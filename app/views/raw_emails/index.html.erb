@@ -5,6 +5,6 @@
 
 <section class="ps-tile" aria-labelledby="raw-title">
   <%= render "raw_emails/data", project: @project, raw: @raw_data, title_tag: :h1, title_class: "ps-tile-title",
-                                title: "Données brutes",
+                                title: "Données brutes", erasable: @owner,
                                 filter_path: ->(filter) { project_raw_emails_path(@project, filter:) } %>
 </section>

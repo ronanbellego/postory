@@ -1,6 +1,7 @@
 # Enregistre un mail lu par EmailParser (#13), avec son fichier .eml d'origine. Un mail n'est stocké qu'une fois
 # (#15) : si son Message-ID est déjà connu, le mail existant est renvoyé tel quel, quelle que soit la boîte ou le
 # libellé par lequel il arrive. emails.mail_account_id garde la boîte qui l'a importé en premier.
+# Un mail effacé pour de bon (ErasedMessage, #165) n'est pas réimporté : call renvoie nil.
 class EmailImporter
   # parsed : le résultat d'EmailParser ; raw : le texte brut du mail, gardé tel quel
   def initialize(parsed, raw:, user:, mail_account: nil)
@@ -11,7 +12,7 @@ class EmailImporter
   end
 
   def call
-    Email.find_by(message_id:) || create_email
+    Email.find_by(message_id:) || (create_email unless ErasedMessage.erased?(message_id))
   rescue ActiveRecord::RecordNotUnique
     # Le même mail importé au même moment par un autre job : on reprend celui qui a gagné
     Email.find_by!(message_id:)

@@ -1,0 +1,45 @@
+<%# « Supprimer le projet » (#165), dans la fenêtre du Turbo Frame « modal », ouverte depuis « Renommer le projet » %>
+<%# sur l'accueil. Elle dit ce qui sera effacé et demande d'écrire le nom du projet. Le formulaire sort de la %>
+<%# fenêtre (_top) : la suppression ramène à l'accueil. %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="erase-project-title" data-controller="modal"
+          data-modal-return-url-value="<%= root_path %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="erase-project-title">Supprimer le projet</h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+
+    <%= form_with url: project_erasure_path(@project), method: :post, class: "tf", data: { turbo_frame: "_top" } do |form| %>
+      <% if @error %>
+        <div class="tf-errors" role="alert"><p><%= @error %></p></div>
+      <% end %>
+
+      <p>
+        « <strong><%= @project.title %></strong> » sera supprimé définitivement, pour vous et pour les personnes
+        avec qui vous le partagez :
+      </p>
+      <ul class="erase-list">
+        <li><%= pluralize(@project.project_emails.count, "mail", plural: "mails") %>, avec ce que l'agent y a lu ;</li>
+        <li><%= pluralize(@project.documents.pieces.count, "pièce", plural: "pièces") %> de la Bibliothèque, fichiers compris ;</li>
+        <li><%= pluralize(@project.events.count, "tâche ou événement", plural: "tâches et événements") %> ;</li>
+        <li><%= pluralize(@project.contacts.count, "contact", plural: "contacts") %> de l'Annuaire.</li>
+      </ul>
+      <p class="tf-hint">
+        Un mail que garde un autre de vos projets y reste. Un mail effacé n'est plus importé depuis Gmail.
+      </p>
+
+      <div class="tf-field">
+        <%= form.label :title, "Pour confirmer, écrivez le nom du projet", class: "tf-label" %>
+        <%= form.text_field :title, value: nil, required: true, autocomplete: "off", class: "tf-input" %>
+      </div>
+
+      <div class="tf-actions">
+        <%= link_to "Annuler", root_path, class: "tl-link", data: { action: "modal#close" } %>
+        <%= form.submit "Supprimer le projet", class: "ps-pill erase-submit tf-submit" %>
+      </div>
+    <% end %>
+  </dialog>
+<% end %>
