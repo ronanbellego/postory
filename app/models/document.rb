@@ -85,6 +85,21 @@ class Document < ApplicationRecord
     false
   end
 
+  # Efface la version et son fichier (#165). Effacer une pièce qui a d'autres versions fait de la plus ancienne
+  # restante la nouvelle pièce : les autres versions y sont rattachées, comme le veut original_id.
+  def erase!
+    transaction do
+      successor = versions.min_by { |version| [version.received_at || version.created_at, version.id] }
+      if successor
+        successor.update_columns(original_id: nil)
+        versions.where.not(id: successor.id).update_all(original_id: successor.id)
+        versions.reset
+      end
+      SearchMessage.forget_source("document:#{id}")
+      destroy!
+    end
+  end
+
   private
 
   # La pièce reste la première reçue dans l'application, même si la nouvelle version est plus ancienne :

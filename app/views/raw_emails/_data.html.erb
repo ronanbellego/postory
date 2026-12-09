@@ -3,7 +3,9 @@
 <%# filter_path : adresse de la page avec un filtre (nil pour « Tous les mails »). %>
 <% emails = raw.emails %>
 <% filter_param = raw.filter == "all" ? nil : raw.filter %>
-<%= turbo_frame_tag "raw_emails", class: "raw-data", data: { turbo_action: "advance" } do %>
+<%# erasable : le propriétaire du projet peut choisir des mails et les effacer (#165) %>
+<% erasable = local_assigns.fetch(:erasable, false) && emails.any? %>
+<%= turbo_frame_tag "raw_emails", class: "raw-data", data: { turbo_action: "advance", controller: ("selection" if erasable) } do %>
   <div class="ps-view-header">
     <%= content_tag title_tag, title, class: title_class, id: "raw-title" %>
     <div class="raw-exports">
@@ -36,11 +38,31 @@
     </div>
   </div>
 
+  <% if erasable %>
+    <%# Les cases du tableau sont rattachées à ce formulaire par leur attribut form. L'effacement change toute la %>
+    <%# page (filtres, compteurs) : le formulaire sort du cadre. %>
+    <%= form_with url: project_email_erasure_path(project), method: :post, id: "raw-erase-form", class: "raw-erase",
+                  data: { turbo_frame: "_top",
+                          turbo_confirm: "Effacer définitivement les mails choisis, leurs pièces jointes et ce que l'agent y a lu ? " \
+                                         "Un mail que garde un autre projet y reste." } do %>
+      <%= hidden_field_tag :filter, filter_param %>
+      <button type="submit" class="ps-pill erase-submit" data-selection-target="submit" disabled>
+        <%= project_icon(:trash, size: 15) %>Effacer la sélection<span data-selection-target="count"></span>
+      </button>
+    <% end %>
+  <% end %>
+
   <% if emails.any? %>
     <div class="lib-table-wrap">
       <table class="lib-table raw-table" aria-label="<%= raw_filter_label(raw.filter) %>">
         <thead>
           <tr>
+            <% if erasable %>
+              <th scope="col" class="raw-check">
+                <input type="checkbox" aria-label="Choisir tous les mails affichés" data-selection-target="all"
+                       data-action="selection#toggleAll">
+              </th>
+            <% end %>
             <th scope="col">Date</th>
             <th scope="col">Expéditeur</th>
             <th scope="col">Objet</th>
@@ -61,6 +83,13 @@
             <% pieces = raw.pieces(email) %>
             <% state = raw.suggestion_state(email) %>
             <tr class="lib-row raw-row" id="<%= dom_id(email, :raw) %>">
+              <% if erasable %>
+                <td class="raw-check">
+                  <input type="checkbox" name="email_ids[]" value="<%= email.id %>" form="raw-erase-form"
+                         aria-label="Choisir « <%= email.subject.presence || '(Sans objet)' %> »"
+                         data-selection-target="item" data-action="selection#update">
+                </td>
+              <% end %>
               <td class="raw-date"><%= raw_date(email.sent_at) %></td>
               <td>
                 <%= email.from_name.presence || email.from_address %>

@@ -59,6 +59,17 @@ class GmailLabelImporterTest < ActiveSupport::TestCase
     assert_equal [1, 1, 1], [Email.count, @flat.project_emails.count, @flat.documents.count]
   end
 
+  test "does not bring back a mail the user erased, and still imports the rest of its thread (#165)" do
+    service = FakeGmailService.new("t1" => [msg("m1", ["Label_1"], "1@n.fr"), msg("m2", ["Label_1"], "2@n.fr")])
+    import(@label, service).call
+    EmailEraser.new(@flat, [Email.find_by!(message_id: "<1@n.fr>")]).call
+
+    import(@label, service).call
+
+    assert_equal ["<2@n.fr>"], @flat.emails.pluck(:message_id)
+    assert_not Email.exists?(message_id: "<1@n.fr>")
+  end
+
   test "keeps one mail and the Gmail ids of each mailbox when two members receive it" do
     marc = User.create!(email: "marc@gmail.com", password: "Password-123!")
     @flat.memberships.create!(user: marc, role: "owner")

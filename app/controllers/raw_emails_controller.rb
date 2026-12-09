@@ -5,6 +5,7 @@ class RawEmailsController < ApplicationController
 
   def index
     @raw_data = RawData.new(@project, filter: params[:filter])
+    @owner = current_user.memberships.exists?(project: @project, role: "owner")
 
     respond_to do |format|
       format.html

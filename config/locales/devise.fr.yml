@@ -9,6 +9,9 @@ fr:
         remember_me: Rester connecté
         unconfirmed_email: Adresse mail non confirmée
   devise:
+    failure:
+      # Compte en cours de suppression (#165) : User#inactive_message
+      account_erasing: Ce compte est en cours de suppression.
     sessions:
       new:
         sign_in: Se connecter
