@@ -275,11 +275,87 @@ body.project-shell {
     }
   }
 
-  .ps-menu-initial {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
-    border-radius: var(--ps-radius-s);
+  // Menus Projets et « + » (#195) : un bouton en verre par entrée, empilés sans panneau commun, qui
+  // apparaissent l'un après l'autre. Le menu Projets s'aligne à gauche sous son bouton, « + » à droite au-dessus.
+  .dropdown-menu.ps-stack {
+    min-width: 0;
+    margin-top: 10px !important;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    list-style: none;
+
+    &.show {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    > * {
+      animation: ps-stack-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @for $i from 2 through 12 {
+      > :nth-child(#{$i}) {
+        animation-delay: #{($i - 1) * 0.03}s;
+      }
+    }
+  }
+
+  .dropdown-menu.ps-stack--end.show {
+    align-items: flex-end;
+  }
+
+  // Un espace plus grand entre deux groupes de boutons
+  .ps-stack-break {
+    margin-top: 10px;
+  }
+
+  @keyframes ps-stack-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dropdown-menu.ps-stack > * {
+      animation: none;
+    }
+  }
+
+  .ps-stack-item {
+    text-decoration: none;
+    transition: transform 0.15s;
+
+    &:not([aria-disabled="true"]):hover {
+      transform: scale(1.03);
+    }
+  }
+
+  // Un projet : son initiale dans une pastille, son nom et son nombre de mails ; le projet ouvert à l'accent
+  .ps-stack-project {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 380px;
+    padding: 6px 20px 6px 6px;
+    border-radius: 999px;
+    color: var(--ps-label);
+    text-align: left;
+
+    &:hover {
+      color: var(--ps-label);
+    }
+  }
+
+  .ps-stack-initial {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -288,23 +364,29 @@ body.project-shell {
     font-weight: 600;
   }
 
-  .ps-menu-item.is-current .ps-menu-initial {
+  .ps-stack-project.is-current .ps-stack-initial {
     background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
   }
 
-  .ps-menu-text {
+  .ps-stack-text {
     min-width: 0;
   }
 
-  .ps-menu-title,
-  .ps-menu-meta {
+  .ps-stack-title,
+  .ps-stack-meta {
     display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .ps-menu-meta {
+  .ps-stack-title {
+    font: 500 15px var(--ps-font);
+  }
+
+  .ps-stack-meta {
     font-size: 13px;
-    font-weight: 400;
     color: var(--ps-label-secondary);
   }
 
@@ -449,55 +531,21 @@ body.project-shell {
     }
   }
 
-  // Le menu Actions s'ouvre vers le haut : une carte blanche, une ligne par action
-  .ps-actions-separator {
-    margin: 4px 8px;
-    border: 0;
-    border-top: 0.5px solid var(--ps-separator);
-    opacity: 1;
-  }
-
-  .ps-actions-menu {
-    min-width: 260px;
+  // Le menu Actions s'ouvre vers le haut, au-dessus du bouton « + » (.ps-stack)
+  .dropdown-menu.ps-actions-menu {
+    margin-top: 0 !important;
+    margin-bottom: 12px !important;
 
     form {
       margin: 0;
     }
-    margin-bottom: 12px !important;
-    padding: 10px;
-    border: 0;
-    border-radius: var(--ps-radius-l);
-    background: var(--ps-bg);
-    box-shadow: var(--ps-menu-shadow);
-    list-style: none;
-
-    &.show {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
 
     .ps-pill {
-      width: 100%;
-      justify-content: flex-start;
-      padding: 0 12px;
-      border: 0;
-      border-radius: var(--ps-radius-m);
-      background: transparent;
-      box-shadow: none;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-      text-decoration: none;
-      transition: background 0.15s;
-
-      &:hover {
-        background: var(--ps-bg-secondary);
-        color: var(--ps-label);
-      }
+      height: 46px;
     }
 
     .ps-soon {
-      margin-left: auto;
+      margin-left: 4px;
     }
   }
 
