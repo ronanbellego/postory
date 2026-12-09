@@ -12,7 +12,8 @@ import { Controller } from "@hotwired/stimulus"
 // Rien n'est enregistré : un rechargement revient à l'affichage complet, en vue condensée.
 export default class extends Controller {
   static targets = ["board", "day", "today", "item", "bar", "familyToggle", "statusToggle", "phaseToggle",
-                    "viewToggle", "search", "status", "clear", "undated", "noMatch"]
+                    "viewToggle", "search", "status", "clear", "undated", "noMatch",
+                    "timelinePane", "tablePane"]
 
   connect() {
     this.families = new Set()
@@ -47,11 +48,11 @@ export default class extends Controller {
 
   setView(event) {
     const view = event.currentTarget.dataset.view
-    if (!this.hasBoardTarget || this.boardTarget.dataset.view === view) return
+    if (this.view === view) return
 
     this.view = view
     this.applyView()
-    this.scrollToToday()
+    if (view !== "table") this.scrollToToday()
   }
 
   // Après une mise à jour sur place (une tâche cochée, reportée, supprimée), la page revient
@@ -78,8 +79,12 @@ export default class extends Controller {
 
   // private
 
+  // « Tableau » (#206) remplace la frise, ses filtres et le non daté par les données brutes
   applyView() {
-    if (this.hasBoardTarget) this.boardTarget.dataset.view = this.view
+    const table = this.view === "table"
+    if (this.hasTimelinePaneTarget) this.timelinePaneTarget.hidden = table
+    if (this.hasTablePaneTarget) this.tablePaneTarget.hidden = !table
+    if (this.hasBoardTarget && !table) this.boardTarget.dataset.view = this.view
     this.viewToggleTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === this.view))
   }
 
