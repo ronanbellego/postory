@@ -1,5 +1,12 @@
 # Affichage de la Timeline : libellés, icônes et dates en français.
 module TimelineHelper
+  # Interlocuteurs proposés par « Modifier » sur chaque élément de la frise, calculés une fois par page
+  def timeline_contact_options(project)
+    @timeline_contact_options ||= project.contacts.order(:name).map do |contact|
+      [[contact.name.presence || contact.address, contact.organization].compact_blank.join(" · "), contact.id]
+    end
+  end
+
   FAMILY_LABELS = { "mail" => "Mail", "event" => "Événement", "task" => "Tâche" }.freeze
   FAMILY_PLURALS = { "mail" => "Mails", "event" => "Événements", "task" => "Tâches" }.freeze
   FAMILY_ICONS = { "mail" => :mail, "event" => :calendar, "task" => :task }.freeze

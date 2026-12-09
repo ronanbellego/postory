@@ -1,0 +1,46 @@
+<%# « Modifier » un événement ou une tâche sur place, dans son détail sur la frise, comme une ligne de l'Annuaire : %>
+<%# intitulé, dates, interlocuteur et phase. %>
+<%# Les phases du projet viennent de la liste « timeline-phases » de la page. %>
+<%# locals: (event:, project:) %>
+<% name = event.title %>
+<%= form_with model: event, url: project_event_path(project, event), method: :patch,
+              namespace: dom_id(event, :edit), class: "tl-edit tl-edit-form" do |form| %>
+  <div class="tl-edit-fields">
+    <label class="tl-edit-field tl-edit-field--wide">
+      <span>Intitulé</span>
+      <%= form.text_field :title, required: true, class: "tl-input",
+                                  data: { inline_edit_target: "first" } %>
+    </label>
+    <% if event.task? %>
+      <label class="tl-edit-field">
+        <span>Échéance</span>
+        <%= form.date_field :ends_on, class: "tl-input" %>
+      </label>
+    <% else %>
+      <label class="tl-edit-field">
+        <span>Le (ou du)</span>
+        <%= form.date_field :starts_on, required: true, class: "tl-input" %>
+      </label>
+      <label class="tl-edit-field">
+        <span>Au (facultatif)</span>
+        <%= form.date_field :ends_on, class: "tl-input" %>
+      </label>
+    <% end %>
+    <label class="tl-edit-field">
+      <span>Interlocuteur</span>
+      <%= form.select :contact_id, timeline_contact_options(project), { include_blank: "Aucun" }, class: "tl-input" %>
+    </label>
+    <label class="tl-edit-field">
+      <span>Phase</span>
+      <%= form.text_field :phase, list: "timeline-phases", class: "tl-input", placeholder: "Sans phase" %>
+    </label>
+  </div>
+  <div class="tl-edit-buttons">
+    <%= form.button class: "tl-edit-action tl-edit-action--primary" do %>
+      Enregistrer<span class="visually-hidden"> « <%= name %> »</span>
+    <% end %>
+    <button type="button" class="tl-edit-action" data-action="inline-edit#cancel">
+      Annuler<span class="visually-hidden"> la modification de « <%= name %> »</span>
+    </button>
+  </div>
+<% end %>
