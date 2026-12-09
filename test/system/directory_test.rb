@@ -266,6 +266,7 @@ class DirectoryTest < ApplicationSystemTestCase
     marc = @project.contacts.find_by!(address: "marc@banque.fr")
     visit project_contacts_path(@project)
     click_button "Toile des échanges"
+    wait_for_web_animations
 
     find(".dir-web-node[data-key='contact-#{marc.id}']").hover
     assert_selector ".dir-web.dir-web--focus"
@@ -278,6 +279,17 @@ class DirectoryTest < ApplicationSystemTestCase
   end
 
   private
+
+  # La toile apparaît en s'animant (#203) : survolée pendant l'animation, une personne ne ressort pas toujours sur la
+  # CI, plus lente (#210). On attend que toutes ses animations soient finies.
+  def wait_for_web_animations
+    assert_selector ".dir-web"
+    Timeout.timeout(Capybara.default_max_wait_time) do
+      sleep 0.05 until page.evaluate_script(<<~JS)
+        document.querySelector(".dir-web").getAnimations({ subtree: true }).every((a) => a.playState === "finished")
+      JS
+    end
+  end
 
   # Ferme la fenêtre, puis attend que son cadre soit vidé (un <dialog> fermé est invisible pour Capybara)
   def close_window
