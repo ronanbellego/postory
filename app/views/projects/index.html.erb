@@ -1,75 +1,44 @@
-<%# Accueil : bloc d'accueil, puis les projets en cartes dépliables et la carte « Créer un projet » %>
+<%# Accueil (#189) : un message d'accueil, puis une étiquette par projet sur le fond coloré, avec ses données %>
+<%# clés et ses trois vues. Les réglages d'un projet (libellés Gmail, export) sont dans le « + » de ses vues. %>
 <% content_for :title, "Accueil · #{app_name}" %>
+<% greeting = home_greeting(current_user) %>
 
-<section class="home-hero" aria-label="<%= app_name %>">
-  <div class="home-hero-text">
-    <p class="home-tagline">Vous écrivez des mails, <em><%= app_name %></em> écrit l'histoire.</p>
-    <ul class="home-chips">
-      <% if @projects.any? %>
-        <li class="home-chip"><%= project_icon(:projects, size: 16) %><%= pluralize(@projects.size, "projet") %></li>
-        <%# TODO #38 : compter les suggestions de l'agent en attente, tous projets confondus (« 15 suggestions à %>
-        <%# examiner »). Pastille fixe en attendant : l'agent ne produit encore aucune suggestion. %>
-        <li class="home-chip"><%= project_icon(:sparkle, size: 16) %>Aucune suggestion à examiner</li>
-        <%# TODO #52 : compter les alertes non traitées, comme un RIB repéré dans un mail (« 1 point à vérifier »). %>
-        <%# Pastille fixe en attendant : aucune alerte n'est encore produite. %>
-        <li class="home-chip"><%= project_icon(:warning, size: 16, class: "home-chip-alert") %>Aucun point à vérifier</li>
-      <% else %>
-        <li class="home-chip"><%= project_icon(:projects, size: 16) %>Aucun projet pour l'instant</li>
-        <li class="home-chip"><%= project_icon(:sparkle, size: 16) %>Rattachez vos mails à un projet</li>
+<section class="home-welcome" aria-labelledby="home-greeting">
+  <div>
+    <h1 class="home-greeting" id="home-greeting"><%= greeting.title %></h1>
+    <p class="home-message"><%= greeting.message %></p>
+  </div>
+  <%= render "projects/gmail_status", account: @gmail_account %>
+</section>
+
+<section class="home-projects" aria-labelledby="projects-title">
+  <h2 class="visually-hidden" id="projects-title">Vos projets</h2>
+
+  <% if @projects.any? %>
+    <ul class="home-grid" role="list">
+      <% @projects.each do |project| %>
+        <%= render "projects/card", project: project, overview: @overviews.fetch(project.id),
+                                    owned: @owned_project_ids.include?(project.id) %>
       <% end %>
-      <%# Boîte Gmail (#7) : le bouton de connexion tant qu'aucune n'est reliée, puis son adresse %>
       <li>
-        <% if @gmail_account %>
-          <%# L'état de la boîte, et la fenêtre « Boîte Gmail » (#56) au clic %>
-          <%= link_to mail_accounts_path, class: "home-chip home-chip--link", data: { turbo_frame: "modal" } do %>
-            <% if @gmail_account.status == "active" %>
-              <%= project_icon(:mail, size: 16) %>Gmail relié · <%= @gmail_account.address %>
-            <% else %>
-              <%= project_icon(:warning, size: 16, class: "home-chip-alert") %>Gmail à relier de nouveau · <%= @gmail_account.address %>
-            <% end %>
-          <% end %>
-        <% else %>
-          <%= link_to new_mail_account_path, class: "home-chip home-chip--action", data: { turbo_frame: "modal" } do %>
-            <%= project_icon(:mail, size: 16) %>Connecter Gmail
-          <% end %>
+        <%= link_to new_project_path, class: "home-create", data: { turbo_frame: "modal" } do %>
+          <span class="home-create-icon" aria-hidden="true"><%= project_icon(:plus, size: 24, stroke_width: 2) %></span>
+          <span class="home-create-title">Créer un projet</span>
         <% end %>
       </li>
     </ul>
-  </div>
-  <%# Emilia, la mascotte : décorative, donc sans texte alternatif %>
-  <div class="home-hero-art">
-    <%= image_tag "emilia-tricote.webp", alt: "", width: 560, height: 560, class: "home-hero-img" %>
-  </div>
-</section>
-
-<div class="home-projects" data-controller="home">
-  <section class="home-heading" aria-labelledby="projects-title">
-    <h2 class="home-heading-title" id="projects-title">Vos projets</h2>
-    <% if @projects.any? %>
-      <div class="home-filters" role="group" aria-label="Filtrer les projets">
-        <% { "all" => "Tous", "active" => "En cours", "archived" => "Archivés" }.each do |key, label| %>
-          <button type="button" class="home-filter" aria-pressed="<%= key == 'all' %>"
-                  data-home-target="filter" data-filter="<%= key %>" data-action="home#filter"><%= label %></button>
-        <% end %>
-      </div>
-    <% end %>
-  </section>
-
-  <ul class="home-list" aria-labelledby="projects-title">
-    <% @projects.each do |project| %>
-      <%= render "projects/card", project: project, last_mail_at: @last_mail_dates[project.id] %>
-    <% end %>
-    <li class="home-create-item">
-      <%= link_to new_project_path, class: "home-create", data: { turbo_frame: "modal" } do %>
-        <span class="home-create-icon" aria-hidden="true"><%= project_icon(:plus, size: 24, stroke_width: 2) %></span>
-        <span class="home-create-text">
-          <span class="home-create-title">Créer un projet</span>
-          <span class="home-create-hint">
-            Donnez-lui un nom, puis rattachez-lui vos premiers mails : <%= app_name %> en tire la Timeline, la Bibliothèque et l'Annuaire.
-          </span>
-        </span>
+  <% else %>
+    <%# Premier passage : Emilia, la mascotte (décorative, sans texte alternatif), et de quoi commencer %>
+    <div class="ps-glass home-start">
+      <%= image_tag "emilia-tricote.webp", alt: "", width: 560, height: 560, class: "home-start-img" %>
+      <p class="home-start-title">Vous écrivez des mails, <%= app_name %> écrit l'histoire.</p>
+      <p class="home-start-text">
+        Créez un projet, puis rattachez-lui vos mails : <%= app_name %> en tire la Timeline, la Bibliothèque
+        et l'Annuaire.
+      </p>
+      <%= link_to new_project_path, class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } do %>
+        <%= project_icon(:plus, size: 16, stroke_width: 2) %>Créer un projet
       <% end %>
-    </li>
-  </ul>
-  <p class="home-filter-empty" data-home-target="empty" hidden>Aucun projet dans cette catégorie.</p>
-</div>
+    </div>
+  <% end %>
+</section>

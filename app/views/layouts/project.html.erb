@@ -6,7 +6,8 @@
 <% content_for :content do %>
   <%= project_banner %>
 
-  <div class="ps-page">
+  <%# En arrivant dans le projet (depuis l'accueil, un autre projet…), les barres glissent du haut et du bas %>
+  <div class="ps-page<%= ' ps-page--entering' if project_entering?(@project) %>">
     <%= render "projects/layout/top_bar", project: @project %>
 
     <main class="ps-main">

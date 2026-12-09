@@ -17,6 +17,15 @@ class TimelineTest < ApplicationSystemTestCase
     sign_in @user
   end
 
+  test "opens at the top of the page, even with a long history above today" do
+    30.times { |i| @project.events.create!(kind: "event", title: "Étape #{i}", starts_on: (40 + i).days.ago) }
+    page.driver.browser.manage.window.resize_to(1280, 700)
+    visit project_events_path(@project)
+
+    assert_selector ".tl-today"
+    assert_equal 0, page.evaluate_script("window.scrollY")
+  end
+
   test "shows only the chosen families, then everything again with a second click" do
     visit project_events_path(@project)
     assert_text "3 éléments affichés"

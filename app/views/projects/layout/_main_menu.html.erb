@@ -1,0 +1,35 @@
+<%# Boutons en haut à gauche, sur l'accueil comme dans les vues d'un projet : le menu principal (l'accueil) %>
+<%# et l'accès rapide aux projets, qui permet aussi d'en créer un. Sur l'accueil, aucun projet n'est ouvert. %>
+<%# locals: (project: nil) %>
+<div class="ps-topbar-side">
+  <%= link_to root_path, class: "ps-glass ps-round", "aria-label": "Menu principal", title: "Menu principal" do %>
+    <%= project_icon(:home, size: 22) %>
+  <% end %>
+
+  <div class="dropdown">
+    <button type="button" class="ps-glass ps-round" data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="Accès aux projets" title="Accès aux projets">
+      <%= project_icon(:projects, size: 22) %>
+    </button>
+    <div class="dropdown-menu ps-popover" aria-label="Accès rapide aux projets">
+      <%= link_to new_project_path, class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } do %>
+        <%= project_icon(:plus, size: 16, stroke_width: 2) %> Nouveau projet
+      <% end %>
+      <% projects = recent_projects(project) %>
+      <% if projects.any? %><p class="ps-eyebrow">Accès rapide</p><% end %>
+      <% email_counts = project_email_counts(projects) %>
+      <% projects.each do |item| %>
+        <%= link_to project_path(item), class: ["ps-menu-item", { "is-current": item == project }],
+                                        "aria-current": (item == project ? "page" : nil) do %>
+          <span class="ps-menu-initial"><%= item.title.first.upcase %></span>
+          <span class="ps-menu-text">
+            <span class="ps-menu-title"><%= item.title %></span>
+            <span class="ps-menu-meta">
+              <%= [project_kind_label(item), pluralize(email_counts.fetch(item.id, 0), "mail")].compact.join(" · ") %>
+            </span>
+          </span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

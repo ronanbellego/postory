@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   root to: "projects#index"
 
   # Un projet et ses vues natives.
-  resources :projects, only: [:index, :show, :new, :create] do
+  resources :projects, only: [:index, :show, :new, :create, :edit, :update] do
     resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter une tâche ou un événement, cocher, reporter, supprimer
     resources :documents, only: [:index, :show, :new, :create] do # Bibliothèque ; une pièce en fenêtre, ajouter une pièce
       post :analyze, on: :member # Demander à l'agent d'analyser la version en vigueur de la pièce (#173)

@@ -1,9 +1,10 @@
-<%# Titre du projet. Le formulaire sort de la fenêtre (_top) : une création réussie enchaîne sur le choix des %>
-<%# libellés Gmail si une boîte est reliée (#16), sinon ouvre sa Timeline. %>
+<%# Titre du projet, à la création ou pour le renommer (#189). Le formulaire sort de la fenêtre (_top) : une %>
+<%# création réussie enchaîne sur le choix des libellés Gmail si une boîte est reliée (#16), sinon ouvre sa %>
+<%# Timeline ; un nouveau nom ramène à l'accueil. %>
 <%= form_with model: project, class: "tf", data: { turbo_frame: "_top" } do |form| %>
   <% if project.errors.any? %>
     <div class="tf-errors" role="alert">
-      <p>Le projet n'a pas pu être créé :</p>
+      <p>Le projet n'a pas pu être <%= project.persisted? ? "renommé" : "créé" %> :</p>
       <ul>
         <% project.errors.full_messages.each do |message| %>
           <li><%= message %></li>
@@ -17,7 +18,9 @@
     <%= form.text_field :title, required: true, autofocus: true, maxlength: 120, class: "tf-input",
                                 placeholder: "Achat de l'appartement rue des Lilas" %>
   </div>
-  <% if @gmail_linked %>
+  <% if project.persisted? %>
+    <%# Renommer : rien à rappeler sur Gmail %>
+  <% elsif @gmail_linked %>
     <p class="tf-hint">Vous choisirez ensuite les libellés Gmail dont les mails alimentent le projet.</p>
   <% else %>
     <%# Sans boîte reliée, la création reste possible ; le lien charge la connexion dans la même fenêtre %>
@@ -29,6 +32,6 @@
 
   <div class="tf-actions">
     <%= link_to "Annuler", root_path, class: "tl-link", data: { action: "modal#close" } %>
-    <%= form.submit "Créer le projet", class: "ps-pill ps-pill--dark tf-submit" %>
+    <%= form.submit project.persisted? ? "Enregistrer" : "Créer le projet", class: "ps-pill ps-pill--dark tf-submit" %>
   </div>
 <% end %>

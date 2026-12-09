@@ -52,6 +52,9 @@ export default class extends Controller {
     if (!this.hasSheetTarget) return
 
     const tabs = document.querySelector(".ps-tabs")
+    // Les onglets glissent encore en arrivant dans le projet (#189) : on se place sur leur position finale
+    const arriving = tabs?.getAnimations().filter((animation) => animation.playState === "running") || []
+    if (arriving.length) Promise.all(arriving.map((animation) => animation.finished)).then(() => this.place())
     const margin = 12
     const minWidth = Math.min(460, window.innerWidth - 2 * margin)
     let left = tabs ? tabs.getBoundingClientRect().left : window.innerWidth - minWidth - margin

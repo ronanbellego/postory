@@ -1,10 +1,48 @@
-# Accueil de l'application : cartes des projets
+# Accueil de l'application : message d'accueil et étiquettes des projets
 module HomeHelper
-  # « Dernier mail il y a 5 h », « hier », « le 4 nov. »
-  def home_last_mail(time)
-    return "Aucun mail rattaché pour l'instant" unless time
+  Greeting = Struct.new(:title, :message)
 
-    "Dernier mail #{home_relative_time(time)}"
+  # Message du jour selon le jour de la semaine (0 : dimanche), sinon selon le moment de la journée
+  HOME_DAY_MESSAGES = {
+    1 => "Une nouvelle semaine commence : voici où en sont vos projets.",
+    3 => "Mi-semaine : un coup d'œil pour voir ce qui avance.",
+    5 => "Dernière ligne droite avant le week-end.",
+    6 => "Un samedi au calme pour faire le point sur vos dossiers ?",
+    0 => "Un dimanche tranquille : vos projets vous attendent sans presse."
+  }.freeze
+  HOME_TIME_MESSAGES = {
+    morning: "Un café, et on fait le point sur vos projets ?",
+    afternoon: "Voici où en sont vos projets cet après-midi.",
+    evening: "Un dernier coup d'œil avant de fermer la journée ?"
+  }.freeze
+
+  # « Bonjour Léa » le matin, « Bon après-midi Léa », puis « Bonsoir Léa » ; le message varie avec le jour
+  # de la semaine, ou à défaut avec le moment de la journée
+  def home_greeting(user, now = Time.current)
+    moment = home_moment(now)
+    salutation = { morning: "Bonjour", afternoon: "Bon après-midi", evening: "Bonsoir" }.fetch(moment)
+    message = (HOME_DAY_MESSAGES[now.wday] unless moment == :evening) || HOME_TIME_MESSAGES.fetch(moment)
+    Greeting.new("#{salutation} #{user_display_name(user)}", message)
+  end
+
+  def home_moment(now)
+    case now.hour
+    when 5...12 then :morning
+    when 12...18 then :afternoon
+    else :evening
+    end
+  end
+
+  # Données clés d'une carte : [libellé, valeur, mise en avant]. Les suggestions de l'agent à examiner
+  # ressortent quand il y en a.
+  def home_figures(overview)
+    [
+      [overview.mails > 1 ? "Mails" : "Mail", overview.mails, false],
+      [overview.open_tasks > 1 ? "Tâches à faire" : "Tâche à faire", overview.open_tasks, false],
+      [overview.pieces > 1 ? "Pièces" : "Pièce", overview.pieces, false],
+      [overview.suggestions > 1 ? "Suggestions à examiner" : "Suggestion à examiner", overview.suggestions,
+       overview.suggestions.positive?]
+    ]
   end
 
   def home_relative_time(time)
@@ -15,10 +53,5 @@ module HomeHelper
     return "hier" if time.to_date == Date.yesterday
 
     "le #{directory_date(time)}"
-  end
-
-  # Filtre de l'accueil auquel appartient un projet : en cours ou archivé
-  def home_filters(project)
-    project.archived? ? "archived" : "active"
   end
 end

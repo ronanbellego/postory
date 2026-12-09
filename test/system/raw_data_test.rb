@@ -18,9 +18,7 @@ class RawDataTest < ApplicationSystemTestCase
   end
 
   test "removes a wrong mail from its window, then puts it back from the removed mails" do
-    visit root_path
-    find("button.home-card-toggle", text: "Achat appartement").click
-    click_link "Données brutes de Achat appartement"
+    visit project_raw_emails_path(@project)
 
     assert_selector "h1", text: "Données brutes"
     assert_selector ".raw-row", count: 2

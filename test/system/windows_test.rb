@@ -81,6 +81,9 @@ class WindowsTest < ApplicationSystemTestCase
     visit project_events_path(@project)
     link = find(".tl-mail-link", text: "Projet de compromis")
     link.scroll_to(:center)
+    # Les onglets descendent en arrivant dans le projet (#189) : on les mesure une fois posés
+    page.evaluate_async_script("Promise.all(document.querySelector('.ps-tabs')" \
+                               ".getAnimations().map((a) => a.finished)).then(() => arguments[0](true))")
     tabs = rect(".ps-tabs")
     link.click
     assert_selector "dialog.ps-side[open]"

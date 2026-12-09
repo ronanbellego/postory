@@ -36,8 +36,7 @@ class MailboxTest < ApplicationSystemTestCase
 
     visit root_path
     assert_link "Connecter Gmail"
-    find("button.home-card-toggle", text: "Achat appartement").click
-    assert_text "Aucun libellé Gmail choisi"
+    assert_empty @project.project_labels.reload
 
     visit project_events_path(@project)
     assert_text "Offre de prêt"

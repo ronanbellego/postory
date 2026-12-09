@@ -5,12 +5,14 @@ module HomeLoading
 
   private
 
-  # Projets de l'accueil, du plus récent au plus ancien, avec leurs membres et la date de leur dernier mail,
-  # et la boîte Gmail reliée s'il y en a une (active de préférence, sinon celle à relier, en erreur). Une boîte
-  # déliée par l'utilisateur (« revoked », #164) ne compte pas : l'accueil propose de connecter Gmail.
+  # Projets de l'accueil, les projets en cours d'abord, du plus récent au plus ancien, avec leurs données clés
+  # (ProjectOverview) et ceux que l'utilisateur peut renommer (propriétaire), et la boîte Gmail reliée s'il y en
+  # a une (active de préférence, sinon celle à relier, en erreur). Une boîte déliée par l'utilisateur
+  # (« revoked », #164) ne compte pas : l'accueil propose de la connecter.
   def load_home
-    @projects = current_user.projects.includes(:project_labels, memberships: :user).order(updated_at: :desc)
-    @last_mail_dates = Project.last_mail_dates(@projects)
+    @projects = current_user.projects.order(updated_at: :desc).partition { |project| !project.archived? }.flatten
+    @overviews = ProjectOverview.for(@projects)
+    @owned_project_ids = current_user.memberships.where(role: "owner").pluck(:project_id).to_set
     @gmail_account = current_user.mail_accounts.gmail.in_order_of(:status, %w[active error]).first
   end
 

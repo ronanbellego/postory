@@ -1,53 +1,34 @@
-<%# Carte d'un projet sur l'accueil. Le titre la déplie (une seule à la fois) : Vues, Paramétrage. %>
-<%# L'export n'est pas encore branché. %>
-<% details_id = dom_id(project, :details) %>
-<li class="home-card" data-home-target="card" data-filters="<%= home_filters(project) %>">
+<%# Étiquette d'un projet sur l'accueil (#189) : son nom, ses données clés et ses trois vues. Le nom n'est %>
+<%# pas un lien : le propriétaire le change par le crayon à côté. Un projet archivé est plus pâle. %>
+<%# locals: (project:, overview:, owned:) %>
+<% title_id = dom_id(project, :title) %>
+<li class="ps-glass home-card<%= ' home-card--archived' if project.archived? %>" aria-labelledby="<%= title_id %>">
   <div class="home-card-head">
-    <button type="button" class="home-card-toggle" aria-expanded="false" aria-controls="<%= details_id %>"
-            data-action="home#toggle">
-      <span class="home-card-chevron" aria-hidden="true"><%= project_icon(:chevron_down, size: 18, stroke_width: 2) %></span>
-      <span class="home-card-title"><%= project.title %></span>
-    </button>
-    <%= link_to project_path(project), class: "home-open" do %>
-      Ouvrir le projet<span class="visually-hidden"> <%= project.title %></span><%= project_icon(:arrow_right, size: 16) %>
+    <h3 class="home-card-title" id="<%= title_id %>">
+      <%= project.title %><% if project.archived? %><span class="visually-hidden"> (archivé)</span><% end %>
+    </h3>
+    <% if owned %>
+      <%= link_to edit_project_path(project), class: "home-rename", data: { turbo_frame: "modal" },
+                                              title: "Renommer le projet" do %>
+        <%= project_icon(:pencil, size: 16) %><span class="visually-hidden">Renommer <%= project.title %></span>
+      <% end %>
     <% end %>
   </div>
 
-  <div class="home-card-details" id="<%= details_id %>" hidden>
-    <div class="home-card-col">
-      <p class="home-card-label">Vues<% if (kind = project_kind_label(project)) %> · <%= kind %><% end %></p>
-      <div class="home-card-buttons">
-        <% project_tabs(project).each do |tab| %>
-          <%= link_to tab[:path], class: "home-btn" do %>
-            <%= project_icon(tab[:icon], size: 15) %><%= tab[:label] %>
-          <% end %>
-        <% end %>
+  <dl class="home-figures">
+    <% home_figures(overview).each do |label, value, highlight| %>
+      <div class="home-figure<%= ' home-figure--highlight' if highlight %>">
+        <dt><%= label %></dt>
+        <dd><%= value %></dd>
       </div>
-      <p class="home-card-meta"><%= home_last_mail(last_mail_at) %></p>
-    </div>
+    <% end %>
+  </dl>
 
-    <div class="home-card-col">
-      <p class="home-card-label">Paramétrage</p>
-      <%# Libellés Gmail qui alimentent le projet (#7), rappelés sur la carte %>
-      <p class="home-card-meta home-card-labels">
-        <% if project.project_labels.any? %>
-          Libellés : <%= project.project_labels.map(&:name).uniq.sort.join(", ") %>
-        <% else %>
-          Aucun libellé Gmail choisi
-        <% end %>
-      </p>
-      <div class="home-card-buttons">
-        <%= link_to edit_project_labels_path(project), class: "home-btn", data: { turbo_frame: "modal" } do %>
-          <%= project_icon(:mail, size: 15) %>Libellés Gmail<span class="visually-hidden"> de <%= project.title %></span>
-        <% end %>
-        <%# Données brutes : les mails lus, filtrés et exportables, d'où l'on retire un mail du projet (#19) %>
-        <%= link_to project_raw_emails_path(project), class: "home-btn" do %>
-          <%= project_icon(:database, size: 15) %>Données brutes<span class="visually-hidden"> de <%= project.title %></span>
-        <% end %>
-        <span class="home-btn" aria-disabled="true" title="Bientôt disponible">
-          <%= project_icon(:download, size: 15) %>Exporter
-        </span>
-      </div>
-    </div>
-  </div>
+  <nav class="home-card-views" aria-label="Vues de <%= project.title %>">
+    <% project_tabs(project).each do |tab| %>
+      <%= link_to tab[:path], class: "home-view" do %>
+        <%= project_icon(tab[:icon], size: 16) %><%= tab[:label] %>
+      <% end %>
+    <% end %>
+  </nav>
 </li>

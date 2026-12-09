@@ -516,6 +516,38 @@ body.project-shell {
     line-height: 1.1;
   }
 
+  // Arrivée dans un projet (#189) : les onglets des vues descendent du haut, la barre de conversation monte du bas
+  .ps-page--entering {
+    .ps-tabs {
+      animation: ps-enter-top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .ps-convbar {
+      animation: ps-enter-bottom 0.55s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+  }
+
+  @keyframes ps-enter-top {
+    from {
+      opacity: 0;
+      transform: translateY(-140%);
+    }
+  }
+
+  @keyframes ps-enter-bottom {
+    from {
+      opacity: 0;
+      transform: translateY(160%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ps-page--entering .ps-tabs,
+    .ps-page--entering .ps-convbar {
+      animation: none;
+    }
+  }
+
   // Tablette : les onglets passent sous les boutons
   @media (max-width: 1080px) {
     .ps-topbar {

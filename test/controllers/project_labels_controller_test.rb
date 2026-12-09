@@ -12,13 +12,6 @@ class ProjectLabelsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
-  test "offers the Gmail labels from the project card" do
-    get root_path
-
-    assert_select ".home-card-labels", /Aucun libellé Gmail choisi/
-    assert_select "a.home-btn[href=?][data-turbo-frame='modal']", edit_project_labels_path(@project), text: /Libellés Gmail/
-  end
-
   test "lists the labels of the mailbox, those of the project checked, with the other projects using them" do
     @project.project_labels.create!(mail_account: @account, gmail_label_id: "Label_1", name: "Appartement")
     create_project("Prêt immobilier").project_labels.create!(mail_account: @account, gmail_label_id: "Label_2",
@@ -46,7 +39,7 @@ class ProjectLabelsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [%w[Label_2 Banque]], @project.project_labels.pluck(:gmail_label_id, :name)
 
     follow_redirect!
-    assert_select ".home-card-labels", /Libellés : Banque/
+    assert_select ".home-card-title", "Achat appartement"
   end
 
   test "starts importing the mails of the added labels only, in the background" do

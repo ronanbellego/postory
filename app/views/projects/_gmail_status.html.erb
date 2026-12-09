@@ -1,0 +1,16 @@
+<%# Boîte Gmail (#7) : « Connecter Gmail » tant qu'aucune n'est reliée, puis son adresse, qui ouvre la fenêtre %>
+<%# « Boîte Gmail » (#56) ; une boîte à relier de nouveau est signalée. %>
+<%# locals: (account:) %>
+<% if account %>
+  <%= link_to mail_accounts_path, class: "home-gmail", data: { turbo_frame: "modal" } do %>
+    <% if account.status == "active" %>
+      <%= project_icon(:mail, size: 16) %>Gmail relié · <%= account.address %>
+    <% else %>
+      <%= project_icon(:warning, size: 16, class: "home-gmail-alert") %>Gmail à relier de nouveau · <%= account.address %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= link_to new_mail_account_path, class: "ps-pill ps-pill--dark", data: { turbo_frame: "modal" } do %>
+    <%= project_icon(:mail, size: 16) %>Connecter Gmail
+  <% end %>
+<% end %>

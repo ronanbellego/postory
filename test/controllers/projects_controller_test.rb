@@ -28,52 +28,97 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :success
-    assert_select ".home-topbar h1", "Bonjour Pauline"
+    assert_select "h1.home-greeting", /\A(Bonjour|Bon après-midi|Bonsoir) Pauline\z/
+    assert_select ".home-message"
     assert_select "title", "Accueil · Emailia.me"
-    assert_select ".home-tagline", "Vous écrivez des mails, Emailia.me écrit l'histoire."
-    assert_select ".home-hero .home-hero-art img.home-hero-img[alt='']"
-    assert_select ".home-card[class='home-card']", 2 # plus de teinte par carte
+    assert_select ".home-projects h2", "Vos projets"
+    assert_select ".home-card.ps-glass:not(.home-card--archived)", 2
     assert_select "link[href*='fonts.googleapis.com']", 0
-    assert_equal ["2 projets", "Aucune suggestion à examiner", "Aucun point à vérifier", "Connecter Gmail"],
-                 css_select(".home-chip").map { |chip| chip.text.strip }
     assert_equal ["Location vacances", "Achat appartement"],
                  css_select(".home-card .home-card-title").map { |title| title.text.strip }
-    assert_select ".home-card a.home-open[href=?]", project_path(@project)
+    assert_select ".home-card-title a", 0 # le nom n'est pas un lien
+    assert_select ".home-card a.home-rename", 2
+    assert_select ".home-card a.home-rename[href=?][data-turbo-frame='modal']", edit_project_path(@project)
     assert_no_match "Succession Martin", response.body
-    assert_select ".home-list > li:last-child a.home-create[href=?][data-turbo-frame='modal']", new_project_path
-    assert_select ".home-topbar a[href=?][data-turbo-frame='modal']", new_project_path, text: /Nouveau projet/
+    assert_select ".home-grid > li:last-child a.home-create[href=?][data-turbo-frame='modal']", new_project_path
     assert_select ".home-topbar button[aria-label^='Notifications']"
     assert_select "nav.navbar-lewagon", 0
   end
 
-  test "shows the views and the settings of a project in its folded card, without sharing" do
+  test "shows the key figures of a project and its three views on its card, without settings nor sharing" do
     paul = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current, first_name: "Paul")
     @project.memberships.create!(user: paul, role: "member")
     @project.update!(kind: "achat_immo")
-    email = @user.emails.create!(message_id: "<1@example.com>", from_address: "notaire@etude.fr", subject: "Compromis",
-                                 sent_at: 1.day.ago.change(hour: 10))
-    ProjectEmail.create!(project: @project, email: email)
+    email = attach_mail("<1@example.com>", "Compromis", 1.day.ago.change(hour: 10))
+    attach_mail("<2@example.com>", "Offre", 2.days.ago)
+    @project.events.create!(kind: "task", status: "open", title: "Envoyer le RIB")
+    @project.events.create!(kind: "task", status: "done", title: "Signer")
+    @project.documents.create!(name: "Compromis.pdf", email:)
+    suggestion_for(@project, email, title: "Relancer le notaire")
     sign_in @user
 
     get root_path
 
-    details_id = ActionView::RecordIdentifier.dom_id(@project, :details)
-    assert_select ".home-card[data-filters='active']" do
-      assert_select "button.home-card-toggle[aria-expanded='false'][aria-controls=?]", details_id
-      assert_select "##{details_id}[hidden]" do
-        assert_select ".home-card-label", "Vues · Achat immobilier"
-        assert_select "a.home-btn[href=?]", project_events_path(@project), text: "Timeline"
-        assert_select "a.home-btn[href=?]", project_documents_path(@project), text: "Bibliothèque"
-        assert_select "a.home-btn[href=?]", project_contacts_path(@project), text: "Annuaire"
-        assert_select ".home-card-meta", "Dernier mail hier"
-        assert_select "a.home-btn[href=?]", project_raw_emails_path(@project), text: /Données brutes/
-        assert_select "a[href=?]", new_project_invitation_path(@project), false
-        assert_select ".home-btn[aria-disabled='true']", count: 1, text: /Exporter/
-        assert_select ".home-btn", text: /Ajouter une vue complémentaire/, count: 0
-      end
+    assert_select ".home-card" do
+      assert_select ".home-card-title", "Achat appartement"
+      assert_no_match "Achat immobilier", css_select(".home-card").text
+      assert_equal [["2", "Mails"], ["1", "Tâche à faire"], ["1", "Pièce"], ["1", "Suggestion à examiner"]],
+                   css_select(".home-figure").map { |figure| [figure.at_css("dd").text, figure.at_css("dt").text] }
+      assert_select ".home-figure--highlight dt", "Suggestion à examiner"
+      assert_equal %w[Timeline Bibliothèque Annuaire], css_select(".home-card-views a.home-view").map { |a| a.text.strip }
+      assert_select "a.home-view[href=?]", project_events_path(@project)
+      assert_select "a.home-view[href=?]", project_documents_path(@project)
+      assert_select "a.home-view[href=?]", project_contacts_path(@project)
+      assert_select "a[href=?]", project_raw_emails_path(@project), 0
+      assert_select "a[href=?]", new_project_invitation_path(@project), 0
     end
-    assert_select ".home-filter[aria-pressed='true']", "Tous"
-    assert_select ".home-filter", 3
+  end
+
+  test "puts the archived projects last, marked as such" do
+    archived = Project.create!(title: "Ancien achat", status: "archived")
+    archived.memberships.create!(user: @user, role: "owner")
+    sign_in @user
+
+    get root_path
+
+    assert_equal ["Achat appartement", "Ancien achat"], css_select(".home-card-title").map { |title| title.text.strip.delete_suffix(" (archivé)") }
+    assert_select ".home-card--archived .home-card-title .visually-hidden", "(archivé)"
+  end
+
+  test "renames a project from the home page, in a window" do
+    sign_in @user
+
+    get edit_project_path(@project), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog h2", "Renommer le projet"
+    assert_select "form[action=?] input[name='project[title]'][value=?]", project_path(@project), "Achat appartement"
+    assert_select "input[type=submit][value=?]", "Enregistrer"
+    assert_select ".tf-hint", 0
+
+    patch project_path(@project), params: { project: { title: "Achat rue des Lilas" } }
+    assert_redirected_to root_path
+    assert_equal "Le projet s'appelle désormais « Achat rue des Lilas ».", flash[:notice]
+    assert_equal "Achat rue des Lilas", @project.reload.title
+
+    patch project_path(@project), params: { project: { title: "" } }
+    assert_response :unprocessable_content
+    assert_select ".tf-errors", /n'a pas pu être renommé/
+    assert_equal "Achat rue des Lilas", @project.reload.title
+  end
+
+  test "lets only the owner rename a project" do
+    guest = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current)
+    @project.memberships.create!(user: guest, role: "member")
+    sign_in guest
+
+    get root_path
+    assert_select ".home-card-title", "Achat appartement"
+    assert_select "a.home-rename", 0
+
+    patch project_path(@project), params: { project: { title: "Piraté" } }
+    assert_response :not_found
+    get edit_project_path(@other_project)
+    assert_response :not_found
+    assert_equal "Achat appartement", @project.reload.title
   end
 
   test "greets by address a user without first name" do
@@ -82,21 +127,19 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     get root_path
 
-    assert_select "h1", "Bonjour pauline@example.com"
+    assert_select "h1", /pauline@example\.com\z/
   end
 
-  test "shows only the create card and how to start, without projects" do
+  test "shows how to start, with Emilia, without projects" do
     newcomer = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current)
     sign_in newcomer
 
     get root_path
 
     assert_select ".home-card", 0
-    assert_select ".home-filter", 0
-    assert_select ".home-list > li", 1
-    assert_select ".home-create", text: /Créer un projet/
-    assert_equal ["Aucun projet pour l'instant", "Rattachez vos mails à un projet", "Connecter Gmail"],
-                 css_select(".home-chip").map { |chip| chip.text.strip }
+    assert_select ".home-start img.home-start-img[alt='']" # Emilia, décorative
+    assert_select ".home-start a.ps-pill[href=?][data-turbo-frame='modal']", new_project_path, text: /Créer un projet/
+    assert_select ".home-welcome a.ps-pill[href=?]", new_mail_account_path, text: /Connecter Gmail/
   end
 
   test "opens the creation form in the window, or over the home page from its address" do
@@ -105,10 +148,10 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     get new_project_path, headers: { "Turbo-Frame" => "modal" }
     assert_select "turbo-frame#modal dialog form[action=?][data-turbo-frame='_top'] input[name='project[title]'][required]",
                   projects_path
-    assert_select ".home-hero", 0
+    assert_select ".home-projects", 0
 
     get new_project_path
-    assert_select ".home-hero"
+    assert_select ".home-projects"
     assert_select "turbo-frame#modal dialog form[action=?]", projects_path
     assert_select "turbo-frame#modal", 1
   end

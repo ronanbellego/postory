@@ -10,10 +10,10 @@ class CreateProjectTest < ApplicationSystemTestCase
 
   test "creates a first project from the home page and lands on its Timeline" do
     visit root_path
-    assert_text "Bonjour Léa"
-    assert_selector ".home-create", count: 1
+    assert_selector ".home-greeting", text: /Léa\z/
+    assert_selector ".home-start"
 
-    click_link "Créer un projet"
+    within(".home-start") { click_link "Créer un projet" }
     within("dialog[open]") do
       click_button "Créer le projet"
       assert_selector "#project_title:invalid" # le navigateur demande un titre avant d'envoyer
@@ -67,10 +67,11 @@ class CreateProjectTest < ApplicationSystemTestCase
     assert_project_timeline "Succession"
   end
 
-  test "opens the form from the top bar and closes it without creating anything" do
+  test "opens the form from the projects menu and closes it without creating anything" do
     Project.create!(title: "Succession").memberships.create!(user: @user, role: "owner")
     visit root_path
 
+    click_button "Accès aux projets"
     click_link "Nouveau projet"
     within("dialog[open]") { click_link "Annuler" }
 
@@ -78,33 +79,39 @@ class CreateProjectTest < ApplicationSystemTestCase
     # visible: :all, car un <dialog> fermé est invisible : sans cela, l'attente s'arrête dès la fermeture
     assert_no_selector "turbo-frame#modal dialog", visible: :all
     assert_equal 1, @user.projects.count
-    click_link "Nouveau projet"
+    click_link "Créer un projet"
     assert_selector "dialog[open] #project_title"
   end
 
-  test "unfolds one project card at a time, and filters the archived projects" do
+  test "opens a view of a project from its card, the archived projects last" do
     achat = Project.create!(title: "Achat appartement")
     achat.memberships.create!(user: @user, role: "owner")
-    succession = Project.create!(title: "Succession")
-    succession.memberships.create!(user: @user, role: "owner")
-    paul = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current)
-    succession.memberships.create!(user: paul, role: "member")
+    ancien = Project.create!(title: "Ancien achat", status: "archived")
+    ancien.memberships.create!(user: @user, role: "owner")
     visit root_path
 
-    click_button "Achat appartement"
-    assert_link "Timeline", href: project_events_path(achat)
-    click_button "Succession"
-    assert_link "Timeline", href: project_events_path(succession)
-    assert_no_link "Timeline", href: project_events_path(achat)
-    assert_selector "button[aria-expanded='true']", count: 1
+    assert_equal ["Achat appartement", "Ancien achat"], all(".home-card-title").map { |title| title.text.sub(/\s*\(archivé\)\z/, "") }
+    within(".home-card", text: "Achat appartement") do
+      assert_selector ".home-figure", count: 4
+      click_link "Bibliothèque"
+    end
+    assert_current_path project_documents_path(achat)
+  end
 
-    click_button "En cours"
-    assert_selector ".home-card", count: 2
-    click_button "Archivés"
-    assert_no_selector ".home-card"
-    assert_text "Aucun projet dans cette catégorie."
-    click_button "Tous"
-    assert_selector ".home-card", count: 2
+  test "renames a project from its card on the home page" do
+    Project.create!(title: "Succession").memberships.create!(user: @user, role: "owner")
+    visit root_path
+
+    assert_selector ".home-card-title", text: "Succession"
+    assert_no_selector ".home-card-title a"
+    click_link "Renommer Succession"
+    within("dialog[open]") do
+      fill_in "Titre du projet", with: "Succession de Jeanne"
+      click_button "Enregistrer"
+    end
+
+    assert_text "Le projet s'appelle désormais « Succession de Jeanne »."
+    assert_selector ".home-card-title", text: "Succession de Jeanne"
   end
 
   private
