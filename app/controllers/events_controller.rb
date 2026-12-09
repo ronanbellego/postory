@@ -13,21 +13,17 @@ class EventsController < ApplicationController
   # Détail d'une tâche ou d'un événement, dans une fenêtre ouverte depuis une autre vue (fiche contact)
   def show; end
 
-  # Formulaire d'ajout d'une tâche, ouvert dans une fenêtre depuis le menu « + »
+  # Formulaire d'ajout d'une tâche (?kind=task, par défaut) ou d'un événement (?kind=event), ouvert dans une
+  # fenêtre depuis le bouton « + »
   def new
-    @event = @project.events.new(kind: "task", status: "open")
+    @event = @project.events.new(kind: new_kind, status: (new_kind == "task" ? "open" : nil))
   end
 
   def create
-    @event = @project.events.new(task_params.merge(kind: "task", status: "open"))
+    @event = @project.events.new(new_event_attributes)
     if @event.save
       flash[:notice] = "« #{@event.label} » a été ajoutée à la Timeline."
-      respond_to do |format|
-        # Depuis la fenêtre : la page ouverte se met à jour sur place, ce qui ferme la fenêtre.
-        # request_id: nil, sinon Turbo ignore un rafraîchissement venu de sa propre requête.
-        format.turbo_stream { render turbo_stream: turbo_stream.refresh(request_id: nil) }
-        format.html { redirect_to project_events_path(@project), status: :see_other }
-      end
+      refresh_view(project_events_path(@project))
     else
       render :new, status: :unprocessable_content
     end
@@ -56,6 +52,23 @@ class EventsController < ApplicationController
 
   def event_params
     params.expect(event: %i[status ends_on])
+  end
+
+  def new_kind
+    params[:kind] == "event" ? "event" : "task"
+  end
+
+  # Une tâche (par défaut) s'ouvre ; un événement n'a pas de statut
+  def new_event_attributes
+    if params.dig(:event, :kind) == "event"
+      event_form_params.merge(kind: "event")
+    else
+      task_params.merge(kind: "task", status: "open")
+    end
+  end
+
+  def event_form_params
+    params.expect(event: %i[title starts_on ends_on contact_id phase])
   end
 
   def task_params

@@ -33,15 +33,11 @@ class EmailAttacher
       checksum = Digest::SHA256.hexdigest(file.content)
       next if @project.documents.exists?(checksum:)
 
-      document = @project.documents.create!(name: file.filename, file_type: file_type(file.filename),
+      document = @project.documents.create!(name: file.filename, file_type: Document.file_type_for(file.filename),
                                             email: @email, received_at: @email.sent_at, checksum:)
       document.file.attach(io: StringIO.new(file.content), filename: file.filename, content_type: file.content_type)
       ExtractDocumentTextJob.perform_later(document.id)
     end
-  end
-
-  def file_type(filename)
-    File.extname(filename.to_s).delete_prefix(".").downcase.presence
   end
 
   def attachments

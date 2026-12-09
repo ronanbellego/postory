@@ -48,6 +48,15 @@ class Document < ApplicationRecord
     I18n.transliterate(base).downcase.gsub(/[\s_-]+/, " ").strip.presence
   end
 
+  # Type d'un fichier d'après son extension : « pdf », « png »… ; une note n'a pas de fichier (file_type « note »)
+  def self.file_type_for(filename)
+    File.extname(filename.to_s).delete_prefix(".").downcase.presence
+  end
+
+  def note?
+    file_type == "note"
+  end
+
   # Toutes les versions de la pièce, la pièce d'origine comprise, de la plus ancienne à la plus récente :
   # la première est la v1.
   def history
@@ -73,14 +82,19 @@ class Document < ApplicationRecord
     key = self.class.name_key(name)
     return unless key && project
 
-    # Le nom peut être celui de la pièce ou celui de l'une de ses versions
-    match = project.documents.order(:id).find { |document| self.class.name_key(document.name) == key }
+    # Le nom peut être celui de la pièce ou celui de l'une de ses versions. Une note ne devient la version que
+    # d'une note, et un fichier jamais celle d'une note : la note « Compromis » ne suit pas « Compromis.pdf ».
+    match = project.documents.order(:id).find { |document| same_piece_name?(document, key) }
     return unless match
 
     piece = match.original || match
     self.original = piece
     self.file_type = piece.file_type if file_type.blank?
     self.tag = piece.tag if tag.blank?
+  end
+
+  def same_piece_name?(document, key)
+    self.class.name_key(document.name) == key && document.note? == note?
   end
 
   # Une version pointe vers une pièce (jamais vers une autre version) du même projet

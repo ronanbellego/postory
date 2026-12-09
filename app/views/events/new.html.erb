@@ -3,11 +3,11 @@
   <dialog class="ps-dialog" aria-labelledby="new-task-title" data-controller="modal"
           data-modal-return-url-value="<%= project_events_path(@project) %>" data-action="close->modal#clear">
     <header class="ps-dialog-header">
-      <h2 class="ps-tile-title" id="new-task-title">Ajouter une tâche</h2>
+      <h2 class="ps-tile-title" id="new-task-title"><%= @event.task? ? "Ajouter une tâche" : "Ajouter un événement" %></h2>
       <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
         <%= project_icon(:close, size: 20, stroke_width: 2) %>
       </button>
     </header>
-    <%= render "events/task_form", event: @event, project: @project %>
+    <%= render (@event.task? ? "events/task_form" : "events/event_form"), event: @event, project: @project %>
   </dialog>
 <% end %>
