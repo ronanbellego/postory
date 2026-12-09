@@ -118,6 +118,8 @@ En tant qu'utilisateur, je veux interroger mon projet par écrit et retrouver me
 
 ### 9. Partager son projet et en garder la maîtrise
 
+*Hors périmètre depuis le 8 décembre 2026 (#177).*
+
 En tant que propriétaire d'un projet, je veux le partager avec d'autres personnes en réglant leurs droits, afin de collaborer sans perdre la maîtrise de mon dossier.
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
@@ -184,6 +186,8 @@ En tant qu'utilisateur, je veux savoir d'où vient chaque information et qui l'a
 | **Paramétrage du projet** | contrôler l'ensemble des changements | un journal d'audit du projet, filtrable par auteur, par type d'action (ajout, modification, suppression, validation d'une suggestion) et par période, et exportable | Plus tard |
 
 ### 14. Ajouter une vue complémentaire
+
+*Hors périmètre depuis le 8 décembre 2026 (#177).*
 
 En tant qu'utilisateur, je veux ajouter à mon projet une vue complémentaire, choisie parmi des templates ou créée selon mon besoin, afin de suivre les informations propres à mon projet.
 

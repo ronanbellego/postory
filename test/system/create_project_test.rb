@@ -82,7 +82,7 @@ class CreateProjectTest < ApplicationSystemTestCase
     assert_selector "dialog[open] #project_title"
   end
 
-  test "unfolds one project card at a time, and filters the shared projects" do
+  test "unfolds one project card at a time, and filters the archived projects" do
     achat = Project.create!(title: "Achat appartement")
     achat.memberships.create!(user: @user, role: "owner")
     succession = Project.create!(title: "Succession")
@@ -98,8 +98,8 @@ class CreateProjectTest < ApplicationSystemTestCase
     assert_no_link "Timeline", href: project_events_path(achat)
     assert_selector "button[aria-expanded='true']", count: 1
 
-    click_button "Partagés"
-    assert_selector ".home-card", count: 1, text: "Succession"
+    click_button "En cours"
+    assert_selector ".home-card", count: 2
     click_button "Archivés"
     assert_no_selector ".home-card"
     assert_text "Aucun projet dans cette catégorie."
