@@ -23,7 +23,7 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     get root_path
 
-    assert_select ".home-projects a.ps-pill[href=?][data-turbo-frame='modal']", new_mail_account_path, text: /Connecter Gmail/
+    assert_select ".home-welcome a.ps-pill[href=?][data-turbo-frame='modal']", new_mail_account_path, text: /Connecter Gmail/
 
     get new_mail_account_path
     assert_response :success
@@ -48,7 +48,7 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "a.home-gmail", /Gmail relié · lea@gmail.com/
-    assert_select ".home-projects a[href=?]", new_mail_account_path, 0
+    assert_select ".home-welcome a[href=?]", new_mail_account_path, 0
   end
 
   test "sends back to the explanation when the right to read mails was not granted" do
@@ -138,7 +138,7 @@ class MailAccountsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mailbox form", 0
 
     get root_path
-    assert_select ".home-projects a.ps-pill[href=?]", new_mail_account_path, /Connecter Gmail/
+    assert_select ".home-welcome a.ps-pill[href=?]", new_mail_account_path, /Connecter Gmail/
     assert_select "a.home-gmail", 0
   end
 

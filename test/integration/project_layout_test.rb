@@ -45,6 +45,17 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "slides the bars in when entering a project, not when moving between its views" do
+    sign_in @lea
+
+    get project_events_path(@project), headers: { "Referer" => "http://www.example.com/" }
+    assert_select ".ps-page.ps-page--entering"
+
+    get project_documents_path(@project), headers: { "Referer" => "http://www.example.com#{project_events_path(@project)}" }
+    assert_select ".ps-page"
+    assert_select ".ps-page--entering", 0
+  end
+
   test "shows the top bar buttons and the conversation bar" do
     sign_in @lea
     get project_events_path(@project)
@@ -78,13 +89,19 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     assert_select ".ps-menu-item[aria-current='page'] .ps-menu-title", text: "Achat appartement"
   end
 
-  test "gives the home page its own top bar, without the views of a project" do
+  test "gives the home page the home and projects buttons, without the views of a project nor the name" do
     sign_in @lea
     get root_path
 
     assert_response :success
-    assert_select ".home-topbar .home-brand", "Emailia.me"
+    assert_select ".home-topbar a[aria-label='Menu principal'][href=?]", root_path
+    assert_select ".home-topbar button[aria-label='Accès aux projets']"
+    assert_select ".home-topbar .ps-menu-item[aria-current]", 0
+    assert_select ".home-topbar .ps-menu-title", text: "Achat appartement"
     assert_select ".home-topbar button[aria-label='Profil et paramètres']"
+    assert_select ".home-topbar", text: /Emailia\.me/, count: 0
+    assert_select ".home-topbar a", text: /Nouveau projet/, count: 1 # seulement dans le menu Projets
+    assert_select ".ps-popover a[href=?]", new_project_path
     assert_select "nav[aria-label='Vues du projet']", 0
     assert_select "nav.navbar-lewagon", 0
   end

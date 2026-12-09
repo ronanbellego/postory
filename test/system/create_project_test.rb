@@ -10,7 +10,7 @@ class CreateProjectTest < ApplicationSystemTestCase
 
   test "creates a first project from the home page and lands on its Timeline" do
     visit root_path
-    assert_text "Bonjour Léa"
+    assert_selector ".home-greeting", text: /Léa\z/
     assert_selector ".home-start"
 
     within(".home-start") { click_link "Créer un projet" }
@@ -67,10 +67,11 @@ class CreateProjectTest < ApplicationSystemTestCase
     assert_project_timeline "Succession"
   end
 
-  test "opens the form from the top bar and closes it without creating anything" do
+  test "opens the form from the projects menu and closes it without creating anything" do
     Project.create!(title: "Succession").memberships.create!(user: @user, role: "owner")
     visit root_path
 
+    click_button "Accès aux projets"
     click_link "Nouveau projet"
     within("dialog[open]") { click_link "Annuler" }
 
@@ -78,7 +79,7 @@ class CreateProjectTest < ApplicationSystemTestCase
     # visible: :all, car un <dialog> fermé est invisible : sans cela, l'attente s'arrête dès la fermeture
     assert_no_selector "turbo-frame#modal dialog", visible: :all
     assert_equal 1, @user.projects.count
-    click_link "Nouveau projet"
+    click_link "Créer un projet"
     assert_selector "dialog[open] #project_title"
   end
 
@@ -89,7 +90,7 @@ class CreateProjectTest < ApplicationSystemTestCase
     ancien.memberships.create!(user: @user, role: "owner")
     visit root_path
 
-    assert_equal ["Achat appartement", "Ancien achat"], all(".home-card-title").map(&:text)
+    assert_equal ["Achat appartement", "Ancien achat"], all(".home-card-title a").map(&:text)
     within(".home-card", text: "Achat appartement") do
       assert_selector ".home-figure", count: 4
       click_link "Bibliothèque"

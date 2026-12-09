@@ -1,6 +1,6 @@
-<%# Gabarit de l'accueil : le nom de l'application, la salutation et les boutons en haut, puis la page. %>
-<%# Il reprend le fond et les styles des vues d'un projet, et s'imbrique dans layouts/application. %>
-<% content_for :body_class, "project-shell" %>
+<%# Gabarit de l'accueil : les boutons Accueil et Projets à gauche, Notifications et le compte à droite, puis %>
+<%# la page, posée directement sur le fond coloré. Il s'imbrique dans layouts/application. %>
+<% content_for :body_class, "project-shell home-shell" %>
 <% content_for :hide_navbar, "true" %>
 <%# Police système (refonte #112) : pas de police externe %>
 
@@ -9,18 +9,14 @@
 
   <div class="ps-page">
     <header class="ps-topbar home-topbar">
-      <%= link_to app_name, root_path, class: "home-brand" %>
-      <h1 class="home-greeting">Bonjour <%= user_display_name(current_user) %></h1>
+      <%= render "projects/layout/main_menu" %>
       <div class="ps-topbar-side">
-        <%= link_to new_project_path, class: "ps-glass home-new", data: { turbo_frame: "modal" } do %>
-          <%= project_icon(:plus, size: 16, stroke_width: 2) %><span class="home-new-label">Nouveau projet</span>
-        <% end %>
         <%= render "projects/layout/notifications" %>
         <%= render "projects/layout/account_menu" %>
       </div>
     </header>
 
-    <main class="ps-main home">
+    <main class="home">
       <%= yield %>
     </main>
   </div>

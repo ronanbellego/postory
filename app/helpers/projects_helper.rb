@@ -65,10 +65,20 @@ module ProjectsHelper
     ].map { |tab| tab.merge(active: controller_name == tab[:controller]) }
   end
 
-  # Projets du menu Projets : les plus récents, le projet en cours toujours présent.
+  # Vrai quand on arrive dans le projet depuis une autre page (l'accueil, un autre projet, un lien extérieur) ;
+  # faux quand on passe d'une de ses vues à une autre (#189)
+  def project_entering?(project)
+    previous = URI.parse(request.referer.to_s).path.to_s
+    prefix = project_path(project)
+    previous != prefix && !previous.start_with?("#{prefix}/")
+  rescue URI::InvalidURIError
+    true
+  end
+
+  # Projets du menu Projets : les plus récents, le projet en cours (s'il y en a un) toujours présent.
   def recent_projects(current_project)
     projects = current_user.projects.order(updated_at: :desc).limit(RECENT_PROJECTS_LIMIT).to_a
-    return projects if projects.include?(current_project)
+    return projects if current_project.nil? || projects.include?(current_project)
 
     [current_project, *projects.first(RECENT_PROJECTS_LIMIT - 1)]
   end

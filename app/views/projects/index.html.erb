@@ -1,12 +1,18 @@
-<%# Accueil (#189) : une carte par projet, avec ses données clés et ses trois vues, puis « Créer un projet ». %>
-<%# Les réglages d'un projet (libellés Gmail, export) sont dans le bouton « + » de ses vues. %>
+<%# Accueil (#189) : un message d'accueil, puis une étiquette par projet sur le fond coloré, avec ses données %>
+<%# clés et ses trois vues. Les réglages d'un projet (libellés Gmail, export) sont dans le « + » de ses vues. %>
 <% content_for :title, "Accueil · #{app_name}" %>
+<% greeting = home_greeting(current_user) %>
+
+<section class="home-welcome" aria-labelledby="home-greeting">
+  <div>
+    <h1 class="home-greeting" id="home-greeting"><%= greeting.title %></h1>
+    <p class="home-message"><%= greeting.message %></p>
+  </div>
+  <%= render "projects/gmail_status", account: @gmail_account %>
+</section>
 
 <section class="home-projects" aria-labelledby="projects-title">
-  <div class="ps-view-header">
-    <h2 class="ps-tile-title" id="projects-title">Vos projets</h2>
-    <%= render "projects/gmail_status", account: @gmail_account %>
-  </div>
+  <h2 class="visually-hidden" id="projects-title">Vos projets</h2>
 
   <% if @projects.any? %>
     <ul class="home-grid" role="list">
@@ -22,7 +28,7 @@
     </ul>
   <% else %>
     <%# Premier passage : Emilia, la mascotte (décorative, sans texte alternatif), et de quoi commencer %>
-    <div class="home-start">
+    <div class="ps-glass home-start">
       <%= image_tag "emilia-tricote.webp", alt: "", width: 560, height: 560, class: "home-start-img" %>
       <p class="home-start-title">Vous écrivez des mails, <%= app_name %> écrit l'histoire.</p>
       <p class="home-start-text">

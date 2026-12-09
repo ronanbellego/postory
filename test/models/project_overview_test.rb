@@ -24,8 +24,7 @@ class ProjectOverviewTest < ActiveSupport::TestCase
 
     overview = overviews[@project.id]
     assert_equal [1, 1, 1, 1], [overview.mails, overview.open_tasks, overview.pieces, overview.suggestions]
-    assert_equal kept.sent_at.to_i, overview.last_mail_at.to_i
-    assert_equal ProjectOverview.new(mails: 0, open_tasks: 0, pieces: 0, suggestions: 0, last_mail_at: nil),
+    assert_equal ProjectOverview.new(mails: 0, open_tasks: 0, pieces: 0, suggestions: 0),
                  overviews[@empty.id]
   end
 

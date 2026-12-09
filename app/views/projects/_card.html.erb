@@ -1,12 +1,12 @@
-<%# Carte d'un projet sur l'accueil (#189) : son type, son titre, ses données clés et ses trois vues. %>
-<%# Le titre ouvre la Timeline, comme le premier bouton. %>
+<%# Étiquette d'un projet sur l'accueil (#189) : son nom, ses données clés et ses trois vues. %>
+<%# Le nom ouvre la Timeline, comme le premier bouton. Un projet archivé est plus pâle. %>
 <%# locals: (project:, overview:) %>
 <% title_id = dom_id(project, :title) %>
-<li class="home-card<%= ' home-card--archived' if project.archived? %>" aria-labelledby="<%= title_id %>">
-  <p class="home-card-kind">
-    <%= [project_kind_label(project) || "Projet", ("Archivé" if project.archived?)].compact.join(" · ") %>
-  </p>
-  <h3 class="home-card-title" id="<%= title_id %>"><%= link_to project.title, project_events_path(project) %></h3>
+<li class="ps-glass home-card<%= ' home-card--archived' if project.archived? %>" aria-labelledby="<%= title_id %>">
+  <h3 class="home-card-title" id="<%= title_id %>">
+    <%= link_to project.title, project_events_path(project) %>
+    <% if project.archived? %><span class="visually-hidden"> (archivé)</span><% end %>
+  </h3>
 
   <dl class="home-figures">
     <% home_figures(overview).each do |label, value, highlight| %>
@@ -16,7 +16,6 @@
       </div>
     <% end %>
   </dl>
-  <p class="home-card-meta"><%= home_last_mail(overview.last_mail_at) %></p>
 
   <nav class="home-card-views" aria-label="Vues de <%= project.title %>">
     <% project_tabs(project).each do |tab| %>

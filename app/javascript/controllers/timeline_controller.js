@@ -22,7 +22,8 @@ export default class extends Controller {
     this.typed = ""
     this.view = "condensed"
     this.refresh()
-    if (!this.scrollToTarget()) this.scrollToToday()
+    // La Timeline s'ouvre en haut de la page ; seul un lien vers un élément précis la fait défiler jusqu'à lui
+    this.scrollToTarget()
   }
 
   toggleFamily(event) {

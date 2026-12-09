@@ -1,17 +1,13 @@
-# Données clés d'un projet sur l'accueil (#189) : mails rattachés, tâches à faire, pièces, suggestions de l'agent
-# à examiner et date du dernier mail. Calculées pour tous les projets de l'accueil en une requête par chiffre.
+# Données clés d'un projet sur l'accueil (#189) : mails rattachés, tâches à faire, pièces et suggestions de
+# l'agent à examiner. Calculées pour tous les projets de l'accueil en une requête par chiffre.
 #
 #   overviews = ProjectOverview.for(projects)   # { project_id => ProjectOverview }
 #   overviews[project.id].open_tasks            # 3
-ProjectOverview = Struct.new(:mails, :open_tasks, :pieces, :suggestions, :last_mail_at, keyword_init: true) do
+ProjectOverview = Struct.new(:mails, :open_tasks, :pieces, :suggestions, keyword_init: true) do
   def self.for(projects)
     ids = projects.map(&:id)
     counts = counts(ids)
-    last_mails = Project.last_mail_dates(ids)
-
-    ids.index_with do |id|
-      new(**counts.transform_values { |by_project| by_project.fetch(id, 0) }, last_mail_at: last_mails[id])
-    end
+    ids.index_with { |id| new(**counts.transform_values { |by_project| by_project.fetch(id, 0) }) }
   end
 
   # { mails: { project_id => nombre }, open_tasks: …, pieces: …, suggestions: … }
