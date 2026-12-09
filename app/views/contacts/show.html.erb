@@ -77,7 +77,7 @@
         <% @events.each do |event| %>
           <li>
             <%= link_to project_event_path(@project, event), class: "dir-sheet-link", data: { turbo_frame: "modal" } do %>
-              <span class="dir-sheet-main"><%= event.label.presence || "(Sans titre)" %></span>
+              <span class="dir-sheet-main"><%= event.title.presence || "(Sans titre)" %></span>
               <span class="dir-sheet-meta">
                 <%= event.task? ? task_status_label(event) : "Événement" %><% if (date = event.task? ? event.due_on : event.starts_on || event.ends_on) %> · <%= directory_date(date) %><% end %>
               </span>

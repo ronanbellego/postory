@@ -74,14 +74,14 @@ Les lignes ci-dessous décrivent l'écran de la maquette, pour mémoire : ce qui
 | changer de niveau de détail | trois échelles (Projet, Mois, Semaine) et la possibilité de plier ou déplier chaque phase, ou toutes à la fois |
 | suivre un seul interlocuteur | des filtres par acteur (Agence, Notaire, Banque, Assurance, Diagnostics, Vous) avec le nombre de tâches de chacun |
 | ajouter une échéance qu'aucun mail ne mentionne | un bouton « Ajouter une échéance » ; l'élément ajouté porte la mention « Ajoutée par vous » |
-| corriger une tâche ou un événement | dans son détail déplié sur la frise, un bouton « Modifier », comme dans l'Annuaire (#201) : l'intitulé, les dates, l'interlocuteur et la phase (qui propose les phases du projet) deviennent des champs, avec « Enregistrer » et « Annuler » (ou Échap) ; une attente le reste ; la Timeline se met à jour sur place |
+| corriger une tâche ou un événement | dans son détail déplié sur la frise, un bouton « Modifier », comme dans l'Annuaire (#201) : l'intitulé, les dates, l'interlocuteur et la phase (qui propose les phases du projet) deviennent des champs, avec « Enregistrer » et « Annuler » (ou Échap) ; la Timeline se met à jour sur place |
 | savoir d'où vient une information | au survol d'une ligne, sa source : mail d'origine, ajout manuel ou suggestion validée |
 | mesurer la vitalité des échanges | quatre petits indicateurs : fréquence des mails par semaine, délai moyen de réponse par interlocuteur, mails sans réponse, prochaine échéance |
 | lire le récit de la semaine | un journal de bord fait des briefs hebdomadaires de l'agent : un texte rédigé et un encadré « Prochaines actions », le dernier ouvert, les autres repliables |
 
-### Actions à venir et attendues
+### Tâches à venir
 
-Les actions « À faire » et « En attente » (en V1, des filtres de la frise plutôt que des blocs), leurs alertes et les brouillons de relance sont décrits au parcours 4.
+Les tâches (en V1, le filtre « En cours » de la frise plutôt que des blocs), leurs alertes et les brouillons de relance sont décrits au parcours 4.
 
 ## Bibliothèque
 

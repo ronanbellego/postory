@@ -105,7 +105,7 @@ class Timeline
       date = event.starts_on || event.ends_on
       end_date = end_date_for(event)
       Item.new(family: event.kind, record: event, date: date, end_date: end_date, time: nil,
-               title: event.label.presence || "(Sans titre)",
+               title: event.title.presence || "(Sans titre)",
                subtitle: event.contact&.name || event.contact&.organization,
                phase: event.phase.presence, status: event.status, state: state_for(date, end_date))
     end

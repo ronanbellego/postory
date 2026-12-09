@@ -28,21 +28,6 @@ class AddTaskTest < ApplicationSystemTestCase
     assert_selector ".ps-view[aria-pressed='true']", text: "Calendrier"
   end
 
-  test "adds a waiting, with the fields of a waiting" do
-    visit project_events_path(@project)
-
-    open_add_task_window
-    assert_no_field "Demandé le"
-    choose "Attente"
-    assert_field "Demandé le"
-    fill_in "Intitulé", with: "Offre de prêt définitive"
-    fill_in "Réponse attendue le", with: 10.days.from_now.to_date
-    click_button "Ajouter la tâche"
-
-    assert_selector ".tl-item[data-status='open'] .tl-title", text: "Offre de prêt définitive"
-    assert_equal "Attente : Offre de prêt définitive", @project.events.find_by!(kind: "task").title
-  end
-
   test "keeps the window open and shows what is missing" do
     visit project_events_path(@project)
 

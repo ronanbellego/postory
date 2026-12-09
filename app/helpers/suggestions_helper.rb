@@ -68,7 +68,7 @@ module SuggestionsHelper
   end
 
   # Une suggestion sous son mail dans la Timeline, dans les mots de la vue qu'elle alimente :
-  # [nature, intitulé, précision]. Une tâche est « À faire » ou « En attente » comme dans la frise.
+  # [nature, intitulé, précision]. Une tâche est « À faire », comme dans la frise.
   def suggestion_line(suggestion, today:)
     payload = suggestion.payload || {}
     case suggestion.kind
@@ -89,10 +89,8 @@ module SuggestionsHelper
   end
 
   def suggestion_task_line(suggestion, payload, today)
-    task = Event.new(kind: "task", title: suggestion_title(suggestion))
-    status = (task.waiting? ? TimelineHelper::WAITING_STATUSES : TimelineHelper::TASK_STATUSES).fetch("open")
     due = suggestion_payload_date(payload["due_at"], today)
-    [status, task.label, due && "#{task.waiting? ? 'réponse attendue' : 'échéance'} #{due}"]
+    [TimelineHelper::TASK_STATUSES.fetch("open"), suggestion_title(suggestion), due && "échéance #{due}"]
   end
 
   # Une date ISO de l'agent (« 2026-12-12 » ou « 2026-12-12T10:00 ») au format de la Timeline (« 12 déc. »)

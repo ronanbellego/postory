@@ -11,7 +11,6 @@ module TimelineHelper
   FAMILY_PLURALS = { "mail" => "Mails", "event" => "Événements", "task" => "Tâches" }.freeze
   FAMILY_ICONS = { "mail" => :mail, "event" => :calendar, "task" => :task }.freeze
   TASK_STATUSES = { "open" => "À faire", "done" => "Faite" }.freeze
-  WAITING_STATUSES = { "open" => "En attente", "done" => "Reçue" }.freeze
   STATUS_FILTERS = { "open" => "En cours", "done" => "Terminées" }.freeze
   VIEWS = { "condensed" => "Condensée", "calendar" => "Calendrier" }.freeze
 
@@ -68,19 +67,18 @@ module TimelineHelper
   # en badges (seule la phase en a un) mais restent dans la page pour les lecteurs d'écran.
   def timeline_badges(item, today:)
     badges = []
-    badges << "En cours" if item.state == "ongoing" && !(item.family == "task" && item.record.waiting?)
+    badges << "En cours" if item.state == "ongoing"
     badges << "En retard" if timeline_late?(item, today: today)
     badges << task_status_label(item.record) if item.family == "task"
     badges
   end
 
-  # « À faire » ou « Faite » pour une action, « En attente » ou « Reçue » pour une attente
+  # « À faire » ou « Faite »
   def task_status_label(task)
-    labels = task.waiting? ? WAITING_STATUSES : TASK_STATUSES
-    labels.fetch(task.done? ? "done" : "open")
+    TASK_STATUSES.fetch(task.done? ? "done" : "open")
   end
 
-  # Statut d'une tâche pour le filtre : « open » (en cours, action ou attente) ou « done » (terminée)
+  # Statut d'une tâche pour le filtre : « open » (en cours) ou « done » (terminée)
   def timeline_task_status(item)
     return unless item.family == "task"
 
@@ -94,15 +92,9 @@ module TimelineHelper
     [item.title, item.subtitle, item.phase, *extra].compact_blank.uniq.join(" ")
   end
 
-  # Une tâche ouverte dont l'échéance (ou la réponse attendue) est passée
+  # Une tâche ouverte dont l'échéance est passée
   def timeline_late?(item, today:)
     item.family == "task" && item.record.late?(today)
-  end
-
-  # Bandeau « À surveiller » (#175) : ce que la date veut dire, l'échéance d'une action ou la réponse attendue
-  # d'une attente
-  def timeline_deadline_label(task)
-    task.waiting? ? "Réponse attendue" : "Échéance"
   end
 
   # « aujourd'hui », « demain », « dans 5 jours » ; « hier », « il y a 3 jours » pour une tâche en retard

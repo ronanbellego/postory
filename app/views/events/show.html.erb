@@ -3,23 +3,18 @@
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
   <%= render layout: "projects/layout/side_panel",
-             locals: { title: @event.label.presence || "(Sans titre)", title_id: "event-title",
+             locals: { title: @event.title.presence || "(Sans titre)", title_id: "event-title",
                        return_url: project_events_path(@project) } do %>
 
     <dl class="mail-facts">
       <dt>Type</dt>
-      <dd><%= @event.waiting? ? "Attente" : (@event.task? ? "Action" : "Événement") %></dd>
+      <dd><%= @event.task? ? "Tâche" : "Événement" %></dd>
       <% if @event.task? %>
         <dt>Statut</dt>
         <dd><%= task_status_label(@event) %></dd>
       <% end %>
-      <% if @event.waiting? %>
-        <% if @event.starts_on %><dt>Demandé le</dt><dd><%= timeline_long_date(@event.starts_on) %></dd><% end %>
-        <% if @event.ends_on %><dt>Attendu le</dt><dd><%= timeline_long_date(@event.ends_on) %></dd><% end %>
-      <% else %>
-        <% if @event.starts_on %><dt><%= @event.ends_on ? "Du" : "Le" %></dt><dd><%= timeline_long_date(@event.starts_on) %></dd><% end %>
-        <% if @event.ends_on %><dt><%= @event.task? ? "Échéance" : "Au" %></dt><dd><%= timeline_long_date(@event.ends_on) %></dd><% end %>
-      <% end %>
+      <% if @event.starts_on %><dt><%= @event.ends_on ? "Du" : "Le" %></dt><dd><%= timeline_long_date(@event.starts_on) %></dd><% end %>
+      <% if @event.ends_on %><dt><%= @event.task? ? "Échéance" : "Au" %></dt><dd><%= timeline_long_date(@event.ends_on) %></dd><% end %>
       <% if @event.contact %>
         <dt>Interlocuteur</dt>
         <dd><%= [@event.contact.display_name, @event.contact.organization].compact_blank.join(", ") %></dd>

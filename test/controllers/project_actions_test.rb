@@ -28,7 +28,7 @@ class ProjectActionsTest < ActionDispatch::IntegrationTest
     get new_project_event_path(@project)
     assert_select "dialog h2", "Ajouter une tâche"
 
-    post project_events_path(@project), params: { event: { title: "Envoyer le RIB", waiting: "0" } }
+    post project_events_path(@project), params: { event: { title: "Envoyer le RIB" } }
 
     assert_equal %w[task open], [@project.events.sole.kind, @project.events.sole.status]
   end
