@@ -182,6 +182,18 @@ class DirectoryTest < ApplicationSystemTestCase
     close_window
     assert_current_path project_contacts_path(@project)
 
+    # « Retour », sous le bouton de fermeture, ramène à la fiche ; il n'apparaît pas sur la fiche elle-même
+    open_sheet.call
+    assert_no_selector "dialog[open] .ps-side-back", visible: true
+    within("dialog[open]") do
+      click_link "Relire le projet d'acte"
+      assert_selector ".mail-facts", text: "À faire"
+      click_button "Retour"
+      assert_selector "h2#contact-title", text: "Claire Dubois"
+    end
+    assert_no_selector "dialog[open] .ps-side-back", visible: true
+    close_window
+
     # Le panneau propose d'aller à la vue d'origine
     open_sheet.call
     within("dialog[open]") { click_link "Rendez-vous chez le notaire" }

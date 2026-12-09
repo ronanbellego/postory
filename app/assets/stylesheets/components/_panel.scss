@@ -101,6 +101,14 @@ body.project-shell {
     color: var(--ps-label);
   }
 
+  // « Retour », sous le bouton de fermeture
+  .ps-side-back {
+    position: absolute;
+    top: calc(var(--ps-side-middle, 36px) + 36px);
+    left: calc(var(--ps-side-left, 100vw) - 60px);
+    background: var(--ps-glass-bg);
+  }
+
   // Le titre reste en haut du panneau, sur le verre ; il se réduit quand le contenu défile
   .ps-side-header.ps-dialog-header {
     position: sticky;
@@ -162,6 +170,17 @@ body.project-shell {
       top: 14px;
       left: 14px;
       z-index: 3;
+    }
+
+    // Sur téléphone, « Retour » passe à droite du bouton de fermeture, et le titre se décale d'autant
+    .ps-side-back {
+      top: 14px;
+      left: 70px;
+      z-index: 3;
+
+      &:not([hidden]) + .ps-side-sheet .ps-side-header.ps-dialog-header {
+        padding-left: 132px;
+      }
     }
   }
 

@@ -1,7 +1,8 @@
 <%# Panneau latéral en verre : ce qu'on consulte par-dessus une vue (un mail, une pièce, une tâche ou un événement). %>
 <%# Le <dialog> couvre tout l'écran, transparent : un clic hors du panneau le ferme. Le panneau part du bord gauche %>
 <%# des onglets et les masque ; le bouton rond qui le ferme se place à sa gauche, à la hauteur des boutons de la barre %>
-<%# du haut (contrôleur modal). Le titre reste en haut du panneau et se réduit quand on fait défiler son contenu. %>
+<%# du haut (contrôleur modal). Dessous, « Retour » ramène à l'élément d'où l'on vient (un mail ouvert depuis une %>
+<%# fiche contact) ; il n'apparaît que dans ce cas. Le titre reste en haut et se réduit quand on fait défiler. %>
 <%# locals: (title:, title_id:, return_url:) %>
 <dialog class="ps-side" aria-labelledby="<%= title_id %>" data-controller="modal"
         data-modal-return-url-value="<%= return_url %>"
@@ -10,7 +11,12 @@
           data-action="modal#close" aria-label="Fermer">
     <%= project_icon(:close, size: 20, stroke_width: 2) %>
   </button>
-  <div class="ps-side-sheet mail-dialog" data-modal-target="sheet" data-action="scroll->modal#scrolled">
+  <button type="button" class="ps-glass ps-round ps-side-back" data-modal-target="back" data-action="modal#back"
+          aria-label="Retour" title="Retour" hidden>
+    <%= project_icon(:chevron_left, size: 20, stroke_width: 2) %>
+  </button>
+  <div class="ps-side-sheet mail-dialog" data-modal-target="sheet"
+       data-action="scroll->modal#scrolled click->modal#remember">
     <header class="ps-dialog-header ps-side-header">
       <h2 class="ps-tile-title" id="<%= title_id %>"><%= title %></h2>
     </header>

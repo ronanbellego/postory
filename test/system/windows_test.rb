@@ -95,6 +95,9 @@ class WindowsTest < ApplicationSystemTestCase
     assert_in_delta tabs["top"] + (tabs["height"] / 2), closer["top"] + (closer["height"] / 2), 1
     assert_equal 48, closer["width"].round
 
+    back = page.evaluate_script("document.querySelector('dialog[open] .ps-side-back').hidden")
+    assert back # rien à quoi revenir
+
     # Un clic hors du panneau le ferme
     page.driver.browser.action.move_to_location(200, 500).click.perform
     assert_no_selector "dialog[open]"
