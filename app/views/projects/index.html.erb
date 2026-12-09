@@ -17,7 +17,8 @@
   <% if @projects.any? %>
     <ul class="home-grid" role="list">
       <% @projects.each do |project| %>
-        <%= render "projects/card", project: project, overview: @overviews.fetch(project.id) %>
+        <%= render "projects/card", project: project, overview: @overviews.fetch(project.id),
+                                    owned: @owned_project_ids.include?(project.id) %>
       <% end %>
       <li>
         <%= link_to new_project_path, class: "home-create", data: { turbo_frame: "modal" } do %>

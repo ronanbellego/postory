@@ -36,7 +36,9 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "link[href*='fonts.googleapis.com']", 0
     assert_equal ["Location vacances", "Achat appartement"],
                  css_select(".home-card .home-card-title").map { |title| title.text.strip }
-    assert_select ".home-card-title a[href=?]", project_events_path(@project)
+    assert_select ".home-card-title a", 0 # le nom n'est pas un lien
+    assert_select ".home-card a.home-rename", 2
+    assert_select ".home-card a.home-rename[href=?][data-turbo-frame='modal']", edit_project_path(@project)
     assert_no_match "Succession Martin", response.body
     assert_select ".home-grid > li:last-child a.home-create[href=?][data-turbo-frame='modal']", new_project_path
     assert_select ".home-topbar button[aria-label^='Notifications']"
@@ -79,8 +81,44 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     get root_path
 
-    assert_equal ["Achat appartement", "Ancien achat"], css_select(".home-card-title a").map { |title| title.text.strip }
+    assert_equal ["Achat appartement", "Ancien achat"], css_select(".home-card-title").map { |title| title.text.strip.delete_suffix(" (archivé)") }
     assert_select ".home-card--archived .home-card-title .visually-hidden", "(archivé)"
+  end
+
+  test "renames a project from the home page, in a window" do
+    sign_in @user
+
+    get edit_project_path(@project), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog h2", "Renommer le projet"
+    assert_select "form[action=?] input[name='project[title]'][value=?]", project_path(@project), "Achat appartement"
+    assert_select "input[type=submit][value=?]", "Enregistrer"
+    assert_select ".tf-hint", 0
+
+    patch project_path(@project), params: { project: { title: "Achat rue des Lilas" } }
+    assert_redirected_to root_path
+    assert_equal "Le projet s'appelle désormais « Achat rue des Lilas ».", flash[:notice]
+    assert_equal "Achat rue des Lilas", @project.reload.title
+
+    patch project_path(@project), params: { project: { title: "" } }
+    assert_response :unprocessable_content
+    assert_select ".tf-errors", /n'a pas pu être renommé/
+    assert_equal "Achat rue des Lilas", @project.reload.title
+  end
+
+  test "lets only the owner rename a project" do
+    guest = User.create!(email: "paul@example.com", password: "Password-123!", confirmed_at: Time.current)
+    @project.memberships.create!(user: guest, role: "member")
+    sign_in guest
+
+    get root_path
+    assert_select ".home-card-title", "Achat appartement"
+    assert_select "a.home-rename", 0
+
+    patch project_path(@project), params: { project: { title: "Piraté" } }
+    assert_response :not_found
+    get edit_project_path(@other_project)
+    assert_response :not_found
+    assert_equal "Achat appartement", @project.reload.title
   end
 
   test "greets by address a user without first name" do

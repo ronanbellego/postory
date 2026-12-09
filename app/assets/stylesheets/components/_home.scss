@@ -189,21 +189,42 @@ body.project-shell {
     opacity: 0.7;
   }
 
+  // Le nom, et le crayon pour le renommer, discret jusqu'au survol de l'étiquette
+  .home-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
   .home-card-title {
     @include ps-heading(26px);
-    margin: 0 0 12px;
+    margin: 0;
+  }
 
-    a {
-      color: var(--ps-label);
-      text-decoration: none;
+  .home-rename {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    color: var(--ps-label-secondary);
+    opacity: 0.6;
+    transition: opacity 0.15s;
 
-      &:hover,
-      &:focus-visible {
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 4px;
-      }
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+      background: var(--ps-fill-tertiary);
+      color: var(--ps-accent-strong);
     }
+  }
+
+  .home-card:hover .home-rename {
+    opacity: 1;
   }
 
   // Données clés : le chiffre en serif, le libellé dessous

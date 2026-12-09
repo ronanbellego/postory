@@ -1,12 +1,19 @@
-<%# Étiquette d'un projet sur l'accueil (#189) : son nom, ses données clés et ses trois vues. %>
-<%# Le nom ouvre la Timeline, comme le premier bouton. Un projet archivé est plus pâle. %>
-<%# locals: (project:, overview:) %>
+<%# Étiquette d'un projet sur l'accueil (#189) : son nom, ses données clés et ses trois vues. Le nom n'est %>
+<%# pas un lien : le propriétaire le change par le crayon à côté. Un projet archivé est plus pâle. %>
+<%# locals: (project:, overview:, owned:) %>
 <% title_id = dom_id(project, :title) %>
 <li class="ps-glass home-card<%= ' home-card--archived' if project.archived? %>" aria-labelledby="<%= title_id %>">
-  <h3 class="home-card-title" id="<%= title_id %>">
-    <%= link_to project.title, project_events_path(project) %>
-    <% if project.archived? %><span class="visually-hidden"> (archivé)</span><% end %>
-  </h3>
+  <div class="home-card-head">
+    <h3 class="home-card-title" id="<%= title_id %>">
+      <%= project.title %><% if project.archived? %><span class="visually-hidden"> (archivé)</span><% end %>
+    </h3>
+    <% if owned %>
+      <%= link_to edit_project_path(project), class: "home-rename", data: { turbo_frame: "modal" },
+                                              title: "Renommer le projet" do %>
+        <%= project_icon(:pencil, size: 16) %><span class="visually-hidden">Renommer <%= project.title %></span>
+      <% end %>
+    <% end %>
+  </div>
 
   <dl class="home-figures">
     <% home_figures(overview).each do |label, value, highlight| %>

@@ -90,12 +90,28 @@ class CreateProjectTest < ApplicationSystemTestCase
     ancien.memberships.create!(user: @user, role: "owner")
     visit root_path
 
-    assert_equal ["Achat appartement", "Ancien achat"], all(".home-card-title a").map(&:text)
+    assert_equal ["Achat appartement", "Ancien achat"], all(".home-card-title").map { |title| title.text.sub(/\s*\(archivé\)\z/, "") }
     within(".home-card", text: "Achat appartement") do
       assert_selector ".home-figure", count: 4
       click_link "Bibliothèque"
     end
     assert_current_path project_documents_path(achat)
+  end
+
+  test "renames a project from its card on the home page" do
+    Project.create!(title: "Succession").memberships.create!(user: @user, role: "owner")
+    visit root_path
+
+    assert_selector ".home-card-title", text: "Succession"
+    assert_no_selector ".home-card-title a"
+    click_link "Renommer Succession"
+    within("dialog[open]") do
+      fill_in "Titre du projet", with: "Succession de Jeanne"
+      click_button "Enregistrer"
+    end
+
+    assert_text "Le projet s'appelle désormais « Succession de Jeanne »."
+    assert_selector ".home-card-title", text: "Succession de Jeanne"
   end
 
   private
