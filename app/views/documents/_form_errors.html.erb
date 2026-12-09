@@ -1,0 +1,12 @@
+<%# Erreurs d'un formulaire de la Bibliothèque (ajouter un document, une note) %>
+<%# locals: (document:, message:) %>
+<% if document.errors.any? %>
+  <div class="tf-errors" role="alert">
+    <p><%= message %></p>
+    <ul>
+      <% document.errors.full_messages.each do |error| %>
+        <li><%= error %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

@@ -167,8 +167,8 @@ En tant qu'utilisateur, je veux saisir moi-même un événement, une pièce ou u
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Timeline** | consigner un événement qui n'est passé par aucun mail (un appel, une visite) | un bouton « Ajouter une échéance » qui ouvre un formulaire : intitulé, date, acteur, phase et note, l'élément portant ensuite la mention « Ajoutée par vous » | V3 |
-| **Bibliothèque** | ajouter une pièce reçue hors mail (un document papier numérisé, un fichier téléchargé) | « Importer un document » dans le menu Actions, avec le choix du type, de l'étiquette et, si besoin, du document dont il est une nouvelle version | V3 |
+| **Timeline** | consigner un événement qui n'est passé par aucun mail (un appel, une visite) | « Ajouter un événement » dans le bouton « + » (#187), qui ouvre un formulaire : intitulé, date ou période, interlocuteur et phase ; la mention « Ajoutée par vous » reste à faire | V3 |
+| **Bibliothèque** | ajouter une pièce reçue hors mail (un document papier numérisé, un fichier téléchargé), ou une note | « Ajouter un document » dans le bouton « + » (#187), avec l'étiquette et une note ; un fichier qui porte le nom d'une pièce en devient une nouvelle version. « Ajouter une note » range une note (titre, texte, étiquette) dans la Bibliothèque | V3 |
 | **Annuaire** | ajouter un interlocuteur qui n'a pas encore écrit | un bouton « Ajouter un contact » : nom, adresse, téléphone, organisation, rôle et étiquette | V3 |
 | **Toutes les vues** | distinguer ce qu'il a saisi de ce que l'agent a lu | une mention de l'origine sur chaque élément ajouté à la main, et la possibilité de le modifier ou de le supprimer | V3 |
 

@@ -11,6 +11,15 @@ module ProjectScoped
 
   private
 
+  # Après un ajout depuis une fenêtre : la page ouverte se met à jour sur place, ce qui ferme la fenêtre.
+  # request_id: nil, sinon Turbo ignore un rafraîchissement venu de sa propre requête. Sans Turbo, retour à la vue.
+  def refresh_view(fallback_path)
+    respond_to do |format|
+      format.turbo_stream { render turbo_stream: turbo_stream.refresh(request_id: nil) }
+      format.html { redirect_to fallback_path, status: :see_other }
+    end
+  end
+
   # Ne cherche le projet que parmi ceux de l'utilisateur connecté :
   # un identifiant d'un autre projet renvoie une erreur 404.
   def set_project

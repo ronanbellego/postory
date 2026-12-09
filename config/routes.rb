@@ -8,8 +8,8 @@ Rails.application.routes.draw do
 
   # Un projet et ses vues natives.
   resources :projects, only: [:index, :show, :new, :create] do
-    resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter, cocher, reporter, supprimer une tâche
-    resources :documents, only: [:index, :show] do # Bibliothèque ; une pièce en fenêtre
+    resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter une tâche ou un événement, cocher, reporter, supprimer
+    resources :documents, only: [:index, :show, :new, :create] do # Bibliothèque ; une pièce en fenêtre, ajouter une pièce
       post :analyze, on: :member # Demander à l'agent d'analyser la version en vigueur de la pièce (#173)
       resource :file, only: [:show], controller: "document_files" # Ouvrir ou télécharger une version
     end
@@ -18,6 +18,9 @@ Rails.application.routes.draw do
       # « Retirer de ce projet » (POST) et « Remettre dans ce projet » (DELETE) (#19)
       resource :removal, only: %i[create destroy], controller: "email_removals"
     end
+    resources :notes, only: %i[new create] # Ajouter une note à la Bibliothèque, depuis le bouton « + »
+    resource :export, only: [:new], controller: "project_exports" # Fenêtre « Exporter les données »
+    resource :sync, only: [:create], controller: "project_syncs" # « Actualiser les mails » : synchronise les boîtes du projet
     resources :raw_emails, only: [:index] # Données brutes : les mails lus, filtrés, exportables en CSV ou JSON (#19)
     resources :suggestions, only: [] do # Suggestions de l'agent, affichées dans la fenêtre du mail (#137)
       post :accept, on: :member # Ajouter à la Timeline

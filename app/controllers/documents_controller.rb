@@ -16,6 +16,22 @@ class DocumentsController < ApplicationController
                      .find(params[:id])
   end
 
+  # Ajouter une pièce, dans une fenêtre ouverte depuis le bouton « + »
+  def new
+    @document = @project.documents.new
+  end
+
+  def create
+    @document = DocumentUploader.new(@project, **upload_params).call
+    if @document.persisted?
+      added = @document.original ? "est une nouvelle version de « #{@document.original.name} »" : "a été ajoutée"
+      flash[:notice] = "« #{@document.name} » #{added} dans la Bibliothèque."
+      refresh_view(project_documents_path(@project))
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
   # « Analyser cette pièce » : la version en vigueur, par l'agent (#173)
   def analyze
     @piece = @project.documents.pieces.find(params[:id])
@@ -25,6 +41,11 @@ class DocumentsController < ApplicationController
   end
 
   private
+
+  def upload_params
+    upload = params.expect(document: %i[file tag note])
+    { file: upload[:file], tag: upload[:tag], note: upload[:note] }
+  end
 
   def library_params
     filters = params.permit(:q, :view, :file_type, :tag, file_type: [], tag: [])
