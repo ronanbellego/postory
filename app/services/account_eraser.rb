@@ -35,10 +35,11 @@ class AccountEraser
     mine.destroy!
   end
 
-  # Chaque mail encore rattaché à un projet passe à un propriétaire de ce projet
+  # Chaque mail encore rattaché à un projet passe à un propriétaire de ce projet ; un mail que le projet avait
+  # retiré n'en fait plus partie : il est effacé avec les autres
   def hand_over_emails
     @user.emails.includes(project_emails: { project: :memberships }).find_each do |email|
-      heir = email.project_emails.flat_map { |link| link.project.memberships }
+      heir = email.project_emails.select { |link| link.removed_at.nil? }.flat_map { |link| link.project.memberships }
                   .find { |membership| membership.role == "owner" && membership.user_id != @user.id }
       email.update_columns(user_id: heir.user_id, mail_account_id: nil) if heir
     end

@@ -75,7 +75,30 @@ class AccountPagesTest < ActionDispatch::IntegrationTest
       delete user_registration_path, params: { user: { current_password: "Password-123!" } }
     end
     assert_redirected_to new_user_session_path
-    assert @user.reload.access_locked?
+    assert @user.reload.erasing_at
+    assert_not @user.access_locked? # pas de verrou Devise, qui se lève au bout de 15 minutes
+
+    get root_path
+    assert_redirected_to new_user_session_path
+  end
+
+  test "refuses to sign in to an account being erased, even after the lock delay (revue de #208)" do
+    @user.update_columns(erasing_at: 1.hour.ago)
+
+    post user_session_path, params: { user: { email: "lea@example.com", password: "Password-123!" } }
+
+    assert_redirected_to new_user_session_path
+    assert_equal "Ce compte est en cours de suppression.", flash[:alert]
+    get root_path
+    assert_redirected_to new_user_session_path
+  end
+
+  test "signs out a session opened elsewhere at its next request once the erasure is asked (revue de #208)" do
+    sign_in @user
+    get root_path
+    assert_response :success
+
+    @user.update_columns(erasing_at: Time.current) # demandée depuis un autre appareil
 
     get root_path
     assert_redirected_to new_user_session_path

@@ -23,7 +23,7 @@ class GmailLabelImportJob < ApplicationJob
   discard_on ActiveRecord::RecordNotFound, ActiveJob::DeserializationError
 
   def perform(project_label)
-    return unless project_label.mail_account.status == "active"
+    return unless project_label.mail_account.syncable? # boîte en erreur, ou compte en cours de suppression (#165)
 
     GmailLabelImporter.new(project_label).call
   end

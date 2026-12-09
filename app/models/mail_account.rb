@@ -13,8 +13,15 @@ class MailAccount < ApplicationRecord
 
   scope :gmail, -> { where(provider: "gmail") }
   scope :active, -> { where(status: "active") }
+  # Boîtes à synchroniser : actives, et dont le compte n'est pas en cours de suppression (#165)
+  scope :syncable, -> { active.joins(:user).where(users: { erasing_at: nil }) }
 
   validates :provider, inclusion: { in: PROVIDERS }
   validates :status, inclusion: { in: STATUSES }
   validates :address, presence: true, uniqueness: { scope: %i[user_id provider] }
+
+  # Même règle que le scope syncable, pour un job déjà en file quand la suppression du compte a été demandée
+  def syncable?
+    status == "active" && user.erasing_at.nil?
+  end
 end

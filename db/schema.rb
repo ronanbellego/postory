@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_170100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -153,7 +153,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
     t.string "message_id_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["message_id_digest"], name: "index_erased_messages_on_message_id_digest", unique: true
+    t.bigint "user_id", null: false
+    t.index ["user_id", "message_id_digest"], name: "index_erased_messages_on_user_id_and_message_id_digest", unique: true
   end
 
   create_table "events", force: :cascade do |t|
@@ -508,6 +509,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
     t.datetime "confirmation_sent_at"
     t.string "unconfirmed_email"
     t.string "unlock_token"
+    t.datetime "erasing_at"
     t.index ["confirmation_token"], name: "index_users_on_confirmation_token", unique: true
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
@@ -527,6 +529,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_150000) do
   add_foreign_key "email_analyses", "users", column: "requested_by_id"
   add_foreign_key "emails", "mail_accounts"
   add_foreign_key "emails", "users"
+  add_foreign_key "erased_messages", "users", on_delete: :cascade
   add_foreign_key "events", "contacts"
   add_foreign_key "events", "emails"
   add_foreign_key "events", "projects"

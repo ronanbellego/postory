@@ -25,7 +25,7 @@ class EmailEraserTest < ActiveSupport::TestCase
     assert_empty @project.email_analyses
     assert_not Contact.exists?(contact.id)
     assert_nil task.reload.email_id
-    assert ErasedMessage.erased?("<compromis@n.fr>")
+    assert ErasedMessage.erased?("<compromis@n.fr>", @user)
     assert_not ActiveStorage::Attachment.exists?(record_type: "Email", record_id: @email.id)
   end
 
@@ -53,7 +53,11 @@ class EmailEraserTest < ActiveSupport::TestCase
     assert_empty @project.reload.emails
     assert_equal [@email], other.emails.to_a
     assert Document.exists?(kept.id)
-    assert_not ErasedMessage.erased?("<compromis@n.fr>")
+    assert_not ErasedMessage.erased?("<compromis@n.fr>", @user)
+    # Le rattachement reste, retiré : un nouvel import du libellé ne remet pas le mail dans le projet (revue de #208)
+    assert @project.project_emails.find_by!(email: @email).removed_at
+    assert_not EmailAttacher.new(@email, @project, source: "label").call
+    assert_empty @project.reload.emails
   end
 
   test "erases the mail everywhere when the other projects had removed it" do
@@ -97,13 +101,33 @@ class EmailEraserTest < ActiveSupport::TestCase
   test "is not imported again from Gmail once erased" do
     erase(@email)
 
-    parsed = Struct.new(:attributes).new({ message_id: "<compromis@n.fr>", from_address: "claire@notaire.fr" })
     assert_no_difference -> { Email.count } do
-      assert_nil EmailImporter.new(parsed, raw: "brut", user: @user).call
+      assert_nil EmailImporter.new(parsed_compromis, raw: "brut", user: @user).call
+    end
+  end
+
+  test "blocks the mail only for the users who had received it, not for another account (revue de #208)" do
+    colleague = User.create!(email: "collegue@example.com", password: "Password-123!", confirmed_at: Time.current)
+    box = colleague.mail_accounts.create!(provider: "gmail", address: "collegue@gmail.com", status: "active")
+    @email.mailbox_messages.create!(mail_account: box, gmail_message_id: "m1", gmail_thread_id: "t1")
+    stranger = User.create!(email: "autre@example.com", password: "Password-123!", confirmed_at: Time.current)
+
+    erase(@email)
+
+    assert ErasedMessage.erased?("<compromis@n.fr>", @user)
+    assert ErasedMessage.erased?("<compromis@n.fr>", colleague)
+    assert_not ErasedMessage.erased?("<compromis@n.fr>", stranger)
+    assert_nil EmailImporter.new(parsed_compromis, raw: "brut", user: colleague).call
+    assert_difference -> { Email.count }, 1 do
+      assert EmailImporter.new(parsed_compromis, raw: "brut", user: stranger).call
     end
   end
 
   private
+
+  def parsed_compromis
+    Struct.new(:attributes).new({ message_id: "<compromis@n.fr>", from_address: "claire@notaire.fr" })
+  end
 
   def erase(*emails)
     EmailEraser.new(@project, emails).call

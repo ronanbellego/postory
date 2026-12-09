@@ -22,7 +22,7 @@
         avec qui vous le partagez :
       </p>
       <ul class="erase-list">
-        <li><%= pluralize(@project.project_emails.count, "mail", plural: "mails") %>, avec ce que l'agent y a lu ;</li>
+        <li><%= pluralize(@project.emails.count, "mail", plural: "mails") %>, avec ce que l'agent y a lu ;</li>
         <li><%= pluralize(@project.documents.pieces.count, "pièce", plural: "pièces") %> de la Bibliothèque, fichiers compris ;</li>
         <li><%= pluralize(@project.events.count, "tâche ou événement", plural: "tâches et événements") %> ;</li>
         <li><%= pluralize(@project.contacts.count, "contact", plural: "contacts") %> de l'Annuaire.</li>

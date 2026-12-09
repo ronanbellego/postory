@@ -32,6 +32,17 @@ class AccountEraserTest < ActiveSupport::TestCase
     assert_equal [email], shared.emails.to_a
   end
 
+  test "erases a mail that the shared project had removed instead of handing it over (revue de #208)" do
+    shared = reading_project(@lea)
+    shared.memberships.create!(user: @marc, role: "owner")
+    removed = thread_mail(shared, "<retire@n.fr>", sent_at: 1.day.ago)
+    shared.project_emails.find_by!(email: removed).update!(removed_at: Time.current)
+
+    erase(@lea)
+
+    assert_not Email.exists?(removed.id)
+  end
+
   test "unlinks the Gmail mailboxes at Google and removes them" do
     account = @lea.mail_accounts.create!(provider: "gmail", address: "lea@gmail.com", status: "active",
                                          refresh_token: "jeton")
