@@ -12,5 +12,9 @@
       </button>
     </header>
     <%= render "projects/form", project: @project %>
+    <%# Supprimer le projet et ses données (#165) : sa propre fenêtre, qui demande confirmation %>
+    <p class="erase-link">
+      <%= link_to "Supprimer le projet…", new_project_erasure_path(@project), class: "erase-danger-link" %>
+    </p>
   </dialog>
 <% end %>

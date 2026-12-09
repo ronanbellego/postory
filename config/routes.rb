@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   devise_for :users, controllers: {
-    confirmations: "users/confirmations"
+    confirmations: "users/confirmations",
+    registrations: "users/registrations" # « Supprimer mon compte » efface ses données en arrière-plan (#165)
   }
 
   # Accueil : les projets de l'utilisateur connecté (un visiteur est envoyé vers la connexion)
@@ -22,6 +23,8 @@ Rails.application.routes.draw do
     resource :export, only: [:new], controller: "project_exports" # Fenêtre « Exporter les données »
     resource :sync, only: [:create], controller: "project_syncs" # « Actualiser les mails » : synchronise les boîtes du projet
     resources :raw_emails, only: [:index] # Données brutes : les mails lus, filtrés, exportables en CSV ou JSON (#19)
+    resource :email_erasure, only: [:create] # Effacer les mails choisis dans les Données brutes (#165)
+    resource :erasure, only: %i[new create], controller: "project_erasures" # Supprimer le projet et ses données (#165)
     # Suggestions de l'agent, sous leur mail dans la Timeline et dans la fenêtre du mail (#137) ;
     # « Modifier » ouvre un formulaire prérempli, dont l'enregistrement accepte la suggestion corrigée (#40)
     # « Tout accepter » (#41) : les suggestions à examiner d'un mail (email_id) ou de toute la Timeline

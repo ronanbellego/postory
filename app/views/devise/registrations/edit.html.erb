@@ -30,10 +30,20 @@
 
 <h3><%= t(".cancel_my_account") %></h3>
 
+<%# Supprimer son compte (#165) : confirmé par le mot de passe ; les données sont effacées en arrière-plan %>
 <p>
-  <%= t(".unhappy") %>
-  <%= button_to t(".cancel_my_account"), registration_path(resource_name),
-                data: { turbo_confirm: t(".are_you_sure") }, method: :delete, class: "auth-danger" %>
+  Vos projets dont vous êtes le seul membre, leurs mails, pièces et contacts, vos boîtes Gmail reliées et vos
+  conversations avec l'assistant seront effacés. Vous quitterez les projets partagés, qui restent à leurs autres
+  membres avec leurs mails.
 </p>
+<%= form_with url: registration_path(resource_name), method: :delete, class: "auth-erase",
+              data: { turbo_confirm: t(".are_you_sure") } do |form| %>
+  <div class="mb-3">
+    <%= label_tag "erase_current_password", "Mot de passe actuel, pour confirmer", class: "form-label" %>
+    <%= password_field_tag "user[current_password]", nil, id: "erase_current_password", required: true,
+                                                          autocomplete: "current-password", class: "form-control" %>
+  </div>
+  <%= form.button t(".cancel_my_account"), class: "auth-danger" %>
+<% end %>
 
 <p><%= link_to t("devise.shared.links.back"), :back %></p>

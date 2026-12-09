@@ -1,0 +1,47 @@
+// Effacement des données (#165) : effacer des mails dans les Données brutes, supprimer un projet. Une action qui
+// détruit est en texte rouge, jamais en bouton plein.
+
+body.project-shell {
+  .erase-submit {
+    gap: 6px;
+    border: 1px solid var(--ps-separator);
+    background: var(--ps-bg);
+    color: var(--ps-danger-on-fill);
+
+    &:disabled {
+      color: var(--ps-label-secondary);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  }
+
+  .erase-list {
+    margin: 0;
+    padding-left: 21px;
+  }
+
+  .erase-link {
+    margin: 13px 0 0;
+    text-align: right;
+    font-size: 14px;
+  }
+
+  .erase-danger-link {
+    color: var(--ps-danger-on-fill);
+  }
+
+  .raw-erase {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 13px;
+  }
+
+  .raw-check {
+    width: 32px;
+
+    input {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
