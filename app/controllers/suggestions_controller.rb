@@ -2,6 +2,27 @@ class SuggestionsController < ApplicationController
   include ProjectScoped
 
   before_action :set_suggestion
+  before_action :require_editable, only: %i[edit update]
+
+  # « Modifier » (#40) : le formulaire prérempli par ce que l'agent a lu, dans une fenêtre
+  def edit
+    @record = draft_record
+  end
+
+  # Accepte la suggestion avec les valeurs corrigées. Depuis la Timeline, la vue se rafraîchit ; depuis la
+  # fenêtre du mail, on y revient.
+  def update
+    Ai::SuggestionAcceptor.new(suggestion: @suggestion, project: @project, corrections: correction_params).call
+    flash[:notice] = helpers.suggestion_accepted_notice(@suggestion)
+    after_correction
+  rescue ActiveRecord::RecordInvalid => e
+    raise if e.record == @suggestion
+
+    @record = e.record
+    render :edit, status: :unprocessable_content
+  rescue Ai::SuggestionAcceptor::InvalidSuggestion => e
+    redirect_to_email(alert: "Impossible d'accepter cette suggestion : #{e.message}")
+  end
 
   def accept
     Ai::SuggestionAcceptor.new(
@@ -34,6 +55,32 @@ class SuggestionsController < ApplicationController
 
   def set_suggestion
     @suggestion = @project.suggestions.find(params[:id])
+  end
+
+  def after_correction
+    if params[:return_to] == "timeline"
+      refresh_view(project_events_path(@project))
+    else
+      redirect_to project_email_path(@project, @suggestion.email), status: :see_other
+    end
+  end
+
+  def require_editable
+    return if @suggestion.editable?
+
+    redirect_to_email(alert: "Cette suggestion ne peut plus être modifiée.")
+  end
+
+  def draft_record
+    @suggestion.view == "timeline" ? @suggestion.draft_event(@project, strict: false) : @suggestion.draft_document
+  end
+
+  def correction_params
+    if @suggestion.view == "timeline"
+      params.expect(event: Ai::SuggestionAcceptor::EVENT_FIELDS)
+    else
+      params.expect(document: Ai::SuggestionAcceptor::DOCUMENT_FIELDS)
+    end
   end
 
   # Retour à la fenêtre du mail ; à la Timeline, sous le mail, quand la suggestion y a été traitée

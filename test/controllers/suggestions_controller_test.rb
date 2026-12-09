@@ -59,6 +59,80 @@ class SuggestionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_email_path(@project, @email)
   end
 
+  test "opens the suggestion prefilled with what the agent read (#40)" do
+    get edit_project_suggestion_path(@project, @suggestion, return_to: "timeline")
+
+    assert_response :success
+    assert_select "dialog#edit-suggestion-title, dialog[aria-labelledby=edit-suggestion-title]" do
+      assert_select "form[action=?]", project_suggestion_path(@project, @suggestion) do
+        assert_select "input[name='event[title]'][value=?]", "Envoyer le RIB"
+        assert_select "input[name='event[ends_on]'][value=?]", "2026-12-12"
+        assert_select "input[name=return_to][value=timeline]"
+        assert_select "input[type=submit][value=?]", "Ajouter à la Timeline"
+      end
+    end
+  end
+
+  test "accepts the corrected suggestion and comes back to the mail window (#40)" do
+    assert_difference -> { @project.events.count }, 1 do
+      patch project_suggestion_path(@project, @suggestion),
+            params: { event: { title: "Envoyer le RIB au notaire", ends_on: "2026-12-15", phase: "Financement" } }
+    end
+
+    assert_redirected_to project_email_path(@project, @email)
+    assert_equal "« Envoyer le RIB au notaire » a été ajoutée à la Timeline.", flash[:notice]
+    event = @project.events.last
+    assert_equal ["Envoyer le RIB au notaire", Date.new(2026, 12, 15), "Financement"], [event.title, event.ends_on, event.phase]
+    assert_equal "accepted", @suggestion.reload.status
+  end
+
+  test "refreshes the Timeline after a correction made there (#40)" do
+    patch project_suggestion_path(@project, @suggestion), params: { return_to: "timeline", event: { title: "Envoyer le RIB" } }
+
+    assert_redirected_to project_events_path(@project)
+  end
+
+  test "shows the form again when the correction is invalid (#40)" do
+    assert_no_difference -> { @project.events.count } do
+      patch project_suggestion_path(@project, @suggestion), params: { event: { title: "" } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select ".tf-errors"
+    assert_equal "pending", @suggestion.reload.status
+  end
+
+  test "corrects the tag and the note of an attached piece (#40)" do
+    piece = @project.documents.create!(name: "Diagnostics.pdf", email: @email)
+    suggestion = suggestion_for(@project, @email, kind: "document", title: "Diagnostics",
+                                                  payload: { "filename" => "Diagnostics.pdf", "document_type" => "diagnostic" })
+    suggestion.update!(document: piece)
+
+    get edit_project_suggestion_path(@project, suggestion)
+    assert_select "input[name='document[tag]'][value=diagnostic]"
+    assert_select "input[type=submit][value=?]", "Ajouter à la Bibliothèque"
+
+    patch project_suggestion_path(@project, suggestion), params: { document: { tag: "diagnostic", note: "DPE classe C" } }
+
+    assert_equal "« Diagnostics.pdf » a été classée dans la Bibliothèque.", flash[:notice]
+    assert_equal ["diagnostic", "DPE classe C"], [piece.reload.tag, piece.note]
+  end
+
+  test "does not edit a suggestion already decided or a piece without attachment (#40)" do
+    decided = suggestion_for(@project, @email, title: "Signer", status: "accepted")
+    cited = suggestion_for(@project, @email, kind: "document", title: "Offre", payload: { "filename" => "offre.pdf" })
+
+    [decided, cited].each do |suggestion|
+      get edit_project_suggestion_path(@project, suggestion)
+      assert_redirected_to project_email_path(@project, @email)
+      assert_equal "Cette suggestion ne peut plus être modifiée.", flash[:alert]
+    end
+
+    assert_no_difference -> { @project.events.count } do
+      patch project_suggestion_path(@project, decided), params: { event: { title: "Signer" } }
+    end
+  end
+
   test "returns 404 for the suggestion of another user's project" do
     other_project = reading_project(User.create!(email: "paul@example.com", password: "Password-123!",
                                                  confirmed_at: Time.current))

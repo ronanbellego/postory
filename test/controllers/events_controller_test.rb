@@ -169,7 +169,7 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type='radio'][name='event[waiting]']", 2
     assert_select "select[name='event[contact_id]'] option", text: "Claire Dubois · Étude Dubois"
     assert_select "select[name='event[contact_id]'] option", text: /Paul Martin/, count: 0
-    assert_select "datalist#task-phases option[value='Offre et compromis']"
+    assert_select "datalist#event-phases option[value='Offre et compromis']"
   end
 
   test "renders only the frame when the form is loaded in the window" do

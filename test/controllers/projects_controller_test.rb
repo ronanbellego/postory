@@ -270,6 +270,9 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         assert_select "button", text: "Ajouter à la Timeline", count: 2
         assert_select "button", text: "Accepter", count: 1 # la pièce citée se classe dans la Bibliothèque (#175)
         assert_select "button", text: "Refuser", count: 3
+        # « Modifier » (#40) : l'événement et la tâche ; la pièce seulement citée n'a rien à corriger
+        assert_select "a[data-turbo-frame=modal]", text: "Modifier", count: 2
+        assert_select "a[href=?]", edit_project_suggestion_path(@project, event, return_to: "timeline")
       end
       assert_select ".tl-suggestion", text: /Dépôt de garantie/, count: 0
     end
