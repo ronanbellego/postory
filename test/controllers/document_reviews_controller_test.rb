@@ -36,4 +36,25 @@ class DocumentReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal "pending", foreign.reload.status
   end
+
+  # #252 : en tête de la Bibliothèque, les pièces jointes à valider, avec leurs boutons
+  test "lists the pending attachments at the top of the Library, and comes back to it after the decision" do
+    @project.documents.create!(name: "Pub.pdf", email: @email, status: "rejected")
+    get project_documents_path(@project)
+
+    assert_select ".lib-pending .tl-suggestions-title", "1 pièce jointe à valider"
+    assert_select ".lib-pending .tl-suggestion", 1 do
+      assert_select ".tl-suggestion-title", "Offre.pdf"
+      assert_select "a[href=?]", project_email_path(@project, @email)
+      assert_select "form[action=?] button[title=?]", project_document_review_path(@project, @piece),
+                    "Ajouter à la Bibliothèque"
+      assert_select "input[name=return_to][value=library]", 2
+    end
+
+    patch project_document_review_path(@project, @piece), params: { status: "accepted", return_to: "library" }
+
+    assert_redirected_to project_documents_path(@project)
+    get project_documents_path(@project)
+    assert_select ".lib-pending", 0
+  end
 end
