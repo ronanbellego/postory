@@ -71,7 +71,8 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       assert_equal "/images/emilia-emmelee.webp", page.at("img.art[alt]")["src"], code
       assert_empty page.css("script"), code
       # Seul style : public/error.css, statique (thème V5, #223)
-      assert_equal ["/error.css"], page.css("link[rel='stylesheet']").pluck("href"), code
+      assert_match %r{\A/error\.css\?v=\d+\z}, page.at("link[rel='stylesheet']")["href"], code
+      assert_equal 1, page.css("link[rel='stylesheet']").size, code
       assert_no_match(/assets\/|<%|exception|backtrace/i, html, code)
     end
   end

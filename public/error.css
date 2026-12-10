@@ -2,7 +2,9 @@
    Statiques et autonomes : ni layout Rails ni asset compilé, car l'erreur peut venir justement de là. Elles
    reprennent le thème V5 (app/assets/stylesheets/config/_theme.scss, à garder en accord) : papier granité,
    halo coloré, feuille blanche, titres en Source Serif 4, texte en Hanken Grotesk, bouton plein à l'encre,
-   mode sombre selon le système. Polices et grain : copies dans public/fonts et public/images. */
+   mode sombre selon le système. Polices et grain : copies dans public/fonts et public/images.
+   En production, public/ est gardé un an en cache (config.public_file_server) : à chaque changement de ce
+   fichier, augmenter le numéro de version de son adresse (/error.css?v=…) dans les cinq pages. */
 
 @font-face {
   font-family: "Hanken Grotesk";
