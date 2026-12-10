@@ -1,0 +1,188 @@
+/* Pages d'erreur d'Emailia.me (#223) : public/400.html, 404, 406-unsupported-browser, 422 et 500.
+   Statiques et autonomes : ni layout Rails ni asset compilé, car l'erreur peut venir justement de là. Elles
+   reprennent le thème V5 (app/assets/stylesheets/config/_theme.scss, à garder en accord) : papier granité,
+   halo coloré, feuille blanche, titres en Source Serif 4, texte en Hanken Grotesk, bouton plein à l'encre,
+   mode sombre selon le système. Polices et grain : copies dans public/fonts et public/images. */
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-4-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --ps-paper: #fcf9f7;
+  --ps-bg: #fffefc;
+  --ps-grain: url("/images/grain.webp");
+  --ps-label: #030302;
+  --ps-label-secondary: #5e5a55;
+  --ps-accent-fill: #030302;
+  --ps-accent-fill-hover: #33312e;
+  --ps-on-accent: #fffefc;
+  --ps-focus: #22709f;
+  --ps-sheet-shadow: 0 50px 40px rgba(0, 0, 0, 0.02), 0 20px 40px rgba(0, 0, 0, 0.05), 0 3px 10px rgba(0, 0, 0, 0.08);
+
+  /* Halo de la vue Timeline (palette « green » de ProjectsHelper::HALO_PALETTES) */
+  --halo-veil: rgba(79, 179, 154, 0.18);
+  --halo-top: rgba(62, 154, 94, 0.7);
+  --halo-left: rgba(232, 185, 49, 0.7);
+  --halo-right: rgba(74, 175, 194, 0.65);
+  --halo-ring: rgba(61, 139, 194, 0.6);
+
+  --ps-font: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+             sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --ps-font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ps-paper: #141210;
+    --ps-bg: #1d1a17;
+    --ps-grain: none;
+    --ps-label: #f6f1ea;
+    --ps-label-secondary: #b7aea4;
+    --ps-accent-fill: #f6f1ea;
+    --ps-accent-fill-hover: #dcd5cc;
+    --ps-on-accent: #141210;
+    --ps-focus: #8cc4ea;
+    --ps-sheet-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+
+    --halo-veil: rgba(100, 200, 176, 0.12);
+    --halo-top: rgba(100, 190, 130, 0.45);
+    --halo-left: rgba(236, 200, 90, 0.4);
+    --halo-right: rgba(100, 196, 212, 0.4);
+    --halo-ring: rgba(110, 170, 220, 0.35);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  position: relative;
+  min-height: 100vh;
+  margin: 0;
+  padding: 120px 24px 48px;
+  background-color: var(--ps-paper);
+  background-image: var(--ps-grain);
+  background-size: 213px 213px;
+  color: var(--ps-label);
+  font-family: var(--ps-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Halo en tête de page : un voile teinté et un orbe flou, en dégradés (aucune image) */
+.halo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 720px;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--halo-veil) 0%, var(--halo-veil) 35%, transparent 100%);
+}
+
+.halo::before {
+  content: "";
+  position: absolute;
+  top: -260px;
+  left: 50%;
+  width: 1100px;
+  max-width: 120vw;
+  height: 620px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  filter: blur(40px);
+  background:
+    radial-gradient(ellipse at 50% 30%, var(--halo-top), transparent 48%),
+    radial-gradient(ellipse at 22% 62%, var(--halo-left), transparent 46%),
+    radial-gradient(ellipse at 80% 64%, var(--halo-right), transparent 44%),
+    radial-gradient(ellipse, transparent 54%, var(--halo-ring) 64%, transparent 72%);
+}
+
+/* La feuille blanche, comme celle des vues */
+main {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 56px 48px;
+  border-radius: 28px;
+  background: var(--ps-bg);
+  box-shadow: var(--ps-sheet-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.brand {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--ps-font-serif);
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  color: var(--ps-label);
+  text-decoration: none;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  margin-bottom: 4px;
+  border-radius: 20px;
+}
+
+.says { margin: 0 0 4px; font-size: 16px; font-style: italic; color: var(--ps-label-secondary); }
+.says strong { font-style: normal; font-weight: 600; color: var(--ps-label); }
+.code { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ps-label-secondary); }
+
+h1 {
+  margin: 0;
+  font-family: var(--ps-font-serif);
+  font-size: 38px;
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ps-label-secondary); text-wrap: pretty; }
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-top: 16px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ps-accent-fill);
+  color: var(--ps-on-accent);
+  font: 500 16px var(--ps-font);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home:hover { background: var(--ps-accent-fill-hover); }
+.home:focus-visible, .brand:focus-visible { outline: 3px solid var(--ps-focus); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  body { padding: 96px 12px 32px; }
+  main { padding: 32px 24px 40px; }
+  h1 { font-size: 30px; }
+  .art { max-width: 200px; }
+}
