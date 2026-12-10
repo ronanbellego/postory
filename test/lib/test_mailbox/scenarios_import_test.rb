@@ -27,9 +27,9 @@ class TestMailbox::ScenariosImportTest < ActiveSupport::TestCase
   test "fills both projects from their labels, with the shared mails in both" do
     import_all
 
-    assert_equal 34, @flat.emails.count # 33 mails du scénario, plus le mail de la succession sous deux libellés
+    assert_equal 37, @flat.emails.count # 36 mails du scénario, plus le mail de la succession sous deux libellés
     assert_equal 14, @estate.emails.count
-    assert_equal 33 + 12, Email.count
+    assert_equal 36 + 12, Email.count
     shared = @flat.emails.where("subject LIKE ? OR subject LIKE ?", "%Rendez-vous à l'étude%", "%vos deux dossiers")
     assert_equal 3, shared.count # le fil de deux mails de l'achat, le mail de la succession
     assert_equal shared.ids.sort, @estate.emails.where(id: shared.ids).ids.sort
@@ -42,6 +42,15 @@ class TestMailbox::ScenariosImportTest < ActiveSupport::TestCase
     assert_equal 2, piece.version_count
     estate_piece = @estate.documents.pieces.find_by!(name: "attestation-devolution.pdf")
     assert_operator estate_piece.version_count, :>=, 2
+  end
+
+  test "files the Word document and the images, and reads the text of the Word document (#244)" do
+    import_all
+
+    assert_equal %w[png png png], @flat.documents.where("name LIKE ?", "%.png").pluck(:file_type)
+    word = @flat.documents.find_by!(name: "etat-date-lot-12.docx")
+    assert_equal "docx", word.file_type
+    assert_includes DocumentTextExtractor.new(word).call, "quote-part du lot 12 de 2 940 €"
   end
 
   test "lists the interlocutors in the directory, the one in copy only included, without the test mailbox" do

@@ -72,9 +72,12 @@ L'outil demande l'autorisation `gmail.modify` (importer, créer des libellés, m
 ```bash
 bin/rails test_mailbox:generate   # écrit les .eml dans tmp/test_mailbox, sans appeler Google
 bin/rails test_mailbox:import     # génère, puis importe ; un mail déjà présent (même Message-ID) n'est pas réimporté
+SCENARIOS=demo_du_jour bin/rails test_mailbox:import   # n'importe que les scénarios nommés (séparés par des virgules)
 bin/rails test_mailbox:reset      # met à la corbeille les mails des libellés Postory-test/… et supprime ces libellés
                                   # (après confirmation ; CONFIRM=1 pour ne pas la demander)
 ```
+
+Les scénarios du dossier `scenarios/a_la_demande` ne s'importent que lorsqu'on les nomme : `demo_du_jour` est le mail de la notaire qui décale la signature, importé pendant la démo (#244, #167), daté du moment de l'import. Une pièce jointe d'un scénario est un `.pdf`, un `.docx` (lu par l'extraction de texte) ou une image `.png`.
 
 Ensuite, dans l'application, relier la boîte de test et choisir les libellés `Postory-test/…`, comme le ferait un utilisateur.
 

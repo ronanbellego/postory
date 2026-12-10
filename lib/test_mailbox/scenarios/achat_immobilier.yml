@@ -1,7 +1,8 @@
-# Achat d'un appartement à Brest (#149). Personnes, adresses et organisations fictives. 33 mails en 11 fils.
+# Achat d'un appartement à Brest (#149). Personnes, adresses et organisations fictives. 36 mails en 12 fils.
 # Couvre : un fil de six messages avec changement d'interlocuteur (l'agence passe la main au notaire), une pièce
-# envoyée en deux versions sous le même nom (compromis.pdf), une clerc qui n'apparaît qu'en copie, une lettre
-# d'information sans rapport avec le projet sous le même libellé, et un mail rattaché aussi à la succession.
+# envoyée en deux versions sous le même nom (compromis.pdf), un état daté en Word et trois images (#244), une clerc
+# qui n'apparaît qu'en copie, une lettre d'information sans rapport avec le projet sous le même libellé, et un mail
+# rattaché aussi à la succession.
 label: Achat appartement Brest
 
 people:
@@ -350,6 +351,26 @@ threads:
           vendeur ; je l'ajoute au compromis. M. Guillou, par son agent, est d'accord.
 
           Maître Anne Le Gall
+      - from: syndic
+        to: notaire
+        cc: moi
+        date: 2026-11-04 10:40
+        body: |
+          Maître,
+
+          Voici l'état daté du lot 12, en format Word comme vous le souhaitiez. Il reprend la quote-part du
+          ravalement de 2 940 €, appelée en mars 2027.
+
+          Cabinet Abgrall, syndic
+        attachments:
+          - name: etat-date-lot-12.docx
+            text: |
+              État daté — lot 12, résidence Siam, 14 rue de Siam, Brest
+              Établi le 4 novembre 2026 par le Cabinet Abgrall, syndic de copropriété
+              Charges courantes du lot : 1 860 € par an
+              Travaux votés : ravalement, quote-part du lot 12 de 2 940 €, appelée en mars 2027
+              Aucune somme due par le vendeur à ce jour
+              Document fictif, établi pour les tests de l'application
 
   - subject: Votre assurance emprunteur
     messages:
@@ -440,3 +461,27 @@ threads:
           virés sur le compte de l'étude le 15 décembre.
 
           Banque du Ponant — Crédit immobilier
+
+  - subject: Photos et plan de l'appartement
+    messages:
+      - from: agent
+        to: moi
+        date: 2026-11-18 11:30
+        body: |
+          Bonjour Madame Martin,
+
+          Comme promis, voici les photos du séjour et de la cuisine prises lors de la visite, et le plan de
+          l'appartement, utiles pour préparer votre emménagement.
+
+          Julien Morvan
+        attachments:
+          - name: photo-sejour.png
+          - name: photo-cuisine.png
+          - name: plan-appartement.png
+      - from: moi
+        to: agent
+        date: 2026-11-18 20:05
+        body: |
+          Merci beaucoup, c'est parfait pour prévoir les meubles.
+
+          Léa Martin

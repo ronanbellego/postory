@@ -6,8 +6,12 @@ module TestMailbox
     OUT_DIR = Rails.root.join("tmp/test_mailbox")
     DEFAULT_ADDRESS = "boite.test@example.com".freeze
 
-    def generate(out: $stdout)
-      scenarios = Dir[Rails.root.join("lib/test_mailbox/scenarios/*.yml")]
+    SCENARIOS_DIR = Rails.root.join("lib/test_mailbox/scenarios")
+    # Scénarios qu'on n'importe que lorsqu'on les nomme, comme le mail du jour de la démo (#244)
+    ON_DEMAND_DIR = SCENARIOS_DIR.join("a_la_demande")
+
+    def generate(out: $stdout, names: ENV.fetch("SCENARIOS", ""))
+      scenarios = scenario_paths(names.split(",").map(&:strip).compact_blank)
       manifest = Generator.new(scenarios:, out_dir: OUT_DIR, mailbox: mailbox_address).call
       out.puts "#{JSON.parse(File.read(manifest)).size} mails générés dans #{OUT_DIR}"
       manifest
@@ -35,6 +39,17 @@ module TestMailbox
         return out.puts("Rien n'a été fait.") unless input.gets.to_s.strip.casecmp?("oui")
       end
       out.puts "#{resetter.call} mails mis à la corbeille."
+    end
+
+    # Tous les scénarios du dossier scenarios, ou seulement ceux nommés (SCENARIOS=demo_du_jour), cherchés aussi
+    # dans scenarios/a_la_demande
+    def scenario_paths(names)
+      return Dir[SCENARIOS_DIR.join("*.yml")] if names.empty?
+
+      names.map do |name|
+        [SCENARIOS_DIR, ON_DEMAND_DIR].map { |dir| dir.join("#{name}.yml") }.find(&:exist?)&.to_s ||
+          raise(ArgumentError, "scénario introuvable : « #{name} »")
+      end
     end
 
     # L'adresse de la boîte de test, ou une adresse fictive pour générer sans avoir configuré la boîte

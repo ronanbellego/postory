@@ -1,0 +1,29 @@
+# Mail du jour de la démo (#244, scénario dans #167) : la notaire décale la signature de l'acte de vente. À importer
+# pendant la démo, une fois la signature du 18 décembre acceptée dans la Timeline :
+#   SCENARIOS=demo_du_jour bin/rails test_mailbox:import
+# puis « Actualiser les mails » dans le projet : l'agent lit le fil et propose de mettre à jour la signature (#230).
+# Le mail est daté du moment de l'import. Mêmes interlocuteurs et même libellé que achat_immobilier.yml.
+label: Achat appartement Brest
+
+people:
+  moi: { name: Léa Martin }
+  notaire: { name: Anne Le Gall, address: anne.legall@etude-legall.example.org }
+  clerc: { name: Sophie Riou, address: sophie.riou@etude-legall.example.org }
+
+threads:
+  - subject: Signature de l'acte de vente — nouvel horaire
+    messages:
+      - from: notaire
+        to: moi
+        cc: clerc
+        date: maintenant
+        body: |
+          Madame,
+
+          M. Guillou ne peut finalement pas se libérer le 18 décembre. Je vous propose de décaler la signature de
+          l'acte de vente de l'appartement au lundi 21 décembre 2026 à 10 h, à l'étude. Les fonds du prêt seront
+          versés comme prévu le 15 décembre.
+
+          Notre rendez-vous sur la succession de votre mère est maintenu le 18 décembre à 14 h.
+
+          Maître Anne Le Gall

@@ -87,6 +87,56 @@ class TestMailbox::GeneratorTest < ActiveSupport::TestCase
     assert_match "inconnu", error.message
   end
 
+  test "builds each attachment from its extension: PDF, Word document or PNG image (#244)" do
+    files = @mails.values.flat_map(&:attachments).index_by(&:filename)
+
+    assert files.fetch("compromis.pdf").decoded.start_with?("%PDF-1.4")
+    word = files.fetch("etat-date-lot-12.docx")
+    assert_equal "application/vnd.openxmlformats-officedocument.wordprocessingml.document", word.mime_type
+    assert word.decoded.start_with?("PK")
+    photo = files.fetch("photo-sejour.png")
+    assert_equal "image/png", photo.mime_type
+    assert photo.decoded.start_with?("\x89PNG".b)
+    assert_not_equal photo.decoded, files.fetch("photo-cuisine.png").decoded
+  end
+
+  test "refuses an attachment in a format the generator does not build" do
+    path = @dir.join("bad.yml")
+    File.write(path, <<~YAML)
+      label: X
+      people:
+        a: { address: a@example.org }
+      threads:
+        - subject: S
+          messages:
+            - { from: a, to: moi, date: 2026-10-01 10:00, body: B, attachments: [{ name: x.zip }] }
+    YAML
+
+    assert_raises(TestMailbox::Generator::InvalidScenario) do
+      TestMailbox::Generator.new(scenarios: [path], out_dir: @dir.join("bad"), mailbox: ME).call
+    end
+  end
+
+  test "keeps the mail of the day aside, and dates it at generation time (#244)" do
+    assert_not @manifest.any? { |entry| entry["file"].start_with?("demo_du_jour/") }
+
+    scenarios = TestMailbox::Commands.scenario_paths(["demo_du_jour"])
+    generator = TestMailbox::Generator.new(scenarios:, out_dir: @dir.join("jour"), mailbox: ME)
+    manifest = JSON.parse(File.read(generator.call))
+
+    assert_equal 1, manifest.size
+    assert_equal ["Postory-test/Achat appartement Brest"], manifest.first["labels"]
+    assert_in_delta Time.current, Time.iso8601(manifest.first["date"]), 2.minutes
+  end
+
+  test "selects the scenarios by name, all the ordinary ones by default (#244)" do
+    names = ->(selection) { TestMailbox::Commands.scenario_paths(selection).map { |path| File.basename(path, ".yml") } }
+
+    assert_equal %w[achat_immobilier succession], names.call([]).sort
+    assert_equal ["succession"], names.call(["succession"])
+    assert_raises(ArgumentError) { TestMailbox::Commands.scenario_paths(["inconnu"]) }
+  end
+
   private
 
   def thread(slug, number)
