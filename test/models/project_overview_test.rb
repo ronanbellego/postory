@@ -29,12 +29,12 @@ class ProjectOverviewTest < ActiveSupport::TestCase
   end
 
 
-  test "counts the attachments and contacts to validate with the suggestions (#172)" do
+  test "counts the attachments to validate with the suggestions, not the contacts (#172, #253)" do
     kept = attach("<kept@n.fr>", 1.day.ago)
     removed = attach("<removed@n.fr>", 2.hours.ago, removed: true)
     @project.documents.create!(name: "Offre.pdf", email: kept, status: "pending")
     @project.documents.create!(name: "Retiré.pdf", email: removed, status: "pending")
-    @project.contacts.create!(address: "julien@agence.fr", status: "pending")
+    @project.documents.create!(name: "Plan.pdf", email: kept, status: "pending")
 
     assert_equal 2, ProjectOverview.for([@project])[@project.id].suggestions
   end
@@ -44,7 +44,6 @@ class ProjectOverviewTest < ActiveSupport::TestCase
   def attach(message_id, sent_at, removed: false)
     email = @user.emails.create!(message_id:, from_address: "a@b.fr", subject: "Mail", sent_at:)
     ProjectEmail.create!(project: @project, email:, removed_at: (Time.current if removed))
-    @project.contacts.pending.update_all(status: "accepted") # contacts déjà validés (#172)
     email
   end
 end

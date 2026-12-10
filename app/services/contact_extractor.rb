@@ -1,8 +1,8 @@
 # Crée les contacts d'un projet à partir des en-têtes d'un mail rattaché : l'expéditeur, les
 # destinataires et les copies. Les adresses des membres du projet ne sont pas des interlocuteurs.
-# Un contact créé ainsi est en attente : il n'entre dans l'Annuaire qu'une fois accepté, sous son mail dans la
-# Timeline ou dans la fenêtre du mail (#172). Un contact existant, même refusé, n'est pas modifié, sauf pour
-# recevoir le nom de l'expéditeur s'il n'en avait pas : un refus ne revient donc pas au mail suivant.
+# Un contact créé ainsi entre directement dans l'Annuaire, sans validation (#253). Un contact existant n'est pas
+# modifié, sauf pour recevoir le nom de l'expéditeur s'il n'en avait pas : un contact refusé avant #253 ne revient
+# donc pas au mail suivant.
 class ContactExtractor
   def initialize(project, email)
     @project = project
@@ -17,10 +17,7 @@ class ContactExtractor
 
   def contact_for(address)
     contact = @project.contacts.find_or_initialize_by(address: address)
-    if contact.new_record?
-      contact.organization = Contact.organization_for(address)
-      contact.status = "pending"
-    end
+    contact.organization = Contact.organization_for(address) if contact.new_record?
     contact.name = @email.from_name if contact.name.blank? && sender?(address)
     contact.save! if contact.changed?
     contact

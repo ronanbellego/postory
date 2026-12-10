@@ -12,7 +12,6 @@ class TimelineTest < ApplicationSystemTestCase
                                  from_name: "Julien Morel", subject: "Votre offre est acceptée",
                                  body_text: "Le vendeur accepte votre offre.", sent_at: 20.days.ago)
     ProjectEmail.create!(project: @project, email: email)
-    @project.contacts.pending.update_all(status: "accepted") # contacts déjà validés (#172)
     @project.events.create!(kind: "event", title: "Signature du compromis", starts_on: 10.days.ago,
                             phase: "Offre et compromis")
     @project.events.create!(kind: "task", title: "Envoyer les bulletins de salaire", ends_on: 5.days.from_now,

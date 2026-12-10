@@ -1,4 +1,4 @@
-<%# Statut d'une pièce jointe ou d'un contact dans la fenêtre du mail (#172) : « À valider » avec ses boutons, %>
+<%# Statut d'une pièce jointe dans la fenêtre du mail (#172) : « À valider » avec ses boutons, %>
 <%# ou « Refusée ». Rien pour un élément accepté. Après la décision, retour à cette fenêtre. %>
 <%# locals: (record:, accept:, url:) %>
 <% if record.status == "pending" %>
@@ -10,5 +10,5 @@
                                                                                    form_class: "mail-review-form" %>
   </span>
 <% elsif record.status == "rejected" %>
-  <span class="mail-review-status mail-review-status--rejected"><%= record.is_a?(Contact) ? "Refusé" : "Refusée" %></span>
+  <span class="mail-review-status mail-review-status--rejected">Refusée</span>
 <% end %>

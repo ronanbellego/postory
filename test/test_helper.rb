@@ -38,7 +38,6 @@ module ReadingTestHelper
     email = Email.create!(user:, message_id:, from_address: "claire@notaire.fr", subject: "Vente",
                           sent_at:, in_reply_to:)
     project.project_emails.create!(email:, source: "label")
-    project.contacts.pending.update_all(status: "accepted") # contacts déjà validés (#172)
     email
   end
 
