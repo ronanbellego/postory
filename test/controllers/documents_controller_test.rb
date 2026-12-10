@@ -221,11 +221,9 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     panel = project_document_path(@project, piece, version: latest.id)
     assert_select "tr.lib-row a.lib-name-link[href=?][data-turbo-frame='modal']", panel, text: "Compromis de vente.pdf"
     within_row = "tr.lib-row .lib-actions"
-    assert_select "#{within_row} a.lib-file-link[href=?][data-turbo-frame='modal']:not([target])", panel,
-                  text: /Ouvrir/
+    assert_select "#{within_row} a", text: /Ouvrir/, count: 0 # le nom ouvre la pièce (#237)
     assert_select "#{within_row} a.lib-file-link[href=?]:not([target])",
                   project_document_file_path(@project, latest, download: 1), text: /Télécharger/
-    assert_select "#{within_row} a[aria-label=?]", "Ouvrir « Compromis signé.pdf »"
     assert_select "#{within_row} a[target=_blank]", 0
     assert_select ".lib-version:last-child a[href=?][data-turbo-frame='modal']",
                   project_document_path(@project, piece, version: piece.id)
@@ -242,7 +240,7 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
     get project_documents_path(@project)
 
     assert_select "tr.lib-row", text: /Annonce/ do
-      assert_select ".lib-actions a[data-turbo-frame='modal']", text: /Ouvrir/
+      assert_select "a.lib-name-link[data-turbo-frame='modal']", text: "Annonce"
       assert_select ".lib-actions a[href^='https']", 0
     end
 

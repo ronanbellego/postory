@@ -3,9 +3,10 @@
 module LibraryFilesHelper
   # Boutons d'une version dans le tableau : « Ouvrir » dans le panneau latéral, et « Télécharger » si elle a
   # son fichier. label nomme la version pour les lecteurs d'écran : « Compromis de vente.pdf, v2 ».
-  def library_file_links(project, document, label: document.name)
+  # open: false sur la ligne d'une pièce, que son nom ouvre déjà (#237)
+  def library_file_links(project, document, label: document.name, open: true)
     label = label.presence || "la pièce"
-    links = [library_open_link(project, document, label)]
+    links = open ? [library_open_link(project, document, label)] : []
     links << library_download_link(project, document, label) if document.file.attached?
     tag.span(safe_join(links), class: "lib-file-links")
   end
@@ -53,9 +54,9 @@ module LibraryFilesHelper
   # « Ouvrir » : la version dans le panneau latéral (Turbo Frame « modal »)
   def library_open_link(project, document, label)
     title = "Ouvrir « #{label} »"
-    link_to library_panel_path(project, document), class: "lib-file-link", title:, aria: { label: title },
+    link_to library_panel_path(project, document), class: "ps-action lib-file-link", title:, aria: { label: title },
                                                    data: { turbo_frame: "modal" } do
-      library_icon(:eye, size: 15) + tag.span("Ouvrir", class: "lib-file-link-text")
+      library_icon(:eye, size: 14) + tag.span("Ouvrir", class: "lib-file-link-text")
     end
   end
 
@@ -67,8 +68,9 @@ module LibraryFilesHelper
   # Bouton d'ouverture ou de téléchargement : une icône et un texte court, nommé en entier par aria-label.
   # data-turbo: false, car un fichier n'est pas une page que Turbo saurait afficher.
   def library_file_link(icon, text, label, url, **options)
-    link_to url, class: "lib-file-link", title: label, aria: { label: label }, data: { turbo: false }, **options do
-      library_icon(icon, size: 15) + tag.span(text, class: "lib-file-link-text")
+    link_to url, class: "ps-action lib-file-link", title: label, aria: { label: label }, data: { turbo: false },
+                 **options do
+      library_icon(icon, size: 14) + tag.span(text, class: "lib-file-link-text")
     end
   end
 end
