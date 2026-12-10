@@ -37,7 +37,7 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     get project_events_path(@project)
 
     assert_equal ["Ajouter un document", "Ajouter une tâche", "Ajouter un événement", "Ajouter une note", "Libellés Gmail",
-                  "Actualiser les mails", "Exporter les données", "Rattacher un mail Bientôt"],
+                  "Actualiser les mails", "Exporter les données"],
                  css_select(".ps-actions-menu .ps-pill").map { |pill| pill.text.squish }
     { new_project_document_path(@project) => "Ajouter un document",
       new_project_event_path(@project) => "Ajouter une tâche",
@@ -49,9 +49,9 @@ class ProjectLayoutTest < ActionDispatch::IntegrationTest
     end
     assert_select ".ps-actions-menu form[action=?][method=post] button.ps-pill", project_sync_path(@project),
                   text: "Actualiser les mails"
-    assert_select ".ps-actions-menu .ps-pill[aria-disabled='true']", text: /Rattacher un mail/
+    assert_select ".ps-actions-menu .ps-pill[aria-disabled='true']", 0
     # Un bouton en verre par action, sans panneau commun ; un espace avant la gestion des mails (#195)
-    assert_select "ul.ps-actions-menu.ps-stack.ps-stack--end > li .ps-glass.ps-stack-item", 8
+    assert_select "ul.ps-actions-menu.ps-stack.ps-stack--end > li .ps-glass.ps-stack-item", 7
     assert_select "ul.ps-actions-menu li.ps-stack-break", text: /Libellés Gmail/
     assert_select ".ps-actions-separator", 0
   end
