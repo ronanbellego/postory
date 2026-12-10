@@ -3,9 +3,10 @@
 module LibraryFilesHelper
   # Boutons d'une version dans le tableau : « Ouvrir » dans le panneau latéral, et « Télécharger » si elle a
   # son fichier. label nomme la version pour les lecteurs d'écran : « Compromis de vente.pdf, v2 ».
-  def library_file_links(project, document, label: document.name)
+  # open: false sur la ligne d'une pièce, que son nom ouvre déjà (#237)
+  def library_file_links(project, document, label: document.name, open: true)
     label = label.presence || "la pièce"
-    links = [library_open_link(project, document, label)]
+    links = open ? [library_open_link(project, document, label)] : []
     links << library_download_link(project, document, label) if document.file.attached?
     tag.span(safe_join(links), class: "lib-file-links")
   end
