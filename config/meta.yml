@@ -1,0 +1,12 @@
+# Balises meta par défaut (#216) : titre, description et image des pages qui n'en fixent pas, reprises par les
+# aperçus de lien (Open Graph, Twitter). Le nom de l'application vient de config.x.app_name : %{app_name}.
+shared:
+  title: "%{app_name} — vos projets suivis depuis vos mails"
+  description: >-
+    %{app_name} transforme les mails d'un projet, achat immobilier ou succession, en tableau de bord partagé
+    tenu à jour par un agent IA : dates, pièces, contacts.
+  # Image des aperçus de lien, dans app/assets/images (1200 × 630 px) : vide tant qu'elle n'existe pas (#218)
+  image:
+  image_width: 1200
+  image_height: 630
+  locale: fr_FR
