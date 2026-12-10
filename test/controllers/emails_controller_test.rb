@@ -167,7 +167,7 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "links each attachment to its window and the attached mail to the Timeline" do
+  test "links each attachment to its window, without a link to the Timeline (#241)" do
     @project.project_emails.create!(email: @email)
     piece = @project.documents.create!(name: "Compromis.pdf", file_type: "pdf", email: @email)
     sign_in @user
@@ -175,8 +175,7 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     get project_email_path(@project, @email)
 
     assert_select ".mail-pieces a[href=?]", project_document_path(@project, piece), "Compromis.pdf"
-    assert_select ".dialog-elsewhere a[href=?][data-turbo-frame='_top']",
-                  project_events_path(@project, anchor: "timeline-mail-#{@email.id}"), "Voir dans la Timeline"
+    assert_select ".dialog-elsewhere", count: 0
   end
 
 
@@ -192,11 +191,13 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mail-facts dd", text: "Achat appartement, Travaux cuisine"
     assert_select ".mail-facts dd strong", "Achat appartement"
     assert_select ".mail-facts", text: /Succession Martin/, count: 0
-    assert_select ".mail-link form[action='#{project_email_removal_path(@project, @email)}']" \
+    # En haut à droite du panneau, une icône sans texte d'explication (#241)
+    assert_select ".ps-side-actions form[action='#{project_email_removal_path(@project, @email)}']" \
                   "[data-turbo-frame='_top'][data-turbo-confirm]" do
-      assert_select "button", "Retirer de ce projet"
+      assert_select "button.ps-action--icon[title=?]", "Retirer de ce projet", text: "Retirer de ce projet"
       assert_select "input[name='_method']", count: 0
     end
+    assert_select "body", text: /la synchronisation ne l'y remettra pas/, count: 0
   end
 
   test "offers to put back a mail removed from the project (#19)" do
@@ -205,25 +206,21 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     get project_email_path(@project, @email)
 
     assert_response :success
-    assert_select ".mail-link", text: /Retiré de ce projet le 5 déc\. 2026/
-    assert_select ".mail-link form input[name='_method'][value='delete']"
-    assert_select ".mail-link button", "Remettre dans ce projet"
-    assert_select ".dialog-elsewhere", count: 0
+    assert_select ".mail-facts dd", text: /Retiré de ce projet le 5 déc\. 2026/
+    assert_select ".ps-side-actions form input[name='_method'][value='delete']"
+    assert_select ".ps-side-actions button", "Remettre dans ce projet"
   end
 
-  test "shows the raw data of the mail and the full agent result, folded (#19)" do
+  test "shows the mail, then the agent's reading in a card, without raw data nor JSON (#241)" do
     @project.project_emails.create!(email: @email, source: "label")
     @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed",
                                   summary: "Compromis reçu", result: { "amounts" => [{ "value" => 250_000 }] })
     sign_in @user
     get project_email_path(@project, @email)
 
-    assert_select "details.mail-raw" do
-      assert_select "summary", "Données brutes"
-      assert_select "code", "<compromis@example.com>"
-      assert_select "dd", "Libellé Gmail"
-      assert_select "pre.mail-raw-json", text: /"value": 250000/
-    end
+    assert_select ".mail-body + .mail-agent-card #email-analysis", text: /Compromis reçu/
+    assert_select "details", count: 0
+    assert_select "body", text: /compromis@example\.com|250000/, count: 0
   end
 
   test "has no removal button for the source mail of a piece, which is not attached (#19)" do
@@ -231,6 +228,30 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     sign_in @user
     get project_email_path(@project, @email)
 
-    assert_select ".mail-link", count: 0
+    assert_select ".ps-side-actions", count: 0
+  end
+
+  # #240 : une relecture ne repropose pas ce qu'une autre lecture a proposé ; la fenêtre le montre quand même
+  test "shows what the reading found but another reading had already proposed, with its mail" do
+    @project.project_emails.create!(email: @email)
+    earlier_mail = @user.emails.create!(message_id: "<offre@example.com>", from_address: "banque@example.com",
+                                        subject: "Offre de prêt", sent_at: 2.days.ago)
+    @project.project_emails.create!(email: earlier_mail)
+    payload = { "title" => "Envoyer le RIB" }
+    earlier = earlier_mail.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed")
+    earlier.suggestions.create!(email: earlier_mail, project: @project, kind: "task", status: "pending",
+                                source_type: "body", payload:, fingerprint: Suggestion.fingerprint_for("task", payload))
+    @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed",
+                                  result: { "summary" => "Relance.", "tasks" => [payload] })
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-suggestions .mail-muted", /Pas de nouvelle suggestion/
+    assert_select ".mail-known li", 1 do
+      assert_select "strong", "Envoyer le RIB"
+      assert_select ".mail-known-where", /À examiner sous le mail/
+      assert_select "a[href=?][data-turbo-frame='modal']", project_email_path(@project, earlier_mail), "Offre de prêt"
+    end
   end
 end

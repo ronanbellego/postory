@@ -3,7 +3,8 @@
 <%# des onglets et les masque ; le bouton rond qui le ferme se place à sa gauche, à la hauteur des boutons de la barre %>
 <%# du haut (contrôleur modal). Dessous, « Retour » ramène à l'élément d'où l'on vient (un mail ouvert depuis une %>
 <%# fiche contact) ; il n'apparaît que dans ce cas. Le titre reste en haut et se réduit quand on fait défiler. %>
-<%# locals: (title:, title_id:, return_url:) %>
+<%# actions : boutons en haut à droite du panneau, à côté du titre (« Retirer de ce projet » d'un mail, #241). %>
+<%# locals: (title:, title_id:, return_url:, actions: nil) %>
 <dialog class="ps-side" aria-labelledby="<%= title_id %>" data-controller="modal"
         data-modal-return-url-value="<%= return_url %>"
         data-action="close->modal#clear click->modal#dismiss resize@window->modal#place">
@@ -19,6 +20,7 @@
        data-action="scroll->modal#scrolled click->modal#remember">
     <header class="ps-dialog-header ps-side-header">
       <h2 class="ps-tile-title" id="<%= title_id %>"><%= title %></h2>
+      <% if actions.present? %><div class="ps-side-actions"><%= actions %></div><% end %>
     </header>
     <%= yield %>
   </div>

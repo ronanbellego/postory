@@ -46,7 +46,7 @@ class WindowsTest < ApplicationSystemTestCase
 
     within("dialog[open]") do
       assert_selector "h2", text: "Projet de compromis"
-      assert_link "Voir dans la Timeline"
+      assert_no_link "Voir dans la Timeline" # le mail ne renvoie plus à la Timeline (#241)
     end
     assert_current_path project_events_path(@project)
   end
