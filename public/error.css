@@ -139,17 +139,6 @@ main {
   text-decoration: none;
 }
 
-.art {
-  display: block;
-  width: 100%;
-  max-width: 240px;
-  height: auto;
-  margin-bottom: 4px;
-  border-radius: 20px;
-}
-
-.says { margin: 0 0 4px; font-size: 16px; font-style: italic; color: var(--ps-label-secondary); }
-.says strong { font-style: normal; font-weight: 600; color: var(--ps-label); }
 .code { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ps-label-secondary); }
 
 h1 {
@@ -186,5 +175,4 @@ p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ps-label-secondar
   body { padding: 96px 12px 32px; }
   main { padding: 32px 24px 40px; }
   h1 { font-size: 30px; }
-  .art { max-width: 200px; }
 }

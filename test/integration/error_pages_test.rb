@@ -43,10 +43,10 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
     assert_no_match "RecordNotFound", response.body
   end
 
-  test "serves from public/ the illustration, the style, the fonts and the grain of the error pages" do
+  test "serves from public/ the style, the fonts and the grain of the error pages" do
     css = Rails.public_path.join("error.css").read
-    paths = ["/images/emilia-emmelee.webp", "/error.css"] + css.scan(%r{url\("(/[^"]+)"\)}).flatten
-    assert_operator paths.size, :>=, 5
+    paths = ["/error.css"] + css.scan(%r{url\("(/[^"]+)"\)}).flatten
+    assert_operator paths.size, :>=, 4
 
     paths.each do |path|
       get path
@@ -66,9 +66,8 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       assert_no_match(/Postory/, page.at("body").text, code)
       assert_equal heading, page.at("h1").text, code
       assert_equal "Erreur #{code.to_i}", page.at(".code").text, code
-      assert_match(/\AEmilia : « Oups, .+ »\z/, page.at(".says").text, code)
       assert page.at("a[href='/']"), code
-      assert_equal "/images/emilia-emmelee.webp", page.at("img.art[alt]")["src"], code
+      assert_empty page.css("img"), code # sans illustration ni phrase d'Emilia (#223)
       assert_empty page.css("script"), code
       # Seul style : public/error.css, statique (thème V5, #223)
       assert_match %r{\A/error\.css\?v=\d+\z}, page.at("link[rel='stylesheet']")["href"], code
