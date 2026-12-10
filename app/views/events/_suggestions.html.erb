@@ -8,12 +8,13 @@
 <%# locals: (timeline:, email:, suggestions:, pieces: [], contacts: []) %>
 <% project = timeline.project %>
 <% total = suggestions.size + pieces.size + contacts.size %>
-<section class="tl-suggestions" aria-label="Suggestions de l'agent pour ce mail">
+<%# Le titre distingue les suggestions de l'agent des éléments à valider, que l'outil range à l'import (#249) : %>
+<%# un mail que l'agent n'a pas lu n'affiche aucune mention de l'agent. %>
+<% heading = to_examine_parts(suggestions.size, pieces.size + contacts.size).join(" · ") %>
+<section class="tl-suggestions" aria-label="<%= heading %> pour ce mail">
   <header class="tl-suggestions-head">
-    <%= project_icon(:sparkle, size: 14) %>
-    <span class="tl-suggestions-title">
-      <%= total == 1 ? "Suggestion de l'agent" : "#{total} suggestions de l'agent" %>
-    </span>
+    <%= project_icon(suggestions.any? ? :sparkle : :check, size: 14) %>
+    <span class="tl-suggestions-title"><%= heading %></span>
     <% if total > 1 %>
       <%= button_to project_suggestion_acceptances_path(project), params: { email_id: email.id, return_to: "timeline" },
                     class: "ps-action ps-action--primary", form: { class: "tl-suggestions-all",

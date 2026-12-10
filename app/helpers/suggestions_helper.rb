@@ -33,10 +33,13 @@ module SuggestionsHelper
     end
   end
 
-  # Message après « Tout accepter » (#41) : ce qui a été accepté, et ce qui reste à corriger
-  def suggestion_batch_notice(result)
-    accepted = pluralize(result.accepted, "suggestion acceptée", plural: "suggestions acceptées")
-    accepted = "Aucune suggestion acceptée" if result.accepted.zero?
+  # Message après « Tout accepter » (#41) : ce qui a été accepté ou validé (#249), et ce qui reste à corriger
+  def suggestion_batch_notice(result, reviewed: 0)
+    parts = [(if result.accepted.positive?
+                pluralize(result.accepted, "suggestion acceptée", plural: "suggestions acceptées")
+              end),
+             (pluralize(reviewed, "élément validé", plural: "éléments validés") if reviewed.positive?)].compact
+    accepted = parts.any? ? parts.join(" et ") : "Aucune suggestion acceptée"
     return "#{accepted}." if result.skipped.zero?
 
     rest = result.skipped > 1 ? "#{result.skipped} restent à corriger" : "1 reste à corriger"

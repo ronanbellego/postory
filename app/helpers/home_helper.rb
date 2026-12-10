@@ -33,14 +33,14 @@ module HomeHelper
     end
   end
 
-  # Données clés d'une carte : [libellé, valeur, mise en avant]. Les suggestions de l'agent à examiner
-  # ressortent quand il y en a.
+  # Données clés d'une carte : [libellé, valeur, mise en avant]. Ce qui est à examiner (suggestions de l'agent et
+  # éléments à valider, #249) ressort quand il y en a.
   def home_figures(overview)
     [
       [overview.mails > 1 ? "Mails" : "Mail", overview.mails, false],
       [overview.open_tasks > 1 ? "Tâches à faire" : "Tâche à faire", overview.open_tasks, false],
       [overview.pieces > 1 ? "Pièces" : "Pièce", overview.pieces, false],
-      [overview.suggestions > 1 ? "Suggestions à examiner" : "Suggestion à examiner", overview.suggestions,
+      ["À examiner", overview.suggestions,
        overview.suggestions.positive?]
     ]
   end
