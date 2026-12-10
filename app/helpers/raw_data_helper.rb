@@ -55,4 +55,14 @@ module RawDataHelper
   def raw_date(time)
     time ? l(time.to_date, format: :timeline_with_year) : "—"
   end
+
+  # Nom d'une pièce jointe, suivi de son statut tant qu'elle n'est pas dans la Bibliothèque (#172)
+  def raw_piece_name(piece)
+    name = piece.name.presence || "Pièce sans nom"
+    case piece.status
+    when "pending" then "#{name} (à valider)"
+    when "rejected" then "#{name} (refusée)"
+    else name
+    end
+  end
 end

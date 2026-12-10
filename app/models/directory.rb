@@ -30,7 +30,7 @@ class Directory
 
   # Les contacts, du plus récent échange au plus ancien ; ceux sans mail à la fin, par nom
   def rows
-    @rows ||= project.contacts
+    @rows ||= project.contacts.accepted
                      .map { |contact| Row.new(contact: contact, emails: emails_of(contact)) }
                      .sort_by { |row| row_order(row) }
   end
@@ -91,7 +91,7 @@ class Directory
 
   # Pièces arrivées par chaque mail ; les versions d'une même pièce comptent pour une
   def pieces_by_email
-    @pieces_by_email ||= project.documents.where.not(email_id: nil)
+    @pieces_by_email ||= project.documents.accepted.where.not(email_id: nil)
                                 .pluck(:email_id, Arel.sql("COALESCE(original_id, id)"))
                                 .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
   end

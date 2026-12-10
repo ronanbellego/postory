@@ -65,8 +65,9 @@ class Library
 
   private
 
+  # Pièces acceptées seulement (#172)
   def pieces
-    project.documents.pieces
+    project.documents.in_library
   end
 
   # Pièces qui passent la recherche et les filtres, sauf éventuellement celui d'un groupe

@@ -3,16 +3,18 @@
 <%# Un bloc par mail (#41) : son titre, « Tout accepter », puis une ligne par suggestion avec trois boutons ronds %>
 <%# (ajouter, « Modifier » qui ouvre le formulaire prérempli #40, refuser). Après l'action, retour ici. %>
 <%# La phase proposée par l'agent (#197) prend la couleur de la phase si elle existe déjà. « Masquer », en tête %>
-<%# de la Timeline, cache tous ces blocs. %>
-<%# locals: (timeline:, email:, suggestions:) %>
+<%# de la Timeline, cache tous ces blocs. Les pièces jointes et les nouveaux contacts du mail attendent aussi %>
+<%# d'être validés ici avant d'entrer dans la Bibliothèque ou l'Annuaire (#172). %>
+<%# locals: (timeline:, email:, suggestions:, pieces: [], contacts: []) %>
 <% project = timeline.project %>
+<% total = suggestions.size + pieces.size + contacts.size %>
 <section class="tl-suggestions" aria-label="Suggestions de l'agent pour ce mail">
   <header class="tl-suggestions-head">
     <%= project_icon(:sparkle, size: 14) %>
     <span class="tl-suggestions-title">
-      <%= suggestions.one? ? "Suggestion de l'agent" : "#{suggestions.size} suggestions de l'agent" %>
+      <%= total == 1 ? "Suggestion de l'agent" : "#{total} suggestions de l'agent" %>
     </span>
-    <% if suggestions.many? %>
+    <% if total > 1 %>
       <%= button_to project_suggestion_acceptances_path(project), params: { email_id: email.id, return_to: "timeline" },
                     class: "tl-suggestions-all", form: { data: { turbo_frame: "_top" } } do %>
         <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Tout accepter
@@ -34,6 +36,21 @@
         <% end %>
         <%= render "suggestions/actions", project:, suggestion:, title:, return_to: "timeline" %>
       </li>
+    <% end %>
+    <% pieces.each do |piece| %>
+      <%= render "events/review_line", project:, record: piece,
+                                       nature: piece.original_id ? "Nouvelle version" : "Pièce jointe",
+                                       title: piece.name.presence || "Pièce sans nom",
+                                       accept: "Ajouter à la Bibliothèque",
+                                       url: project_document_review_path(project, piece) %>
+    <% end %>
+    <% contacts.each do |contact| %>
+      <%= render "events/review_line", project:, record: contact, nature: "Nouveau contact",
+                                       title: contact.display_name,
+                                       detail: [contact.address, contact.organization].compact_blank.uniq.join(" · ")
+                                                                                       .presence,
+                                       accept: "Ajouter à l'Annuaire",
+                                       url: project_contact_review_path(project, contact) %>
     <% end %>
   </ul>
 </section>

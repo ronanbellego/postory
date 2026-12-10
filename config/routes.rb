@@ -13,6 +13,7 @@ Rails.application.routes.draw do
     resources :documents, only: %i[index show new create update] do # Bibliothèque ; une pièce en fenêtre, ajouter une pièce, changer son étiquette
       post :analyze, on: :member # Demander à l'agent d'analyser la version en vigueur de la pièce (#173)
       resource :file, only: [:show], controller: "document_files" # Ouvrir ou télécharger une version
+      resource :review, only: [:update], controller: "document_reviews" # Accepter ou refuser une pièce jointe (#172)
     end
     resources :emails, only: [:show] do # Un mail du projet, ouvert dans une fenêtre (Bibliothèque, Annuaire, fiche contact)
       post :analyze, on: :member # Demander à l'agent d'analyser le mail (#137)
@@ -35,7 +36,9 @@ Rails.application.routes.draw do
     end
     # Lecture des conversations du projet par l'agent (#148) : « Faire lire par l'agent » depuis la Timeline
     resource :reading, only: [:create], controller: "project_readings"
-    resources :contacts, only: %i[index show update] # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
+    resources :contacts, only: %i[index show update] do # Annuaire et fiche d'un contact ; rôle et organisation modifiés dans la liste
+      resource :review, only: [:update], controller: "contact_reviews" # Accepter ou refuser un contact (#172)
+    end
     resources :invitations, only: %i[new create] # Fenêtre « Régler le partage », ouverte depuis l'accueil (#152)
     resource :labels, only: %i[edit update], controller: "project_labels" # Libellés Gmail du projet (#7)
   end

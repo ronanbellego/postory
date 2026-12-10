@@ -1,0 +1,22 @@
+<%# Une pièce jointe ou un nouveau contact à valider sous son mail (#172), avec les boutons ronds des suggestions : %>
+<%# « Ajouter à la Bibliothèque » ou « Ajouter à l'Annuaire », et « Refuser ». Retour à la Timeline. %>
+<%# locals: (project:, record:, nature:, title:, accept:, url:, detail: nil) %>
+<li class="tl-suggestion">
+  <span class="tl-suggestion-kind"><%= nature %></span>
+  <span class="tl-suggestion-title"><%= title %></span>
+  <% if detail %><span class="tl-suggestion-detail"><%= detail %></span><% end %>
+  <span class="tl-suggestion-actions">
+    <%= button_to url, method: :patch, params: { status: "accepted", return_to: "timeline" },
+                       class: "tl-suggestion-action tl-suggestion-action--accept", title: accept,
+                       form: { data: { turbo_frame: "_top" } } do %>
+      <%= project_icon(:check, size: 16, stroke_width: 2.2) %>
+      <span class="visually-hidden"><%= accept %> : <%= title %></span>
+    <% end %>
+    <%= button_to url, method: :patch, params: { status: "rejected", return_to: "timeline" },
+                       class: "tl-suggestion-action tl-suggestion-action--reject", title: "Refuser",
+                       form: { data: { turbo_frame: "_top" } } do %>
+      <%= project_icon(:close, size: 15) %>
+      <span class="visually-hidden">Refuser : <%= title %></span>
+    <% end %>
+  </span>
+</li>

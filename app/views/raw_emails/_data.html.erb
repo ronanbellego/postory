@@ -121,7 +121,7 @@
                   <span class="raw-muted">—</span>
                 <% end %>
               </td>
-              <td><%= pieces.any? ? pieces.map { |piece| piece.name.presence || "Pièce sans nom" }.join(", ") : "—" %></td>
+              <td><%= pieces.any? ? pieces.map { |piece| raw_piece_name(piece) }.join(", ") : "—" %></td>
               <td><%= raw_origin_label(link&.source) %></td>
               <% if raw.filter == "removed" %>
                 <td class="raw-date"><%= raw_date(link&.removed_at) %></td>

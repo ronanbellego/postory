@@ -233,4 +233,21 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".mail-link", count: 0
   end
+
+  test "lets accept or refuse a pending attachment and a new contact in the window of the mail (#172)" do
+    @project.project_emails.create!(email: @email)
+    pending = @project.documents.create!(name: "Offre.pdf", email: @email, status: "pending")
+    @project.documents.create!(name: "Pub.pdf", email: @email, status: "rejected")
+    contact = @project.contacts.find_by!(address: "notaire@etude.example")
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-pieces li", text: /Offre\.pdf\s*À valider/
+    assert_select ".mail-pieces li", text: /Pub\.pdf\s*Refusée/
+    assert_select "form[action=?] button", project_document_review_path(@project, pending), count: 2
+    assert_select "dt", "Nouveaux contacts"
+    assert_select "form[action=?] button", project_contact_review_path(@project, contact, email_id: @email.id),
+                  text: "Ajouter à l'Annuaire"
+  end
 end

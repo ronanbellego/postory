@@ -66,7 +66,7 @@
         </table>
         <%# Étiquettes proposées par « Modifier » sur chaque ligne : les connues et celles du projet %>
         <datalist id="document-tags">
-          <% (Document::TAGS + library.project.documents.where.not(tag: [nil, ""]).distinct.pluck(:tag)).uniq.each do |tag| %>
+          <% (Document::TAGS + library.project.documents.accepted.where.not(tag: [nil, ""]).distinct.pluck(:tag)).uniq.each do |tag| %>
             <option value="<%= tag %>"></option>
           <% end %>
         </datalist>

@@ -73,4 +73,21 @@ class LibraryTest < ActiveSupport::TestCase
     assert_not library.filtered?
     assert_equal 4, library.documents.size
   end
+
+  test "shows only the pieces with an accepted version, and only their accepted versions (#172)" do
+    pending = @project.documents.create!(name: "Relevé.pdf", status: "pending")
+    rejected = @project.documents.create!(name: "Publicité.pdf", status: "rejected")
+    refused_version = @project.documents.create!(name: "Dossier de diagnostics.pdf", original: @diagnostic,
+                                                 status: "rejected")
+    late = @project.documents.create!(name: "Mandat.pdf", status: "rejected")
+    accepted_version = @project.documents.create!(name: "Mandat signé.pdf", original: late)
+
+    documents = Library.new(@project).documents
+
+    assert_not_includes documents, pending
+    assert_not_includes documents, rejected
+    assert_includes documents, late # une version acceptée fait entrer la pièce
+    assert_equal [accepted_version], late.reload.history
+    assert_not_includes @diagnostic.reload.history, refused_version
+  end
 end

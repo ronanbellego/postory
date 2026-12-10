@@ -23,6 +23,8 @@ class EmailAttacherTest < ActiveSupport::TestCase
                                                                             document.email, document.received_at]
     assert_equal "%PDF-1 v1", document.file.download
     assert_equal ["claire@notaire.fr"], @project.contacts.pluck(:address)
+    # Ni la pièce ni le contact n'entrent dans la Bibliothèque et l'Annuaire avant validation (#172)
+    assert_equal %w[pending pending], [document.status, @project.contacts.sole.status]
   end
 
   test "makes a new version of a piece that comes again under the same name" do

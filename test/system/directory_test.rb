@@ -17,6 +17,7 @@ class DirectoryTest < ApplicationSystemTestCase
                                  cc_addresses: ["julien.morel@agence-lilas.fr"], subject: "Projet de compromis",
                                  sent_at: 2.days.ago)
     ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     visit project_contacts_path(@project)
 
     assert_text "2 contacts · 2 organisations"
@@ -75,6 +76,7 @@ class DirectoryTest < ApplicationSystemTestCase
                                  from_name: "Sophie Bernard", to_addresses: [@user.email], subject: "Votre offre de prêt",
                                  sent_at: 2.days.ago)
     ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     @project.contacts.create!(name: "Claire Dubois", address: "claire@etude-dubois.fr", organization: "Étude Dubois")
     visit project_contacts_path(@project)
 
@@ -119,6 +121,7 @@ class DirectoryTest < ApplicationSystemTestCase
     recent = @user.emails.create!(message_id: "<diag2@example.com>", from_address: "marc@diag-habitat.fr",
                                   to_addresses: [@user.email], subject: "Facture", sent_at: 3.days.ago)
     [old, recent].each { |email| ProjectEmail.create!(project: @project, email: email) }
+    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     visit project_contacts_path(@project)
     assert_no_link "Dossier de diagnostics"
 
@@ -143,6 +146,7 @@ class DirectoryTest < ApplicationSystemTestCase
     email = @user.emails.create!(message_id: "<acte@example.com>", from_address: "claire@etude-dubois.fr",
                                  to_addresses: [@user.email], subject: "Projet d'acte", sent_at: 5.days.ago)
     ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     @project.documents.create!(name: "Projet d'acte.pdf", file_type: "pdf", email: email, received_at: email.sent_at)
     @project.events.create!(kind: "task", title: "Relire le projet d'acte", contact: contact,
                                    ends_on: 3.days.from_now.to_date, status: "open")
@@ -215,6 +219,7 @@ class DirectoryTest < ApplicationSystemTestCase
                                  from_name: "Marc Lefèvre", to_addresses: [@user.email], subject: "Offre de prêt",
                                  sent_at: 2.days.ago)
     ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     marc = @project.contacts.find_by!(address: "marc@banque.fr")
     visit project_contacts_path(@project)
 
@@ -233,6 +238,7 @@ class DirectoryTest < ApplicationSystemTestCase
                                  from_name: "Marc Lefèvre", to_addresses: [@user.email],
                                  cc_addresses: ["claire@etude-dubois.fr"], subject: "Offre de prêt", sent_at: 2.days.ago)
     ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     @project.contacts.find_by!(address: "marc@banque.fr").update!(organization: "Banque")
     @project.contacts.find_by!(address: "claire@etude-dubois.fr").update!(name: "Claire Dubois", organization: "Étude Dubois")
     visit project_contacts_path(@project)
@@ -263,6 +269,7 @@ class DirectoryTest < ApplicationSystemTestCase
                                  from_name: "Marc Lefèvre", to_addresses: [@user.email], subject: "Offre de prêt",
                                  sent_at: 2.days.ago)
     ProjectEmail.create!(project: @project, email: email)
+    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     marc = @project.contacts.find_by!(address: "marc@banque.fr")
     visit project_contacts_path(@project)
     click_button "Toile des échanges"
