@@ -45,4 +45,34 @@ class PageTitlesTest < ActionDispatch::IntegrationTest
       assert_select "meta[property='og:title'][content=?]", title
     end
   end
+
+  # Une fenêtre ouverte hors d'un Turbo Frame rend l'accueil derrière elle : son titre ne s'y ajoute pas
+  test "keeps the title of a window opened directly, without the home page's" do
+    sign_in @user
+
+    {
+      new_project_path => "Nouveau projet · Emailia.me",
+      edit_project_path(@project) => "Renommer le projet · Vente · Emailia.me",
+      new_mail_account_path => "Connecter Gmail · Mon compte · Emailia.me"
+    }.each do |path, title|
+      get path
+      assert_response :success
+      assert_select "title", title
+      assert_select "meta[property='og:title'][content=?]", title
+      assert_select "meta[name='twitter:title'][content=?]", title
+    end
+  end
+
+  test "shortens a long mail subject in the title" do
+    sign_in @user
+    email = Email.create!(user: @user, message_id: "<long@n.fr>", subject: "Relance #{'très ' * 40}longue",
+                          from_address: "a@n.fr", sent_at: 1.day.ago)
+    @project.project_emails.create!(email:)
+
+    get project_email_path(@project, email)
+
+    title = css_select("title").first.text
+    assert_operator title.length, :<=, 60 + " · Vente · Emailia.me".length
+    assert title.start_with?("Relance très"), title
+  end
 end

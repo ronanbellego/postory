@@ -1,6 +1,6 @@
 <%# Gabarit commun des vues d'un projet (maquette V4) : barre du haut, vue, barre de conversation. %>
 <%# Il s'imbrique dans layouts/application, qui garde le <head> et les messages flash. %>
-<% page_title @project.title, "Projet" unless content_for?(:title) %>
+<% page_title "Projet", @project.title %>
 <% content_for :body_class, "project-shell" %>
 <% content_for :hide_navbar, "true" %>
 <% content_for :content do %>

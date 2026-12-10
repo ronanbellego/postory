@@ -6,10 +6,18 @@ module MetaTagsHelper
     content_for(:title).presence || meta_default(:title)
   end
 
+  TITLE_PART_LENGTH = 60
+
   # Titre d'une page (#217), du plus précis au plus général, suivi du nom de l'application :
   #   page_title "Timeline", @project.title   # => « Timeline · Achat appartement · Emailia.me »
+  # Le premier titre posé gagne : une fenêtre ouverte hors d'un Turbo Frame pose le sien, puis rend l'accueil, qui
+  # ne le remplace pas (provide ajouterait le second au premier). Chaque partie est tronquée : un objet de mail ou
+  # un nom de pièce peut être long, et le titre reste dans l'historique du navigateur.
   def page_title(*parts)
-    provide :title, [*parts, app_name].compact_blank.join(" · ")
+    return if content_for?(:title)
+
+    parts = parts.compact_blank.map { |part| part.to_s.squish.truncate(TITLE_PART_LENGTH) }
+    provide :title, [*parts, app_name].join(" · ")
   end
 
   def meta_description
