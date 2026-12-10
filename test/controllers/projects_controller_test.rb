@@ -30,7 +30,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1.home-greeting", /\A(Bonjour|Bon après-midi|Bonsoir) Pauline\z/
     assert_select ".home-message"
-    assert_select "title", "Accueil · Emailia.me"
+    assert_select "title", "Accueil · Mes projets · Emailia.me"
     assert_select ".home-projects h2", "Vos projets"
     assert_select ".home-card.ps-glass:not(.home-card--archived)", 2
     assert_select "link[href*='fonts.googleapis.com']", 0
@@ -293,6 +293,27 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         assert_select "button[data-action='timeline#toggleSuggestions']", "Masquer"
         assert_select "form[action=?][data-turbo-confirm=?]", project_suggestion_acceptances_path(@project),
                       "Accepter les 4 suggestions de l'agent ?"
+      end
+    end
+  end
+
+  test "shows an update proposed by the agent with the old value struck through (#230)" do
+    travel_to Time.zone.local(2026, 12, 7, 10) do
+      email = attach_mail("<report@n.fr>", "Report de la signature", 1.hour.ago)
+      signature = @project.events.create!(kind: "event", title: "Signature de l'acte", starts_on: Date.new(2027, 1, 15))
+      update = suggestion_for(@project, email, kind: "event", title: "Signature",
+                                               payload: { "changes" => { "starts_on" => %w[2027-01-15 2027-01-22] } })
+      update.update!(event: signature)
+      sign_in @user
+
+      get project_events_path(@project)
+
+      assert_select "#timeline-mail-#{email.id} .tl-suggestion" do
+        assert_select ".tl-suggestion-kind", "Mise à jour"
+        assert_select ".tl-suggestion-title", "Signature de l'acte"
+        assert_select ".tl-suggestion-detail del", "15 janv. 2027"
+        assert_select ".tl-suggestion-detail", text: /début\s+15 janv\. 2027\s+→\s+22 janv\. 2027/
+        assert_select "button[title=?]", "Mettre à jour"
       end
     end
   end

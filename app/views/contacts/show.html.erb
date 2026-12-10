@@ -1,6 +1,7 @@
 <%# Fiche d'un contact (#31), dans le panneau latéral du Turbo Frame « modal » : ses coordonnées, puis tout ce qui %>
 <%# le concerne dans le projet. Un mail, une pièce, une tâche ou un événement s'ouvre dans le même panneau, qui propose %>
 <%# d'aller à sa vue d'origine. Ouverte directement par son adresse, la fiche ramène à l'Annuaire à la fermeture. %>
+<% page_title @contact.display_name, "Annuaire", @project.title %>
 <% content_for :modal, "true" %>
 <% name = @contact.display_name %>
 

@@ -500,16 +500,6 @@ body.project-shell {
     color: var(--ps-label-secondary);
   }
 
-  .ps-soon {
-    margin-left: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--ps-fill-tertiary);
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ps-label-secondary);
-  }
-
   // Barre de conversation, collée en bas de l'écran
   .ps-convbar {
     position: sticky;
@@ -605,10 +595,6 @@ body.project-shell {
 
     .ps-pill {
       height: 46px;
-    }
-
-    .ps-soon {
-      margin-left: 4px;
     }
   }
 

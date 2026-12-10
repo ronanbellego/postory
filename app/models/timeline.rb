@@ -106,7 +106,7 @@ class Timeline
   end
 
   def event_items
-    project.events.includes(:contact, :email).map do |event|
+    project.events.includes(:contact, :email, event_changes: %i[user email]).map do |event|
       date = event.starts_on || event.ends_on
       end_date = end_date_for(event)
       Item.new(family: event.kind, record: event, date: date, end_date: end_date, time: nil,
@@ -141,7 +141,7 @@ class Timeline
   end
 
   def suggestions_by_email
-    @suggestions_by_email ||= project.suggestions_to_examine
+    @suggestions_by_email ||= project.suggestions_to_examine.includes(:event)
                                      .order(:created_at, :id).group_by(&:email_id)
   end
 end

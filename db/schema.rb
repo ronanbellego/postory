@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_170100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -155,6 +155,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_170100) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["user_id", "message_id_digest"], name: "index_erased_messages_on_user_id_and_message_id_digest", unique: true
+  end
+
+  create_table "event_changes", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "user_id"
+    t.bigint "suggestion_id"
+    t.bigint "email_id"
+    t.string "action", null: false
+    t.jsonb "field_changes", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_id"], name: "index_event_changes_on_email_id"
+    t.index ["event_id"], name: "index_event_changes_on_event_id"
+    t.index ["suggestion_id"], name: "index_event_changes_on_suggestion_id"
+    t.index ["user_id"], name: "index_event_changes_on_user_id"
   end
 
   create_table "events", force: :cascade do |t|
@@ -474,9 +489,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_170100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "email_analysis_id", null: false
+    t.bigint "event_id"
     t.index ["document_id"], name: "index_suggestions_on_document_id"
     t.index ["email_analysis_id", "fingerprint"], name: "index_suggestions_on_analysis_and_fingerprint", unique: true
     t.index ["email_id"], name: "index_suggestions_on_email_id"
+    t.index ["event_id"], name: "index_suggestions_on_event_id"
     t.index ["project_id", "status"], name: "index_suggestions_on_project_id_and_status"
     t.index ["project_id"], name: "index_suggestions_on_project_id"
   end
@@ -530,6 +547,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_170100) do
   add_foreign_key "emails", "mail_accounts"
   add_foreign_key "emails", "users"
   add_foreign_key "erased_messages", "users", on_delete: :cascade
+  add_foreign_key "event_changes", "emails", on_delete: :nullify
+  add_foreign_key "event_changes", "events", on_delete: :cascade
+  add_foreign_key "event_changes", "suggestions", on_delete: :nullify
+  add_foreign_key "event_changes", "users", on_delete: :nullify
   add_foreign_key "events", "contacts"
   add_foreign_key "events", "emails"
   add_foreign_key "events", "projects"
@@ -559,6 +580,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_170100) do
   add_foreign_key "suggestions", "documents"
   add_foreign_key "suggestions", "email_analyses"
   add_foreign_key "suggestions", "emails"
+  add_foreign_key "suggestions", "events", on_delete: :nullify
   add_foreign_key "suggestions", "projects"
   add_foreign_key "thread_readings", "email_analyses"
   add_foreign_key "thread_readings", "emails"

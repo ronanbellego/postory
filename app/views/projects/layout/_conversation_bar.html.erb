@@ -121,16 +121,6 @@
           <%= project_icon(:download) %>Exporter les données
         <% end %>
       </li>
-
-      <% ProjectsHelper::PROJECT_ACTIONS.each do |action| %>
-        <li>
-          <button type="button" class="ps-glass ps-pill ps-stack-item"
-                  aria-disabled="true" title="Bientôt disponible">
-            <%= project_icon(action[:icon]) %><%= action[:label] %>
-            <span class="ps-soon">Bientôt</span>
-          </button>
-        </li>
-      <% end %>
     </ul>
   </div>
 </div>

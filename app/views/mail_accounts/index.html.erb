@@ -2,6 +2,7 @@
 <%# de chaque boîte reliée, la date de sa dernière synchronisation, « Délier cette boîte » (#164) et « Synchroniser %>
 <%# maintenant », ou « Relier de nouveau » pour une boîte déliée ou que Google ne rend plus accessible. Ouverte %>
 <%# directement, elle s'affiche par-dessus l'accueil. %>
+<% page_title "Boîte Gmail", "Mon compte" %>
 <%= render template: "projects/index" unless turbo_frame_request? %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>

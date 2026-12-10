@@ -44,10 +44,6 @@ module ProjectsHelper
 
   # Entrées du menu Actions (barre de conversation). Aucune n'est encore branchée en V1.
   # Entrées du bouton « + » qui ne sont pas encore branchées
-  PROJECT_ACTIONS = [
-    { label: "Rattacher un mail", icon: :mail }
-  ].freeze
-
   PROJECT_KINDS = { "achat_immo" => "Achat immobilier" }.freeze
 
   RECENT_PROJECTS_LIMIT = 5

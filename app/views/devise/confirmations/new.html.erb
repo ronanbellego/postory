@@ -1,3 +1,4 @@
+<% page_title "Renvoyer le mail de confirmation" %>
 <h2><%= t(".resend_confirmation_instructions") %></h2>
 
 <%= simple_form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post }) do |f| %>

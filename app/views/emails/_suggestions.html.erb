@@ -22,7 +22,7 @@
 
       <article class="mail-suggestion">
         <header class="mail-suggestion-header">
-          <span class="mail-suggestion-kind"><%= suggestion_kind_label(suggestion) %></span>
+          <span class="mail-suggestion-kind"><%= suggestion.update? ? "Mise à jour" : suggestion_kind_label(suggestion) %></span>
           <strong class="mail-suggestion-title"><%= suggestion_title(suggestion) %></strong>
           <span class="mail-suggestion-status mail-suggestion-status--<%= suggestion.status %>"><%= suggestion_status_label(suggestion) %></span>
         </header>
@@ -31,7 +31,14 @@
           <p><%= payload["description"] %></p>
         <% end %>
 
-        <% if payload["due_at"].present? || payload["starts_at"].present? %>
+        <% if suggestion.update? && suggestion.event %>
+          <%# Mise à jour d'un élément de la Timeline (#230) : l'ancienne valeur barrée, la nouvelle %>
+          <ul class="mail-suggestion-changes">
+            <% event_change_parts(suggestion.event, suggestion.proposed_changes).each do |part| %>
+              <li><%= part %></li>
+            <% end %>
+          </ul>
+        <% elsif payload["due_at"].present? || payload["starts_at"].present? %>
           <p>
             <strong>Date :</strong>
             <%= suggestion_date(payload["starts_at"].presence || payload["due_at"]) %>
@@ -39,10 +46,6 @@
               – <%= suggestion_date(payload["ends_at"]) %>
             <% end %>
           </p>
-        <% end %>
-
-        <% if payload["amount"].present? %>
-          <p><strong>Montant :</strong> <%= payload["amount"] %> <%= payload["currency"] %></p>
         <% end %>
 
         <% if payload["responsible_party"].present? %>
@@ -70,55 +73,3 @@
     <% end %>
   <% end %>
 </section>
-
-<% if analysis_result.present? %>
-  <% sections = {
-    "Décisions identifiées" => Array(analysis_result["decisions"]),
-    "Évolutions du projet" => Array(analysis_result["project_updates"]),
-    "Questions ouvertes" => Array(analysis_result["open_questions"])
-  } %>
-
-  <% sections.each do |heading, items| %>
-    <% next if items.empty? %>
-
-    <section class="mail-analysis-results">
-      <h3 class="mail-section-title"><%= heading %></h3>
-
-      <% items.each do |item| %>
-        <article class="mail-suggestion">
-          <% if item["description"].present? %>
-            <p><%= item["description"] %></p>
-          <% end %>
-
-          <% if item["decision_date"].present? %>
-            <p><strong>Date :</strong> <%= item["decision_date"] %></p>
-          <% end %>
-
-          <% if item["parties"].present? %>
-            <p><strong>Parties :</strong> <%= item["parties"].join(", ") %></p>
-          <% end %>
-
-          <% if item["change_type"].present? %>
-            <p><strong>Évolution :</strong> <%= item["change_type"].humanize %></p>
-          <% end %>
-
-          <% if item["question"].present? %>
-            <p><strong>Question :</strong> <%= item["question"] %></p>
-          <% end %>
-
-          <% if item["reason_unresolved"].present? %>
-            <p><strong>Pourquoi elle reste ouverte :</strong> <%= item["reason_unresolved"] %></p>
-          <% end %>
-
-          <% if item["evidence"].present? %>
-            <blockquote class="mail-evidence"><%= item["evidence"] %></blockquote>
-          <% end %>
-
-          <% if item["confidence"].present? %>
-            <p class="mail-muted">Confiance : <%= number_to_percentage(item["confidence"] * 100, precision: 0) %></p>
-          <% end %>
-        </article>
-      <% end %>
-    </section>
-  <% end %>
-<% end %>

@@ -273,12 +273,13 @@ La synchronisation ne retire jamais rien : `labelRemoved` n'est pas lu, et un ma
 
 ## Lecture des conversations par l'agent (parcours 7)
 
-Trois tables, ajoutées par le socle de l'agent (#137) et la lecture des conversations (#148), en plus des onze tables de la V1 :
+Quatre tables, ajoutées par le socle de l'agent (#137), la lecture des conversations (#148) et le suivi des événements (#230), en plus des onze tables de la V1 :
 
 | Table | Rôle | Index et contraintes |
 | --- | --- | --- |
 | `email_analyses` | Une lecture par l'agent : le mail lu (`email_id`), le projet qui a servi de contexte (`project_id`), qui l'a demandée (`requested_by_id`, `trigger_source` : `automatic` ou `manual`), son état (`status` : `queued`, `running`, `completed`, `failed`), le résumé, le résultat complet en jsonb, la liste des mails et pièces envoyés (`context_snapshot`) et le modèle utilisé | index sur `email_id`, `project_id` et `requested_by_id` |
-| `suggestions` | Une proposition de l'agent à valider (`kind` : `event`, `task`, `document`, `amount` ; `status` : `pending`, `accepted`, `rejected`), avec son contenu (`payload`, qui garde la proposition de l'agent ; les valeurs corrigées par « Modifier » avant l'acceptation s'y ajoutent sous la clé `corrections`, #40), son extrait justificatif, sa confiance et son empreinte (`fingerprint`) | (`email_analysis_id`, `fingerprint`) unique, index sur (`project_id`, `status`) |
+| `suggestions` | Une proposition de l'agent à valider (`kind` : `event`, `task`, `document`, `amount` ; `status` : `pending`, `accepted`, `rejected`), avec son contenu (`payload`, qui garde la proposition de l'agent ; les valeurs corrigées par « Modifier » avant l'acceptation s'y ajoutent sous la clé `corrections`, #40), son extrait justificatif, sa confiance et son empreinte (`fingerprint`). Une suggestion de mise à jour (#230) porte l'élément de la Timeline qu'elle modifie (`event_id`) et les changements proposés dans `payload["changes"]` | (`email_analysis_id`, `fingerprint`) unique, index sur (`project_id`, `status`) et `event_id` |
+| `event_changes` | Le suivi d'un événement ou d'une tâche (#230) : sa création (`action` : `created`) puis chaque modification (`updated`), avec les champs changés (`field_changes` : `{ "ends_on" => [ancienne, nouvelle] }`), qui l'a faite (`user_id`), la suggestion acceptée (`suggestion_id`) et le mail (`email_id`) d'où elle vient | index sur `event_id` ; supprimé avec l'événement |
 | `thread_readings` | Pour chaque projet, la dernière lecture de chaque fil de conversation : le mail le plus récent lu (`email_id`) et l'analyse qui l'a lu (`email_analysis_id`), qui porte l'état de la lecture | (`project_id`, `thread_key`) unique |
 
 **L'agent lit des fils, pas des mails.** Rattacher un mail à un projet ne lance aucune analyse. L'agent lit chaque fil de conversation du projet (clé de fil : `Email.thread_keys`) en analysant son mail le plus récent, avec les précédents en contexte ; il voit ainsi l'état final d'une demande (faite, ou toujours en attente) au lieu de la proposer à chaque mail. Un fil est **à lire** s'il n'a pas de ligne dans `thread_readings`, si un mail plus récent y est arrivé depuis, ou si l'analyse a échoué. Les mails retirés du projet (`removed_at`) ne sont ni lus ni envoyés en contexte.
@@ -288,6 +289,10 @@ Trois tables, ajoutées par le socle de l'agent (#137) et la lecture des convers
 - *lecture initiale* : au-delà, rien ne part tout seul ; la Timeline propose « Faire lire par l'agent ». On ne distingue pas les mails par leur date ni par leur chemin d'import : seul compte le nombre de fils à lire en même temps.
 
 **Une analyse à la fois par projet** (`limits_concurrency` d'`AnalyzeEmailJob`), et les refus temporaires d'OpenAI (429, 5xx) sont réessayés avec une attente croissante. **Les suggestions appartiennent au projet de l'analyse**, même pour un mail rattaché à plusieurs projets ; la fenêtre d'un mail n'affiche que les analyses faites dans le contexte du projet ouvert. **Une proposition déjà faite au projet n'est pas recréée** quand le fil est relu : l'empreinte ne garde que ce qui fait son identité (titre, dates, statut, montant, nom de fichier), pas l'extrait, la description ni la confiance, qui varient d'une lecture à l'autre.
+
+**Pas de doublon dans la Timeline (#230).** L'agent ne propose que la synthèse, des événements, des tâches et des pièces (plus de montants, d'échéances à part, de décisions ni de questions ouvertes ; une échéance est une tâche datée). Il reçoit dans le contexte du projet la Timeline (`timeline` : identifiant, intitulé, dates, statut, phase de chaque élément) et les décisions déjà prises sur ses suggestions (`decisions`, celles du fil d'abord). Côté serveur, `TimelineSuggestionGuard` écarte un événement ou une tâche dont l'intitulé ressemble (`Event.similar_titles?`) à un autre de la même lecture, à une suggestion en attente ou à une suggestion refusée. Quand l'élément est déjà dans la Timeline (identifiant donné par l'agent dans `existing_id`, sinon seul élément au titre semblable, `TimelineMatch`), la suggestion devient une **mise à jour** : « Mettre à jour » applique les nouvelles dates, l'achèvement d'une tâche ou une phase qui manquait, jamais un nouvel intitulé ; si le mail ne change rien, rien n'est proposé. Les doublons d'avant ne sont pas fusionnés.
+
+**Suivi d'un événement (#230).** Chaque création et chaque modification d'un événement ou d'une tâche, à la main (`EventsController`) ou par une suggestion acceptée (`SuggestionAcceptor`), passe par `Event#save_with_history!` et ajoute une ligne à `event_changes`. Le suivi s'affiche dans le détail de l'élément, dans la Timeline et dans sa fenêtre : « Modifiée par l'agent, acceptée par Pauline, le 10 déc. 2026 à 11 h 30 · mail d'origine », l'ancienne valeur barrée.
 
 Écarts avec la table `suggestions` prévue ci-dessous, à trancher en équipe : pas de type `contact` (l'Annuaire se remplit déjà à partir des en-têtes), pas de statut `edited` ni de trace de la décision (`decided_by_id`, `decided_at`), et deux types de plus (`task`, `amount`).
 
@@ -509,6 +514,17 @@ Table events {
   status varchar [note: 'open, done pour une tâche']
 }
 
+Table event_changes {
+  id bigint [pk]
+  event_id bigint [ref: > events.id, not null]
+  user_id bigint [ref: > users.id]
+  suggestion_id bigint [ref: > suggestions.id]
+  email_id bigint [ref: > emails.id]
+  action varchar [not null, note: 'created, updated']
+  field_changes jsonb [not null, note: '{ champ: [ancienne, nouvelle] }']
+  created_at timestamp
+}
+
 Table email_analyses {
   id bigint [pk]
   email_id bigint [ref: > emails.id, not null]
@@ -533,9 +549,10 @@ Table suggestions {
   email_analysis_id bigint [ref: > email_analyses.id, not null]
   project_id bigint [ref: > projects.id]
   document_id bigint [ref: > documents.id]
+  event_id bigint [ref: > events.id, note: 'élément mis à jour (#230)']
   kind varchar [not null, note: 'event, task, document, amount']
   status varchar [not null, note: 'pending, accepted, rejected']
-  payload jsonb
+  payload jsonb [note: 'changes : changements proposés pour une mise à jour (#230)']
   evidence jsonb
   source_type varchar
   source_reference jsonb

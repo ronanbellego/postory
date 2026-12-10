@@ -5,16 +5,17 @@ module Ai
   class SuggestionBatchAcceptor
     Result = Data.define(:accepted, :skipped)
 
-    def initialize(project:, suggestions:)
+    def initialize(project:, suggestions:, user: nil)
       @project = project
       @suggestions = suggestions
+      @user = user
     end
 
     def call
       accepted = 0
       skipped = 0
       @suggestions.each do |suggestion|
-        SuggestionAcceptor.new(suggestion:, project: @project).call
+        SuggestionAcceptor.new(suggestion:, project: @project, user: @user).call
         accepted += 1
       rescue SuggestionAcceptor::InvalidSuggestion, ActiveRecord::RecordInvalid, KeyError
         skipped += 1

@@ -21,7 +21,7 @@ class EventsController < ApplicationController
 
   def create
     @event = @project.events.new(new_event_attributes)
-    if @event.save
+    if save_with_history { @event.save_with_history!(by: current_user) }
       flash[:notice] = "« #{@event.title} » a été ajoutée à la Timeline."
       refresh_view(project_events_path(@project))
     else
@@ -33,7 +33,7 @@ class EventsController < ApplicationController
   # interlocuteur et phase
   def update
     title = @event.title
-    if @event.update(event_params)
+    if save_with_history { @event.update_with_history!(event_params, by: current_user) }
       notice = "« #{@event.title} » a été modifiée." if event_params.key?(:title)
       redirect_to project_events_path(@project), status: :see_other, notice:
     else
@@ -49,6 +49,14 @@ class EventsController < ApplicationController
   end
 
   private
+
+  # Enregistre l'élément et note la création ou la modification dans son suivi (#230)
+  def save_with_history
+    yield
+    true
+  rescue ActiveRecord::RecordInvalid
+    false
+  end
 
   def set_event
     @event = @project.events.find(params[:id])

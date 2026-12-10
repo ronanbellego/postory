@@ -1,5 +1,6 @@
 <%# Une tâche ou un événement, dans la fenêtre (<dialog>) du Turbo Frame « modal ». Son mail d'origine s'ouvre dans %>
 <%# la même fenêtre. Ouverte directement par son adresse, elle ramène à la Timeline à la fermeture. %>
+<% page_title @event.title, @project.title %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
   <%= render layout: "projects/layout/side_panel",
@@ -26,6 +27,8 @@
         <dd><%= link_to @event.email.subject.presence || "(Sans objet)", project_email_path(@project, @event.email) %></dd>
       <% end %>
     </dl>
+
+    <%= render "events/history", event: @event %>
 
     <p class="dialog-elsewhere">
       <%= link_to "Voir dans la Timeline", project_events_path(@project, anchor: "timeline-#{@event.kind}-#{@event.id}"),
