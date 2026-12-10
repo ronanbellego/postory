@@ -7,7 +7,7 @@ class MetaTagsTest < ActionDispatch::IntegrationTest
 
     description = "Emailia.me transforme les mails d'un projet, achat immobilier ou succession, en tableau de bord " \
                   "partagé tenu à jour par un agent IA : dates, pièces, contacts."
-    title = "Emailia.me — vos projets suivis depuis vos mails"
+    title = "Se connecter · Emailia.me" # titre de la page (#217) ; le titre par défaut est testé dans le helper
     assert_select "title", title
     assert_select "meta[name='description'][content=?]", description
     assert_select "meta[property='og:site_name'][content='Emailia.me']"
@@ -26,7 +26,7 @@ class MetaTagsTest < ActionDispatch::IntegrationTest
 
     get projects_path
 
-    assert_select "meta[property='og:title'][content=?]", "Accueil · Emailia.me"
-    assert_select "meta[name='twitter:title'][content=?]", "Accueil · Emailia.me"
+    assert_select "meta[property='og:title'][content=?]", "Accueil · Mes projets · Emailia.me"
+    assert_select "meta[name='twitter:title'][content=?]", "Accueil · Mes projets · Emailia.me"
   end
 end

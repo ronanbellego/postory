@@ -1,3 +1,4 @@
+<% page_title (@event.task? ? "Ajouter une tâche" : "Ajouter un événement"), @project.title %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
   <dialog class="ps-dialog" aria-labelledby="new-task-title" data-controller="modal"

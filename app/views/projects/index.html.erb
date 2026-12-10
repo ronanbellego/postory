@@ -1,6 +1,6 @@
 <%# Accueil (#189) : un message d'accueil, puis une étiquette par projet sur le fond coloré, avec ses données %>
 <%# clés et ses trois vues. Les réglages d'un projet (libellés Gmail, export) sont dans le « + » de ses vues. %>
-<% content_for :title, "Accueil · #{app_name}" %>
+<% page_title "Accueil", "Mes projets" %>
 <% greeting = home_greeting(current_user) %>
 
 <section class="home-welcome" aria-labelledby="home-greeting">
