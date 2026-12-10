@@ -5,8 +5,8 @@ shared:
   description: >-
     %{app_name} transforme les mails d'un projet, achat immobilier ou succession, en tableau de bord partagé
     tenu à jour par un agent IA : dates, pièces, contacts.
-  # Image des aperçus de lien, dans app/assets/images (1200 × 630 px) : vide tant qu'elle n'existe pas (#218)
-  image:
+  # Image des aperçus de lien (#218), dans app/assets/images : 1200 × 630 px, recommandation de Facebook
+  image: og-image.png
   image_width: 1200
   image_height: 630
   locale: fr_FR

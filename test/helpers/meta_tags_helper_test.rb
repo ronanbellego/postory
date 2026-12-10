@@ -16,8 +16,8 @@ class MetaTagsHelperTest < ActionView::TestCase
     assert_equal "Le projet de Léa.", meta_description
   end
 
-  test "gives an absolute image address, and none without image" do
-    assert_nil meta_image
+  test "gives an absolute image address: the page's, or the default one (#218)" do
+    assert_match %r{\Ahttp://test\.host/.*og-image.*\.png\z}, meta_image
 
     content_for :meta_image, "emilia-tricote.webp"
     assert_match %r{\Ahttp://test\.host/.*emilia-tricote.*\.webp\z}, meta_image
