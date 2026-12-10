@@ -66,9 +66,7 @@ class TimelineTest < ApplicationSystemTestCase
     within(".tl-suggestions-bar") { click_button "Afficher" }
     assert_selector ".tl-suggestion", count: 2
 
-    accept_confirm("Accepter les 2 suggestions de l'agent ?") do
-      within(".tl-suggestions-bar") { click_button "Tout accepter" }
-    end
+    within(".tl-suggestions-bar") { click_button "Tout accepter" } # sans confirmation (#255)
     assert_text "2 suggestions acceptées."
     assert_no_selector ".tl-suggestions-bar"
     within(".tl-board") { assert_text "Transmettre l'attestation" }

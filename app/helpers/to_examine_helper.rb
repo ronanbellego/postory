@@ -8,12 +8,4 @@ module ToExamineHelper
     [(pluralize(suggestions, "suggestion de l'agent", plural: "suggestions de l'agent") if suggestions.positive?),
      (pluralize(reviews, "élément à valider", plural: "éléments à valider") if reviews.positive?)].compact
   end
-
-  # Confirmation de « Tout accepter » : « Accepter les 2 suggestions de l'agent et l'élément à valider ? »
-  def to_examine_confirm(suggestions, reviews)
-    agent = suggestions == 1 ? "la suggestion de l'agent" : "les #{suggestions} suggestions de l'agent"
-    tool = reviews == 1 ? "l'élément à valider" : "les #{reviews} éléments à valider"
-    parts = [(agent if suggestions.positive?), (tool if reviews.positive?)].compact
-    "Accepter #{parts.join(' et ')} ?"
-  end
 end

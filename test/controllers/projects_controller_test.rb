@@ -288,11 +288,10 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         end
       end
       assert_select ".tl-suggestion", text: /Dépôt de garantie/, count: 0
-      # En tête de la Timeline : le nombre, « Masquer » et « Tout accepter » après confirmation (#41)
+      # En tête de la Timeline : le nombre, « Masquer » et « Tout accepter », sans confirmation (#41, #255)
       assert_select ".tl-suggestions-bar", text: /4 suggestions de l'agent/ do
         assert_select "button[data-action='timeline#toggleSuggestions']", "Masquer"
-        assert_select "form[action=?][data-turbo-confirm=?]", project_suggestion_acceptances_path(@project),
-                      "Accepter les 4 suggestions de l'agent ?"
+        assert_select "form[action=?]:not([data-turbo-confirm])", project_suggestion_acceptances_path(@project)
       end
     end
   end
@@ -336,7 +335,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
       assert_select "button[title=Refuser]", 2
     end
     assert_select ".tl-suggestions-bar", text: /2 éléments à valider\s+sous leurs mails/
-    assert_select ".tl-suggestions-bar form[data-turbo-confirm=?]", "Accepter les 2 éléments à valider ?"
+    assert_select ".tl-suggestions-bar form[data-turbo-confirm]", 0 # « Tout accepter » sans confirmation (#255)
     assert_no_match(/agent/, css_select(".tl-suggestions-bar, .tl-suggestions").text)
 
     suggestion_for(@project, email, title: "Relancer la banque")
@@ -344,8 +343,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#timeline-mail-#{email.id} .tl-suggestions-title", "1 suggestion de l'agent · 2 éléments à valider"
     assert_select ".tl-suggestions-bar", text: /1 suggestion de l'agent et 2 éléments à valider/
-    assert_select ".tl-suggestions-bar form[data-turbo-confirm=?]",
-                  "Accepter la suggestion de l'agent et les 2 éléments à valider ?"
+    assert_select ".tl-suggestions-bar form[data-turbo-confirm]", 0
   end
 
   test "returns 404 for a project of another user" do

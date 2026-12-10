@@ -43,8 +43,7 @@
         <%= project_icon(:calendar, size: 14) %>Reporter
       <% end %>
     <% end %>
-    <%= button_to project_event_path(event.project_id, event), method: :delete, class: "ps-action ps-action--danger",
-                  form: { data: { turbo_confirm: "Supprimer « #{event.title} » ?" } } do %>
+    <%= button_to project_event_path(event.project_id, event), method: :delete, class: "ps-action ps-action--danger" do %>
       <%= project_icon(:trash, size: 14) %>Supprimer
     <% end %>
   <% end %>
