@@ -54,9 +54,9 @@ module LibraryFilesHelper
   # « Ouvrir » : la version dans le panneau latéral (Turbo Frame « modal »)
   def library_open_link(project, document, label)
     title = "Ouvrir « #{label} »"
-    link_to library_panel_path(project, document), class: "lib-file-link", title:, aria: { label: title },
+    link_to library_panel_path(project, document), class: "ps-action lib-file-link", title:, aria: { label: title },
                                                    data: { turbo_frame: "modal" } do
-      library_icon(:eye, size: 15) + tag.span("Ouvrir", class: "lib-file-link-text")
+      library_icon(:eye, size: 14) + tag.span("Ouvrir", class: "lib-file-link-text")
     end
   end
 
@@ -68,8 +68,9 @@ module LibraryFilesHelper
   # Bouton d'ouverture ou de téléchargement : une icône et un texte court, nommé en entier par aria-label.
   # data-turbo: false, car un fichier n'est pas une page que Turbo saurait afficher.
   def library_file_link(icon, text, label, url, **options)
-    link_to url, class: "lib-file-link", title: label, aria: { label: label }, data: { turbo: false }, **options do
-      library_icon(icon, size: 15) + tag.span(text, class: "lib-file-link-text")
+    link_to url, class: "ps-action lib-file-link", title: label, aria: { label: label }, data: { turbo: false },
+                 **options do
+      library_icon(icon, size: 14) + tag.span(text, class: "lib-file-link-text")
     end
   end
 end
