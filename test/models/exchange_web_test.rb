@@ -93,7 +93,6 @@ class ExchangeWebTest < ActiveSupport::TestCase
   def attach(message_id, from:, to: [], cc: [])
     @user.emails.create!(message_id:, from_address: from, to_addresses: to, cc_addresses: cc).tap do |email|
       ProjectEmail.create!(project: @project, email:)
-      @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     end
   end
 

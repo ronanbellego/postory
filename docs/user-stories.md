@@ -20,6 +20,7 @@ Ces user stories décrivent la maquette V4 d'Emailia.me, écran par écran, au f
 | **Synchronisation** | Le passage régulier d'Emailia.me dans la boîte Gmail reliée, qui importe les mails nouvellement libellés. Elle ne retire jamais rien : un libellé enlevé dans Gmail ou retiré du projet arrête seulement l'import de ses nouveaux mails. |
 | **Agent** | L'assistant IA d'Emailia.me : il lit chaque nouveau mail, propose des suggestions, répond aux questions et rédige les briefs et les brouillons. |
 | **Suggestion** | Une mise à jour proposée par l'agent (date, pièce, contact, rubrique), que l'utilisateur accepte, modifie ou refuse. |
+| **Élément à valider** | Une pièce jointe d'un mail, rangée par Emailia.me à l'import, avant toute lecture par l'agent. Elle n'entre dans la Bibliothèque qu'une fois acceptée. Les contacts tirés des en-têtes, eux, entrent directement dans l'Annuaire. À ne pas confondre avec une suggestion, qui vient de l'agent. |
 | **Vue native** | L'une des trois vues présentes dans tout projet : Timeline, Bibliothèque, Annuaire. |
 | **Vue complémentaire** | Une vue ajoutée à un projet selon sa nature, à partir d'un template ou créée par l'utilisateur. |
 | **Template** | Un modèle de vue complémentaire prêt à l'emploi, comme « Budget achat immo ». |

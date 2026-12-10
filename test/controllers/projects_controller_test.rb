@@ -62,9 +62,9 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".home-card" do
       assert_select ".home-card-title", "Achat appartement"
       assert_no_match "Achat immobilier", css_select(".home-card").text
-      assert_equal [["2", "Mails"], ["1", "Tâche à faire"], ["1", "Pièce"], ["1", "Suggestion à examiner"]],
+      assert_equal [["2", "Mails"], ["1", "Tâche à faire"], ["1", "Pièce"], ["1", "À examiner"]],
                    css_select(".home-figure").map { |figure| [figure.at_css("dd").text, figure.at_css("dt").text] }
-      assert_select ".home-figure--highlight dt", "Suggestion à examiner"
+      assert_select ".home-figure--highlight dt", "À examiner"
       assert_equal %w[Timeline Bibliothèque Annuaire], css_select(".home-card-views a.home-view").map { |a| a.text.strip }
       assert_select "a.home-view[href=?]", project_events_path(@project)
       assert_select "a.home-view[href=?]", project_documents_path(@project)
@@ -317,26 +317,33 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "shows the attachments and the new contacts to validate under their mail in the Timeline (#172)" do
+  test "shows the attachments to validate under their mail, without mention of the agent nor of contacts (#172, #249, #253)" do
     email = attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
     piece = @project.documents.create!(name: "Offre.pdf", email:, status: "pending")
+    @project.documents.create!(name: "Plan.pdf", email:, status: "pending")
     email.update!(cc_addresses: ["julien@agence.fr"])
-    contact = @project.contacts.create!(name: "Julien Morel", address: "julien@agence.fr", status: "pending")
     sign_in @user
 
     get project_events_path(@project)
 
     assert_select "#timeline-mail-#{email.id} .tl-suggestions" do
-      assert_select ".tl-suggestions-title", "2 suggestions de l'agent"
+      assert_select ".tl-suggestions-title", "2 éléments à valider"
       assert_select ".tl-suggestion", text: /Pièce jointe\s*Offre\.pdf/
-      assert_select ".tl-suggestion", text: /Nouveau contact\s*Julien Morel\s*julien@agence\.fr/
+      assert_select ".tl-suggestion", text: /Nouveau contact/, count: 0
       assert_select "form[action=?] button[title=?]", project_document_review_path(@project, piece),
                     "Ajouter à la Bibliothèque"
-      assert_select "form[action=?] button[title=?]", project_contact_review_path(@project, contact),
-                    "Ajouter à l'Annuaire"
       assert_select "button[title=Refuser]", 2
     end
-    assert_select ".tl-suggestions-bar", text: /2 suggestions de l'agent/
+    assert_select ".tl-suggestions-bar", text: /2 éléments à valider\s+sous leurs mails/
+    assert_select ".tl-suggestions-bar form[data-turbo-confirm]", 0 # « Tout accepter » sans confirmation (#255)
+    assert_no_match(/agent/, css_select(".tl-suggestions-bar, .tl-suggestions").text)
+
+    suggestion_for(@project, email, title: "Relancer la banque")
+    get project_events_path(@project)
+
+    assert_select "#timeline-mail-#{email.id} .tl-suggestions-title", "1 suggestion de l'agent · 2 éléments à valider"
+    assert_select ".tl-suggestions-bar", text: /1 suggestion de l'agent et 2 éléments à valider/
+    assert_select ".tl-suggestions-bar form[data-turbo-confirm]", 0
   end
 
   test "returns 404 for a project of another user" do
@@ -352,7 +359,6 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     email = @user.emails.create!(message_id:, subject:, sent_at:, from_name:,
                                  from_address: from_name ? "claire@notaire.fr" : "banque@credit.fr")
     @project.project_emails.create!(email:, source: "label")
-    @project.contacts.pending.update_all(status: "accepted") # contacts déjà validés (#172)
     email
   end
 end

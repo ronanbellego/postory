@@ -1,12 +1,14 @@
-<%# En tête de la Timeline, quand l'agent a des suggestions à examiner (#41) : leur nombre, « Masquer », qui cache %>
+<%# En tête de la Timeline, quand des suggestions de l'agent ou des éléments à valider (pièces jointes et contacts %>
+<%# tirés des en-têtes par l'outil, #172, #249) attendent sous les mails (#41) : leur nombre, « Masquer », qui cache %>
 <%# les blocs sous les mails (choix gardé dans le navigateur, pour ce projet), et « Tout accepter », appliqué %>
 <%# tout de suite (#255). %>
-<%# locals: (project:, count:) %>
+<%# locals: (project:, suggestions:, reviews: 0) %>
+<% count = suggestions + reviews %>
 <div class="tl-suggestions-bar">
-  <%= project_icon(:sparkle, size: 16) %>
+  <%= project_icon(suggestions.positive? ? :sparkle : :check, size: 16) %>
   <p class="tl-suggestions-bar-text">
-    <strong><%= count > 1 ? "#{count} suggestions de l'agent" : "1 suggestion de l'agent" %></strong>
-    <%= count > 1 ? "à examiner sous leurs mails" : "à examiner sous son mail" %>
+    <strong><%= to_examine_parts(suggestions, reviews).join(" et ") %></strong>
+    <%= "à examiner" if reviews.zero? %> <%= count > 1 ? "sous leurs mails" : "sous son mail" %>
   </p>
   <span class="tl-suggestions-bar-actions">
     <button type="button" class="ps-action" data-timeline-target="suggestionsToggle"

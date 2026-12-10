@@ -76,26 +76,6 @@
         </dd>
       <% end %>
 
-      <%# Nouveaux contacts apparus dans le projet avec ce mail, à valider avant l'Annuaire (#172) %>
-      <% new_contacts = PendingReviews.new(@project).contacts_for(@email) %>
-      <% if new_contacts.any? %>
-        <dt>Nouveaux contacts</dt>
-        <dd>
-          <ul class="mail-pieces">
-            <% new_contacts.each do |contact| %>
-              <li>
-                <%= contact.display_name %>
-                <% if contact.name.present? && contact.address.present? %>
-                  <span class="mail-address">&lt;<%= contact.address %>&gt;</span>
-                <% end %>
-                <%= render "emails/review", record: contact, accept: "Ajouter à l'Annuaire",
-                                            url: project_contact_review_path(@project, contact, email_id: @email.id) %>
-              </li>
-            <% end %>
-          </ul>
-        </dd>
-      <% end %>
-
       <% if @link&.removed_at %>
         <dt>Rattachement</dt>
         <dd>Retiré de ce projet le <%= raw_date(@link.removed_at) %></dd>

@@ -3,17 +3,18 @@
 <%# Un bloc par mail (#41) : son titre, « Tout accepter », puis une ligne par suggestion avec trois boutons ronds %>
 <%# (ajouter, « Modifier » qui ouvre le formulaire prérempli #40, refuser). Après l'action, retour ici. %>
 <%# La phase proposée par l'agent (#197) prend la couleur de la phase si elle existe déjà. « Masquer », en tête %>
-<%# de la Timeline, cache tous ces blocs. Les pièces jointes et les nouveaux contacts du mail attendent aussi %>
-<%# d'être validés ici avant d'entrer dans la Bibliothèque ou l'Annuaire (#172). %>
-<%# locals: (timeline:, email:, suggestions:, pieces: [], contacts: []) %>
+<%# de la Timeline, cache tous ces blocs. Les pièces jointes du mail attendent aussi %>
+<%# d'être validées ici avant d'entrer dans la Bibliothèque (#172) ; les contacts entrent dans l'Annuaire sans validation (#253). %>
+<%# locals: (timeline:, email:, suggestions:, pieces: []) %>
 <% project = timeline.project %>
-<% total = suggestions.size + pieces.size + contacts.size %>
-<section class="tl-suggestions" aria-label="Suggestions de l'agent pour ce mail">
+<% total = suggestions.size + pieces.size %>
+<%# Le titre distingue les suggestions de l'agent des éléments à valider, que l'outil range à l'import (#249) : %>
+<%# un mail que l'agent n'a pas lu n'affiche aucune mention de l'agent. %>
+<% heading = to_examine_parts(suggestions.size, pieces.size).join(" · ") %>
+<section class="tl-suggestions" aria-label="<%= heading %> pour ce mail">
   <header class="tl-suggestions-head">
-    <%= project_icon(:sparkle, size: 14) %>
-    <span class="tl-suggestions-title">
-      <%= total == 1 ? "Suggestion de l'agent" : "#{total} suggestions de l'agent" %>
-    </span>
+    <%= project_icon(suggestions.any? ? :sparkle : :check, size: 14) %>
+    <span class="tl-suggestions-title"><%= heading %></span>
     <% if total > 1 %>
       <%= button_to project_suggestion_acceptances_path(project), params: { email_id: email.id, return_to: "timeline" },
                     class: "ps-action ps-action--primary", form: { class: "tl-suggestions-all",
@@ -44,14 +45,6 @@
                                        title: piece.name.presence || "Pièce sans nom",
                                        accept: "Ajouter à la Bibliothèque",
                                        url: project_document_review_path(project, piece) %>
-    <% end %>
-    <% contacts.each do |contact| %>
-      <%= render "events/review_line", project:, record: contact, nature: "Nouveau contact",
-                                       title: contact.display_name,
-                                       detail: [contact.address, contact.organization].compact_blank.uniq.join(" · ")
-                                                                                       .presence,
-                                       accept: "Ajouter à l'Annuaire",
-                                       url: project_contact_review_path(project, contact) %>
     <% end %>
   </ul>
 </section>

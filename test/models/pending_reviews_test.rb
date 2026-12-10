@@ -22,19 +22,6 @@ class PendingReviewsTest < ActiveSupport::TestCase
     assert_empty reviews.pieces_for(@second)
   end
 
-  test "puts a pending contact under the first mail of the project where its address appears (#172)" do
-    @second.update!(cc_addresses: ["julien@agence.fr"])
-    @first.update!(to_addresses: ["julien@agence.fr"])
-    julien = @project.contacts.create!(address: "julien@agence.fr", status: "pending")
-    @project.contacts.create!(address: "sans-mail@n.fr", status: "pending")
-
-    reviews = PendingReviews.new(@project)
-
-    assert_equal [julien], reviews.contacts_for(@first)
-    assert_empty reviews.contacts_for(@second)
-    assert_equal 1, reviews.count
-  end
-
   test "accepts what waits under one mail, or under every mail of the project (#172)" do
     first_piece = @project.documents.create!(name: "Offre.pdf", email: @first, status: "pending")
     second_piece = @project.documents.create!(name: "Plan.pdf", email: @second, status: "pending")

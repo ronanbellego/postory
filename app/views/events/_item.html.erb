@@ -18,8 +18,7 @@
       <% end %>
       <% if timeline.to_examine?(item.record) %>
         <%= render "events/suggestions", timeline:, email: item.record, suggestions: timeline.suggestions_for(item.record),
-                                         pieces: timeline.reviews.pieces_for(item.record),
-                                         contacts: timeline.reviews.contacts_for(item.record) %>
+                                         pieces: timeline.reviews.pieces_for(item.record) %>
       <% end %>
     </div>
   <% else %>
