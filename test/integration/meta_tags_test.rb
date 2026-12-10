@@ -20,6 +20,17 @@ class MetaTagsTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='twitter:description'][content=?]", description
   end
 
+  test "shows the 1200 × 630 image in link previews (#218)" do
+    get new_user_session_path
+
+    image = css_select("meta[property='og:image']").first&.[]("content")
+    assert_match %r{\Ahttp://www\.example\.com/assets/og-image-\h+\.png\z}, image
+    assert_select "meta[property='og:image:width'][content='1200']"
+    assert_select "meta[property='og:image:height'][content='630']"
+    assert_select "meta[name='twitter:card'][content='summary_large_image']"
+    assert_select "meta[name='twitter:image'][content=?]", image
+  end
+
   test "takes the title and the description set by the page" do
     user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
     sign_in user
