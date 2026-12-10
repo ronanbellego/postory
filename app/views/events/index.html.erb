@@ -3,6 +3,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <section class="ps-tile tl" id="timeline" aria-labelledby="timeline-title" data-controller="timeline"
+         data-timeline-project-value="<%= @project.id %>"
          data-action="turbo:morph@document->timeline#restore">
   <header class="ps-view-header">
     <h1 class="ps-tile-title" id="timeline-title">Timeline</h1>
@@ -34,6 +35,10 @@
       <% end %>
     </div>
   <% else %>
+    <% if (count = timeline.suggestion_count).positive? %>
+      <%= render "events/suggestions_bar", project: @project, count: %>
+    <% end %>
+
     <div data-timeline-target="timelinePane">
       <%= render "events/filters", timeline: timeline %>
 

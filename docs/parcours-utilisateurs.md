@@ -101,7 +101,7 @@ En tant qu'utilisateur, je veux accepter, modifier ou refuser les suggestions qu
 | **Accueil** | repérer le projet qui a bougé | voir sur chaque carte le titre du projet, ses alertes et le bouton « Ouvrir le projet », et le nombre de suggestions à examiner dans le bloc d'accueil | V2 |
 | **Tableau de bord** | comprendre ce que le dernier mail apporte | voir l'expéditeur, les destinataires, l'objet et les pastilles résumant ce que l'agent y a trouvé (pièces, dates, contacts, montants) | V2 |
 | **Tableau de bord** | mettre le projet à jour sans tout ressaisir | voir les suggestions classées par vue (Timeline, Bibliothèque, Annuaire, pièces demandées) et pouvoir accepter, modifier ou refuser chacune | V2 |
-| **Tableau de bord** | traiter vite un mail sans surprise | un bouton « Tout accepter » par bloc et un compteur des suggestions en attente | V2 |
+| **Timeline** | traiter vite un mail sans surprise | « Tout accepter » sous chaque mail et en tête de la Timeline, avec le nombre de suggestions à examiner et « Masquer » pour les cacher (#41) | V2 |
 
 ### 8. Interroger son projet en langage naturel
 

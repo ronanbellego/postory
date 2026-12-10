@@ -51,12 +51,62 @@ body.project-shell {
   // En-tête, recherche, étiquettes et ligne de compte : components/_view_toolbar.scss.
   // Les étiquettes de la Timeline sont toutes actives au départ ; désactivée, une étiquette prend un
   // contour pointillé et un texte barré.
-  // Suggestions de l'agent sous leur mail : une ligne par suggestion, sur un fond léger, ses boutons au bout
+  // Suggestions de l'agent sous un mail (#41) : un bloc teinté, son titre et « Tout accepter », puis une ligne
+  // par suggestion avec trois boutons ronds de même taille
   .tl-suggestions {
+    margin: 6px 0 10px;
+    padding: 6px;
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
+    font-size: 14px;
+  }
+
+  .tl-suggestions-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 6px 0 8px;
+    color: var(--ps-label-secondary);
+
+    > svg {
+      flex: none;
+    }
+
+    form {
+      margin: 0 0 0 auto;
+    }
+  }
+
+  .tl-suggestions-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .tl-suggestions-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ps-accent-strong);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--ps-fill-tertiary);
+    }
+  }
+
+  .tl-suggestion-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin: 4px 0 8px;
+    gap: 2px;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -66,15 +116,10 @@ body.project-shell {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 10px;
-    padding: 8px 8px 8px 14px;
-    border-radius: var(--ps-radius-m);
-    background: var(--ps-bg-secondary);
-    font-size: 14px;
-
-    > svg {
-      flex: none;
-      color: var(--ps-label-secondary);
-    }
+    min-height: 44px;
+    padding: 4px 6px 4px 12px;
+    border-radius: calc(var(--ps-radius-m) - 4px);
+    background: var(--ps-bg);
   }
 
   .tl-suggestion-kind {
@@ -101,10 +146,92 @@ body.project-shell {
     }
   }
 
+  // Ajouter (plein), Modifier et Refuser (discrets) : 32 px, une icône, le libellé en bulle et pour les lecteurs
   .tl-suggestion-action {
+    display: grid;
+    place-items: center;
+    width: 32px;
     height: 32px;
-    padding: 0 13px;
-    font-size: 13px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ps-fill-tertiary);
+    color: var(--ps-label);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background: var(--ps-fill-secondary);
+      color: var(--ps-label);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--ps-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  .tl-suggestion-action--accept {
+    background: var(--ps-accent-fill);
+    color: var(--ps-on-accent);
+
+    &:hover {
+      background: var(--ps-accent-fill);
+      color: var(--ps-on-accent);
+      filter: brightness(1.1);
+    }
+  }
+
+  .tl-suggestion-action--reject:hover {
+    color: var(--ps-danger);
+  }
+
+  // En tête de la Timeline : nombre de suggestions, « Masquer » et « Tout accepter »
+  .tl-suggestions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 16px;
+    padding: 10px 12px 10px 16px;
+    border-radius: var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
+
+    > svg {
+      flex: none;
+      color: var(--ps-label-secondary);
+    }
+
+    form {
+      margin: 0;
+    }
+  }
+
+  .tl-suggestions-bar-text {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ps-label-secondary);
+
+    strong {
+      color: var(--ps-label);
+    }
+  }
+
+  .tl-suggestions-bar-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+
+    .ps-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  // « Masquer » : les blocs de suggestions disparaissent de la frise
+  .tl--suggestions-hidden .tl-suggestions {
+    display: none;
   }
 
   .tl-link {

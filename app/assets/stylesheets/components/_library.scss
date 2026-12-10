@@ -465,6 +465,29 @@ body.project-shell {
     }
   }
 
+  // Titre des suggestions et « Tout accepter » (#41)
+  .mail-suggestions-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 13px;
+    margin-bottom: 8px;
+
+    .mail-section-title {
+      margin: 0;
+    }
+
+    form {
+      margin: 0;
+    }
+  }
+
+  .mail-suggestions-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   .mail-muted {
     color: var(--ps-label-secondary);
     font-size: 14px;

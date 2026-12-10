@@ -1,6 +1,8 @@
 require "application_system_test_case"
 
 class TimelineTest < ApplicationSystemTestCase
+  include ReadingTestHelper
+
   setup do
     @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
     @project = Project.create!(title: "Achat appartement")
@@ -48,6 +50,29 @@ class TimelineTest < ApplicationSystemTestCase
     click_button "Mails"
     click_button "Événements"
     assert_text "3 éléments affichés"
+  end
+
+  test "hides the suggestions of the agent, remembers it, then accepts them all (#41)" do
+    email = @project.emails.first
+    suggestion_for(@project, email, title: "Transmettre l'attestation", payload: { "due_at" => 3.days.from_now.to_date.iso8601 })
+    suggestion_for(@project, email, title: "Rappeler le courtier")
+    visit project_events_path(@project)
+
+    assert_selector ".tl-suggestion", count: 2
+    within(".tl-suggestions-bar") { click_button "Masquer" }
+    assert_no_selector ".tl-suggestion"
+    visit project_events_path(@project)
+    assert_no_selector ".tl-suggestion"
+    within(".tl-suggestions-bar") { click_button "Afficher" }
+    assert_selector ".tl-suggestion", count: 2
+
+    accept_confirm("Accepter les 2 suggestions de l'agent ?") do
+      within(".tl-suggestions-bar") { click_button "Tout accepter" }
+    end
+    assert_text "2 suggestions acceptées."
+    assert_no_selector ".tl-suggestions-bar"
+    within(".tl-board") { assert_text "Transmettre l'attestation" }
+    within(".tl-undated") { assert_text "Rappeler le courtier" } # sans échéance
   end
 
   test "shows only the chosen phases, mails having none" do

@@ -17,7 +17,7 @@
         <%= render "events/item_line", item: item, timeline: timeline %>
       <% end %>
       <% if (suggestions = timeline.suggestions_for(item.record)).any? %>
-        <%= render "events/suggestions", timeline:, suggestions: %>
+        <%= render "events/suggestions", timeline:, email: item.record, suggestions: %>
       <% end %>
     </div>
   <% else %>
