@@ -363,15 +363,10 @@ body.project-shell {
 // Toile des échanges (#30), refaite en #203 : posée sur la page blanche, des avatars ronds teintés par
 // organisation, des traits courbes de la même teinte avec leur nombre de mails, deux anneaux autour du centre
 body.project-shell {
-  .dir-web-note,
-  .dir-web-legend {
+  .dir-web-note {
     margin: 0;
     font-size: 13px;
     color: var(--ps-label-secondary);
-  }
-
-  .dir-web-legend {
-    margin-top: 8px;
   }
 
   // Sur un petit écran, la toile garde une largeur lisible et défile dans sa section
