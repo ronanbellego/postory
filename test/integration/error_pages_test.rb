@@ -1,12 +1,13 @@
 require "test_helper"
 
-# Pages d'erreur de public/ (#106) : en français, au style de la refonte visuelle (#113), autonomes.
+# Pages d'erreur de public/ (#106) : en français, au thème V5 (#223), autonomes.
 class ErrorPagesTest < ActionDispatch::IntegrationTest
   PAGES = {
     "404" => "Cette page n'existe pas ou n'est plus accessible",
     "500" => "Une erreur est survenue de notre côté",
     "422" => "La demande n'a pas pu être traitée",
-    "400" => "La demande est incomplète ou mal formée"
+    "400" => "La demande est incomplète ou mal formée",
+    "406-unsupported-browser" => "Votre navigateur n'est pas pris en charge"
   }.freeze
 
   # Comme en production (consider_all_requests_local = false) : Rails sert les pages de public/
@@ -42,10 +43,15 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
     assert_no_match "RecordNotFound", response.body
   end
 
-  test "serves the illustration of the error pages from public/" do
-    get "/images/emilia-emmelee.webp"
+  test "serves from public/ the style, the fonts and the grain of the error pages" do
+    css = Rails.public_path.join("error.css").read
+    paths = ["/error.css"] + css.scan(%r{url\("(/[^"]+)"\)}).flatten
+    assert_operator paths.size, :>=, 4
 
-    assert_response :success
+    paths.each do |path|
+      get path
+      assert_response :success, path
+    end
   end
 
   test "each error page is in French, not indexed, and stands alone without the asset pipeline" do
@@ -59,12 +65,13 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       assert_equal "Emailia.me", page.at(".brand").text, code
       assert_no_match(/Postory/, page.at("body").text, code)
       assert_equal heading, page.at("h1").text, code
-      assert_equal "Erreur #{code}", page.at(".code").text, code
-      assert_match(/\AEmilia : « Oups, .+ »\z/, page.at(".says").text, code)
+      assert_equal "Erreur #{code.to_i}", page.at(".code").text, code
       assert page.at("a[href='/']"), code
-      assert_equal "/images/emilia-emmelee.webp", page.at("img.art[alt]")["src"], code
+      assert_empty page.css("img"), code # sans illustration ni phrase d'Emilia (#223)
       assert_empty page.css("script"), code
-      assert_empty page.css("link[rel='stylesheet']"), code # police système, comme la refonte #113
+      # Seul style : public/error.css, statique (thème V5, #223)
+      assert_match %r{\A/error\.css\?v=\d+\z}, page.at("link[rel='stylesheet']")["href"], code
+      assert_equal 1, page.css("link[rel='stylesheet']").size, code
       assert_no_match(/assets\/|<%|exception|backtrace/i, html, code)
     end
   end

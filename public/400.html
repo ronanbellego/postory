@@ -1,88 +1,20 @@
 <!doctype html>
-<!-- Page d'erreur 400 d'Emailia.me, anciennement Postory (#106). Statique et autonome : ni layout Rails ni asset compilé, -->
-<!-- car l'erreur peut venir justement de là. Style de la refonte visuelle (#113) : variables reprises -->
-<!-- de config/_apple.scss, police système, page blanche, action principale en pastille bleue. -->
+<!-- Page d'erreur 400 d'Emailia.me (#106, thème V5 : #223). Statique et autonome : ni layout Rails ni asset compilé, -->
+<!-- car l'erreur peut venir justement de là. Style commun : public/error.css. -->
 <html lang="fr">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Demande incorrecte · Emailia.me</title>
+    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <style>
-      :root {
-        --ps-bg: #ffffff;
-        --ps-label: #000000;
-        --ps-label-secondary: rgb(108, 108, 112);
-        --ps-blue: rgb(0, 136, 255);
-        --ps-accent-strong: rgb(30, 110, 244);
-        --ps-on-accent: #ffffff;
-        --ps-focus: color-mix(in srgb, var(--ps-blue) 55%, transparent);
-        --ps-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto,
-                   "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-      }
-      *, *::before, *::after { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        padding: 32px 16px;
-        background: var(--ps-bg);
-        color: var(--ps-label);
-        font-family: var(--ps-font);
-        -webkit-font-smoothing: antialiased;
-      }
-      main {
-        width: 100%;
-        max-width: 520px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        text-align: center;
-      }
-      .brand { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
-      .art { display: block; width: 100%; max-width: 280px; height: auto; margin-bottom: 8px; }
-      .says { margin: 0 0 4px; font-size: 15px; font-style: italic; color: var(--ps-label-secondary); }
-      .says strong { font-style: normal; font-weight: 600; color: var(--ps-label); }
-      .code { margin: 0; font-size: 15px; font-weight: 600; color: var(--ps-label-secondary); }
-      h1 {
-        margin: 0;
-        font-size: 30px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        line-height: 1.15;
-        text-wrap: balance;
-      }
-      p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ps-label-secondary); text-wrap: pretty; }
-      .home {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        height: 44px;
-        margin-top: 12px;
-        padding: 0 18px;
-        border-radius: 999px;
-        background: var(--ps-accent-strong);
-        color: var(--ps-on-accent);
-        font: 500 15px var(--ps-font);
-        text-decoration: none;
-        white-space: nowrap;
-      }
-      .home:focus-visible { outline: 3px solid var(--ps-focus); outline-offset: 2px; }
-      @media (max-width: 480px) {
-        h1 { font-size: 26px; }
-        .art { max-width: 220px; }
-      }
-    </style>
+    <link rel="stylesheet" href="/error.css?v=1">
   </head>
   <body>
+    <div class="halo" aria-hidden="true"></div>
+    <a class="brand" href="/">Emailia.me</a>
     <main>
-      <p class="brand">Emailia.me</p>
-      <img class="art" src="/images/emilia-emmelee.webp" width="640" height="640"
-           alt="Emilia, la petite pieuvre tricotée, emmêlée dans des fils de laine à côté de sa pelote">
-      <p class="says"><strong>Emilia :</strong> « Oups, je n'arrive pas à démêler cette demande… »</p>
       <p class="code">Erreur 400</p>
       <h1>La demande est incomplète ou mal formée</h1>
       <p>Le navigateur a envoyé une demande qu'Emailia.me ne sait pas lire. Rechargez la page, puis recommencez.</p>
