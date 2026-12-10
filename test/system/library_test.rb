@@ -137,7 +137,7 @@ class LibraryTest < ApplicationSystemTestCase
     assert_no_selector "turbo-frame#modal dialog", visible: :all
     assert_current_path project_documents_path(@project)
 
-    within("tr.lib-row", text: "Plan de l'appartement.png") { click_link "Ouvrir" }
+    click_link "Plan de l'appartement.png"
     assert_selector "dialog.ps-side[open] h2", text: "Plan corrigé.png"
   end
 

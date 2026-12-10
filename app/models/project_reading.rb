@@ -99,6 +99,17 @@ class ProjectReading
     analyses.size
   end
 
+  # Fait lire la conversation d'un mail du projet (« Lire le mail », #226), si elle est à lire : l'agent lit le fil
+  # en entier, comme pour start!. Renvoie l'analyse lancée, ou nil.
+  def start_thread!(email, trigger_source:, requested_by: nil)
+    analysis = @project.with_lock do
+      reset
+      key = threads && @thread_keys[email.id]
+      queue(key, unread[key], trigger_source, requested_by) if unread[key]
+    end
+    analysis&.tap { |queued| AnalyzeEmailJob.perform_later(queued.id) }
+  end
+
   # Met à jour le bandeau de lecture de la Timeline ouverte (Turbo Stream « reading » du projet)
   def broadcast
     Turbo::StreamsChannel.broadcast_replace_to(@project, :reading, target: "project-reading",

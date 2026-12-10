@@ -7,14 +7,17 @@
     <%# « Tout accepter » (#41) : les suggestions à examiner de ce mail, retour à sa fenêtre %>
     <% if pending.many? %>
       <%= button_to project_suggestion_acceptances_path(project), params: { email_id: pending.first.email_id },
-                    class: "ps-pill ps-pill--dark mail-suggestions-all" do %>
-        <%= project_icon(:check, size: 15, stroke_width: 2.2) %>Tout accepter
+                    class: "ps-action ps-action--primary" do %>
+        <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Tout accepter
       <% end %>
     <% end %>
   </div>
 
-  <% if suggestions.blank? %>
+  <% known = local_assigns.fetch(:known, []) %>
+  <% if suggestions.blank? && known.empty? %>
     <p class="mail-muted">Aucune suggestion pour ce mail.</p>
+  <% elsif suggestions.blank? %>
+    <p class="mail-muted">Pas de nouvelle suggestion : ce que l'agent a repéré dans ce mail est déjà proposé ou dans la Timeline.</p>
   <% else %>
     <% suggestions.each do |suggestion| %>
       <% payload = suggestion.payload || {} %>
@@ -71,5 +74,32 @@
         <% end %>
       </article>
     <% end %>
+  <% end %>
+
+  <% if known.any? %>
+    <%# Repéré par cette lecture mais déjà proposé ailleurs, ou déjà dans la Timeline : l'agent ne le repropose pas (#240) %>
+    <div class="mail-known">
+      <h4 class="mail-known-title">Déjà proposé ou déjà dans la Timeline</h4>
+      <ul class="mail-known-list">
+        <% known.each do |element| %>
+          <li>
+            <span class="mail-suggestion-kind"><%= SuggestionsHelper::SUGGESTION_KINDS.fetch(element.kind, element.kind) %></span>
+            <strong><%= element.title.presence || "Sans intitulé" %></strong>
+            <span class="mail-known-where">
+              <% if element.suggestion.nil? %>
+                Dans la Timeline :
+                <%= link_to element.event.title, project_event_path(project, element.event),
+                            class: "lib-mail", data: { turbo_frame: "modal" } %>
+              <% elsif element.suggestion.email == local_assigns[:email] %>
+                <%= suggestion_status_label(element.suggestion) %> lors d'une lecture précédente
+              <% else %>
+                <%= suggestion_status_label(element.suggestion) %> sous le mail
+                <%= library_mail_link(project, element.suggestion.email) %>
+              <% end %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </div>
   <% end %>
 </section>

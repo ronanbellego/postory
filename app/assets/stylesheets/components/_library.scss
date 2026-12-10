@@ -226,7 +226,7 @@ body.project-shell {
 
   .lib-file-links {
     display: inline-flex;
-    gap: 5px;
+    gap: 6px;
   }
 
   // « Modifier » sur place, comme dans l'Annuaire : la ligne montre le champ de l'étiquette à la place du badge
@@ -281,55 +281,36 @@ body.project-shell {
     }
   }
 
+  // Ouvrir, Télécharger, Nouvel onglet : la classe commune .ps-action (#237), sans soulignement de lien
   .lib-file-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--ps-separator);
-    background: transparent;
-    color: var(--ps-accent-strong);
-    font-size: 12px;
-    font-weight: 600;
     text-decoration: none;
-
-    &:hover {
-      color: var(--ps-accent-on-fill);
-      background: var(--ps-fill-quaternary);
-    }
-
-    &:focus-visible {
-      outline: 3px solid var(--ps-focus);
-      outline-offset: 2px;
-    }
   }
 
-  // Pièce dépliée : sa ligne teintée de bleu, ses versions dessous avec un liseré bleu
+  // Pièce dépliée (#237), comme les suggestions sous un mail de la Timeline : sa ligne et ses versions forment un
+  // bloc teinté, une ligne blanche arrondie par version
   .lib-piece--open > .lib-row > * {
-    background: ps-color(blue, 12%);
+    background: var(--ps-bg-secondary);
     border-bottom-color: transparent;
   }
 
   .lib-piece--open > .lib-row > :first-child {
-    border-radius: 14px 0 0;
+    border-radius: var(--ps-radius-m) 0 0;
   }
 
   .lib-piece--open > .lib-row > :last-child {
-    border-radius: 0 14px 0 0;
+    border-radius: 0 var(--ps-radius-m) 0 0;
   }
 
   .lib-table .lib-versions > td {
-    padding: 5px 13px 13px 55px;
-    border-radius: 0 0 13px 13px;
-    background: ps-color(blue, 6%);
-    box-shadow: inset 4px 0 0 var(--ps-accent-strong);
+    padding: 0 6px 6px;
+    border-radius: 0 0 var(--ps-radius-m) var(--ps-radius-m);
+    background: var(--ps-bg-secondary);
   }
 
   .lib-version-list {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -340,9 +321,11 @@ body.project-shell {
     grid-template-columns: 150px 120px minmax(0, 1.4fr) 170px minmax(0, 1.4fr) auto;
     gap: 13px;
     align-items: center;
-    padding: 8px 13px;
-    border-radius: 13px;
+    min-height: 44px;
+    padding: 4px 6px 4px 12px;
+    border-radius: calc(var(--ps-radius-m) - 4px);
     background: var(--ps-bg);
+    font-size: 14px;
   }
 
   .lib-current {
@@ -453,6 +436,23 @@ body.project-shell {
     }
   }
 
+  // Lecture de l'agent et suggestions, dans une carte sous le mail (#241) ; ses suggestions y sont blanches
+  .mail-agent-card {
+    margin-top: 21px;
+    padding: 4px 16px 16px;
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-bg-secondary);
+
+    .mail-suggestion {
+      background: var(--ps-bg);
+    }
+
+    #email-analysis > .mail-analysis:first-child {
+      margin-top: 0;
+      border-top: 0;
+    }
+  }
+
   .mail-analysis,
   .mail-suggestions,
   .mail-analysis-results {
@@ -503,10 +503,37 @@ body.project-shell {
     }
   }
 
-  .mail-suggestions-all {
-    display: inline-flex;
-    align-items: center;
+  // Repéré mais déjà proposé ou déjà dans la Timeline (#240)
+  .mail-known {
+    margin: 13px 0 0;
+  }
+
+  .mail-known-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ps-label-secondary);
+  }
+
+  .mail-known-list {
+    display: flex;
+    flex-direction: column;
     gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 8px;
+    }
+  }
+
+  .mail-known-where {
+    color: var(--ps-label-secondary);
   }
 
   .mail-muted {

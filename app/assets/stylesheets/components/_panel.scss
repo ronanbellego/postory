@@ -114,6 +114,10 @@ body.project-shell {
     position: sticky;
     top: 0;
     z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 13px;
     margin: 0 -32px 13px;
     padding: 28px 32px 13px;
     background: var(--ps-glass-bg-strong);
@@ -125,6 +129,14 @@ body.project-shell {
       font-size: 31px;
       transition: font-size 0.2s;
     }
+  }
+
+  // Boutons du panneau, en haut à droite (#241)
+  .ps-side-actions {
+    display: flex;
+    flex: none;
+    gap: 6px;
+    margin-top: 6px;
   }
 
   .ps-side--scrolled .ps-side-header.ps-dialog-header {

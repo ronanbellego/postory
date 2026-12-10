@@ -1,7 +1,7 @@
 <%# Une pièce du tableau, dans son propre <tbody> : sa ligne, puis ses versions repliées (maquette V4). %>
-<%# Type, étiquette et nom sont ceux de la pièce ; expéditeur, mail source, date, taille et boutons Ouvrir et %>
-<%# Télécharger ceux de la version en vigueur. Le nom et « Ouvrir » ouvrent le panneau latéral avec l'aperçu %>
-<%# (#193). Chaque version dépliée a aussi ses boutons. %>
+<%# Type, étiquette et nom sont ceux de la pièce ; expéditeur, mail source, date, taille et bouton Télécharger %>
+<%# ceux de la version en vigueur. Le nom ouvre le panneau latéral avec l'aperçu (#193, #237). Chaque version %>
+<%# dépliée a ses boutons Ouvrir et Télécharger. %>
 <%# locals: (document:, tone:) %>
 <% history = document.history %>
 <% current = history.last %>
@@ -52,7 +52,7 @@
     <td class="lib-num"><%= library_size(current) %></td>
     <td class="lib-actions">
       <span class="lib-view lib-row-actions">
-        <%= library_file_links(document.project, current, label: current.name) %>
+        <%= library_file_links(document.project, current, label: current.name, open: false) %>
         <button type="button" class="ps-action" data-action="inline-edit#edit" data-inline-edit-target="view">
           <%= project_icon(:pencil, size: 14) %>Modifier<span class="visually-hidden"> l'étiquette de « <%= label %> »</span>
         </button>

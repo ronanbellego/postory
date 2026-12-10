@@ -410,6 +410,7 @@ body.project-shell {
 
   // Action principale : un bouton plein à l'encre
   .ps-pill--dark {
+    border: 0; // un <button> garde sinon la bordure en relief du navigateur
     background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
 
@@ -492,6 +493,13 @@ body.project-shell {
   // Refuser, Supprimer : discret, rouge au survol
   .ps-action--danger:hover {
     color: var(--ps-danger);
+  }
+
+  // Bouton rond à icône seule (vue condensée de la Timeline, #237) : le libellé est dans la bulle
+  .ps-action--icon {
+    justify-content: center;
+    width: 30px;
+    padding: 0;
   }
 
   .ps-pill--dark[aria-disabled="true"] {
