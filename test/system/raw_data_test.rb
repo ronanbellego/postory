@@ -89,6 +89,7 @@ class RawDataTest < ApplicationSystemTestCase
     assert_selector ".raw-row", count: 2
     assert_no_selector ".tl-board"
     assert_no_selector "turbo-frame#raw_emails[busy]" # le cadre a fini de charger avant le clic
+    wait_for_fonts # le tableau apporte du texte en serif : sa police peut arriver après la visite
 
     find(".lib-chip", text: "Avec montants").click
     assert_selector ".lib-chip[aria-current='true']", text: "Avec montants"

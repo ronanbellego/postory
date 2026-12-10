@@ -26,13 +26,11 @@
 
   <%# Filtres en étiquettes, comme dans les vues du projet (components/_view_toolbar.scss) %>
   <div class="ps-filters raw-filters" role="group" aria-label="Filtrer les mails">
-    <%# Pas de préchargement au survol : un clic arrivé pendant le préchargement d'un lien du cadre restait sans effet %>
     <div class="ps-filter-group">
       <% RawData::FILTERS.each do |filter| %>
         <% active = raw.filter == filter %>
         <%= link_to filter_path.call(filter == "all" ? nil : filter),
-                    class: "ps-chip ps-chip--pick lib-chip", aria: { current: (active ? "true" : nil) },
-                    data: { turbo_prefetch: false } do %>
+                    class: "ps-chip ps-chip--pick lib-chip", aria: { current: (active ? "true" : nil) } do %>
           <%= raw_filter_label(filter) %>
           <span class="ps-chip-count"><%= raw.counts[filter] %></span>
         <% end %>
