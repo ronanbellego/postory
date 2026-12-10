@@ -8,6 +8,17 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
     @other_project = Project.create!(title: "Succession Martin")
   end
 
+  test "updates the Annuaire live when mails are imported in the background (#258)" do
+    sign_in @user
+
+    get project_contacts_path(@project)
+
+    assert_select "turbo-cable-stream-source[signed-stream-name=?]",
+                  Turbo::StreamsChannel.signed_stream_name([@project, :mails])
+    assert_select "meta[name=turbo-refresh-method][content=morph]"
+    assert_select "meta[name=turbo-refresh-scroll][content=preserve]"
+  end
+
   test "redirects to sign in when logged out" do
     get project_contacts_path(@project)
 

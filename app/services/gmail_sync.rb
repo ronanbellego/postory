@@ -30,8 +30,12 @@ class GmailSync
     refresh_label_names
     attached = import.to_i
     @account.update!(last_synced_at: Time.current, sync_cursor: next_cursor(cursor))
+    return unless attached.positive?
+
+    # Les pages ouvertes montrent les nouveaux mails sans rechargement (#258)
+    ImportedMailsNotifier.broadcast(project_labels.map(&:project))
     # Lecture au fil de l'eau (#148) : un projet qui n'a que quelques conversations à lire les fait lire
-    ProjectReading.after_sync(project_labels.map(&:project).uniq) if attached.positive?
+    ProjectReading.after_sync(project_labels.map(&:project).uniq)
   end
 
   private

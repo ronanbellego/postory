@@ -13,10 +13,13 @@ class GmailLabelImporter
     @connection = connection || GmailConnection.new(@account)
   end
 
-  # Nombre de mails rattachés à des projets lors de cet import
-  def call
+  # Nombre de mails rattachés à des projets lors de cet import. Le bloc, s'il est donné, reçoit après chaque fil
+  # le nombre de mails qu'il a rattachés : les pages ouvertes se mettent à jour pendant l'import (#258).
+  def call(&after_thread)
     threads = GmailThreadImporter.new(@account, @connection)
-    thread_ids.sum { |thread_id| threads.call(thread_id) }
+    thread_ids.sum do |thread_id|
+      threads.call(thread_id).tap { |attached| after_thread&.call(attached) }
+    end
   rescue Google::Apis::ClientError => e
     raise unless [400, 404].include?(e.status_code)
 

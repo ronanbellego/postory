@@ -21,6 +21,18 @@ class GmailLabelImportJobTest < ActiveJob::TestCase
     assert_equal ["<1@n.fr>"], @project.emails.pluck(:message_id)
   end
 
+  test "updates the open pages of the project once the mails are imported, not when none came (#258)" do
+    thread = { "t1" => [{ id: "m1", label_ids: ["Label_1"], raw: raw_mail(message_id: "1@n.fr") }] }
+    assert_turbo_stream_broadcasts([@project, :mails], count: 1) do
+      with_gmail_service(FakeGmailService.new(thread)) { GmailLabelImportJob.perform_now(@label) }
+    end
+
+    again = capture_turbo_stream_broadcasts([@project, :mails]) do
+      with_gmail_service(FakeGmailService.new(thread)) { GmailLabelImportJob.perform_now(@label) }
+    end
+    assert_empty again # rien de nouveau : la page n'a pas à bouger
+  end
+
   test "tries again later when Google is momentarily unavailable" do
     service = FakeGmailService.new
     service.define_singleton_method(:list_user_threads) { |*, **| raise Google::Apis::RateLimitError, "Rate Limit" }

@@ -37,6 +37,16 @@ class GmailSyncTest < ActiveSupport::TestCase
     assert_equal "1600", @account.reload.sync_cursor
   end
 
+  test "updates the open pages of the project when new mails were attached, not otherwise (#258)" do
+    service = gmail("t1" => [msg("m1", ["Label_1"], "1@n.fr")])
+    service.history_id = 2000
+    assert_turbo_stream_broadcasts([@project, :mails], count: 1) { sync(service) }
+
+    @account.update!(sync_cursor: "2000")
+    service.history = []
+    assert_empty(capture_turbo_stream_broadcasts([@project, :mails]) { sync(service) })
+  end
+
   test "imports the whole thread of a mail that just received a label of a project" do
     @account.update!(sync_cursor: "1500")
     service = gmail("t5" => [msg("m5", %w[INBOX Label_1], "5@n.fr"), msg("m6", ["INBOX"], "6@n.fr")])
