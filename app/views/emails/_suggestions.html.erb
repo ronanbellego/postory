@@ -7,8 +7,8 @@
     <%# « Tout accepter » (#41) : les suggestions à examiner de ce mail, retour à sa fenêtre %>
     <% if pending.many? %>
       <%= button_to project_suggestion_acceptances_path(project), params: { email_id: pending.first.email_id },
-                    class: "ps-pill ps-pill--dark mail-suggestions-all" do %>
-        <%= project_icon(:check, size: 15, stroke_width: 2.2) %>Tout accepter
+                    class: "ps-action ps-action--primary" do %>
+        <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Tout accepter
       <% end %>
     <% end %>
   </div>
