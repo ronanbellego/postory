@@ -32,7 +32,7 @@
           <span class="tl-phase <%= timeline_phase_color(timeline, phase) if timeline.phase_index(phase) %>"
                 title="Phase proposée"><%= phase %></span>
         <% end %>
-        <%= render "suggestions/actions", project:, suggestion:, title:, return_to: "timeline" %>
+        <%= render "suggestions/actions", project:, suggestion:, title:, return_to: "timeline", compact: true %>
       </li>
     <% end %>
   </ul>

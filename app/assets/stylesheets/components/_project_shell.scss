@@ -494,6 +494,13 @@ body.project-shell {
     color: var(--ps-danger);
   }
 
+  // Bouton rond à icône seule (vue condensée de la Timeline, #237) : le libellé est dans la bulle
+  .ps-action--icon {
+    justify-content: center;
+    width: 30px;
+    padding: 0;
+  }
+
   .ps-pill--dark[aria-disabled="true"] {
     background: var(--ps-fill-tertiary);
     color: var(--ps-label-secondary);
