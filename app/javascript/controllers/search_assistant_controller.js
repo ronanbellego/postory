@@ -229,6 +229,22 @@ export default class extends Controller {
     this.panelTarget.hidden = false
   }
 
+  // Ferme la fenêtre (#212) ; la conversation en cours est gardée et revient à la question suivante
+  close() {
+    if (this.panelTarget.hidden) return
+
+    this.panelTarget.hidden = true
+    this.historyTarget.hidden = true
+  }
+
+  // Un clic hors de la barre de conversation ferme la fenêtre. composedPath garde la trace d'un élément retiré
+  // de la page par le clic lui-même (une conversation précédente qu'on ouvre, par exemple).
+  closeOnOutsideClick(event) {
+    if (event.composedPath().includes(this.element)) return
+
+    this.close()
+  }
+
   addText(container, value, className) {
     const element = document.createElement("p")
     element.className = className

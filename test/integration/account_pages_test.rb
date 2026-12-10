@@ -2,6 +2,8 @@ require "test_helper"
 
 # Pages de compte en français (#151) : vues de Devise branchées sur devise-i18n, vocabulaire du projet
 class AccountPagesTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   setup do
     @user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
   end
@@ -46,6 +48,7 @@ class AccountPagesTest < ActionDispatch::IntegrationTest
     get edit_user_registration_path
 
     assert_select "h2", "Mon compte"
+    assert_select "form[action=?] input[type=password][name='user[current_password]']", user_registration_path
     assert_select "button.auth-danger", "Supprimer mon compte"
     assert_select "input[type='submit'][value='Enregistrer']"
   end
@@ -59,5 +62,45 @@ class AccountPagesTest < ActionDispatch::IntegrationTest
     assert_equal "Instructions pour changer le mot de passe", mail.subject
     assert_match "Changer mon mot de passe", mail.body.encoded
     assert_match "ignorez ce mail", mail.body.encoded
+  end
+
+  test "deletes the account in the background once the password is confirmed (#165)" do
+    sign_in @user
+
+    delete user_registration_path, params: { user: { current_password: "mauvais" } }
+    assert_redirected_to edit_user_registration_path
+    assert_equal "Mot de passe incorrect : le compte n'a pas été supprimé.", flash[:alert]
+
+    assert_enqueued_with(job: EraseAccountJob, args: [@user]) do
+      delete user_registration_path, params: { user: { current_password: "Password-123!" } }
+    end
+    assert_redirected_to new_user_session_path
+    assert @user.reload.erasing_at
+    assert_not @user.access_locked? # pas de verrou Devise, qui se lève au bout de 15 minutes
+
+    get root_path
+    assert_redirected_to new_user_session_path
+  end
+
+  test "refuses to sign in to an account being erased, even after the lock delay (revue de #208)" do
+    @user.update_columns(erasing_at: 1.hour.ago)
+
+    post user_session_path, params: { user: { email: "lea@example.com", password: "Password-123!" } }
+
+    assert_redirected_to new_user_session_path
+    assert_equal "Ce compte est en cours de suppression.", flash[:alert]
+    get root_path
+    assert_redirected_to new_user_session_path
+  end
+
+  test "signs out a session opened elsewhere at its next request once the erasure is asked (revue de #208)" do
+    sign_in @user
+    get root_path
+    assert_response :success
+
+    @user.update_columns(erasing_at: Time.current) # demandée depuis un autre appareil
+
+    get root_path
+    assert_redirected_to new_user_session_path
   end
 end

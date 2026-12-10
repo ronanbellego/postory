@@ -195,8 +195,8 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 - **Les adresses d'un mail sont stockées dans `emails` même** : l'expéditeur dans `from_address` (avec son nom affiché dans `from_name`), les destinataires et les copies dans deux tableaux PostgreSQL, `to_addresses` et `cc_addresses`. Toutes les adresses sont en minuscules et sans espaces ; une méthode de normalisation dans les modèles s'en charge avant chaque enregistrement. Les mails d'un contact se trouvent par `from_address = :a OR to_addresses @> ARRAY[:a] OR cc_addresses @> ARRAY[:a]`, rapide grâce aux index GIN sur les deux tableaux. Le nombre de mails par interlocuteur et la toile des échanges demandent du SQL écrit à la main, qui déplie les tableaux avec `unnest` ; ces requêtes sont à regrouper dans des méthodes des modèles `Email` et `Contact`.
 - **Les contacts appartiennent à un projet.** La même adresse peut ainsi correspondre à un contact différent d'un dossier à l'autre, avec son propre rôle et sa propre étiquette. L'Annuaire montre l'apparition de chaque contact dans le projet : la date du premier mail où figure son adresse, calculée à partir des mails. `reviewed_at` (contact revu par l'utilisateur) n'est pas encore utilisé par l'interface. Chaque mail rattaché à un projet crée les contacts qui manquent (expéditeur, destinataires et copies, hors membres du projet) : c'est le rôle du service `ContactExtractor`, appelé à la création d'un `project_emails`. Un contact existant n'est pas modifié. Le nombre de mails et la date du dernier échange affichés dans l'Annuaire ne sont pas stockés : ils sont recalculés à chaque affichage.
 - **L'organisation d'un contact est un texte libre** (`contacts.organization`), prérempli à partir du domaine de son adresse : `etude-martin.fr` donne « Étude Martin ». L'Annuaire regroupe les contacts sur ce texte. Une table `organizations` ne deviendra utile que pour stocker des informations propres à l'organisation (adresse, téléphone, note).
-- **Une seule table `events` pour la Timeline et les actions.** `kind` vaut `event` (un fait daté ou une période : une signature, un délai de rétractation) ou `task` (une tâche, avec `status` : `open` ou `done`). Une tâche dont le titre commence par « Attente : » est une attente envers quelqu'un d'autre (statut « En attente » dans la Timeline) ; les autres tâches sont des actions (« À faire »). C'est une convention de nommage, sans colonne dédiée ; des sous-types pourront venir plus tard. Pour une action, `ends_on` est l'échéance ; pour une attente, `starts_on` est la date de la demande et `ends_on` la date de réponse attendue.
-- **La phase d'un événement est un texte libre** (`events.phase`). Une phase existe dès qu'un événement la porte. Le formulaire propose les phases déjà utilisées dans le projet et celles par défaut de son type (pour un achat immobilier : recherche, offre, compromis, financement, acte), mais accepte toute nouvelle saisie. Les phases sont triées par la date de leur premier événement, et un renommage se fait en une requête.
+- **Une seule table `events` pour la Timeline et les actions.** `kind` vaut `event` (un fait daté ou une période : une signature, un délai de rétractation) ou `task` (une tâche, avec `status` : `open` ou `done`). Toutes les tâches sont de la même sorte : les attentes (tâches intitulées « Attente : … ») ont été retirées en décembre 2026, et `rake events:remove_waiting_prefix` retire ce préfixe des anciennes. L'échéance d'une tâche est `ends_on`, à défaut `starts_on`.
+- **La phase d'un événement est un texte libre** (`events.phase`). Une phase existe dès qu'un événement la porte. Le formulaire propose les phases déjà utilisées dans le projet et celles par défaut de son type (pour un achat immobilier : recherche, offre, compromis, financement, acte), mais accepte toute nouvelle saisie. Les phases sont triées par la date de leur premier événement, et un renommage se fait en une requête. L'agent reçoit les phases déjà utilisées (`project.phases` dans le contexte du projet) et propose une phase, ou `null`, pour chaque événement, échéance et tâche (`phase` dans `config/ai/email_analysis_schema.json`, consigne `global_v2`) ; `Suggestion#draft_event` la reprend, avec l'écriture de la phase existante si elle n'en diffère que par la casse (#197).
 - **La réception d'un mail n'est pas recopiée en événement.** Sa date vit dans `emails.sent_at`, et la Timeline affiche ensemble les mails du projet et ses `events`. Recopier chaque mail dans `events` créerait deux sources pour la même date. En revanche, un événement ou une action tirés d'un mail (une signature annoncée, une pièce demandée) gardent le lien vers ce mail par `events.email_id`.
 - **Chaque version d'une pièce est une ligne de `documents`**, avec son fichier (Active Storage), le mail d'où elle vient et une empreinte (`checksum`) qui repère les envois en double. Une nouvelle version porte dans `original_id` l'identifiant de la première version de la pièce ; la première version a un `original_id` vide. Toutes les versions d'une pièce se lisent en une requête, sans parcourir une chaîne de versions, et la version en vigueur est la plus récente. Le rattachement se fait à partir du nom (#26) : un document créé sans `original_id`, qui porte le nom d'une pièce du projet ou de l'une de ses versions, en devient une nouvelle version. Les noms sont comparés par `Document.name_key`, sans tenir compte de l'extension, des majuscules et des accents, et en prenant `_` et `-` pour des espaces. « Compromis de vente.pdf » et « compromis_de_vente.PDF » sont deux versions d'une même pièce, « Compromis signé.pdf » est une autre pièce. Une nouvelle version sans type ni étiquette reprend ceux de sa pièce. La pièce d'origine est la première reçue dans Emailia.me : si une version plus ancienne arrive ensuite (import d'un vieux mail), elle rejoint cette pièce sans la remplacer, et le tri par date en fait la v1. Une version pointe toujours vers une pièce du même projet, jamais vers une autre version. Le rattachement ne se corrige pas encore à la main ; une issue dédiée le prévoit.
 - **Les droits passent par `memberships` dès la V1**, avec un rôle `owner` pour le créateur. Le partage de la V2 n'ajoutera que les rôles `reader` et `contributor`, sans refonte.
@@ -217,7 +217,7 @@ Chaque branche est étiquetée par la clé étrangère qui la porte. Les liens d
 | `project_labels` | Libellés Gmail associés à un projet, chacun lié à la boîte reliée qui le porte | (`project_id`, `mail_account_id`, `gmail_label_id`) unique | 2, 3, 9 |
 | `contacts` | Interlocuteurs d'un projet, avec adresse, organisation, rôle et étiquette | (`project_id`, `address`) unique, index sur (`project_id`, `organization`) | 6 |
 | `documents` | Pièces de la Bibliothèque, une ligne par version, reliées à la première version par `original_id` | index sur `original_id`, (`project_id`, `checksum`) unique | 5 |
-| `events` | Événements et tâches (`kind` : `event`, `task`) ; une tâche intitulée « Attente : … » est une attente. Avec leur phase et le mail dont ils viennent | index sur (`project_id`, `kind`, `starts_on`) et (`project_id`, `phase`) | 4 |
+| `events` | Événements et tâches (`kind` : `event`, `task`) . Avec leur phase et le mail dont ils viennent | index sur (`project_id`, `kind`, `starts_on`) et (`project_id`, `phase`) | 4 |
 
 ## Import Gmail par libellés (parcours 2 et 3)
 
@@ -278,7 +278,7 @@ Trois tables, ajoutées par le socle de l'agent (#137) et la lecture des convers
 | Table | Rôle | Index et contraintes |
 | --- | --- | --- |
 | `email_analyses` | Une lecture par l'agent : le mail lu (`email_id`), le projet qui a servi de contexte (`project_id`), qui l'a demandée (`requested_by_id`, `trigger_source` : `automatic` ou `manual`), son état (`status` : `queued`, `running`, `completed`, `failed`), le résumé, le résultat complet en jsonb, la liste des mails et pièces envoyés (`context_snapshot`) et le modèle utilisé | index sur `email_id`, `project_id` et `requested_by_id` |
-| `suggestions` | Une proposition de l'agent à valider (`kind` : `event`, `task`, `document`, `amount` ; `status` : `pending`, `accepted`, `rejected`), avec son contenu (`payload`), son extrait justificatif, sa confiance et son empreinte (`fingerprint`) | (`email_analysis_id`, `fingerprint`) unique, index sur (`project_id`, `status`) |
+| `suggestions` | Une proposition de l'agent à valider (`kind` : `event`, `task`, `document`, `amount` ; `status` : `pending`, `accepted`, `rejected`), avec son contenu (`payload`, qui garde la proposition de l'agent ; les valeurs corrigées par « Modifier » avant l'acceptation s'y ajoutent sous la clé `corrections`, #40), son extrait justificatif, sa confiance et son empreinte (`fingerprint`) | (`email_analysis_id`, `fingerprint`) unique, index sur (`project_id`, `status`) |
 | `thread_readings` | Pour chaque projet, la dernière lecture de chaque fil de conversation : le mail le plus récent lu (`email_id`) et l'analyse qui l'a lu (`email_analysis_id`), qui porte l'état de la lecture | (`project_id`, `thread_key`) unique |
 
 **L'agent lit des fils, pas des mails.** Rattacher un mail à un projet ne lance aucune analyse. L'agent lit chaque fil de conversation du projet (clé de fil : `Email.thread_keys`) en analysant son mail le plus récent, avec les précédents en contexte ; il voit ainsi l'état final d'une demande (faite, ou toujours en attente) au lieu de la proposer à chaque mail. Un fil est **à lire** s'il n'a pas de ligne dans `thread_readings`, si un mail plus récent y est arrivé depuis, ou si l'analyse a échoué. Les mails retirés du projet (`removed_at`) ne sont ni lus ni envoyés en contexte.
@@ -314,6 +314,36 @@ Points ouverts, signalés à la relecture de #173 :
 - **Blocages** : une extraction ou une analyse interrompue (redémarrage du worker) reste en `processing` ou `running`, sans relance possible.
 - **Performance** : `documents.extracted_text` est lu avec chaque document, y compris dans la Bibliothèque. Une table séparée réglerait ce point.
 
+## Effacement des données (#165)
+
+L'utilisateur peut effacer ses données pour de bon, au titre du droit à l'effacement (article 17 du RGPD). Trois points d'entrée, réservés au propriétaire du projet pour les deux premiers ; chacun retire l'accès aussitôt et fait l'effacement en arrière-plan (Solid Queue) :
+
+| Ce qu'on efface | Où | Service et job |
+| --- | --- | --- |
+| Des mails choisis | Données brutes : cases à cocher, puis « Effacer la sélection » | `EmailEraser`, `EraseEmailsJob` |
+| Un projet entier | Accueil, « Renommer le projet », puis « Supprimer le projet… », confirmé en écrivant son nom | `ProjectEraser`, `EraseProjectJob` |
+| Son compte | « Mon compte », « Supprimer mon compte », confirmé par le mot de passe | `AccountEraser`, `EraseAccountJob` |
+
+**Un mail effacé depuis un projet** perd tout ce qui le relie à ce projet : ses pièces jointes (fichiers compris ; si une pièce a d'autres versions, la plus ancienne restante devient la pièce), les lectures de l'agent faites pour ce projet, leurs suggestions et les fils lus. **Les tâches et les événements restent** : c'est le travail de l'utilisateur, ils perdent seulement leur lien vers le mail. Les contacts du projet que plus aucun mail ne mentionne et qu'aucune tâche ne cite partent aussi. Son rattachement est gardé, marqué retiré (`project_emails.removed_at`) : c'est lui qui empêche l'import Gmail de rattacher de nouveau au projet un mail qu'un autre projet garde ; le mail figure donc parmi les « Retirés du projet » des données brutes tant qu'un autre projet le garde.
+
+**Le mail lui-même n'est effacé que si aucun autre projet ne le garde** (rattachement en vigueur) : son fichier .eml, ses identifiants Gmail (`mailbox_messages`), et ce qui le concernait dans les projets qui l'avaient retiré. Ses extraits sont retirés des sources citées par l'assistant de recherche (`search_messages.sources`) ; le texte des réponses déjà données, lui, n'est pas réécrit et peut encore reprendre une information du mail : l'interface ne doit donc pas promettre l'effacement de l'historique de l'assistant.
+
+| Table | Rôle | Index et contraintes |
+| --- | --- | --- |
+| `erased_messages` | Pour chaque utilisateur qui avait reçu un mail effacé pour de bon (`user_id` : celui qui l'a importé en premier et les propriétaires des boîtes qui l'ont lu), l'empreinte SHA-256 de son Message-ID (`message_id_digest`), ni le Message-ID ni le contenu : l'import (`EmailImporter`) écarte tout mail dont l'empreinte est notée pour l'utilisateur qui importe, pour qu'un mail effacé ne revienne pas chez lui avec son libellé ou une réponse dans son fil | (`user_id`, `message_id_digest`) unique ; supprimée avec l'utilisateur |
+
+L'empreinte ne vaut que pour ces utilisateurs : un autre compte qui a reçu le même mail (même Message-ID), un collègue ou un client par exemple, peut toujours l'importer.
+
+**Supprimer un projet** efface ses mails comme ci-dessus (un mail que garde un autre projet y reste), puis le projet et tout ce qui lui appartient : pièces et fichiers, notes, tâches, contacts, libellés, invitations et accès des membres, qui le perdent dès la confirmation.
+
+**Supprimer son compte** marque le compte en cours de suppression (`users.erasing_at`) et déconnecte l'utilisateur. Dès lors, plus aucune connexion n'est acceptée (`User#active_for_authentication?`, vérifié à chaque requête : les sessions ouvertes ailleurs sont coupées, et ni le déverrouillage ni un nouveau mot de passe ne rouvrent le compte), et ses boîtes ne sont plus synchronisées (`MailAccount.syncable`). `EraseAccountJob` réessaie en cas d'échec, et `ResumeAccountErasuresJob` relance chaque jour les suppressions demandées depuis plus d'un jour. L'effacement :
+- supprime les projets dont il est le seul membre ;
+- le fait quitter les projets partagés ; s'il en était le propriétaire, le membre le plus ancien le devient. Ses mails rattachés à un projet qui continue passent à un propriétaire de ce projet (`emails.user_id`) : ce sont les données du projet ;
+- délie ses boîtes Gmail (accès révoqué chez Google) et les supprime ;
+- efface ses autres mails (directement, sans `EmailEraser` : le compte disparaît avec eux), ses conversations avec l'assistant, ses invitations envoyées, puis le compte.
+
+**Données envoyées à OpenAI.** Les lectures de l'agent partent avec `store: false` (`Ai::RequestBuilder`) : OpenAI ne garde pas les réponses pour les réutiliser. Les conditions de conservation côté fournisseur (journaux d'abus, 30 jours au plus selon ses conditions d'utilisation de l'API) restent à vérifier et à indiquer dans la politique de confidentialité.
+
 ## Ajouts prévus en V2 et en V3
 
 Les versions suivantes ajoutent des tables et des colonnes, sans modifier celles de la V1.
@@ -348,6 +378,7 @@ Table users {
   first_name varchar
   failed_attempts integer [default: 0]
   locked_at timestamp
+  erasing_at timestamp [note: 'suppression du compte demandée (#165)']
 }
 
 Table mail_accounts {
@@ -474,7 +505,7 @@ Table events {
   phase varchar
   title varchar
   starts_on date
-  ends_on date [note: 'fin d\'une période, échéance d\'une action, réponse attendue pour une attente']
+  ends_on date [note: 'fin d\'une période, échéance d\'une tâche']
   status varchar [note: 'open, done pour une tâche']
 }
 
@@ -567,5 +598,14 @@ Table search_messages {
   indexes {
     (search_conversation_id, created_at)
   }
+}
+
+Table erased_messages {
+  id bigint [pk]
+  user_id bigint [not null, ref: > users.id, note: 'utilisateur qui avait reçu le mail']
+  message_id_digest varchar [not null, note: 'SHA-256 du Message-ID d\'un mail effacé (#165)']
+  created_at timestamp
+
+  indexes { (user_id, message_id_digest) [unique] }
 }
 ```

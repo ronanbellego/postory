@@ -27,8 +27,7 @@ Ces user stories décrivent la maquette V4 d'Emailia.me, écran par écran, au f
 | **Tâche** | Une étape d'une phase dans la Timeline, avec un acteur, une date de début et une date de fin. |
 | **Jalon** | Un événement ponctuel décisif, comme une signature, marqué d'un losange. |
 | **Échéance** | La date à laquelle une chose doit être faite ou reçue. Les rappels et les alertes se calent sur elle. |
-| **Action à faire** | Ce que l'utilisateur doit faire lui-même : une tâche de la Timeline, au statut « À faire ». |
-| **Action attendue** | Ce que l'utilisateur attend d'un interlocuteur (une réponse, une pièce, une signature) : une tâche de la Timeline intitulée « Attente : … », au statut « En attente ». |
+| **Tâche** | Ce qui doit être fait ou obtenu, avec son échéance : une tâche de la Timeline, « À faire » puis « Faite ». Elle peut porter sur ce que l'utilisateur attend d'un interlocuteur (une réponse, une pièce, une signature) : il n'y a pas de type de tâche à part pour les attentes. |
 | **Journal de bord** | La suite des briefs hebdomadaires rédigés par l'agent, qui racontent la semaine et listent les prochaines actions. |
 | **Brouillon** | Un texte préparé par l'agent, réponse ou relance, que l'utilisateur relit et modifie avant de l'envoyer. |
 | **Pièce** | Un document, une image, un lien, une invitation ou une note conservés dans la Bibliothèque. |

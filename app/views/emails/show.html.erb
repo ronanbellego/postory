@@ -1,6 +1,7 @@
 <%# Un mail, dans la fenêtre (<dialog>) du Turbo Frame « modal » : depuis la Timeline, la Bibliothèque (mail source %>
 <%# d'une pièce), l'Annuaire ou la fiche d'un contact. Ses pièces jointes s'ouvrent dans la même fenêtre (#126). %>
 <%# Ouvert directement par son adresse, il s'affiche sur la Bibliothèque et y ramène à la fermeture. %>
+<% page_title @email.subject.presence || "Mail sans objet", @project.title %>
 <% content_for :modal, "true" %>
 
 <%= turbo_frame_tag "modal" do %>
@@ -75,10 +76,9 @@
         <section class="mail-analysis">
           <header class="mail-analysis-header">
             <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
-            <%= button_to "Faire lire par l'agent",
-                          analyze_project_email_path(@project, @email),
-                          method: :post,
-                          class: "ps-pill ps-pill--quiet" %>
+            <%= button_to analyze_project_email_path(@project, @email), method: :post, class: "ps-action" do %>
+              <%= project_icon(:sparkle, size: 14) %>Faire lire par l'agent
+            <% end %>
           </header>
           <p class="mail-muted">L'agent n'a pas encore lu ce mail.</p>
         </section>

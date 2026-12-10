@@ -22,7 +22,7 @@ class GmailSyncJob < ApplicationJob
   discard_on ActiveJob::DeserializationError
 
   def perform(account)
-    return unless account.status == "active"
+    return unless account.syncable? # boîte en erreur, ou compte en cours de suppression (#165)
 
     GmailSync.new(account).call
   end

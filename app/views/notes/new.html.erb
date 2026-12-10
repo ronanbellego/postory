@@ -1,4 +1,5 @@
 <%# Ajouter une note à la Bibliothèque (#187), dans la fenêtre du Turbo Frame « modal » %>
+<% page_title "Ajouter une note", @project.title %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
   <dialog class="ps-dialog" aria-labelledby="new-note-title" data-controller="modal"

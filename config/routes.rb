@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   devise_for :users, controllers: {
-    confirmations: "users/confirmations"
+    confirmations: "users/confirmations",
+    registrations: "users/registrations" # « Supprimer mon compte » efface ses données en arrière-plan (#165)
   }
 
   # Accueil : les projets de l'utilisateur connecté (un visiteur est envoyé vers la connexion)
@@ -9,7 +10,7 @@ Rails.application.routes.draw do
   # Un projet et ses vues natives.
   resources :projects, only: [:index, :show, :new, :create, :edit, :update] do
     resources :events, only: [:index, :show, :new, :create, :update, :destroy] # Timeline ; détail en fenêtre, ajouter une tâche ou un événement, cocher, reporter, supprimer
-    resources :documents, only: [:index, :show, :new, :create] do # Bibliothèque ; une pièce en fenêtre, ajouter une pièce
+    resources :documents, only: %i[index show new create update] do # Bibliothèque ; une pièce en fenêtre, ajouter une pièce, changer son étiquette
       post :analyze, on: :member # Demander à l'agent d'analyser la version en vigueur de la pièce (#173)
       resource :file, only: [:show], controller: "document_files" # Ouvrir ou télécharger une version
     end
@@ -22,7 +23,13 @@ Rails.application.routes.draw do
     resource :export, only: [:new], controller: "project_exports" # Fenêtre « Exporter les données »
     resource :sync, only: [:create], controller: "project_syncs" # « Actualiser les mails » : synchronise les boîtes du projet
     resources :raw_emails, only: [:index] # Données brutes : les mails lus, filtrés, exportables en CSV ou JSON (#19)
-    resources :suggestions, only: [] do # Suggestions de l'agent, affichées dans la fenêtre du mail (#137)
+    resource :email_erasure, only: [:create] # Effacer les mails choisis dans les Données brutes (#165)
+    resource :erasure, only: %i[new create], controller: "project_erasures" # Supprimer le projet et ses données (#165)
+    # Suggestions de l'agent, sous leur mail dans la Timeline et dans la fenêtre du mail (#137) ;
+    # « Modifier » ouvre un formulaire prérempli, dont l'enregistrement accepte la suggestion corrigée (#40)
+    # « Tout accepter » (#41) : les suggestions à examiner d'un mail (email_id) ou de toute la Timeline
+    resources :suggestion_acceptances, only: [:create]
+    resources :suggestions, only: %i[edit update] do
       post :accept, on: :member # Ajouter à la Timeline
       post :reject, on: :member # Refuser
     end

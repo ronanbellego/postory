@@ -41,7 +41,8 @@ class GmailThreadImporter
   end
 
   # Le mail et ses pièces jointes lues (nil si le mail était déjà connu de cette boîte) ; nil si le mail est
-  # écarté. Seuls l'identifiant Gmail et la raison vont dans le journal, jamais le contenu du mail.
+  # écarté (mal formé, disparu, ou effacé par l'utilisateur, #165). Seuls l'identifiant Gmail et la raison vont
+  # dans le journal, jamais le contenu du mail.
   def store(message)
     known = @account.mailbox_messages.find_by(gmail_message_id: message.id)
     return refresh(known, message) if known
@@ -56,15 +57,19 @@ class GmailThreadImporter
     received_at = Time.zone.at(full.internal_date.to_i / 1000.0) if full.internal_date
     parsed = EmailParser.new(full.raw, source_id: message.id, received_at:).call
     email = EmailImporter.new(parsed, raw: full.raw, user: @account.user, mail_account: @account).call
-    email.mailbox_messages.create!(mail_account: @account, gmail_message_id: message.id,
-                                   gmail_thread_id: message.thread_id, label_ids: message.label_ids.to_a)
-    [email, parsed.attachments]
+    [remember(email, message), parsed.attachments] if email # nil : effacé par l'utilisateur, il ne revient pas
   rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid => e
     # Un autre import de la même boîte vient d'enregistrer ce mail
     known = @account.mailbox_messages.find_by(gmail_message_id: message.id)
     raise e unless known
 
     refresh(known, message)
+  end
+
+  def remember(email, message)
+    email.mailbox_messages.create!(mail_account: @account, gmail_message_id: message.id,
+                                   gmail_thread_id: message.thread_id, label_ids: message.label_ids.to_a)
+    email
   end
 
   # Un mail déjà connu de la boîte n'est pas relu : seuls ses libellés sont mis à jour

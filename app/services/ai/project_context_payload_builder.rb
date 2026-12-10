@@ -4,6 +4,8 @@ module Ai
       {
         id: project.id,
         title: project.title,
+        # Phases déjà utilisées, que l'agent reprend pour ses propositions (#197)
+        phases: project.phase_names,
         documents: project_documents(project)
       }
     end

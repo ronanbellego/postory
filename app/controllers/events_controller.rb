@@ -22,26 +22,30 @@ class EventsController < ApplicationController
   def create
     @event = @project.events.new(new_event_attributes)
     if @event.save
-      flash[:notice] = "« #{@event.label} » a été ajoutée à la Timeline."
+      flash[:notice] = "« #{@event.title} » a été ajoutée à la Timeline."
       refresh_view(project_events_path(@project))
     else
       render :new, status: :unprocessable_content
     end
   end
 
-  # Cocher ou décocher une tâche (status), la reporter (ends_on)
+  # Cocher ou décocher une tâche (status), la reporter (ends_on), ou « Modifier » sur place : intitulé, dates,
+  # interlocuteur et phase
   def update
+    title = @event.title
     if @event.update(event_params)
-      redirect_to project_events_path(@project), status: :see_other
+      notice = "« #{@event.title} » a été modifiée." if event_params.key?(:title)
+      redirect_to project_events_path(@project), status: :see_other, notice:
     else
       redirect_to project_events_path(@project), status: :see_other,
-                                                 alert: "« #{@event.label} » n'a pas pu être modifiée."
+                                                 alert: "« #{title} » n'a pas pu être modifiée : " \
+                                                        "#{@event.errors.full_messages.to_sentence}."
     end
   end
 
   def destroy
     @event.destroy
-    redirect_to project_events_path(@project), status: :see_other, notice: "« #{@event.label} » a été supprimée."
+    redirect_to project_events_path(@project), status: :see_other, notice: "« #{@event.title} » a été supprimée."
   end
 
   private
@@ -51,7 +55,7 @@ class EventsController < ApplicationController
   end
 
   def event_params
-    params.expect(event: %i[status ends_on])
+    params.expect(event: %i[status title starts_on ends_on contact_id phase])
   end
 
   def new_kind
@@ -72,6 +76,6 @@ class EventsController < ApplicationController
   end
 
   def task_params
-    params.expect(event: %i[title waiting starts_on ends_on contact_id phase])
+    params.expect(event: %i[title starts_on ends_on contact_id phase])
   end
 end

@@ -168,7 +168,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
                                  sent_at: Time.zone.local(Date.current.year, 3, 12, 9))
     ProjectEmail.create!(project: @project, email: email)
     document = @project.documents.create!(name: "Projet d'acte.pdf", email: email, received_at: email.sent_at)
-    task = @project.events.create!(kind: "task", title: "Attente : signer le compromis", contact: contact, status: "open")
+    task = @project.events.create!(kind: "task", title: "Signer le compromis", contact: contact, status: "open")
     sign_in @user
 
     get project_contact_path(@project, contact)
@@ -185,7 +185,7 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
                   text: /Projet d'acte\s+Expéditeur · 12 mars/
     assert_select "a[data-turbo-frame='modal'][href=?]", project_document_path(@project, document), text: /Projet d'acte\.pdf/
     assert_select "a[data-turbo-frame='modal'][href=?]", project_event_path(@project, task),
-                  text: /signer le compromis\s+En attente/
+                  text: /Signer le compromis\s+À faire/
   end
 
   test "shows a contact without name nor address, in the directory and on its sheet" do
@@ -272,7 +272,13 @@ class ContactsControllerTest < ActionDispatch::IntegrationTest
 
     get project_contacts_path(@project)
 
-    assert_select ".dir-web line", 3
+    assert_select ".dir-web path.dir-web-line", 3
+    # Le nombre de mails sur chaque trait, la teinte de l'organisation, les initiales en avatar (#203)
+    assert_select ".dir-web-count", 3
+    assert_select ".dir-web-count[title='2 mails']", "2"
+    assert_select "span.dir-web-node--center .dir-web-avatar", "P"
+    assert_select "a.dir-web-node .dir-web-avatar", "CD"
+    assert_select "span.dir-web-node[data-action*='directory#highlight']", 2
     assert_select "span.dir-web-node--center", text: /Pauline\s+vous/
     assert_select "span.dir-web-node", text: /Stephen\s+membre/
     assert_select "a.dir-web-node[href=?]", project_contact_path(@project, claire), text: /Claire Dubois\s+Notaire/

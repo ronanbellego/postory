@@ -73,14 +73,14 @@
     <% end %>
   </td>
   <td class="dir-actions">
-    <button type="button" class="dir-action dir-view" data-action="contact-row#edit">
-      Modifier<span class="visually-hidden"> <%= name %></span>
+    <button type="button" class="ps-action dir-view" data-action="contact-row#edit">
+      <%= project_icon(:pencil, size: 14) %>Modifier<span class="visually-hidden"> <%= name %></span>
     </button>
-    <%= form_with model: [contact.project, contact], id: form_id, class: "dir-edit dir-edit-form" do |form| %>
-      <%= form.button class: "dir-action dir-action--primary" do %>
-        Enregistrer<span class="visually-hidden"> <%= name %></span>
+    <%= form_with model: [contact.project, contact], id: form_id, class: "dir-edit dir-edit-form ps-actions" do |form| %>
+      <%= form.button class: "ps-action ps-action--primary" do %>
+        <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Enregistrer<span class="visually-hidden"> <%= name %></span>
       <% end %>
-      <button type="button" class="dir-action" data-action="contact-row#cancel">
+      <button type="button" class="ps-action" data-action="contact-row#cancel">
         Annuler<span class="visually-hidden"> la modification de <%= name %></span>
       </button>
     <% end %>

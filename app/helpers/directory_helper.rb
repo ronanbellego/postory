@@ -36,6 +36,35 @@ module DirectoryHelper
     participant.contact.role.presence || participant.contact.organization.presence
   end
 
+  # Initiales de l'avatar d'une personne de la toile (#203) : « Claire Dubois » → « CD », « Léa » → « L »
+  def exchange_web_initials(participant)
+    words = participant.name.to_s.split(/[\s@.-]+/).compact_blank
+    words.first(2).map { |word| word[0] }.join.upcase.presence || "?"
+  end
+
+  ExchangeWebCurve = Data.define(:path, :label_x, :label_y)
+
+  # Trait courbe entre deux personnes (#203) : une courbe de Bézier dont le point de contrôle s'écarte du milieu
+  # du trait, toujours du même côté ; le nombre de mails se pose au milieu de la courbe. En % de la toile.
+  def exchange_web_curve(link)
+    # Le trait part du centre : toutes les courbes tournent dans le même sens autour de lui
+    from, to = link.target.center? ? [link.target, link.source] : [link.source, link.target]
+    x1, y1, x2, y2 = [from.x, from.y, to.x, to.y] # rubocop:disable Style/ParallelAssignment
+    bend = 0.18
+    cx = ((x1 + x2) / 2.0) - ((y2 - y1) * bend)
+    cy = ((y1 + y2) / 2.0) + ((x2 - x1) * bend)
+    ExchangeWebCurve.new(path: "M #{x1} #{y1} Q #{cx.round(2)} #{cy.round(2)} #{x2} #{y2}",
+                         label_x: ((x1 + (2 * cx) + x2) / 4.0).round(2),
+                         label_y: ((y1 + (2 * cy) + y2) / 4.0).round(2))
+  end
+
+  # Teinte d'un trait : celle de l'organisation du contact relié (de l'autre bout que le centre)
+  def exchange_web_link_tone(link, tones)
+    participant = (link.source.center? ? link.target : link.source).participant
+    participant = link.target.participant if participant.contact.nil? && link.target.participant.contact
+    tones[participant.contact&.organization.presence]
+  end
+
   def directory_organization_name(organization)
     organization.name || NO_ORGANIZATION
   end

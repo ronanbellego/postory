@@ -11,15 +11,32 @@ module SuggestionsHelper
     SUGGESTION_STATUSES.fetch(suggestion.status, suggestion.status.humanize)
   end
 
+  # L'intitulé corrigé par l'utilisateur (#40), sinon celui de l'agent
   def suggestion_title(suggestion)
     payload = suggestion.payload || {}
-    payload["title"].presence || payload["label"].presence || payload["filename"].presence ||
+    corrected = suggestion.corrections["title"].presence
+    corrected || payload["title"].presence || payload["label"].presence || payload["filename"].presence ||
       suggestion_kind_label(suggestion)
   end
 
   # Bouton d'acceptation, dans les mots de la vue qu'alimente la suggestion
+  # Le bouton dit où va l'élément accepté : la Timeline, ou la Bibliothèque pour une pièce jointe au mail.
+  # Une pièce seulement citée, sans fichier, n'a rien à classer : « Accepter ».
   def suggestion_accept_label(suggestion)
-    suggestion.view == "timeline" ? "Ajouter à la Timeline" : "Accepter"
+    if suggestion.view == "timeline" then "Ajouter à la Timeline"
+    elsif suggestion.document then "Ajouter à la Bibliothèque"
+    else "Accepter"
+    end
+  end
+
+  # Message après « Tout accepter » (#41) : ce qui a été accepté, et ce qui reste à corriger
+  def suggestion_batch_notice(result)
+    accepted = pluralize(result.accepted, "suggestion acceptée", plural: "suggestions acceptées")
+    accepted = "Aucune suggestion acceptée" if result.accepted.zero?
+    return "#{accepted}." if result.skipped.zero?
+
+    rest = result.skipped > 1 ? "#{result.skipped} restent à corriger" : "1 reste à corriger"
+    "#{accepted} ; #{rest} avec « Modifier »."
   end
 
   # Message affiché après l'acceptation : ce qui a changé dans le projet
@@ -42,13 +59,15 @@ module SuggestionsHelper
     [date, suggestion_outcome(suggestion)].compact.join(" · ")
   end
 
-  # Ce qu'une suggestion acceptée a changé dans le projet, ou nil
+  # Ce qu'une suggestion acceptée a changé dans le projet, ou nil ; « modifiée puis … » si l'utilisateur l'a
+  # corrigée avant de l'accepter (#40)
   def suggestion_outcome(suggestion)
     return unless suggestion.status == "accepted"
 
-    if suggestion.view == "timeline" then "ajoutée à la Timeline"
-    elsif suggestion.document_id then "classée dans la Bibliothèque"
-    end
+    outcome = if suggestion.view == "timeline" then "ajoutée à la Timeline"
+              elsif suggestion.document_id then "classée dans la Bibliothèque"
+              end
+    suggestion.corrections.present? && outcome ? "modifiée puis #{outcome}" : outcome
   end
 
   # Une date ISO de l'agent (« 2026-10-20 ») en date française (« 20 octobre 2026 ») ; laissée telle quelle sinon
@@ -59,7 +78,7 @@ module SuggestionsHelper
   end
 
   # Une suggestion sous son mail dans la Timeline, dans les mots de la vue qu'elle alimente :
-  # [nature, intitulé, précision]. Une tâche est « À faire » ou « En attente » comme dans la frise.
+  # [nature, intitulé, précision]. Une tâche est « À faire », comme dans la frise.
   def suggestion_line(suggestion, today:)
     payload = suggestion.payload || {}
     case suggestion.kind
@@ -80,10 +99,8 @@ module SuggestionsHelper
   end
 
   def suggestion_task_line(suggestion, payload, today)
-    task = Event.new(kind: "task", title: suggestion_title(suggestion))
-    status = (task.waiting? ? TimelineHelper::WAITING_STATUSES : TimelineHelper::TASK_STATUSES).fetch("open")
     due = suggestion_payload_date(payload["due_at"], today)
-    [status, task.label, due && "#{task.waiting? ? 'réponse attendue' : 'échéance'} #{due}"]
+    [TimelineHelper::TASK_STATUSES.fetch("open"), suggestion_title(suggestion), due && "échéance #{due}"]
   end
 
   # Une date ISO de l'agent (« 2026-12-12 » ou « 2026-12-12T10:00 ») au format de la Timeline (« 12 déc. »)

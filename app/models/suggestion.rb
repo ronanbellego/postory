@@ -47,12 +47,81 @@ class Suggestion < ApplicationRecord
   validate :document_belongs_to_project
   validate :email_matches_analysis
 
+  # Date de l'agent illisible (« fin du mois »)
+  class InvalidDate < ArgumentError
+    attr_reader :value
+
+    def initialize(value)
+      @value = value
+      super("La date « #{value} » est invalide.")
+    end
+  end
+
   # "timeline", "library", ou nil pour un montant
   def view
     VIEWS[kind]
   end
 
+  # « Modifier » (#40) : un événement, une tâche ou une pièce jointe au mail. Une pièce seulement citée ou un
+  # montant n'ont rien à enregistrer.
+  def editable?
+    status == "pending" && (view == "timeline" || document.present?)
+  end
+
+  # Corrections saisies par l'utilisateur avant d'accepter (#40) : { "title" => …, "ends_on" => … }
+  def corrections
+    payload.to_h.fetch("corrections", {})
+  end
+
+  # L'événement ou la tâche que la suggestion ajoute à la Timeline, prérempli par ce que l'agent a lu, sans
+  # l'enregistrer : l'acceptation et le formulaire « Modifier » partent du même brouillon (#40). Une date
+  # illisible lève InvalidDate ; avec strict: false, le champ reste vide, à compléter dans le formulaire.
+  def draft_event(project, strict: true)
+    dates = if kind == "event"
+              { starts_on: payload_date("starts_at", strict:), ends_on: payload_date("ends_at", strict:) }
+            else
+              { ends_on: payload_date("due_at", strict:) }
+            end
+    project.events.new(email:, kind:, title: payload["title"], status: draft_task_status,
+                       phase: proposed_phase(project.phase_names), **dates)
+  end
+
+  # Phase proposée par l'agent pour un événement ou une tâche (#197), nil sinon. Une phase déjà utilisée dans le
+  # projet (phases) garde son écriture exacte, même si l'agent en change les majuscules.
+  def proposed_phase(phases)
+    phase = payload.to_h["phase"].to_s.squish.presence
+    return unless phase && view == "timeline"
+
+    phases.find { |name| name.casecmp?(phase) } || phase
+  end
+
+  # La pièce jointe classée comme l'agent la décrit : son étiquette, si elle n'en a pas et que le type donné par
+  # l'agent en contient une connue, et sa note, si elle n'en a pas (#175). Rien n'est enregistré.
+  def draft_document
+    document.tag = Document.known_tag(payload["document_type"]) if document.tag.blank?
+    document.note = payload["description"] if document.note.blank?
+    document
+  end
+
   private
+
+  def draft_task_status
+    return unless kind == "task"
+
+    payload["status"] == "completed" ? "done" : "open"
+  end
+
+  def payload_date(field, strict:)
+    value = payload[field]
+    return if value.blank?
+
+    date = Time.zone.parse(value.to_s)
+    raise ArgumentError if date.nil?
+
+    date.to_date
+  rescue ArgumentError, TypeError
+    raise InvalidDate, value if strict
+  end
 
   def document_belongs_to_project
     return unless document

@@ -84,6 +84,11 @@ class Timeline
     suggestions_by_email.fetch(email.id, [])
   end
 
+  # Nombre de suggestions à examiner sous les mails de la Timeline (#41)
+  def suggestion_count
+    suggestions_by_email.values.sum(&:size)
+  end
+
   private
 
   def roadmap
@@ -105,7 +110,7 @@ class Timeline
       date = event.starts_on || event.ends_on
       end_date = end_date_for(event)
       Item.new(family: event.kind, record: event, date: date, end_date: end_date, time: nil,
-               title: event.label.presence || "(Sans titre)",
+               title: event.title.presence || "(Sans titre)",
                subtitle: event.contact&.name || event.contact&.organization,
                phase: event.phase.presence, status: event.status, state: state_for(date, end_date))
     end
@@ -136,7 +141,7 @@ class Timeline
   end
 
   def suggestions_by_email
-    @suggestions_by_email ||= project.suggestions.to_examine.where(email_id: project.emails.select("emails.id"))
+    @suggestions_by_email ||= project.suggestions_to_examine
                                      .order(:created_at, :id).group_by(&:email_id)
   end
 end

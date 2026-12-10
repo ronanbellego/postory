@@ -1,5 +1,6 @@
 <%# Bibliothèque : le nom de la page et le choix de la vue (tableau ou cartes), la recherche, les filtres %>
 <%# en étiquettes, le nombre de pièces affichées, puis les pièces. %>
+<% page_title "Bibliothèque", @project.title %>
 <% library = @library %>
 <% documents = library.documents.to_a %>
 
@@ -63,6 +64,12 @@
             <%= render "documents/document", document: document, tone: tones[document.tag] %>
           <% end %>
         </table>
+        <%# Étiquettes proposées par « Modifier » sur chaque ligne : les connues et celles du projet %>
+        <datalist id="document-tags">
+          <% (Document::TAGS + library.project.documents.where.not(tag: [nil, ""]).distinct.pluck(:tag)).uniq.each do |tag| %>
+            <option value="<%= tag %>"></option>
+          <% end %>
+        </datalist>
       </div>
     <% end %>
   <% end %>

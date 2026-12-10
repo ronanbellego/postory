@@ -1,0 +1,20 @@
+<%# Interlocuteur et phase d'un événement ou d'une tâche : formulaires d'ajout (bouton « + ») et « Modifier » une %>
+<%# suggestion de l'agent (#40). Les phases déjà utilisées dans le projet sont proposées. %>
+<%# locals: (form:, project:, placeholder:) %>
+<div class="tf-row">
+  <div class="tf-field">
+    <%= form.label :contact_id, "Interlocuteur", class: "tf-label" %>
+    <%= form.select :contact_id,
+                    project.contacts.order(:name).map { |contact| [[contact.name, contact.organization].compact_blank.join(" · "), contact.id] },
+                    { include_blank: "Aucun" }, class: "tf-input" %>
+  </div>
+  <div class="tf-field">
+    <%= form.label :phase, "Phase", class: "tf-label" %>
+    <%= form.text_field :phase, list: "event-phases", class: "tf-input", placeholder: %>
+    <datalist id="event-phases">
+      <% project.phase_names.each do |phase| %>
+        <option value="<%= phase %>"></option>
+      <% end %>
+    </datalist>
+  </div>
+</div>

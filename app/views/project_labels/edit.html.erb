@@ -1,5 +1,6 @@
 <%# Libellés Gmail d'un projet (#7), dans une fenêtre par-dessus l'accueil. Ouverte directement (ou au retour %>
 <%# d'une erreur), elle s'affiche par-dessus l'accueil. Elle s'ouvre aussi juste après la création d'un projet (#16). %>
+<% page_title "Libellés Gmail", @project.title %>
 <%= render template: "projects/index" unless turbo_frame_request? %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>

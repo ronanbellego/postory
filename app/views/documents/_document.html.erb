@@ -7,8 +7,13 @@
 <% current = history.last %>
 <% multi = history.size > 1 %>
 <% versions_id = dom_id(document, :versions) %>
+<% form_id = dom_id(document, :form) %>
+<% label = document.name.presence || "Pièce sans nom" %>
 <tbody id="<%= dom_id(document) %>" class="lib-piece" <%= tag.attributes(data: { controller: ("library-versions" if multi) }) %>>
-  <tr class="lib-row" <%= tag.attributes(data: { action: ("click->library-versions#toggle" if multi) }) %>>
+  <%# « Modifier » passe la ligne en édition, comme dans l'Annuaire : l'étiquette devient un champ, rattaché au %>
+  <%# formulaire de la dernière cellule par son attribut form (un <form> ne peut pas envelopper une ligne). %>
+  <tr class="lib-row" data-controller="inline-edit" data-inline-edit-editing-class="lib-row--editing"
+      data-action="<%= ['keydown.esc->inline-edit#cancel', ('click->library-versions#toggle' if multi)].compact.join(' ') %>">
     <th scope="row" class="lib-name">
       <span class="lib-name-cell">
         <% if multi %>
@@ -26,11 +31,16 @@
     </th>
     <td><%= document.file_type.present? ? library_label("file_type", document.file_type) : "—" %></td>
     <td>
-      <% if document.tag.present? %>
-        <span class="lib-badge <%= tone %>"><%= library_label("tag", document.tag) %></span>
-      <% else %>
-        —
-      <% end %>
+      <span class="lib-view">
+        <% if document.tag.present? %>
+          <span class="lib-badge <%= tone %>"><%= library_label("tag", document.tag) %></span>
+        <% else %>
+          —
+        <% end %>
+      </span>
+      <input type="text" form="<%= form_id %>" name="document[tag]" value="<%= document.tag %>" list="document-tags"
+             maxlength="60" class="lib-input lib-edit" placeholder="Étiquette" aria-label="Étiquette de « <%= label %> »"
+             data-inline-edit-target="first">
     </td>
     <td>
       <strong><%= library_version_label(history.size) %></strong>
@@ -40,7 +50,23 @@
     <td><%= library_mail_link(document.project, current.email) %></td>
     <td class="lib-date"><%= library_date(current) %></td>
     <td class="lib-num"><%= library_size(current) %></td>
-    <td class="lib-actions"><%= library_file_links(document.project, current, label: current.name) %></td>
+    <td class="lib-actions">
+      <span class="lib-view lib-row-actions">
+        <%= library_file_links(document.project, current, label: current.name) %>
+        <button type="button" class="ps-action" data-action="inline-edit#edit" data-inline-edit-target="view">
+          <%= project_icon(:pencil, size: 14) %>Modifier<span class="visually-hidden"> l'étiquette de « <%= label %> »</span>
+        </button>
+      </span>
+      <%= form_with model: document, url: project_document_path(document.project, document), method: :patch,
+                    id: form_id, class: "lib-edit lib-edit-form ps-actions" do |form| %>
+        <%= form.button class: "ps-action ps-action--primary" do %>
+          <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Enregistrer<span class="visually-hidden"> l'étiquette de « <%= label %> »</span>
+        <% end %>
+        <button type="button" class="ps-action" data-action="inline-edit#cancel">
+          Annuler<span class="visually-hidden"> la modification de « <%= label %> »</span>
+        </button>
+      <% end %>
+    </td>
   </tr>
 
   <% if multi %>

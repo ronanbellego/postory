@@ -18,12 +18,21 @@ class SuggestionsHelperTest < ActionView::TestCase
     assert_equal "le 8 déc. 2026 à 14 h 05", suggestion_decision(rejected)
   end
 
+  test "says when the user corrected the suggestion before accepting it (#40)" do
+    corrected = Suggestion.new(kind: "task", status: "accepted",
+                               payload: { "title" => "Signer", "corrections" => { "title" => "Signer l'acte" } })
+
+    assert_equal "Signer l'acte", suggestion_title(corrected)
+    assert_equal "modifiée puis ajoutée à la Timeline", suggestion_outcome(corrected)
+  end
+
   test "says what accepting a suggestion does, in the words of its view (#175)" do
     task = Suggestion.new(kind: "task", status: "accepted", payload: { "title" => "Signer" })
     cited = Suggestion.new(kind: "document", status: "accepted", payload: { "filename" => "offre.pdf" })
     attached = Suggestion.new(kind: "document", status: "accepted", document: Document.new(id: 1, name: "DPE.pdf"))
 
-    assert_equal ["Ajouter à la Timeline", "Accepter"], [task, cited].map { |s| suggestion_accept_label(s) }
+    assert_equal ["Ajouter à la Timeline", "Accepter", "Ajouter à la Bibliothèque"],
+                 [task, cited, attached].map { |s| suggestion_accept_label(s) }
     assert_equal "« Signer » a été ajoutée à la Timeline.", suggestion_accepted_notice(task)
     assert_equal "« offre.pdf » a été acceptée.", suggestion_accepted_notice(cited)
     assert_equal "« DPE.pdf » a été classée dans la Bibliothèque.", suggestion_accepted_notice(attached)

@@ -52,17 +52,17 @@ En tant qu'utilisateur, je veux voir sur une même page l'histoire de mon projet
 
 | Page | Action (*I want my user to…*) | Contexte (*To do that, they need to…*) | Version |
 | --- | --- | --- | --- |
-| **Timeline** | comprendre l'histoire du projet | une frise verticale qui réunit les mails, les événements et les tâches, avec le repère « Aujourd'hui », les phases en barres de couleur à gauche, une recherche, des filtres en étiquettes par famille, par statut de tâche et par phase (rien n'est choisi au départ ; les étiquettes choisies d'une ligne s'additionnent, les lignes se combinent, « Effacer les filtres » remet tout), le plus récent en haut (on descend pour remonter l'historique) et deux vues : condensée ou calendrier (une ligne par jour) | V1 |
-| **Timeline** | savoir ce qu'il doit faire et quand | un filtre « À faire » sur la frise, qui montre ses actions par échéance, les retards signalés en rouge | V1 |
-| **Timeline** | savoir ce qu'il attend des autres | un filtre « En attente » sur la frise, qui montre les réponses, pièces ou signatures attendues (tâches intitulées « Attente : … »), avec l'interlocuteur, la date de la demande et la date de réponse attendue | V1 |
-| **Timeline** | noter une action ou une attente | « Ajouter une tâche » dans le menu Actions, qui ouvre une fenêtre : action à faire ou attente, intitulé, échéance (ou date de la demande et réponse attendue), interlocuteur parmi les contacts du projet, phase | V1 |
+| **Timeline** | comprendre l'histoire du projet | une frise verticale qui réunit les mails, les événements et les tâches, avec le repère « Aujourd'hui », les phases en barres de couleur à gauche, une recherche, des filtres en étiquettes par famille, par statut de tâche et par phase (rien n'est choisi au départ ; les étiquettes choisies d'une ligne s'additionnent, les lignes se combinent, « Effacer les filtres » remet tout), le plus récent en haut (on descend pour remonter l'historique) et trois vues : condensée, calendrier (une ligne par jour) ou tableau (les données brutes du projet, #206) | V1 |
+| **Timeline** | savoir ce qu'il reste à faire et quand | un filtre de statut sur la frise, « En cours » ou « Terminées », qui montre les tâches par échéance, les retards signalés en rouge ; une tâche peut aussi porter sur ce qu'on attend d'un interlocuteur (une réponse, une pièce), avec cet interlocuteur | V1 |
+| **Timeline** | ranger les éléments par phase | une phase proposée par l'agent avec chaque événement ou tâche suggéré, parmi les phases déjà utilisées dans le projet de préférence, modifiable avant d'accepter (« Modifier ») puis sur la frise (#197) | V2 |
+| **Timeline** | noter une tâche | « Ajouter une tâche » dans le menu Actions, qui ouvre une fenêtre : intitulé, échéance, interlocuteur parmi les contacts du projet, phase | V1 |
 | **Timeline** | tenir la liste à jour | la pastille de chaque tâche, qui la coche ou la rouvre d'un clic, et dans son détail de quoi la reporter ou la supprimer | V1 |
-| **Timeline** | ne plus tout noter lui-même | les actions et les attentes que l'agent repère dans chaque nouveau mail, proposées comme suggestions | V2 |
+| **Timeline** | ne plus tout noter lui-même | les tâches que l'agent repère dans chaque nouveau mail, proposées comme suggestions | V2 |
 | **Timeline** | voir le projet d'un regard | un planning des grandes phases et des tâches sur une seule échelle de temps, avec le trait « Aujourd'hui » | V3 |
 | **Timeline** | changer de niveau de détail | les échelles Projet, Mois et Semaine, et des phases à plier ou déplier | V3 |
 | **Timeline** | vérifier que les échanges avancent | les indicateurs : fréquence des mails, délai moyen de réponse, mails sans réponse | V3 |
 | **Timeline** | savoir ce qui s'est passé récemment | le journal de bord, avec le dernier brief hebdomadaire de l'agent ouvert | V3 |
-| **Timeline** | relancer un interlocuteur en retard | un brouillon de relance prêt à envoyer sur chaque attente dépassée | V3 |
+| **Timeline** | relancer un interlocuteur en retard | un brouillon de relance prêt à envoyer sur chaque tâche en retard qui dépend d'un interlocuteur | V3 |
 
 ### 5. Retrouver une pièce et ses versions
 
@@ -101,7 +101,7 @@ En tant qu'utilisateur, je veux accepter, modifier ou refuser les suggestions qu
 | **Accueil** | repérer le projet qui a bougé | voir sur chaque carte le titre du projet, ses alertes et le bouton « Ouvrir le projet », et le nombre de suggestions à examiner dans le bloc d'accueil | V2 |
 | **Tableau de bord** | comprendre ce que le dernier mail apporte | voir l'expéditeur, les destinataires, l'objet et les pastilles résumant ce que l'agent y a trouvé (pièces, dates, contacts, montants) | V2 |
 | **Tableau de bord** | mettre le projet à jour sans tout ressaisir | voir les suggestions classées par vue (Timeline, Bibliothèque, Annuaire, pièces demandées) et pouvoir accepter, modifier ou refuser chacune | V2 |
-| **Tableau de bord** | traiter vite un mail sans surprise | un bouton « Tout accepter » par bloc et un compteur des suggestions en attente | V2 |
+| **Timeline** | traiter vite un mail sans surprise | « Tout accepter » sous chaque mail et en tête de la Timeline, avec le nombre de suggestions à examiner et « Masquer » pour les cacher (#41) | V2 |
 
 ### 8. Interroger son projet en langage naturel
 

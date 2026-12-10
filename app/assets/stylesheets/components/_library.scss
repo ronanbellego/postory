@@ -229,6 +229,58 @@ body.project-shell {
     gap: 5px;
   }
 
+  // « Modifier » sur place, comme dans l'Annuaire : la ligne montre le champ de l'étiquette à la place du badge
+  .lib-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lib-edit {
+    display: none;
+  }
+
+  .lib-row--editing {
+    > * {
+      background: var(--ps-fill-quaternary);
+    }
+
+    .lib-view {
+      display: none;
+    }
+
+    .lib-edit {
+      display: block;
+    }
+
+    .lib-edit-form {
+      display: inline-flex;
+      gap: 6px;
+    }
+  }
+
+  .lib-edit-form {
+    margin: 0;
+  }
+
+  .lib-input {
+    width: 100%;
+    min-width: 140px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--ps-control-border);
+    border-radius: 10px;
+    background: var(--ps-bg);
+    font: inherit;
+    font-weight: 400;
+    color: var(--ps-label);
+
+    &:focus-visible {
+      outline: 3px solid var(--ps-focus);
+      outline-offset: 1px;
+    }
+  }
+
   .lib-file-link {
     display: inline-flex;
     align-items: center;
@@ -398,6 +450,29 @@ body.project-shell {
     }
   }
 
+  // Titre des suggestions et « Tout accepter » (#41)
+  .mail-suggestions-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 13px;
+    margin-bottom: 8px;
+
+    .mail-section-title {
+      margin: 0;
+    }
+
+    form {
+      margin: 0;
+    }
+  }
+
+  .mail-suggestions-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
   .mail-muted {
     color: var(--ps-label-secondary);
     font-size: 14px;
@@ -490,9 +565,6 @@ body.project-shell {
   }
 
   .mail-suggestion-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
     margin-top: 8px;
   }
 
@@ -528,6 +600,11 @@ body.project-shell {
 
 // Fenêtres de détail (pièce, tâche ou événement) : liste des versions et lien vers la vue d'origine
 body.project-shell {
+  // « Analyser cette pièce », sous l'analyse documentaire : un espace avant l'historique des versions
+  .doc-analyze-form {
+    margin: 4px 0 24px;
+  }
+
   .dialog-list {
     margin: 0 0 13px;
     padding: 0;

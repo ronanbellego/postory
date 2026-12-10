@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
 // Tant qu'aucune organisation n'est choisie, tout s'affiche ; un clic en choisit une, un second la retire, et les
 // organisations choisies s'additionnent. « Autres interlocuteurs » porte une organisation vide.
 export default class extends Controller {
-  static targets = ["viewToggle", "panel", "search", "filter", "row", "node", "line", "status", "clear", "noMatch"]
+  static targets = ["viewToggle", "panel", "search", "filter", "row", "node", "line", "status", "clear", "noMatch", "web"]
 
   // L'état vit dans initialize, appelé une seule fois : lors d'une mise à jour sur place, Stimulus
   // reconnecte le même contrôleur (connect est rappelé) et les choix doivent survivre
@@ -56,6 +56,28 @@ export default class extends Controller {
   restore() {
     if (this.hasSearchTarget) this.searchTarget.value = this.typed
     this.refresh()
+  }
+
+  // Toile (#203) : la personne survolée, ses traits et ceux avec qui elle échange ressortent, le reste s'estompe
+  highlight({ currentTarget }) {
+    if (!this.hasWebTarget) return
+
+    const key = currentTarget.dataset.key
+    const partners = new Set([key])
+    this.lineTargets.forEach((line) => {
+      const linked = line.dataset.from === key || line.dataset.to === key
+      line.classList.toggle("is-linked", linked)
+      if (linked) [line.dataset.from, line.dataset.to].forEach((other) => partners.add(other))
+    })
+    this.nodeTargets.forEach((node) => node.classList.toggle("is-linked", partners.has(node.dataset.key)))
+    this.webTarget.classList.add("dir-web--focus")
+  }
+
+  unhighlight() {
+    if (!this.hasWebTarget) return
+
+    this.webTarget.classList.remove("dir-web--focus")
+    this.webTarget.querySelectorAll(".is-linked").forEach((element) => element.classList.remove("is-linked"))
   }
 
   // private

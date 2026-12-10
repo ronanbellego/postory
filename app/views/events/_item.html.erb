@@ -17,14 +17,19 @@
         <%= render "events/item_line", item: item, timeline: timeline %>
       <% end %>
       <% if (suggestions = timeline.suggestions_for(item.record)).any? %>
-        <%= render "events/suggestions", project: timeline.project, suggestions: suggestions, today: timeline.today %>
+        <%= render "events/suggestions", timeline:, email: item.record, suggestions: %>
       <% end %>
     </div>
   <% else %>
     <details class="tl-card">
       <summary class="tl-summary-line"><%= render "events/item_line", item: item, timeline: timeline %></summary>
-      <div class="tl-detail">
-        <%= render "events/event_detail", item: item, event: item.record, timeline: timeline %>
+      <%# « Modifier » remplace le détail par ses champs, comme une ligne de l'Annuaire %>
+      <div class="tl-detail" data-controller="inline-edit" data-inline-edit-editing-class="tl-detail--editing"
+           data-action="keydown.esc->inline-edit#cancel">
+        <div class="tl-view">
+          <%= render "events/event_detail", item: item, event: item.record, timeline: timeline %>
+        </div>
+        <%= render "events/edit_form", event: item.record, project: timeline.project %>
       </div>
     </details>
   <% end %>

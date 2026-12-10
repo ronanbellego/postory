@@ -1,5 +1,6 @@
 <%# Création d'un projet, dans une fenêtre. Ouverte directement par son adresse (ou après une erreur), %>
 <%# elle s'affiche par-dessus l'accueil. %>
+<% page_title "Nouveau projet" %>
 <%= render template: "projects/index" unless turbo_frame_request? %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>

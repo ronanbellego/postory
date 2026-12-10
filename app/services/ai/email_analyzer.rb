@@ -4,7 +4,7 @@ require_relative "analysis_context_builder"
 
 module Ai
   class EmailAnalyzer
-    PROMPT_VERSION = "global_v1"
+    PROMPT_VERSION = "global_v2" # v2 : une phase pour chaque événement, échéance et tâche (#197)
     MAX_OUTPUT_TOKENS = 8_000
 
     RESULT_ARRAY_FIELDS = %w[

@@ -20,6 +20,18 @@ class GmailSyncJobsTest < ActiveJob::TestCase
     assert_not_includes synced, unlinked
   end
 
+  test "no longer synchronizes the mailboxes of an account being erased (revue de #208)" do
+    @working.user.update_columns(erasing_at: Time.current)
+
+    GmailSyncAllJob.perform_now
+    assert_no_enqueued_jobs only: GmailSyncJob
+
+    with_sync(@working => ->(_account) { flunk "une boîte d'un compte en cours de suppression ne se synchronise plus" }) do
+      GmailSyncJob.perform_now(@working) # déjà en file quand la suppression a été demandée
+    end
+    assert_nil @working.reload.last_synced_at
+  end
+
   test "puts a mailbox whose access was withdrawn in error without stopping the others" do
     with_sync(@withdrawn => ->(account) { GmailConnection.revoke!(account) }) do
       GmailSyncAllJob.perform_now

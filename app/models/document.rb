@@ -73,6 +73,33 @@ class Document < ApplicationRecord
     versions.size + 1
   end
 
+  # Change l'étiquette de la pièce depuis la Bibliothèque, et celle de toutes ses versions, qui la reprennent :
+  # en minuscules comme à l'ajout d'une pièce, vide pour la retirer
+  def retag(value)
+    transaction do
+      update!(tag: value.to_s.squish.downcase.presence)
+      versions.update_all(tag:, updated_at: Time.current)
+    end
+    true
+  rescue ActiveRecord::RecordInvalid
+    false
+  end
+
+  # Efface la version et son fichier (#165). Effacer une pièce qui a d'autres versions fait de la plus ancienne
+  # restante la nouvelle pièce : les autres versions y sont rattachées, comme le veut original_id.
+  def erase!
+    transaction do
+      successor = versions.min_by { |version| [version.received_at || version.created_at, version.id] }
+      if successor
+        successor.update_columns(original_id: nil)
+        versions.where.not(id: successor.id).update_all(original_id: successor.id)
+        versions.reset
+      end
+      SearchMessage.forget_source("document:#{id}")
+      destroy!
+    end
+  end
+
   private
 
   # La pièce reste la première reçue dans l'application, même si la nouvelle version est plus ancienne :

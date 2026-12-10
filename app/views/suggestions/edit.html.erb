@@ -1,0 +1,83 @@
+<%# « Modifier » une suggestion de l'agent (#40), dans la fenêtre du Turbo Frame « modal » : le formulaire est %>
+<%# prérempli par ce que l'agent a lu, et l'enregistrer accepte la suggestion avec les valeurs corrigées. %>
+<%# Ouverte depuis la Timeline (return_to=timeline), elle y ramène ; depuis la fenêtre du mail, elle y revient. %>
+<% page_title "Modifier la suggestion", @project.title %>
+<% from_timeline = params[:return_to] == "timeline" %>
+<% back_path = from_timeline ? project_events_path(@project) : project_email_path(@project, @suggestion.email) %>
+<% excerpt = @suggestion.evidence.to_h["excerpt"] %>
+<% content_for :modal, "true" %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog class="ps-dialog" aria-labelledby="edit-suggestion-title" data-controller="modal"
+          data-modal-return-url-value="<%= back_path %>" data-action="close->modal#clear">
+    <header class="ps-dialog-header">
+      <h2 class="ps-tile-title" id="edit-suggestion-title">Modifier la suggestion</h2>
+      <button type="button" class="ps-dialog-close" data-action="modal#close" aria-label="Fermer">
+        <%= project_icon(:close, size: 20, stroke_width: 2) %>
+      </button>
+    </header>
+
+    <%= form_with model: @record, scope: (@record.is_a?(Event) ? :event : :document),
+                  url: project_suggestion_path(@project, @suggestion), method: :patch, class: "tf" do |form| %>
+      <%= hidden_field_tag :return_to, "timeline" if from_timeline %>
+      <% if excerpt.present? %>
+        <p class="tf-hint">L'agent a lu : « <%= excerpt %> »</p>
+      <% end %>
+
+      <% if @record.is_a?(Event) %>
+        <% if @record.errors.any? %>
+          <div class="tf-errors" role="alert">
+            <p>La suggestion n'a pas pu être ajoutée à la Timeline :</p>
+            <ul>
+              <% @record.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div class="tf-field">
+          <%= form.label :title, "Intitulé", class: "tf-label" %>
+          <%= form.text_field :title, required: true, autofocus: true, class: "tf-input" %>
+        </div>
+
+        <div class="tf-row">
+          <% if @record.task? %>
+            <div class="tf-field">
+              <%= form.label :ends_on, "Échéance", class: "tf-label" %>
+              <%= form.date_field :ends_on, class: "tf-input" %>
+            </div>
+          <% else %>
+            <div class="tf-field">
+              <%= form.label :starts_on, "Le (ou du)", class: "tf-label" %>
+              <%= form.date_field :starts_on, class: "tf-input" %>
+            </div>
+            <div class="tf-field">
+              <%= form.label :ends_on, "Au (facultatif)", class: "tf-label" %>
+              <%= form.date_field :ends_on, class: "tf-input" %>
+            </div>
+          <% end %>
+        </div>
+
+        <%= render "events/contact_phase_fields", form:, project: @project, placeholder: "Financement" %>
+      <% else %>
+        <%= render "documents/form_errors", document: @record,
+                                            message: "La pièce n'a pas pu être classée dans la Bibliothèque :" %>
+        <p class="tf-label"><%= @record.name %></p>
+        <%= render "documents/tag_field", form: form, project: @project %>
+        <div class="tf-field">
+          <%= form.label :note, "Note (facultatif)", class: "tf-label" %>
+          <%= form.text_area :note, rows: 3, class: "tf-input" %>
+        </div>
+      <% end %>
+
+      <div class="tf-actions">
+        <% if from_timeline %>
+          <%= link_to "Annuler", back_path, class: "tl-link", data: { action: "modal#close" } %>
+        <% else %>
+          <%= link_to "Annuler", back_path, class: "tl-link" %>
+        <% end %>
+        <%= form.submit suggestion_accept_label(@suggestion), class: "ps-pill ps-pill--dark tf-submit" %>
+      </div>
+    <% end %>
+  </dialog>
+<% end %>

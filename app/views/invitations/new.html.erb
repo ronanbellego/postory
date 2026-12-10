@@ -1,5 +1,6 @@
 <%# Invitation d'un membre, dans une fenêtre ouverte par « Régler le partage » sur la carte du projet (#152). %>
 <%# Ouverte directement par son adresse, elle s'affiche par-dessus l'accueil. %>
+<% page_title "Inviter un membre", @project.title %>
 <%= render template: "projects/index" unless turbo_frame_request? %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>

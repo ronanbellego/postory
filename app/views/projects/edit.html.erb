@@ -1,5 +1,6 @@
 <%# Renommer un projet depuis l'accueil (#189), dans une fenêtre. Ouverte directement par son adresse (ou %>
 <%# après une erreur), elle s'affiche par-dessus l'accueil. %>
+<% page_title "Renommer le projet", @project.title %>
 <%= render template: "projects/index" unless turbo_frame_request? %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
@@ -12,5 +13,9 @@
       </button>
     </header>
     <%= render "projects/form", project: @project %>
+    <%# Supprimer le projet et ses données (#165) : sa propre fenêtre, qui demande confirmation %>
+    <p class="erase-link">
+      <%= link_to "Supprimer le projet…", new_project_erasure_path(@project), class: "erase-danger-link" %>
+    </p>
   </dialog>
 <% end %>

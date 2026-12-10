@@ -12,7 +12,9 @@ import { Controller } from "@hotwired/stimulus"
 // Rien n'est enregistré : un rechargement revient à l'affichage complet, en vue condensée.
 export default class extends Controller {
   static targets = ["board", "day", "today", "item", "bar", "familyToggle", "statusToggle", "phaseToggle",
-                    "viewToggle", "search", "status", "clear", "undated", "noMatch"]
+                    "viewToggle", "search", "status", "clear", "undated", "noMatch",
+                    "timelinePane", "tablePane", "suggestionsToggle"]
+  static values = { project: String }
 
   connect() {
     this.families = new Set()
@@ -21,6 +23,7 @@ export default class extends Controller {
     this.query = ""
     this.typed = ""
     this.view = "condensed"
+    this.applySuggestions()
     this.refresh()
     // La Timeline s'ouvre en haut de la page ; seul un lien vers un élément précis la fait défiler jusqu'à lui
     this.scrollToTarget()
@@ -45,13 +48,26 @@ export default class extends Controller {
     this.toggle(this.phases, event.currentTarget.dataset.phase, event.currentTarget)
   }
 
+  // « Masquer » les suggestions de l'agent sous les mails (#41) : le choix est gardé dans le navigateur, par projet
+  toggleSuggestions() {
+    this.suggestionsHidden = !this.suggestionsHidden
+    try {
+      if (this.suggestionsHidden) {
+        localStorage.setItem(this.suggestionsKey, "hidden")
+      } else {
+        localStorage.removeItem(this.suggestionsKey)
+      }
+    } catch { /* stockage indisponible : le choix vaut pour la page */ }
+    this.applySuggestions()
+  }
+
   setView(event) {
     const view = event.currentTarget.dataset.view
-    if (!this.hasBoardTarget || this.boardTarget.dataset.view === view) return
+    if (this.view === view) return
 
     this.view = view
     this.applyView()
-    this.scrollToToday()
+    if (view !== "table") this.scrollToToday()
   }
 
   // Après une mise à jour sur place (une tâche cochée, reportée, supprimée), la page revient
@@ -61,6 +77,7 @@ export default class extends Controller {
     if (this.hasSearchTarget) this.searchTarget.value = this.typed
     this.itemTargets.forEach((item) => { delete item.searchText })
     this.applyView()
+    this.applySuggestions()
     this.refresh()
   }
 
@@ -78,8 +95,30 @@ export default class extends Controller {
 
   // private
 
+  get suggestionsKey() {
+    return `postory:timeline:${this.projectValue}:suggestions`
+  }
+
+  applySuggestions() {
+    if (this.suggestionsHidden === undefined) {
+      try {
+        this.suggestionsHidden = localStorage.getItem(this.suggestionsKey) === "hidden"
+      } catch {
+        this.suggestionsHidden = false
+      }
+    }
+    this.element.classList.toggle("tl--suggestions-hidden", this.suggestionsHidden)
+    this.suggestionsToggleTargets.forEach((button) => {
+      button.textContent = this.suggestionsHidden ? "Afficher" : "Masquer"
+    })
+  }
+
+  // « Tableau » (#206) remplace la frise, ses filtres et le non daté par les données brutes
   applyView() {
-    if (this.hasBoardTarget) this.boardTarget.dataset.view = this.view
+    const table = this.view === "table"
+    if (this.hasTimelinePaneTarget) this.timelinePaneTarget.hidden = table
+    if (this.hasTablePaneTarget) this.tablePaneTarget.hidden = !table
+    if (this.hasBoardTarget && !table) this.boardTarget.dataset.view = this.view
     this.viewToggleTargets.forEach((button) => button.setAttribute("aria-pressed", button.dataset.view === this.view))
   }
 

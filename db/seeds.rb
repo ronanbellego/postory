@@ -169,12 +169,11 @@ end
 ########################################
 # Les éléments sont retrouvés par leur titre puis mis à jour : relancer le seed corrige
 # aussi les données d'une version précédente (anciens types milestone, todo et waiting,
-# devenus event et task ; attentes renommées avec le préfixe « Attente : »).
-# Une tâche dont le titre commence par « Attente : » est une attente (bloc « En attente ») :
-# starts_on est la date de la demande, ends_on la date à laquelle on attend la réponse.
+# devenus event et task ; anciennes attentes, dont le titre commençait par « Attente : »,
+# devenues des tâches simples).
 {
-  "Offre de prêt définitive" => "Attente : Offre de prêt définitive",
-  "Projet d'acte de vente" => "Attente : Projet d'acte de vente"
+  "Attente : Offre de prêt définitive" => "Offre de prêt définitive",
+  "Attente : Projet d'acte de vente" => "Projet d'acte de vente"
 }.each do |former, current|
   # update_columns : l'ancien type (waiting) est corrigé juste après, par la boucle suivante
   project.events.find_by(title: former)&.update_columns(title: current) unless project.events.exists?(title: current)
@@ -201,9 +200,9 @@ end
     ends_on: "2026-12-05", status: "open", contact: :banque, email: :offre_pret },
   { kind: "task", phase: "Signature de l'acte", title: "Souscrire l'assurance habitation",
     ends_on: "2027-01-10", status: "open" },
-  { kind: "task", phase: "Financement", title: "Attente : Offre de prêt définitive", starts_on: "2026-11-24",
+  { kind: "task", phase: "Financement", title: "Offre de prêt définitive", starts_on: "2026-11-24",
     ends_on: "2026-12-10", status: "open", contact: :banque, email: :offre_pret },
-  { kind: "task", phase: "Signature de l'acte", title: "Attente : Projet d'acte de vente", starts_on: "2026-11-16",
+  { kind: "task", phase: "Signature de l'acte", title: "Projet d'acte de vente", starts_on: "2026-11-16",
     ends_on: "2026-12-20", status: "open", contact: :notaire }
 ].each do |data|
   event = project.events.find_or_initialize_by(title: data[:title])

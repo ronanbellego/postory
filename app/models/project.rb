@@ -55,6 +55,11 @@ class Project < ApplicationRecord
   end
 
   # Phases déjà utilisées dans le projet, proposées dans le formulaire d'ajout
+  # Suggestions de l'agent à examiner, sous un mail encore rattaché au projet : celles de la Timeline (#41)
+  def suggestions_to_examine
+    suggestions.to_examine.where(email_id: emails.select("emails.id"))
+  end
+
   def phase_names
     events.where.not(phase: [nil, ""]).distinct.order(:phase).pluck(:phase)
   end

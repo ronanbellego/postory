@@ -366,4 +366,55 @@ class DocumentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "offers to change the tag on the row, like in the Annuaire" do
+    piece = @project.documents.create!(name: "Offre.pdf", tag: "offre de prêt")
+    sign_in @user
+
+    get project_documents_path(@project)
+
+    assert_select "tr.lib-row[data-controller=inline-edit]" do
+      assert_select "button[data-action='inline-edit#edit']", text: /Modifier/
+      assert_select "input.lib-edit[name='document[tag]'][value=?][form=?]", "offre de prêt", "form_document_#{piece.id}"
+      assert_select "form#form_document_#{piece.id}[action=?]", project_document_path(@project, piece) do
+        assert_select "button", text: /Enregistrer/
+        assert_select "button[data-action='inline-edit#cancel']", text: /Annuler/
+      end
+    end
+    assert_select "datalist#document-tags option[value=?]", "diagnostic"
+  end
+
+  test "changes the tag of a piece and of its versions, then refreshes the Library" do
+    piece = @project.documents.create!(name: "Offre.pdf", tag: "justificatif")
+    version = @project.documents.create!(name: "Offre v2.pdf", original: piece)
+    sign_in @user
+
+    patch project_document_path(@project, piece), params: { document: { tag: "  Offre de prêt " } },
+                                                  as: :turbo_stream
+
+    assert_select "turbo-stream[action=refresh]"
+    assert_equal "« Offre.pdf » est étiquetée « offre de prêt ».", flash[:notice]
+    assert_equal ["offre de prêt", "offre de prêt"], [piece.reload.tag, version.reload.tag]
+  end
+
+  test "removes the tag of a piece when the field is emptied" do
+    piece = @project.documents.create!(name: "Offre.pdf", tag: "justificatif")
+    sign_in @user
+
+    patch project_document_path(@project, piece), params: { document: { tag: "" } }
+
+    assert_redirected_to project_documents_path(@project)
+    assert_equal "L'étiquette de « Offre.pdf » a été retirée.", flash[:notice]
+    assert_nil piece.reload.tag
+  end
+
+  test "does not change the tag of a piece of another project" do
+    piece = @other_project.documents.create!(name: "Testament.pdf", tag: "justificatif")
+    sign_in @user
+
+    patch project_document_path(@project, piece), params: { document: { tag: "diagnostic" } }
+
+    assert_response :not_found
+    assert_equal "justificatif", piece.reload.tag
+  end
 end
