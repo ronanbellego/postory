@@ -1,5 +1,7 @@
+<%# La fenêtre de l'assistant se ferme par son bouton, par Échap ou par un clic hors de la barre (#212) %>
 <div class="ps-convbar"
      data-controller="search-assistant"
+     data-action="keydown.esc@window->search-assistant#close click@window->search-assistant#closeOnOutsideClick"
      data-search-assistant-conversations-url-value="<%= search_conversations_path %>"
      data-search-assistant-ask-url-template-value="<%= ask_search_conversation_path('__ID__') %>"
      data-search-assistant-email-url-template-value="<%= project_email_path('__PROJECT_ID__', '__ID__') %>"
@@ -20,11 +22,20 @@
 
     <header class="ps-assistant-header">
       <strong>Assistant de recherche</strong>
-      <button type="button"
-              class="ps-assistant-new"
-              data-action="search-assistant#newConversation">
-        Nouvelle conversation
-      </button>
+      <div class="ps-assistant-actions">
+        <button type="button"
+                class="ps-assistant-new"
+                data-action="search-assistant#newConversation">
+          Nouvelle conversation
+        </button>
+        <button type="button"
+                class="ps-assistant-close"
+                aria-label="Fermer l'assistant"
+                title="Fermer l'assistant"
+                data-action="search-assistant#close">
+          <%= project_icon(:close, size: 18, stroke_width: 2) %>
+        </button>
+      </div>
     </header>
 
     <div class="ps-assistant-history"
