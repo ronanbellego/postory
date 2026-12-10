@@ -233,4 +233,28 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select ".mail-link", count: 0
   end
+
+  # #240 : une relecture ne repropose pas ce qu'une autre lecture a proposé ; la fenêtre le montre quand même
+  test "shows what the reading found but another reading had already proposed, with its mail" do
+    @project.project_emails.create!(email: @email)
+    earlier_mail = @user.emails.create!(message_id: "<offre@example.com>", from_address: "banque@example.com",
+                                        subject: "Offre de prêt", sent_at: 2.days.ago)
+    @project.project_emails.create!(email: earlier_mail)
+    payload = { "title" => "Envoyer le RIB" }
+    earlier = earlier_mail.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed")
+    earlier.suggestions.create!(email: earlier_mail, project: @project, kind: "task", status: "pending",
+                                source_type: "body", payload:, fingerprint: Suggestion.fingerprint_for("task", payload))
+    @email.email_analyses.create!(project: @project, trigger_source: "manual", status: "completed",
+                                  result: { "summary" => "Relance.", "tasks" => [payload] })
+    sign_in @user
+
+    get project_email_path(@project, @email)
+
+    assert_select ".mail-suggestions .mail-muted", /Pas de nouvelle suggestion/
+    assert_select ".mail-known li", 1 do
+      assert_select "strong", "Envoyer le RIB"
+      assert_select ".mail-known-where", /À examiner sous le mail/
+      assert_select "a[href=?][data-turbo-frame='modal']", project_email_path(@project, earlier_mail), "Offre de prêt"
+    end
+  end
 end

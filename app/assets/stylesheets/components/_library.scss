@@ -467,6 +467,39 @@ body.project-shell {
     }
   }
 
+  // Repéré mais déjà proposé ou déjà dans la Timeline (#240)
+  .mail-known {
+    margin: 13px 0 0;
+  }
+
+  .mail-known-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ps-label-secondary);
+  }
+
+  .mail-known-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 8px;
+    }
+  }
+
+  .mail-known-where {
+    color: var(--ps-label-secondary);
+  }
+
   .mail-muted {
     color: var(--ps-label-secondary);
     font-size: 14px;

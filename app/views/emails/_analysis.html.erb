@@ -21,9 +21,10 @@
   </section>
 
   <% if analysis.status == "completed" %>
+    <% known = Ai::KnownElementsFinder.new(analysis:, project:).call %>
     <%= render "emails/suggestions",
                suggestions: analysis.suggestions.includes(:event).order(:kind, :created_at),
-               project: project %>
+               project: project, known: known, email: analysis.email %>
 
     <details class="mail-raw">
       <summary>Résultat complet de l'agent (JSON)</summary>
