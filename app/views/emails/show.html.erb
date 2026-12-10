@@ -11,7 +11,7 @@
              elsif @link
                button_to project_email_removal_path(@project, @email), method: :post,
                          class: "ps-action ps-action--icon ps-action--danger", title: "Retirer de ce projet",
-                         form: { data: { turbo_frame: "_top", turbo_confirm: "Retirer « #{subject} » de ce projet ?" } } do
+                         form: { data: { turbo_frame: "_top" } } do
                  project_icon(:trash, size: 14) + tag.span("Retirer de ce projet", class: "visually-hidden")
                end
              end %>

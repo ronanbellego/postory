@@ -288,11 +288,10 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
         end
       end
       assert_select ".tl-suggestion", text: /Dépôt de garantie/, count: 0
-      # En tête de la Timeline : le nombre, « Masquer » et « Tout accepter » après confirmation (#41)
+      # En tête de la Timeline : le nombre, « Masquer » et « Tout accepter », sans confirmation (#41, #255)
       assert_select ".tl-suggestions-bar", text: /4 suggestions de l'agent/ do
         assert_select "button[data-action='timeline#toggleSuggestions']", "Masquer"
-        assert_select "form[action=?][data-turbo-confirm=?]", project_suggestion_acceptances_path(@project),
-                      "Accepter les 4 suggestions de l'agent ?"
+        assert_select "form[action=?]:not([data-turbo-confirm])", project_suggestion_acceptances_path(@project)
       end
     end
   end

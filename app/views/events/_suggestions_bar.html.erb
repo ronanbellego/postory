@@ -1,6 +1,6 @@
 <%# En tête de la Timeline, quand l'agent a des suggestions à examiner (#41) : leur nombre, « Masquer », qui cache %>
-<%# les blocs sous les mails (choix gardé dans le navigateur, pour ce projet), et « Tout accepter », après %>
-<%# confirmation. %>
+<%# les blocs sous les mails (choix gardé dans le navigateur, pour ce projet), et « Tout accepter », appliqué %>
+<%# tout de suite (#255). %>
 <%# locals: (project:, count:) %>
 <div class="tl-suggestions-bar">
   <%= project_icon(:sparkle, size: 16) %>
@@ -11,10 +11,8 @@
   <span class="tl-suggestions-bar-actions">
     <button type="button" class="ps-action" data-timeline-target="suggestionsToggle"
             data-action="timeline#toggleSuggestions">Masquer</button>
-    <% confirm = count > 1 ? "Accepter les #{count} suggestions de l'agent ?" : "Accepter la suggestion de l'agent ?" %>
     <%= button_to project_suggestion_acceptances_path(project), params: { return_to: "timeline" },
-                  class: "ps-action ps-action--primary",
-                  form: { data: { turbo_frame: "_top", turbo_confirm: confirm } } do %>
+                  class: "ps-action ps-action--primary", form: { data: { turbo_frame: "_top" } } do %>
       <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Tout accepter
     <% end %>
   </span>

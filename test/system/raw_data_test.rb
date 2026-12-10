@@ -35,7 +35,7 @@ class RawDataTest < ApplicationSystemTestCase
     click_link "Promotion de la semaine"
     within("dialog[open]") do
       assert_text "Profitez de nos offres."
-      accept_confirm("Retirer « Promotion de la semaine » de ce projet ?") { click_button "Retirer de ce projet" }
+      click_button "Retirer de ce projet" # sans confirmation (#255)
     end
 
     assert_text "« Promotion de la semaine » a été retiré de ce projet."

@@ -193,7 +193,7 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mail-facts", text: /Succession Martin/, count: 0
     # En haut à droite du panneau, une icône sans texte d'explication (#241)
     assert_select ".ps-side-actions form[action='#{project_email_removal_path(@project, @email)}']" \
-                  "[data-turbo-frame='_top'][data-turbo-confirm]" do
+                  "[data-turbo-frame='_top']:not([data-turbo-confirm])" do
       assert_select "button.ps-action--icon[title=?]", "Retirer de ce projet", text: "Retirer de ce projet"
       assert_select "input[name='_method']", count: 0
     end
