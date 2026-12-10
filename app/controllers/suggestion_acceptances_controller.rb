@@ -11,9 +11,8 @@ class SuggestionAcceptancesController < ApplicationController
                                              user: current_user).call
     email = @project.emails.find(params[:email_id]) if params[:email_id].present?
     reviewed = PendingReviews.new(@project).accept!(email:)
-    result = result.with(accepted: result.accepted + reviewed)
 
-    redirect_to destination, status: :see_other, notice: helpers.suggestion_batch_notice(result)
+    redirect_to destination, status: :see_other, notice: helpers.suggestion_batch_notice(result, reviewed:)
   end
 
   private

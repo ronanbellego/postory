@@ -90,8 +90,9 @@ class Timeline
   # Ce qui attend une décision sous un mail : suggestions de l'agent, pièces jointes et contacts à valider
   def to_examine?(email) = [suggestions_for(email), reviews.pieces_for(email), reviews.contacts_for(email)].any?(&:any?)
 
-  # Nombre de suggestions à examiner sous les mails de la Timeline (#41), pièces et contacts à valider compris
-  def suggestion_count = suggestions_by_email.values.sum(&:size) + reviews.count
+  # Nombre de suggestions de l'agent à examiner sous les mails de la Timeline (#41) ;
+  # les éléments à valider se comptent par reviews.count (#249)
+  def suggestion_count = suggestions_by_email.values.sum(&:size)
 
   private
 

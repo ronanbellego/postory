@@ -66,7 +66,7 @@ class SuggestionAcceptancesControllerTest < ActionDispatch::IntegrationTest
 
     post project_suggestion_acceptances_path(@project), params: { email_id: @email.id, return_to: "timeline" }
 
-    assert_equal "4 suggestions acceptées.", flash[:notice]
+    assert_equal "2 suggestions acceptées et 2 éléments validés.", flash[:notice]
     assert_equal %w[accepted accepted pending], [piece, contact, other_piece].map { |record| record.reload.status }
   end
 end
