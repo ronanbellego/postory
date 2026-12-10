@@ -22,8 +22,9 @@
         <% end %>
       </p>
       <% if reading.agent_configured? %>
-        <%= button_to "Faire lire par l'agent", project_reading_path(project), method: :post,
-                                                                           class: "ps-pill ps-pill--dark" %>
+        <%= button_to project_reading_path(project), method: :post, class: "ps-action ps-action--primary" do %>
+          <%= project_icon(:sparkle, size: 14) %>Faire lire par l'agent
+        <% end %>
       <% end %>
     </div>
   <% end %>

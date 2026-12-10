@@ -83,23 +83,9 @@ body.project-shell {
     font-weight: 600;
   }
 
+  // « Tout accepter » d'un bloc, à droite de son titre
   .tl-suggestions-all {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 28px;
-    padding: 0 11px;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--ps-accent-strong);
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--ps-fill-tertiary);
-    }
+    margin: 0 0 0 auto;
   }
 
   .tl-suggestion-list {
@@ -174,14 +160,8 @@ body.project-shell {
 
   .tl-suggestions-bar-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     margin-left: auto;
-
-    .ps-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
   }
 
   // « Masquer » : les blocs de suggestions disparaissent de la frise

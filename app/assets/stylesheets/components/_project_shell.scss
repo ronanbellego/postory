@@ -410,6 +410,7 @@ body.project-shell {
 
   // Action principale : un bouton plein à l'encre
   .ps-pill--dark {
+    border: 0; // un <button> garde sinon la bordure en relief du navigateur
     background: var(--ps-accent-fill);
     color: var(--ps-on-accent);
 
