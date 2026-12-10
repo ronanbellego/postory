@@ -58,14 +58,23 @@ class SuggestionAcceptancesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "pending", @rib.reload.status
   end
 
-  test "also accepts the attachments waiting under the mail (#172)" do
+  test "also accepts the attachments waiting in the window of the mail (#172)" do
     piece = @project.documents.create!(name: "Offre.pdf", email: @email, status: "pending")
     second_piece = @project.documents.create!(name: "Mandat.pdf", email: @email, status: "pending")
     other_piece = @project.documents.create!(name: "Plan.pdf", email: @other, status: "pending")
 
-    post project_suggestion_acceptances_path(@project), params: { email_id: @email.id, return_to: "timeline" }
+    post project_suggestion_acceptances_path(@project), params: { email_id: @email.id }
 
     assert_equal "2 suggestions acceptées et 2 éléments validés.", flash[:notice]
     assert_equal %w[accepted accepted pending], [piece, second_piece, other_piece].map { |record| record.reload.status }
+  end
+
+  # #257 : la Timeline ne montre plus les pièces jointes à valider ; son « Tout accepter » les laisse
+  test "leaves the attachments to validate when accepting from the Timeline" do
+    piece = @project.documents.create!(name: "Offre.pdf", email: @email, status: "pending")
+
+    post project_suggestion_acceptances_path(@project), params: { email_id: @email.id, return_to: "timeline" }
+
+    assert_equal "pending", piece.reload.status
   end
 end

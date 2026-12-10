@@ -317,32 +317,23 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "shows the attachments to validate under their mail, without mention of the agent nor of contacts (#172, #249, #253)" do
+  # #257 : les pièces jointes à valider se décident dans la Bibliothèque, plus sous leur mail
+  test "does not show the attachments to validate in the Timeline" do
     email = attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
-    piece = @project.documents.create!(name: "Offre.pdf", email:, status: "pending")
-    @project.documents.create!(name: "Plan.pdf", email:, status: "pending")
-    email.update!(cc_addresses: ["julien@agence.fr"])
+    @project.documents.create!(name: "Offre.pdf", email:, status: "pending")
     sign_in @user
 
     get project_events_path(@project)
 
-    assert_select "#timeline-mail-#{email.id} .tl-suggestions" do
-      assert_select ".tl-suggestions-title", "2 éléments à valider"
-      assert_select ".tl-suggestion", text: /Pièce jointe\s*Offre\.pdf/
-      assert_select ".tl-suggestion", text: /Nouveau contact/, count: 0
-      assert_select "form[action=?] button[title=?]", project_document_review_path(@project, piece),
-                    "Ajouter à la Bibliothèque"
-      assert_select "button[title=Refuser]", 2
-    end
-    assert_select ".tl-suggestions-bar", text: /2 éléments à valider\s+sous leurs mails/
-    assert_select ".tl-suggestions-bar form[data-turbo-confirm]", 0 # « Tout accepter » sans confirmation (#255)
-    assert_no_match(/agent/, css_select(".tl-suggestions-bar, .tl-suggestions").text)
+    assert_select ".tl-suggestions", 0
+    assert_select ".tl-suggestions-bar", 0
 
     suggestion_for(@project, email, title: "Relancer la banque")
     get project_events_path(@project)
 
-    assert_select "#timeline-mail-#{email.id} .tl-suggestions-title", "1 suggestion de l'agent · 2 éléments à valider"
-    assert_select ".tl-suggestions-bar", text: /1 suggestion de l'agent et 2 éléments à valider/
+    assert_select "#timeline-mail-#{email.id} .tl-suggestions-title", "1 suggestion de l'agent"
+    assert_select ".tl-suggestion", text: /Offre\.pdf/, count: 0
+    assert_select ".tl-suggestions-bar", text: /1 suggestion de l'agent/
     assert_select ".tl-suggestions-bar form[data-turbo-confirm]", 0
   end
 

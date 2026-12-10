@@ -17,7 +17,7 @@
     <% end %>
   </header>
 
-  <% pending = @project.documents.pending.includes(:email).order(received_at: :desc, id: :desc).to_a %>
+  <% pending = PendingReviews.new(@project).pieces %>
   <%= render "documents/pending", project: @project, pieces: pending if pending.any? %>
 
   <% if library.total.zero? %>
