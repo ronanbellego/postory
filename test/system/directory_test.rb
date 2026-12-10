@@ -268,7 +268,10 @@ class DirectoryTest < ApplicationSystemTestCase
     click_button "Toile des échanges"
     wait_for_web_animations
 
-    find(".dir-web-node[data-key='contact-#{marc.id}']").hover
+    # Au milieu de l'écran : en bas, la barre de conversation, fixe, recouvre la toile sur un petit écran (CI)
+    node = find(".dir-web-node[data-key='contact-#{marc.id}']")
+    scroll_to(node, align: :center)
+    node.hover
     assert_selector ".dir-web.dir-web--focus"
     assert_selector ".dir-web-node.is-linked[data-key='contact-#{marc.id}']"
     assert_selector ".dir-web-node--center.is-linked"
