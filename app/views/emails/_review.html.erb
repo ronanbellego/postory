@@ -4,10 +4,14 @@
 <% if record.status == "pending" %>
   <span class="mail-review">
     <span class="mail-review-status">À valider</span>
-    <%= button_to accept, url, method: :patch, params: { status: "accepted" }, class: "ps-pill ps-pill--dark",
-                                                                                form_class: "mail-review-form" %>
-    <%= button_to "Refuser", url, method: :patch, params: { status: "rejected" }, class: "ps-pill ps-pill--quiet",
-                                                                                   form_class: "mail-review-form" %>
+    <%= button_to url, method: :patch, params: { status: "accepted" }, class: "ps-action ps-action--primary",
+                       form_class: "mail-review-form" do %>
+      <%= project_icon(:check, size: 14, stroke_width: 2.2) %><%= accept %>
+    <% end %>
+    <%= button_to url, method: :patch, params: { status: "rejected" }, class: "ps-action ps-action--danger",
+                       form_class: "mail-review-form" do %>
+      <%= project_icon(:close, size: 14) %>Refuser
+    <% end %>
   </span>
 <% elsif record.status == "rejected" %>
   <span class="mail-review-status mail-review-status--rejected">Refusée</span>

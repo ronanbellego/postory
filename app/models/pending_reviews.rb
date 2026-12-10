@@ -1,6 +1,8 @@
-# Pièces jointes à valider d'un projet (#172), rangées sous le mail qui les apporte : rien n'entre dans la
-# Bibliothèque sans validation. Les contacts tirés des en-têtes entrent dans l'Annuaire sans validation (#253).
+# Pièces jointes à valider d'un projet (#172) : rien n'entre dans la Bibliothèque sans validation. Elles se
+# valident en tête de la Bibliothèque (#257) ou dans la fenêtre de leur mail, plus dans la Timeline. Les contacts
+# tirés des en-têtes entrent dans l'Annuaire sans validation (#253).
 #   reviews = PendingReviews.new(project)
+#   reviews.pieces               # toutes les pièces jointes en attente, la plus récente d'abord (Bibliothèque)
 #   reviews.pieces_for(email)    # pièces jointes du mail en attente
 #   reviews.count                # éléments à valider, comptés à part des suggestions de l'agent (#249)
 #   reviews.accept!(email:)      # « Tout accepter » d'un mail, ou du projet sans email
@@ -10,6 +12,10 @@ class PendingReviews
 
   def initialize(project)
     @project = project
+  end
+
+  def pieces
+    pieces_by_email.values.flatten.sort_by { |piece| [-(piece.received_at || piece.created_at).to_i, piece.id] }
   end
 
   def pieces_for(email)
@@ -30,7 +36,8 @@ class PendingReviews
   private
 
   def pieces_by_email
-    @pieces_by_email ||= project.documents.pending.where(email_id: project.emails.select("emails.id"))
+    @pieces_by_email ||= project.documents.pending.includes(:email)
+                                .where(email_id: project.emails.select("emails.id"))
                                 .where.not(id: cited_document_ids).order(:name, :id).group_by(&:email_id)
   end
 

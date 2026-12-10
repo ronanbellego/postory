@@ -17,6 +17,9 @@
     <% end %>
   </header>
 
+  <% pending = PendingReviews.new(@project).pieces %>
+  <%= render "documents/pending", project: @project, pieces: pending if pending.any? %>
+
   <% if library.total.zero? %>
     <p class="lib-empty">La Bibliothèque est vide pour le moment.</p>
   <% else %>

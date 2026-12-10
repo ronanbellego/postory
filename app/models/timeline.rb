@@ -84,14 +84,11 @@ class Timeline
     suggestions_by_email.fetch(email.id, [])
   end
 
-  # Pièces jointes à valider, sous le même mail que les suggestions (#172)
-  def reviews = (@reviews ||= PendingReviews.new(project))
+  # Ce qui attend une décision sous un mail : les suggestions de l'agent. Les pièces jointes à valider se décident
+  # dans la Bibliothèque (#257).
+  def to_examine?(email) = suggestions_for(email).any?
 
-  # Ce qui attend une décision sous un mail : suggestions de l'agent et pièces jointes à valider
-  def to_examine?(email) = suggestions_for(email).any? || reviews.pieces_for(email).any?
-
-  # Nombre de suggestions de l'agent à examiner sous les mails de la Timeline (#41) ;
-  # les éléments à valider se comptent par reviews.count (#249)
+  # Nombre de suggestions de l'agent à examiner sous les mails de la Timeline (#41)
   def suggestion_count = suggestions_by_email.values.sum(&:size)
 
   private
