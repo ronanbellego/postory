@@ -18,11 +18,6 @@ module TestMailbox
     LABEL_PREFIX = "Postory-test".freeze
     MESSAGE_ID_DOMAIN = "test-mailbox.postory.invalid".freeze
     TIME_ZONE = "Paris".freeze
-    MIME_TYPES = {
-      ".pdf" => "application/pdf",
-      ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      ".png" => "image/png"
-    }.freeze
     # Date d'un mail qui arrive « maintenant » : le mail du jour de la démo (#244)
     NOW = "maintenant".freeze
 
@@ -117,22 +112,8 @@ module TestMailbox
       mail.text_part.charset = "UTF-8"
       attachments.each do |attachment|
         name = attachment.fetch("name")
-        mail.attachments[name] = { mime_type: mime_type(name), content: attachment_content(name, attachment["text"]) }
+        mail.attachments[name] = Attachment.build(name, attachment["text"])
       end
-    end
-
-    # Le contenu d'une pièce selon son extension (#244) : PDF, document Word ou image PNG
-    def attachment_content(name, text)
-      case File.extname(name).downcase
-      when ".pdf" then Pdf.render(text)
-      when ".docx" then Docx.render(text)
-      when ".png" then Png.render(name)
-      else raise InvalidScenario, "pièce jointe « #{name} » : seuls les .pdf, .docx et .png sont prévus"
-      end
-    end
-
-    def mime_type(name)
-      MIME_TYPES.fetch(File.extname(name).downcase)
     end
 
     def plain_body(mail, text)
@@ -150,10 +131,9 @@ module TestMailbox
     end
 
     def date(value)
-      zone = ActiveSupport::TimeZone[TIME_ZONE]
-      return zone.now.change(sec: 0) if value.to_s == NOW
+      return ActiveSupport::TimeZone[TIME_ZONE].now.change(sec: 0) if value.to_s == NOW
 
-      zone.parse(value.to_s) || raise(InvalidScenario, "date illisible : #{value}")
+      ActiveSupport::TimeZone[TIME_ZONE].parse(value.to_s) || raise(InvalidScenario, "date illisible : #{value}")
     end
   end
 end
