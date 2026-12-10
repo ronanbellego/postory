@@ -6,6 +6,12 @@ module MetaTagsHelper
     content_for(:title).presence || meta_default(:title)
   end
 
+  # Titre d'une page (#217), du plus précis au plus général, suivi du nom de l'application :
+  #   page_title "Timeline", @project.title   # => « Timeline · Achat appartement · Emailia.me »
+  def page_title(*parts)
+    provide :title, [*parts, app_name].compact_blank.join(" · ")
+  end
+
   def meta_description
     content_for(:meta_description).presence || meta_default(:description)
   end

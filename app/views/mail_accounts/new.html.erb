@@ -1,6 +1,7 @@
 <%# Connexion de Gmail, dans une fenêtre par-dessus l'accueil : ce qu'Emailia.me lira et ce qu'il ne fera jamais, %>
 <%# puis le départ vers l'autorisation Google. Ouverte directement (ou au retour d'un échec), elle s'affiche %>
 <%# par-dessus l'accueil. %>
+<% page_title "Connecter Gmail", "Mon compte" %>
 <%= render template: "projects/index" unless turbo_frame_request? %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>

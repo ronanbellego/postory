@@ -30,7 +30,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1.home-greeting", /\A(Bonjour|Bon après-midi|Bonsoir) Pauline\z/
     assert_select ".home-message"
-    assert_select "title", "Accueil · Emailia.me"
+    assert_select "title", "Accueil · Mes projets · Emailia.me"
     assert_select ".home-projects h2", "Vos projets"
     assert_select ".home-card.ps-glass:not(.home-card--archived)", 2
     assert_select "link[href*='fonts.googleapis.com']", 0

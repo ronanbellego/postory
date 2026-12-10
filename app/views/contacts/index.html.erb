@@ -1,4 +1,5 @@
 <%# Après une modification (rôle, organisation), Turbo met la page à jour sur place %>
+<% page_title "Annuaire", @project.title %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <%# Annuaire : le nom de la page et le choix de la vue (contacts ou toile des échanges), la recherche, %>

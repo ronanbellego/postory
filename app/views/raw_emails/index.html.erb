@@ -1,7 +1,7 @@
 <%# Données brutes du projet (#19, maquette « Données brutes du projet ») : les mails tels qu'Emailia.me les a lus, %>
 <%# avec ce que l'agent en a repéré. Un mail s'ouvre dans une fenêtre (en-têtes, corps, résultat de l'agent), %>
 <%# d'où on peut le retirer du projet ; un mail retiré se remet depuis le filtre « Retirés du projet ». %>
-<% content_for :title, "Données brutes · #{@project.title} · #{app_name}" %>
+<% page_title "Données brutes", @project.title %>
 
 <% filter_path = ->(filter) { project_raw_emails_path(@project, filter:) } %>
 <% if turbo_frame_request? %>
