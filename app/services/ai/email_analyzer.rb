@@ -4,13 +4,12 @@ require_relative "analysis_context_builder"
 
 module Ai
   class EmailAnalyzer
-    PROMPT_VERSION = "global_v2" # v2 : une phase pour chaque événement, échéance et tâche (#197)
+    # v3 : synthèse, événements, tâches et pièces seulement ; Timeline et décisions connues, existing_id (#230)
+    PROMPT_VERSION = "global_v3"
     MAX_OUTPUT_TOKENS = 8_000
 
-    RESULT_ARRAY_FIELDS = %w[
-      participants events deadlines tasks amounts
-      decisions documents project_updates open_questions
-    ].freeze
+    # Rubriques de la réponse (#230) : la synthèse, puis les événements, les tâches et les pièces
+    RESULT_ARRAY_FIELDS = %w[events tasks documents].freeze
 
     def initialize(client: Client.new, context_builder_factory: nil)
       @client = client

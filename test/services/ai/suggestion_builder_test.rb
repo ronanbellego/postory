@@ -2,6 +2,8 @@ require "test_helper"
 
 module Ai
   class SuggestionBuilderTest < ActiveSupport::TestCase
+    include ReadingTestHelper
+
     setup do
       user = User.create!(
         email: "suggestions@example.com",
@@ -26,13 +28,15 @@ module Ai
       )
     end
 
-    test "creates suggestions from the five supported result categories" do
-      assert_difference "Suggestion.count", 5 do
+    # Synthèse, événements, tâches et pièces seulement (#230) : les échéances et montants d'une ancienne lecture
+    # ne deviennent plus des suggestions
+    test "creates suggestions from the events, tasks and documents only" do
+      assert_difference "Suggestion.count", 3 do
         SuggestionBuilder.new(analysis: @analysis).call
       end
 
       kinds = @analysis.suggestions.pluck(:kind).sort
-      assert_equal %w[amount document event task task], kinds
+      assert_equal %w[document event task], kinds
     end
 
     test "preserves evidence, source reference and confidence" do
@@ -64,9 +68,9 @@ module Ai
     test "does not convert contextual result categories into suggestions" do
       SuggestionBuilder.new(analysis: @analysis).call
 
-      assert_equal 5, @analysis.suggestions.count
+      assert_equal 3, @analysis.suggestions.count
       assert_empty @analysis.suggestions.where(
-        kind: %w[participant decision project_update open_question]
+        kind: %w[amount participant decision project_update open_question]
       )
     end
 
@@ -98,6 +102,45 @@ module Ai
       assert_equal "accepted", project.suggestions.find_by!(kind: "event").status
     end
 
+    test "does not propose an element twice in one reading, nor what was refused or is still pending (#230)" do
+      project = project_of_the_mail
+      suggestion_for(project, @email, title: "Signature du compromis", kind: "event", status: "rejected")
+      suggestion_for(project, @email, title: "Envoyer le dossier au notaire", status: "pending")
+      result = valid_result
+      result["tasks"] << result["tasks"].first.merge("title" => "signature du Compromis !", "due_at" => "2027-02-01")
+      @analysis.update!(result:)
+
+      SuggestionBuilder.new(analysis: @analysis).call
+
+      assert_equal ["document"], @analysis.suggestions.pluck(:kind)
+    end
+
+    test "turns an element of the Timeline modified by the mail into an update, not a duplicate (#230)" do
+      project = project_of_the_mail
+      signature = project.events.create!(kind: "event", title: "Signature du compromis",
+                                         starts_on: Date.new(2026, 10, 1))
+      task = project.events.create!(kind: "task", title: "Préparer les pièces", status: "open", phase: "Achat")
+      result = valid_result
+      result["tasks"].first.merge!("existing_id" => task.id, "status" => "completed", "phase" => "Autre")
+      @analysis.update!(result:)
+
+      SuggestionBuilder.new(analysis: @analysis).call
+
+      update = @analysis.suggestions.find_by!(event: signature)
+      assert_equal({ "starts_on" => ["2026-10-01", "2026-10-20"] }, update.proposed_changes)
+      assert_equal({ "status" => %w[open done] }, @analysis.suggestions.find_by!(event: task).proposed_changes)
+      assert_equal 2, project.events.count
+    end
+
+    test "proposes nothing when the mail changes nothing to the element of the Timeline (#230)" do
+      project = project_of_the_mail
+      project.events.create!(kind: "event", title: "Signature du compromis", starts_on: Date.new(2026, 10, 20))
+
+      SuggestionBuilder.new(analysis: @analysis).call
+
+      assert_nil @analysis.suggestions.find_by(kind: "event")
+    end
+
     test "computes a fingerprint that ignores what changes from one reading to the next" do
       task = { "title" => "Envoyer le dossier ", "due_at" => "2026-10-15", "confidence" => 0.9, "evidence" => "a" }
 
@@ -109,6 +152,13 @@ module Ai
     end
 
     private
+
+    def project_of_the_mail
+      project = Project.create!(title: "Achat appartement")
+      project.project_emails.create!(email: @email, source: "label")
+      @analysis.update!(project:)
+      project
+    end
 
     def valid_result
       JSON.parse(

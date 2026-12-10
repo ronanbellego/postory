@@ -69,4 +69,22 @@ class EventTest < ActiveSupport::TestCase
     assert_nil @project.events.create!(kind: "task", title: "RIB", phase: "  ").phase
     assert_equal "Financement", @project.events.create!(kind: "task", title: "Prêt", phase: " Financement ").phase
   end
+
+  test "notes its creation and its modifications in its history, not a save that changes nothing (#230)" do
+    event = @project.events.new(kind: "task", title: "Envoyer le RIB", ends_on: Date.new(2027, 1, 15), status: "open")
+    event.save_with_history!
+    event.update_with_history!({ ends_on: Date.new(2027, 1, 22), title: "Envoyer le RIB" })
+    event.update_with_history!({ title: "Envoyer le RIB" })
+
+    assert_equal %w[created updated], event.event_changes.map(&:action)
+    assert_equal({ "ends_on" => %w[2027-01-15 2027-01-22] }, event.event_changes.last.field_changes)
+  end
+
+  test "recognises two titles of the same element (#230)" do
+    assert Event.similar_titles?("Signature du compromis", "signature du Compromis !")
+    assert Event.similar_titles?("Envoyer le RIB au notaire", "Envoyer le RIB au notaire avant vendredi")
+    assert Event.similar_titles?("Échéance du prêt", "echeance du pret")
+    assert_not Event.similar_titles?("Signature", "Signature de l'acte authentique")
+    assert_not Event.similar_titles?("Appeler la banque", "Appeler le notaire")
+  end
 end

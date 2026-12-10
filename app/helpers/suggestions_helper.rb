@@ -11,8 +11,11 @@ module SuggestionsHelper
     SUGGESTION_STATUSES.fetch(suggestion.status, suggestion.status.humanize)
   end
 
-  # L'intitulé corrigé par l'utilisateur (#40), sinon celui de l'agent
+  # L'intitulé corrigé par l'utilisateur (#40), sinon celui de l'agent ; pour une mise à jour (#230), celui de
+  # l'élément existant
   def suggestion_title(suggestion)
+    return suggestion_update_title(suggestion) if suggestion.update? && suggestion.event
+
     payload = suggestion.payload || {}
     corrected = suggestion.corrections["title"].presence
     corrected || payload["title"].presence || payload["label"].presence || payload["filename"].presence ||
@@ -23,7 +26,8 @@ module SuggestionsHelper
   # Le bouton dit où va l'élément accepté : la Timeline, ou la Bibliothèque pour une pièce jointe au mail.
   # Une pièce seulement citée, sans fichier, n'a rien à classer : « Accepter ».
   def suggestion_accept_label(suggestion)
-    if suggestion.view == "timeline" then "Ajouter à la Timeline"
+    if suggestion.update? then "Mettre à jour"
+    elsif suggestion.view == "timeline" then "Ajouter à la Timeline"
     elsif suggestion.document then "Ajouter à la Bibliothèque"
     else "Accepter"
     end
@@ -41,7 +45,9 @@ module SuggestionsHelper
 
   # Message affiché après l'acceptation : ce qui a changé dans le projet
   def suggestion_accepted_notice(suggestion)
-    if suggestion.view == "timeline"
+    if suggestion.update?
+      "« #{suggestion.event.title} » a été mise à jour dans la Timeline."
+    elsif suggestion.view == "timeline"
       "« #{suggestion_title(suggestion)} » a été ajoutée à la Timeline."
     elsif suggestion.document
       "« #{suggestion.document.name} » a été classée dans la Bibliothèque."
@@ -64,7 +70,8 @@ module SuggestionsHelper
   def suggestion_outcome(suggestion)
     return unless suggestion.status == "accepted"
 
-    outcome = if suggestion.view == "timeline" then "ajoutée à la Timeline"
+    outcome = if suggestion.update? then "mise à jour dans la Timeline"
+              elsif suggestion.view == "timeline" then "ajoutée à la Timeline"
               elsif suggestion.document_id then "classée dans la Bibliothèque"
               end
     suggestion.corrections.present? && outcome ? "modifiée puis #{outcome}" : outcome
@@ -78,9 +85,12 @@ module SuggestionsHelper
   end
 
   # Une suggestion sous son mail dans la Timeline, dans les mots de la vue qu'elle alimente :
-  # [nature, intitulé, précision]. Une tâche est « À faire », comme dans la frise.
+  # [nature, intitulé, précision]. Une tâche est « À faire », comme dans la frise. Une mise à jour (#230) donne
+  # les changements, l'ancienne valeur barrée.
   def suggestion_line(suggestion, today:)
     payload = suggestion.payload || {}
+    return suggestion_update_line(suggestion, today) if suggestion.update? && suggestion.event
+
     case suggestion.kind
     when "event" then suggestion_event_line(suggestion, payload, today)
     when "task" then suggestion_task_line(suggestion, payload, today)
@@ -90,6 +100,15 @@ module SuggestionsHelper
   end
 
   private
+
+  def suggestion_update_title(suggestion)
+    suggestion.corrections["title"].presence || suggestion.event.title
+  end
+
+  def suggestion_update_line(suggestion, today)
+    parts = event_change_parts(suggestion.event, suggestion.proposed_changes, today:)
+    ["Mise à jour", suggestion_title(suggestion), safe_join(parts, " · ")]
+  end
 
   def suggestion_event_line(suggestion, payload, today)
     starts = suggestion_payload_date(payload["starts_at"] || payload["due_at"], today)

@@ -22,6 +22,8 @@ class Suggestion < ApplicationRecord
   belongs_to :email_analysis, inverse_of: :suggestions
   belongs_to :project, optional: true
   belongs_to :document, optional: true
+  # Élément de la Timeline que la suggestion met à jour (#230) : vide pour une création
+  belongs_to :event, optional: true
 
   scope :pending, -> { where(status: "pending") }
   # Suggestions validées ou refusées : l'historique des décisions d'un mail (#175)
@@ -68,6 +70,12 @@ class Suggestion < ApplicationRecord
     status == "pending" && (view == "timeline" || document.present?)
   end
 
+  # Mise à jour d'un élément existant de la Timeline plutôt qu'un ajout (#230)
+  def update? = event_id.present?
+
+  # Changements proposés à l'élément existant : { "ends_on" => ["2027-01-15", "2027-01-22"] }
+  def proposed_changes = payload.to_h.fetch("changes", {})
+
   # Corrections saisies par l'utilisateur avant d'accepter (#40) : { "title" => …, "ends_on" => … }
   def corrections
     payload.to_h.fetch("corrections", {})
@@ -77,6 +85,8 @@ class Suggestion < ApplicationRecord
   # l'enregistrer : l'acceptation et le formulaire « Modifier » partent du même brouillon (#40). Une date
   # illisible lève InvalidDate ; avec strict: false, le champ reste vide, à compléter dans le formulaire.
   def draft_event(project, strict: true)
+    return updated_event if update?
+
     dates = if kind == "event"
               { starts_on: payload_date("starts_at", strict:), ends_on: payload_date("ends_at", strict:) }
             else
@@ -104,6 +114,12 @@ class Suggestion < ApplicationRecord
   end
 
   private
+
+  # L'élément existant avec les changements proposés, sans l'enregistrer
+  def updated_event
+    event.assign_attributes(proposed_changes.transform_values(&:last))
+    event
+  end
 
   def draft_task_status
     return unless kind == "task"

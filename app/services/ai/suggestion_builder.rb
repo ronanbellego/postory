@@ -3,11 +3,10 @@ require "json"
 
 module Ai
   class SuggestionBuilder
+    # Synthèse, événements, tâches et pièces seulement (#230)
     MAPPINGS = {
       "events" => "event",
-      "deadlines" => "task",
       "tasks" => "task",
-      "amounts" => "amount",
       "documents" => "document"
     }.freeze
 
@@ -20,6 +19,7 @@ module Ai
       project = @analysis.project || unique_project
 
       @analysis.with_lock do
+        @timeline_guard = TimelineSuggestionGuard.new(project:, analysis: @analysis)
         MAPPINGS.each do |field, kind|
           Array(@analysis.result[field]).each do |item|
             create_suggestion(item, kind, project)
@@ -41,9 +41,15 @@ module Ai
 
     # Une proposition déjà faite au projet, par une lecture précédente du fil, n'est pas recréée : une tâche
     # acceptée ou refusée ne revient pas en attente (#148)
+    #
+    # Un événement ou une tâche passe en plus par TimelineSuggestionGuard (#230) : pas de doublon, et une mise à
+    # jour plutôt qu'un ajout quand il est déjà dans la Timeline.
     def create_suggestion(item, kind, project)
       attributes = suggestion_attributes(item, kind, project)
       return if already_proposed?(project, attributes.fetch(:fingerprint))
+
+      attributes = @timeline_guard.call(item, attributes) if Suggestion::VIEWS[kind] == "timeline"
+      return unless attributes
 
       Suggestion.find_or_create_by!(
         email_analysis: @analysis,
@@ -123,8 +129,6 @@ module Ai
       project.suggestions.where(fingerprint:).where.not(email_analysis: @analysis).exists?
     end
 
-    def fingerprint(kind, item)
-      Suggestion.fingerprint_for(kind, item)
-    end
+    def fingerprint(kind, item) = Suggestion.fingerprint_for(kind, item)
   end
 end

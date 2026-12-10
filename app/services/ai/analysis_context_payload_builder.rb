@@ -57,7 +57,7 @@ module Ai
         current_email: current_email_payload,
         previous_thread_messages: thread_payloads(context[:messages]),
         project_context_messages: project_payloads(context[:project_messages]),
-        projects: context[:projects].map { |project| project_payload(project) },
+        projects: context[:projects].map { |project| project_payload(project, thread_email_ids(context)) },
         previous_analyses: context[:analyses].map { |analysis| analysis_payload(analysis) },
         **payload_messages(context)
       }
@@ -78,9 +78,10 @@ module Ai
       }
     end
 
-    def project_payload(project)
-      ProjectContextPayloadBuilder.new.call(project)
-    end
+    # Les décisions du fil passent en premier dans le contexte du projet (#230)
+    def project_payload(project, thread_email_ids) = ProjectContextPayloadBuilder.new.call(project, thread_email_ids:)
+
+    def thread_email_ids(context) = [@email.id, *context[:messages].map(&:id)]
 
     def analysis_payload(analysis)
       result = analysis.result.is_a?(Hash) ? analysis.result : {}
@@ -95,9 +96,7 @@ module Ai
     end
 
     def previous_facts(result)
-      fields = %w[events deadlines tasks amounts decisions project_updates]
-
-      result.slice(*fields).transform_values { |items| Array(items).first(3) }
+      result.slice("events", "deadlines", "tasks").transform_values { |items| Array(items).first(3) }
     end
 
     def context_snapshot(context)

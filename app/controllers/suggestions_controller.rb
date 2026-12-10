@@ -12,7 +12,8 @@ class SuggestionsController < ApplicationController
   # Accepte la suggestion avec les valeurs corrigées. Depuis la Timeline, la vue se rafraîchit ; depuis la
   # fenêtre du mail, on y revient.
   def update
-    Ai::SuggestionAcceptor.new(suggestion: @suggestion, project: @project, corrections: correction_params).call
+    Ai::SuggestionAcceptor.new(suggestion: @suggestion, project: @project, corrections: correction_params,
+                               user: current_user).call
     flash[:notice] = helpers.suggestion_accepted_notice(@suggestion)
     after_correction
   rescue ActiveRecord::RecordInvalid => e
@@ -27,7 +28,8 @@ class SuggestionsController < ApplicationController
   def accept
     Ai::SuggestionAcceptor.new(
       suggestion: @suggestion,
-      project: @project
+      project: @project,
+      user: current_user
     ).call
 
     redirect_to_email(notice: helpers.suggestion_accepted_notice(@suggestion))

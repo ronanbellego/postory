@@ -19,6 +19,32 @@ module Ai
       assert_equal "accepted", suggestion.reload.status
     end
 
+    test "notes the creation in the history of the element, with the mail it comes from (#230)" do
+      user = User.create!(email: "suivi@example.com", password: "Password-123!", confirmed_at: Time.current)
+      suggestion = suggestion_for(@project, @email, title: "Envoyer le RIB")
+
+      event = SuggestionAcceptor.new(suggestion:, project: @project, user:).call
+
+      change = event.event_changes.sole
+      assert_equal ["created", user, suggestion, @email], [change.action, change.user, change.suggestion, change.email]
+    end
+
+    test "updates the element of the Timeline instead of adding a duplicate, and notes the change (#230)" do
+      task = @project.events.create!(kind: "task", title: "Envoyer le RIB", ends_on: Date.new(2027, 1, 15),
+                                     status: "open")
+      suggestion = suggestion_for(@project, @email, title: "Envoyer le RIB",
+                                                    payload: { "changes" => { "ends_on" => %w[2027-01-15 2027-01-22],
+                                                                              "status" => %w[open done] } })
+      suggestion.update!(event: task)
+
+      assert_no_difference("Event.count") { assert_equal task, accept(suggestion) }
+
+      assert_equal [Date.new(2027, 1, 22), "done"], [task.reload.ends_on, task.status]
+      change = task.event_changes.sole
+      assert_equal ["updated", suggestion, @email], [change.action, change.suggestion, change.email]
+      assert_equal({ "ends_on" => %w[2027-01-15 2027-01-22], "status" => %w[open done] }, change.field_changes)
+    end
+
     test "gives the event the phase proposed by the agent, written like the existing one (#197)" do
       @project.events.create!(kind: "event", title: "Signature", phase: "Financement")
       task = suggestion_for(@project, @email, title: "Envoyer le RIB", payload: { "phase" => " financement " })

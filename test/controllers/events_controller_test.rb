@@ -262,6 +262,21 @@ class EventsControllerTest < ActionDispatch::IntegrationTest
     assert_equal Date.new(2026, 12, 12), task.reload.ends_on
   end
 
+  test "notes the manual additions and modifications in the history shown with the element (#230)" do
+    @user.update!(first_name: "Pauline")
+    sign_in @user
+    post project_events_path(@project), params: { event: { kind: "task", title: "Envoyer le RIB", ends_on: "2026-11-27" } }
+    task = @project.events.find_by!(title: "Envoyer le RIB")
+
+    patch project_event_path(@project, task), params: { event: { ends_on: "2026-12-12" } }
+
+    assert_equal [%w[created updated], [@user, @user]], [task.event_changes.map(&:action), task.event_changes.map(&:user)]
+    get project_event_path(@project, task), headers: { "Turbo-Frame" => "modal" }
+    assert_select ".ps-history li", text: /Modifiée par Pauline.*échéance\s+27 nov\.\s+→\s+12 déc\./m
+    assert_select ".ps-history del", "27 nov."
+    assert_select ".ps-history li", text: /Ajoutée par Pauline/
+  end
+
   test "refuses an unknown status" do
     task = @project.events.create!(kind: "task", title: "Envoyer le RIB", status: "open")
     sign_in @user
