@@ -1,6 +1,7 @@
 module Ai
   # Accepte une suggestion de l'agent et met à jour la vue qu'elle alimente (#40, #175) :
-  # - un événement ou une tâche est ajouté à la Timeline (renvoie l'Event créé) ;
+  # - un événement ou une tâche est ajouté à la Timeline (renvoie l'Event créé) ; une suggestion de mise à jour
+  #   (event_id, #230) modifie l'élément existant. Création et modification sont notées dans son suivi ;
   # - une pièce citée classe la pièce jointe correspondante dans la Bibliothèque (renvoie le Document) : son
   #   étiquette, si elle n'en a pas et que le type donné par l'agent en contient une connue, et sa note, si elle
   #   n'en a pas. Rien de ce que l'utilisateur a saisi n'est écrasé ;
@@ -17,9 +18,10 @@ module Ai
     EVENT_FIELDS = %w[title starts_on ends_on contact_id phase].freeze
     DOCUMENT_FIELDS = %w[tag note].freeze
 
-    def initialize(suggestion:, project:, corrections: {})
+    def initialize(suggestion:, project:, corrections: {}, user: nil)
       @suggestion = suggestion
       @project = project
+      @user = user
       @corrections = corrections.to_h.stringify_keys
     end
 
@@ -42,6 +44,7 @@ module Ai
 
       raise InvalidSuggestion, "Cette suggestion n'est plus en attente." unless @suggestion.status == "pending"
 
+      return if @suggestion.update?
       return unless @suggestion.kind == "task" && @suggestion.payload["status"] == "cancelled"
 
       raise InvalidSuggestion, "Une tâche annulée ne peut pas être ajoutée à la Timeline."
@@ -73,9 +76,15 @@ module Ai
     def save_corrected(record, fields)
       proposed = record.attributes.slice(*fields)
       record.assign_attributes(@corrections.slice(*fields).transform_values(&:presence))
-      record.save!
+      save(record)
       changes = record.attributes.slice(*fields).reject { |field, value| value == proposed[field] }
       [record, changes.transform_values(&:as_json)]
+    end
+
+    def save(record)
+      return record.save! unless record.is_a?(Event)
+
+      record.save_with_history!(by: @user, suggestion: @suggestion, email: @suggestion.email)
     end
   end
 end

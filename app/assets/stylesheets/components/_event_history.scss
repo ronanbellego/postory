@@ -1,0 +1,42 @@
+// Suivi d'un événement ou d'une tâche (#230) : création et modifications, l'ancienne valeur barrée.
+// Aussi les changements proposés par une suggestion de mise à jour.
+.ps-history {
+  margin: 13px 0 8px;
+  font-size: 14px;
+}
+
+.ps-history-title {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ps-label-secondary);
+}
+
+.ps-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 5px 0;
+    border-top: 1px solid var(--ps-separator);
+  }
+}
+
+.ps-history-meta {
+  font-size: 13px;
+  color: var(--ps-label-secondary);
+}
+
+.ps-history-changes,
+.mail-suggestion-changes {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ps-history del,
+.mail-suggestion-changes del,
+.tl-suggestion-detail del {
+  color: var(--ps-label-secondary);
+}

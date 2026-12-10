@@ -1,0 +1,28 @@
+<%# Suivi d'un événement ou d'une tâche (#230) : sa création, puis chaque modification, à la main ou par une %>
+<%# suggestion de l'agent acceptée, avec le mail d'où elle vient. Rien pour un élément sans suivi. %>
+<%# locals: (event:, today: Date.current) %>
+<% changes = event.event_changes %>
+<% if changes.any? %>
+  <section class="ps-history" aria-label="Suivi de « <%= event.title %> »">
+    <h3 class="ps-history-title">Suivi</h3>
+    <ol class="ps-history-list">
+      <% changes.reverse_each do |change| %>
+        <li>
+          <span class="ps-history-meta">
+            <%= event_change_author(change) %>, <%= event_change_date(change) %>
+            <% if change.email %>
+              · <%= link_to change.email.subject.presence || "(Sans objet)",
+                            project_email_path(event.project_id, change.email), data: { turbo_frame: "modal" } %>
+            <% end %>
+          </span>
+          <% parts = event_change_parts(event, change.field_changes, today:) %>
+          <% if parts.any? %>
+            <ul class="ps-history-changes">
+              <% parts.each do |part| %><li><%= part %></li><% end %>
+            </ul>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+<% end %>

@@ -23,9 +23,8 @@
 
   <% if analysis.status == "completed" %>
     <%= render "emails/suggestions",
-               suggestions: analysis.suggestions.order(:kind, :created_at),
-               project: project,
-               analysis_result: analysis.result %>
+               suggestions: analysis.suggestions.includes(:event).order(:kind, :created_at),
+               project: project %>
 
     <details class="mail-raw">
       <summary>Résultat complet de l'agent (JSON)</summary>

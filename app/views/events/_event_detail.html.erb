@@ -28,6 +28,8 @@
   <% end %>
 </dl>
 
+<%= render "events/history", event:, today: timeline.today %>
+
 <div class="tl-task-actions">
   <button type="button" class="tl-chip" data-action="inline-edit#edit" data-inline-edit-target="view">
     Modifier<span class="visually-hidden"> « <%= event.title %> »</span>

@@ -2,10 +2,7 @@ require "test_helper"
 
 module Ai
   class EmailAnalyzerTest < ActiveSupport::TestCase
-    RESULT_FIELDS = %w[
-      participants events deadlines tasks amounts
-      decisions documents project_updates open_questions
-    ].freeze
+    RESULT_FIELDS = %w[events tasks documents].freeze
 
     Analysis = Struct.new(:email, :project)
 
@@ -54,7 +51,7 @@ module Ai
 
       assert_equal "Email à analyser", client.arguments[:input]
       assert_equal 8_000, client.arguments[:max_output_tokens]
-      assert_equal "global_v2", output["prompt_version"]
+      assert_equal "global_v3", output["prompt_version"]
       assert_equal "openai", output["provider"]
       assert_equal "test-model", output["model"]
       assert_equal @snapshot, output["context_snapshot"]

@@ -27,6 +27,8 @@
       <% end %>
     </dl>
 
+    <%= render "events/history", event: @event %>
+
     <p class="dialog-elsewhere">
       <%= link_to "Voir dans la Timeline", project_events_path(@project, anchor: "timeline-#{@event.kind}-#{@event.id}"),
                   data: { turbo_frame: "_top" } %>

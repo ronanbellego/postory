@@ -6,7 +6,8 @@ class SuggestionAcceptancesController < ApplicationController
   def create
     suggestions = @project.suggestions_to_examine.order(:created_at, :id)
     suggestions = suggestions.where(email_id: params[:email_id]) if params[:email_id].present?
-    result = Ai::SuggestionBatchAcceptor.new(project: @project, suggestions: suggestions.to_a).call
+    result = Ai::SuggestionBatchAcceptor.new(project: @project, suggestions: suggestions.to_a,
+                                             user: current_user).call
 
     redirect_to destination, status: :see_other, notice: helpers.suggestion_batch_notice(result)
   end
