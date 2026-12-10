@@ -366,7 +366,7 @@ Les colonnes `origin` et `author_id` gagnent à être créées dès la V1, avec 
 ## Décisions prises
 
 - **Phases** : pas de table `phases`. La phase est un texte libre dans `events`, et un événement peut exister sans phase ; `events` porte donc directement un `project_id`.
-- **Organisations** : pas de table `organizations`. L'organisation est un texte libre dans `contacts`, prérempli à partir du domaine de l'adresse.
+- **Organisations** : pas de table `organizations`. L'organisation est un texte libre dans `contacts`, prérempli à partir du domaine de l'adresse. Le niveau `example` des domaines réservés aux exemples (`example.com`, `example.org`, `example.net`) est ignoré : `etude-legall.example.org` donne « Étude Legall » (#243).
 - **Adresses et participants** : pas de table `email_addresses` ni `email_participants`. L'expéditeur, les destinataires et les copies sont stockés dans `emails`, en texte et en tableaux PostgreSQL normalisés, et un contact se relie à ses mails par son adresse.
 - **Événements et actions** : une seule table `events`, distinguée par `kind`.
 - **Versions des pièces** : pas de table `document_versions`. Chaque version est une ligne de `documents`, rattachée à la première version par `original_id`.

@@ -198,7 +198,16 @@
               ]
             },
             "document_type": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "contrat et acte",
+                "offre de prêt",
+                "diagnostic",
+                "justificatif",
+                "plans et photos",
+                "copropriété",
+                "autre"
+              ]
             },
             "description": {
               "type": "string"

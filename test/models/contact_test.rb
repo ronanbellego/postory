@@ -42,6 +42,13 @@ class ContactTest < ActiveSupport::TestCase
     assert_nil Contact.organization_for(nil)
   end
 
+  test "skips the reserved example domain to deduce the organization (#243)" do
+    assert_equal "Étude Legall", Contact.organization_for("anne.legall@etude-legall.example.org")
+    assert_equal "Lilas Immobilier", Contact.organization_for("julien@lilas-immobilier.example.com")
+    assert_nil Contact.organization_for("patrick.guillou@example.org")
+    assert_nil Contact.organization_for("maud@example.net")
+  end
+
   test "shows its name, or its address without one" do
     assert_equal "Claire Dubois", @project.contacts.new(name: "Claire Dubois", address: "c@etude.fr").display_name
     assert_equal "c@etude.fr", @project.contacts.new(address: "c@etude.fr").display_name
@@ -53,6 +60,7 @@ class ContactTest < ActiveSupport::TestCase
     assert_equal "etude.co.uk", Contact.website_domain_for("a@etude.co.uk")
     assert_nil Contact.website_domain_for("a@gmail.com")
     assert_nil Contact.website_domain_for("claire@etude-dubois.example")
+    assert_nil Contact.website_domain_for("anne.legall@etude-legall.example.org")
     assert_nil Contact.website_domain_for(nil)
   end
 

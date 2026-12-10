@@ -51,7 +51,7 @@ module Ai
 
       assert_equal "Email à analyser", client.arguments[:input]
       assert_equal 8_000, client.arguments[:max_output_tokens]
-      assert_equal "global_v3", output["prompt_version"]
+      assert_equal "global_v4", output["prompt_version"]
       assert_equal "openai", output["provider"]
       assert_equal "test-model", output["model"]
       assert_equal @snapshot, output["context_snapshot"]

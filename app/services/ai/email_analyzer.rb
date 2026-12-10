@@ -5,7 +5,8 @@ require_relative "analysis_context_builder"
 module Ai
   class EmailAnalyzer
     # v3 : synthèse, événements, tâches et pièces seulement ; Timeline et décisions connues, existing_id (#230)
-    PROMPT_VERSION = "global_v3"
+    # v4 : type de pièce choisi parmi les étiquettes de la Bibliothèque, une phase pour chaque élément (#243)
+    PROMPT_VERSION = "global_v4"
     MAX_OUTPUT_TOKENS = 8_000
 
     # Rubriques de la réponse (#230) : la synthèse, puis les événements, les tâches et les pièces

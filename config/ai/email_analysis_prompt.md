@@ -56,6 +56,15 @@ Lorsqu'un document est fourni, distingue clairement ce qui est indiqué dans le 
 
 Ne suppose pas qu'un document mentionné dans un email a effectivement été transmis si son contenu n'est pas fourni.
 
+Donne à chaque pièce un type (document_type) choisi dans cette liste, écrit exactement ainsi :
+- « contrat et acte » : compromis, promesse, acte de vente, contrat, avenant, procuration ;
+- « offre de prêt » : offre de prêt, accord de principe, tableau d'amortissement ;
+- « diagnostic » : diagnostics techniques, DPE, état des risques, rapport d'expertise ;
+- « justificatif » : pièce d'identité, bulletin de salaire, avis d'imposition, relevé de compte, attestation, facture ;
+- « plans et photos » : plans, photos, croquis ;
+- « copropriété » : règlement de copropriété, procès-verbal d'assemblée générale, état daté, appel de fonds ;
+- « autre » : toute pièce qui n'entre dans aucun de ces types.
+
 4. CONTINUITE DES ECHANGES
 
 Utilise les messages précédents du même fil et les analyses précédentes du projet.
@@ -97,6 +106,8 @@ Rattache chaque événement, échéance et tâche à la phase du dossier dont il
 Le contexte du projet donne les phases déjà utilisées (project.phases). Reprends en priorité l'une d'elles, écrite exactement de la même façon.
 
 N'en propose une nouvelle que si aucune ne convient : un nom court de deux à quatre mots, sans date ni nom de personne, assez général pour regrouper plusieurs éléments.
+
+Donne une phase à chaque événement et à chaque tâche. Quand project.phases est vide, c'est à toi de créer les premières phases du dossier. N'utilise null que pour un élément qui ne relève d'aucune étape du dossier.
 
 Utilise null si l'élément ne relève clairement d'aucune étape.
 

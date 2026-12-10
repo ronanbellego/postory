@@ -32,11 +32,20 @@ module Ai
       assert_includes prompt, "existing_id"
     end
 
+    test "lets the agent choose the type of a piece among the tags of the Library, or « autre » (#243)" do
+      schema = JSON.parse(Rails.root.join("config/ai/email_analysis_schema.json").read)
+      document_type = schema.dig("schema", "properties", "documents", "items", "properties", "document_type")
+
+      assert_equal Document::TAGS + ["autre"], document_type["enum"]
+      Document::TAGS.each { |tag| assert_equal tag, Document.known_tag(tag) }
+    end
+
     test "tells the agent to reuse the phases of the project (#197)" do
       prompt = Rails.root.join("config/ai/email_analysis_prompt.md").read
 
       assert_includes prompt, "PHASES DU DOSSIER"
       assert_includes prompt, "project.phases"
+      assert_includes prompt, "Donne une phase à chaque événement et à chaque tâche" # #243
     end
   end
 end
