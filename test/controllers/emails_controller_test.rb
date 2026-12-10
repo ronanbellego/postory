@@ -83,7 +83,8 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".mail-suggestion-kind", "Événement"
     assert_select ".mail-suggestion-status--pending", "À examiner"
     assert_select ".mail-suggestion", /20 octobre 2026/
-    assert_select ".mail-suggestion-actions button.ps-pill--dark", "Ajouter à la Timeline"
+    # Les mêmes boutons que dans la Timeline (#225) : « Accepter », le détail en bulle
+    assert_select ".mail-suggestion-actions button.ps-action--primary[title=?]", "Ajouter à la Timeline", text: /\AAccepter/
   end
 
   test "keeps the history of what was accepted or refused, whatever the reading that proposed it (#175)" do
@@ -113,7 +114,7 @@ class EmailsControllerTest < ActionDispatch::IntegrationTest
     assert_equal %w[DPE.pdf Signer],
                  css_select(".mail-suggestions:not(.mail-decisions) .mail-suggestion-title").map(&:text).sort
     assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion-status--rejected", "Refusée"
-    assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion-actions button", "Refuser"
+    assert_select ".mail-suggestions:not(.mail-decisions) .mail-suggestion-actions button", /\ARefuser : /
     assert_select "#email-decisions" do
       assert_select "h3", /Historique des décisions\s*\(2\)/
       assert_select ".mail-decision", 2

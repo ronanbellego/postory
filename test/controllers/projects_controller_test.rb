@@ -269,11 +269,11 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
           assert_select ".tl-phase[title='Phase proposée']", "Financement"
         end
         assert_select ".tl-suggestion .tl-phase", 1
-        # Boutons ronds (#41) : le libellé en bulle et pour les lecteurs d'écran, avec le titre de la suggestion
+        # Boutons communs (#225) : « Accepter », le détail en bulle, le titre de la suggestion pour les lecteurs d'écran
         assert_select "form[action=?][data-turbo-frame='_top']", accept_project_suggestion_path(@project, event) do
           assert_select "input[name=return_to][value=timeline]", 1
-          assert_select "button.tl-suggestion-action--accept[title=?]", "Ajouter à la Timeline",
-                        text: "Ajouter à la Timeline : Signature de l'acte"
+          assert_select "button.ps-action--primary[title=?]", "Ajouter à la Timeline",
+                        text: "Accepter : Signature de l'acte"
         end
         assert_select "button[title=?]", "Ajouter à la Timeline", count: 3
         assert_select "button[title=Accepter]", 1 # la pièce citée se classe dans la Bibliothèque (#175)

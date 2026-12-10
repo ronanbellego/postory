@@ -53,16 +53,16 @@
     <td class="lib-actions">
       <span class="lib-view lib-row-actions">
         <%= library_file_links(document.project, current, label: current.name) %>
-        <button type="button" class="lib-edit-action" data-action="inline-edit#edit" data-inline-edit-target="view">
-          Modifier<span class="visually-hidden"> l'étiquette de « <%= label %> »</span>
+        <button type="button" class="ps-action" data-action="inline-edit#edit" data-inline-edit-target="view">
+          <%= project_icon(:pencil, size: 14) %>Modifier<span class="visually-hidden"> l'étiquette de « <%= label %> »</span>
         </button>
       </span>
       <%= form_with model: document, url: project_document_path(document.project, document), method: :patch,
-                    id: form_id, class: "lib-edit lib-edit-form" do |form| %>
-        <%= form.button class: "lib-edit-action lib-edit-action--primary" do %>
-          Enregistrer<span class="visually-hidden"> l'étiquette de « <%= label %> »</span>
+                    id: form_id, class: "lib-edit lib-edit-form ps-actions" do |form| %>
+        <%= form.button class: "ps-action ps-action--primary" do %>
+          <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Enregistrer<span class="visually-hidden"> l'étiquette de « <%= label %> »</span>
         <% end %>
-        <button type="button" class="lib-edit-action" data-action="inline-edit#cancel">
+        <button type="button" class="ps-action" data-action="inline-edit#cancel">
           Annuler<span class="visually-hidden"> la modification de « <%= label %> »</span>
         </button>
       <% end %>

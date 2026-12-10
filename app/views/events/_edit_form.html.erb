@@ -35,11 +35,11 @@
       <%= form.text_field :phase, list: "timeline-phases", class: "tl-input", placeholder: "Sans phase" %>
     </label>
   </div>
-  <div class="tl-edit-buttons">
-    <%= form.button class: "tl-edit-action tl-edit-action--primary" do %>
-      Enregistrer<span class="visually-hidden"> « <%= name %> »</span>
+  <div class="tl-edit-buttons ps-actions">
+    <%= form.button class: "ps-action ps-action--primary" do %>
+      <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Enregistrer<span class="visually-hidden"> « <%= name %> »</span>
     <% end %>
-    <button type="button" class="tl-edit-action" data-action="inline-edit#cancel">
+    <button type="button" class="ps-action" data-action="inline-edit#cancel">
       Annuler<span class="visually-hidden"> la modification de « <%= name %> »</span>
     </button>
   </div>

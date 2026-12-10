@@ -136,54 +136,9 @@ body.project-shell {
     color: var(--ps-label-secondary);
   }
 
-  .tl-suggestion-actions {
-    display: flex;
-    gap: 6px;
+  // Accepter, Modifier, Refuser (suggestions/_actions, #225) : à droite de la ligne
+  .tl-suggestion .ps-actions {
     margin-left: auto;
-
-    form {
-      margin: 0;
-    }
-  }
-
-  // Ajouter (plein), Modifier et Refuser (discrets) : 32 px, une icône, le libellé en bulle et pour les lecteurs
-  .tl-suggestion-action {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--ps-fill-tertiary);
-    color: var(--ps-label);
-    cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
-
-    &:hover {
-      background: var(--ps-fill-secondary);
-      color: var(--ps-label);
-    }
-
-    &:focus-visible {
-      outline: 3px solid var(--ps-focus);
-      outline-offset: 2px;
-    }
-  }
-
-  .tl-suggestion-action--accept {
-    background: var(--ps-accent-fill);
-    color: var(--ps-on-accent);
-
-    &:hover {
-      background: var(--ps-accent-fill);
-      color: var(--ps-on-accent);
-      filter: brightness(1.1);
-    }
-  }
-
-  .tl-suggestion-action--reject:hover {
-    color: var(--ps-danger);
   }
 
   // En tête de la Timeline : nombre de suggestions, « Masquer » et « Tout accepter »
@@ -673,26 +628,6 @@ body.project-shell {
     }
   }
 
-  .tl-edit-buttons {
-    display: flex;
-    gap: 13px;
-  }
-
-  .tl-edit-action {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ps-label);
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .tl-edit-action--primary {
-    font-weight: 700;
-  }
-
   .tl-report {
     display: flex;
     flex-wrap: wrap;
@@ -713,10 +648,6 @@ body.project-shell {
     background: var(--ps-bg);
     font: inherit;
     color: var(--ps-label);
-  }
-
-  .tl-delete {
-    color: var(--ps-danger);
   }
 
   // Repère « Aujourd'hui » : un trait rouge en travers du rail
