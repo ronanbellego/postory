@@ -70,9 +70,9 @@ body.project-shell {
 
   // Noms, adresses et intitulés de colonnes sur une ligne : le tableau défile plutôt que de les couper
   .dir-contact,
-  .dir-address,
-  .dir-table thead th {
-    white-space: nowrap;
+  // Les adresses et les en-têtes passent à la ligne : le tableau tient dans la feuille, boutons compris (#225)
+  .dir-address {
+    overflow-wrap: anywhere;
   }
 
   .dir-contact {
@@ -198,6 +198,11 @@ body.project-shell {
   .dir-actions {
     white-space: nowrap;
     text-align: right;
+
+    .ps-actions {
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+    }
   }
 
   // Modification sur place : la ligne montre ses champs à la place du texte
@@ -220,7 +225,7 @@ body.project-shell {
 
     .dir-edit-form {
       display: inline-flex;
-      gap: 13px;
+      gap: 6px;
     }
   }
 
@@ -251,22 +256,6 @@ body.project-shell {
     margin-top: 0;
   }
 
-  .dir-action--primary {
-    font-weight: 700;
-  }
-
-  .dir-action {
-    margin-left: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ps-label);
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
   @media (max-width: 640px) {
     .dir-table .dir-actions {
       padding-top: 6px;
@@ -275,10 +264,6 @@ body.project-shell {
       &::before {
         content: none;
       }
-    }
-
-    .dir-action {
-      margin-left: 0;
     }
 
     .dir-table .dir-address {

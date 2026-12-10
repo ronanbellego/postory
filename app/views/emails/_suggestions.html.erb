@@ -66,17 +66,7 @@
 
         <% if suggestion.status == "pending" && suggestion.project_id == project.id %>
           <footer class="mail-suggestion-actions">
-            <%= button_to suggestion_accept_label(suggestion),
-                          accept_project_suggestion_path(project, suggestion),
-                          method: :post,
-                          class: "ps-pill ps-pill--dark" %>
-            <% if suggestion.editable? %>
-              <%= link_to "Modifier", edit_project_suggestion_path(project, suggestion), class: "ps-pill ps-pill--quiet" %>
-            <% end %>
-            <%= button_to "Refuser",
-                          reject_project_suggestion_path(project, suggestion),
-                          method: :post,
-                          class: "ps-pill ps-pill--quiet" %>
+            <%= render "suggestions/actions", project:, suggestion:, title: suggestion_title(suggestion) %>
           </footer>
         <% end %>
       </article>

@@ -1,6 +1,7 @@
 <%# « Modifier » une suggestion de l'agent (#40), dans la fenêtre du Turbo Frame « modal » : le formulaire est %>
 <%# prérempli par ce que l'agent a lu, et l'enregistrer accepte la suggestion avec les valeurs corrigées. %>
 <%# Ouverte depuis la Timeline (return_to=timeline), elle y ramène ; depuis la fenêtre du mail, elle y revient. %>
+<% page_title "Modifier la suggestion", @project.title %>
 <% from_timeline = params[:return_to] == "timeline" %>
 <% back_path = from_timeline ? project_events_path(@project) : project_email_path(@project, @suggestion.email) %>
 <% excerpt = @suggestion.evidence.to_h["excerpt"] %>

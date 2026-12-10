@@ -1,0 +1,23 @@
+<%# Accepter, Modifier, Refuser une suggestion (#225) : les mêmes boutons dans la Timeline et dans la fenêtre %>
+<%# d'un mail. return_to (« timeline ») ramène à la Timeline après l'action ; sans lui, on reste dans la fenêtre. %>
+<%# title : ce que propose la suggestion, pour les lecteurs d'écran. %>
+<% return_to = local_assigns[:return_to] %>
+<% params = return_to ? { return_to: } : {} %>
+<% form = return_to ? { data: { turbo_frame: "_top" } } : {} %>
+<% accept = suggestion_accept_label(suggestion) %>
+<span class="ps-actions">
+  <%= button_to accept_project_suggestion_path(project, suggestion), params:, form:,
+                class: "ps-action ps-action--primary", title: accept do %>
+    <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Accepter<span class="visually-hidden"> : <%= title %></span>
+  <% end %>
+  <% if suggestion.editable? %>
+    <%= link_to edit_project_suggestion_path(project, suggestion, **params), class: "ps-action",
+                title: "Modifier avant d'accepter", data: ({ turbo_frame: "modal" } if return_to) do %>
+      <%= project_icon(:pencil, size: 14) %>Modifier<span class="visually-hidden"> : <%= title %></span>
+    <% end %>
+  <% end %>
+  <%= button_to reject_project_suggestion_path(project, suggestion), params:, form:,
+                class: "ps-action ps-action--danger", title: "Refuser" do %>
+    <%= project_icon(:close, size: 14) %>Refuser<span class="visually-hidden"> : <%= title %></span>
+  <% end %>
+</span>

@@ -7,7 +7,7 @@ class MetaTagsTest < ActionDispatch::IntegrationTest
 
     description = "Emailia.me transforme les mails d'un projet, achat immobilier ou succession, en tableau de bord " \
                   "partagé tenu à jour par un agent IA : dates, pièces, contacts."
-    title = "Emailia.me — vos projets suivis depuis vos mails"
+    title = "Se connecter · Emailia.me" # titre de la page (#217) ; le titre par défaut est testé dans le helper
     assert_select "title", title
     assert_select "meta[name='description'][content=?]", description
     assert_select "meta[property='og:site_name'][content='Emailia.me']"
@@ -20,13 +20,24 @@ class MetaTagsTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='twitter:description'][content=?]", description
   end
 
+  test "shows the 1200 × 630 image in link previews (#218)" do
+    get new_user_session_path
+
+    image = css_select("meta[property='og:image']").first&.[]("content")
+    assert_match %r{\Ahttp://www\.example\.com/assets/og-image-\h+\.png\z}, image
+    assert_select "meta[property='og:image:width'][content='1200']"
+    assert_select "meta[property='og:image:height'][content='630']"
+    assert_select "meta[name='twitter:card'][content='summary_large_image']"
+    assert_select "meta[name='twitter:image'][content=?]", image
+  end
+
   test "takes the title and the description set by the page" do
     user = User.create!(email: "lea@example.com", password: "Password-123!", confirmed_at: Time.current)
     sign_in user
 
     get projects_path
 
-    assert_select "meta[property='og:title'][content=?]", "Accueil · Emailia.me"
-    assert_select "meta[name='twitter:title'][content=?]", "Accueil · Emailia.me"
+    assert_select "meta[property='og:title'][content=?]", "Accueil · Mes projets · Emailia.me"
+    assert_select "meta[name='twitter:title'][content=?]", "Accueil · Mes projets · Emailia.me"
   end
 end

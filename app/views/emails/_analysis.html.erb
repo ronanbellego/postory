@@ -2,10 +2,9 @@
   <section class="mail-analysis">
     <header class="mail-analysis-header">
       <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
-      <%= button_to "Relire",
-                    analyze_project_email_path(project, analysis.email),
-                    method: :post,
-                    class: "ps-pill ps-pill--quiet" %>
+      <%= button_to analyze_project_email_path(project, analysis.email), method: :post, class: "ps-action" do %>
+        <%= project_icon(:sparkle, size: 14) %>Relire
+      <% end %>
     </header>
 
     <% if analysis.status == "completed" %>

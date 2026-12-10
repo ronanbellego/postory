@@ -2,6 +2,7 @@
 <%# version en vigueur, puis toutes les versions ; « Ouvrir » sur une autre version l'affiche dans le même panneau %>
 <%# (Retour ramène à la précédente), comme le mail source. Ouvert directement par son adresse, le panneau %>
 <%# ramène à la Bibliothèque à la fermeture. %>
+<% page_title @piece.name, @project.title %>
 <% content_for :modal, "true" %>
 <% history = @history %>
 <% current_version = history.last %>
@@ -45,9 +46,10 @@
         <p>Cette pièce n'a pas encore été analysée.</p>
       <% end %>
 
-      <%= button_to "Analyser cette pièce",
-                    analyze_project_document_path(@project, @piece),
-                    method: :post %>
+      <%= button_to analyze_project_document_path(@project, @piece), method: :post, class: "ps-action",
+                                                                     form: { class: "doc-analyze-form" } do %>
+        <%= project_icon(:sparkle, size: 14) %>Analyser cette pièce
+      <% end %>
     </section>
 
     <h3>Historique des versions</h3>

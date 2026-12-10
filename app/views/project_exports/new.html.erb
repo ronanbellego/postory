@@ -1,5 +1,6 @@
 <%# « Exporter les données » (#187), dans la fenêtre du Turbo Frame « modal » : les mails du projet et ce que %>
 <%# l'agent y a repéré, en CSV (tableur) ou en JSON. Un fichier à télécharger : pas de navigation Turbo. %>
+<% page_title "Exporter les données", @project.title %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
   <dialog class="ps-dialog" aria-labelledby="export-title" data-controller="modal"

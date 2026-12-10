@@ -233,7 +233,7 @@ body.project-shell {
   .lib-row-actions {
     display: inline-flex;
     align-items: center;
-    gap: 13px;
+    gap: 6px;
   }
 
   .lib-edit {
@@ -255,7 +255,7 @@ body.project-shell {
 
     .lib-edit-form {
       display: inline-flex;
-      gap: 13px;
+      gap: 6px;
     }
   }
 
@@ -279,21 +279,6 @@ body.project-shell {
       outline: 3px solid var(--ps-focus);
       outline-offset: 1px;
     }
-  }
-
-  .lib-edit-action {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ps-label);
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .lib-edit-action--primary {
-    font-weight: 700;
   }
 
   .lib-file-link {
@@ -580,9 +565,6 @@ body.project-shell {
   }
 
   .mail-suggestion-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
     margin-top: 8px;
   }
 
@@ -618,6 +600,11 @@ body.project-shell {
 
 // Fenêtres de détail (pièce, tâche ou événement) : liste des versions et lien vers la vue d'origine
 body.project-shell {
+  // « Analyser cette pièce », sous l'analyse documentaire : un espace avant l'historique des versions
+  .doc-analyze-form {
+    margin: 4px 0 24px;
+  }
+
   .dialog-list {
     margin: 0 0 13px;
     padding: 0;

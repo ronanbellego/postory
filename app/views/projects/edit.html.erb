@@ -1,5 +1,6 @@
 <%# Renommer un projet depuis l'accueil (#189), dans une fenêtre. Ouverte directement par son adresse (ou %>
 <%# après une erreur), elle s'affiche par-dessus l'accueil. %>
+<% page_title "Renommer le projet", @project.title %>
 <%= render template: "projects/index" unless turbo_frame_request? %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>

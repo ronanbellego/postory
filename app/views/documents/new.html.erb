@@ -1,5 +1,6 @@
 <%# Ajouter une pièce à la Bibliothèque (#187), dans la fenêtre du Turbo Frame « modal ». Un fichier qui porte %>
 <%# le nom d'une pièce du projet en devient une nouvelle version. %>
+<% page_title "Ajouter un document", @project.title %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
   <dialog class="ps-dialog" aria-labelledby="new-document-title" data-controller="modal"

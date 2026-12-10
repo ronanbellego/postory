@@ -1,6 +1,7 @@
 <%# « Supprimer le projet » (#165), dans la fenêtre du Turbo Frame « modal », ouverte depuis « Renommer le projet » %>
 <%# sur l'accueil. Elle dit ce qui sera effacé et demande d'écrire le nom du projet. Le formulaire sort de la %>
 <%# fenêtre (_top) : la suppression ramène à l'accueil. %>
+<% page_title "Supprimer le projet", @project.title %>
 <% content_for :modal, "true" %>
 <%= turbo_frame_tag "modal" do %>
   <dialog class="ps-dialog" aria-labelledby="erase-project-title" data-controller="modal"
