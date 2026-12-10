@@ -37,7 +37,7 @@ class DocumentReviewsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "pending", foreign.reload.status
   end
 
-  # #252 : en tête de la Bibliothèque, les pièces jointes à valider, avec leurs boutons
+  # #257 : en tête de la Bibliothèque, les pièces jointes à valider, avec leurs boutons
   test "lists the pending attachments at the top of the Library, and comes back to it after the decision" do
     @project.documents.create!(name: "Pub.pdf", email: @email, status: "rejected")
     get project_documents_path(@project)

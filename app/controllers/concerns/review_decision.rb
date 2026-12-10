@@ -1,5 +1,5 @@
 # Accepter ou refuser une pièce jointe ou un contact avant son entrée dans une vue (#172) : la décision (status) et
-# le retour, à la Timeline (return_to=timeline), à la Bibliothèque (return_to=library, #252) ou à la fenêtre du mail
+# le retour, à la Timeline (return_to=timeline), à la Bibliothèque (return_to=library, #257) ou à la fenêtre du mail
 # d'où vient l'élément.
 module ReviewDecision
   extend ActiveSupport::Concern
