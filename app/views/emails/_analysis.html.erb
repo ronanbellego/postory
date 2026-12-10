@@ -25,10 +25,5 @@
     <%= render "emails/suggestions",
                suggestions: analysis.suggestions.includes(:event).order(:kind, :created_at),
                project: project, known: known, email: analysis.email %>
-
-    <details class="mail-raw">
-      <summary>Résultat complet de l'agent (JSON)</summary>
-      <pre class="mail-raw-json"><code><%= JSON.pretty_generate(analysis.result) %></code></pre>
-    </details>
   <% end %>
 </div>

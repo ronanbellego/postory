@@ -35,8 +35,6 @@ class RawDataTest < ApplicationSystemTestCase
     click_link "Promotion de la semaine"
     within("dialog[open]") do
       assert_text "Profitez de nos offres."
-      find("summary", text: "Données brutes").click
-      assert_text "<pub@example.com>"
       accept_confirm("Retirer « Promotion de la semaine » de ce projet ?") { click_button "Retirer de ce projet" }
     end
 

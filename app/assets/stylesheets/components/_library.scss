@@ -417,6 +417,23 @@ body.project-shell {
     }
   }
 
+  // Lecture de l'agent et suggestions, dans une carte sous le mail (#241) ; ses suggestions y sont blanches
+  .mail-agent-card {
+    margin-top: 21px;
+    padding: 4px 16px 16px;
+    border-radius: var(--ps-radius-l);
+    background: var(--ps-bg-secondary);
+
+    .mail-suggestion {
+      background: var(--ps-bg);
+    }
+
+    #email-analysis > .mail-analysis:first-child {
+      margin-top: 0;
+      border-top: 0;
+    }
+  }
+
   .mail-analysis,
   .mail-suggestions,
   .mail-analysis-results {

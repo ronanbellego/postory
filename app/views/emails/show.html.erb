@@ -3,13 +3,25 @@
 <%# Ouvert directement par son adresse, il s'affiche sur la Bibliothèque et y ramène à la fermeture. %>
 <% page_title @email.subject.presence || "Mail sans objet", @project.title %>
 <% content_for :modal, "true" %>
+<% subject = @email.subject.presence || "(Sans objet)" %>
+<%# Rattachement au projet (#19), en haut à droite du panneau (#241) : retirer le mail, ou le remettre %>
+<% actions = if @link&.removed_at
+               button_to "Remettre dans ce projet", project_email_removal_path(@project, @email), method: :delete,
+                         class: "ps-action", form: { data: { turbo_frame: "_top" } }
+             elsif @link
+               button_to project_email_removal_path(@project, @email), method: :post,
+                         class: "ps-action ps-action--icon ps-action--danger", title: "Retirer de ce projet",
+                         form: { data: { turbo_frame: "_top", turbo_confirm: "Retirer « #{subject} » de ce projet ?" } } do
+                 project_icon(:trash, size: 14) + tag.span("Retirer de ce projet", class: "visually-hidden")
+               end
+             end %>
 
 <%= turbo_frame_tag "modal" do %>
   <%= turbo_stream_from @project, :email_analysis, @email %>
 
   <%= render layout: "projects/layout/side_panel",
-             locals: { title: @email.subject.presence || "(Sans objet)", title_id: "mail-title",
-                       return_url: project_documents_path(@project) } do %>
+             locals: { title: subject, title_id: "mail-title", return_url: project_documents_path(@project),
+                       actions: } do %>
 
     <dl class="mail-facts">
       <dt>De</dt>
@@ -59,6 +71,11 @@
           </ul>
         </dd>
       <% end %>
+
+      <% if @link&.removed_at %>
+        <dt>Rattachement</dt>
+        <dd>Retiré de ce projet le <%= raw_date(@link.removed_at) %></dd>
+      <% end %>
     </dl>
 
     <div class="mail-body">
@@ -69,68 +86,25 @@
       <% end %>
     </div>
 
-    <% if @analysis %>
-      <%= render "analysis", analysis: @analysis, project: @project %>
-    <% else %>
-      <div id="email-analysis">
-        <section class="mail-analysis">
-          <header class="mail-analysis-header">
-            <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
-            <%= button_to analyze_project_email_path(@project, @email), method: :post, class: "ps-action" do %>
-              <%= project_icon(:sparkle, size: 14) %>Faire lire par l'agent
-            <% end %>
-          </header>
-          <p class="mail-muted">L'agent n'a pas encore lu ce mail.</p>
-        </section>
-      </div>
-    <% end %>
+    <%# La lecture de l'agent et ses suggestions, dans une carte sous le mail (#241) %>
+    <section class="mail-agent-card" aria-label="Lecture de l'agent">
+      <% if @analysis %>
+        <%= render "analysis", analysis: @analysis, project: @project %>
+      <% else %>
+        <div id="email-analysis">
+          <section class="mail-analysis">
+            <header class="mail-analysis-header">
+              <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
+              <%= button_to analyze_project_email_path(@project, @email), method: :post, class: "ps-action" do %>
+                <%= project_icon(:sparkle, size: 14) %>Faire lire par l'agent
+              <% end %>
+            </header>
+            <p class="mail-muted">L'agent n'a pas encore lu ce mail.</p>
+          </section>
+        </div>
+      <% end %>
 
-    <%= render "decisions", decisions: @decisions if @decisions.any? %>
-
-    <%# Éléments techniques du mail, repliés (#19) %>
-    <details class="mail-raw">
-      <summary>Données brutes</summary>
-      <dl class="mail-facts">
-        <dt>Message-ID</dt>
-        <dd><code><%= @email.message_id %></code></dd>
-        <% if @email.in_reply_to.present? %>
-          <dt>En réponse à</dt>
-          <dd><code><%= @email.in_reply_to %></code></dd>
-        <% end %>
-        <% if @link %>
-          <dt>Origine</dt>
-          <dd><%= raw_origin_label(@link.source) %></dd>
-        <% end %>
-      </dl>
-    </details>
-
-    <%# Rattachement au projet (#19) : retirer le mail, ou le remettre s'il a été retiré %>
-    <% if @link %>
-      <section class="mail-link" aria-label="Rattachement au projet">
-        <% if @link.removed_at %>
-          <p class="mail-muted">Retiré de ce projet le <%= raw_date(@link.removed_at) %>.</p>
-          <%= button_to "Remettre dans ce projet", project_email_removal_path(@project, @email),
-                        method: :delete, class: "ps-pill ps-pill--quiet",
-                        form: { data: { turbo_frame: "_top" } } %>
-        <% else %>
-          <p class="mail-muted">
-            Un mail qui n'a rien à voir avec ce projet ? Retirez-le : la synchronisation ne l'y remettra pas, et ses
-            pièces restent dans la Bibliothèque.
-          </p>
-          <%= button_to "Retirer de ce projet", project_email_removal_path(@project, @email),
-                        method: :post, class: "ps-pill ps-pill--quiet mail-remove",
-                        form: { data: { turbo_frame: "_top",
-                                        turbo_confirm: "Retirer « #{@email.subject.presence || '(Sans objet)'} » de ce projet ?" } } %>
-        <% end %>
-      </section>
-    <% end %>
-
-    <%# Hors de sa vue native, un lien y ramène ; le mail source d'une pièce peut ne pas être rattaché au projet %>
-    <% if @project.emails.exists?(@email.id) %>
-      <p class="dialog-elsewhere">
-        <%= link_to "Voir dans la Timeline", project_events_path(@project, anchor: "timeline-mail-#{@email.id}"),
-                    data: { turbo_frame: "_top" } %>
-      </p>
-    <% end %>
+      <%= render "decisions", decisions: @decisions if @decisions.any? %>
+    </section>
   <% end %>
 <% end %>
