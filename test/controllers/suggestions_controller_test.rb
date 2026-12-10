@@ -151,4 +151,27 @@ class SuggestionsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :not_found
   end
+
+  test "refusing a cited piece refuses its pending attachment, never an accepted one (#172)" do
+    pending = @project.documents.create!(name: "DPE.pdf", email: @email, status: "pending")
+    accepted = @project.documents.create!(name: "Compromis.pdf", email: @email)
+    [pending, accepted].each do |piece|
+      suggestion = suggestion_for(@project, @email, kind: "document", title: piece.name,
+                                                    payload: { "filename" => piece.name })
+      suggestion.update!(document: piece)
+      post reject_project_suggestion_path(@project, suggestion)
+    end
+
+    assert_equal %w[rejected accepted], [pending.reload.status, accepted.reload.status]
+  end
+
+  test "accepting a cited piece adds its pending attachment to the Library (#172)" do
+    piece = @project.documents.create!(name: "DPE.pdf", email: @email, status: "pending")
+    suggestion = suggestion_for(@project, @email, kind: "document", title: "DPE", payload: { "filename" => "DPE.pdf" })
+    suggestion.update!(document: piece)
+
+    post accept_project_suggestion_path(@project, suggestion)
+
+    assert_equal "accepted", piece.reload.status
+  end
 end

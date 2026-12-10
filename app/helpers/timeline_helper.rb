@@ -2,7 +2,7 @@
 module TimelineHelper
   # Interlocuteurs proposés par « Modifier » sur chaque élément de la frise, calculés une fois par page
   def timeline_contact_options(project)
-    @timeline_contact_options ||= project.contacts.order(:name).map do |contact|
+    @timeline_contact_options ||= project.contacts.accepted.order(:name).map do |contact|
       [[contact.name.presence || contact.address, contact.organization].compact_blank.join(" · "), contact.id]
     end
   end

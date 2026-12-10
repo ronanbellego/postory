@@ -12,6 +12,7 @@ class WindowsTest < ApplicationSystemTestCase
                                   from_name: "Claire Dubois", subject: "Projet de compromis",
                                   body_text: "Veuillez trouver le projet de compromis.", sent_at: 10.days.ago)
     ProjectEmail.create!(project: @project, email: @email)
+    @project.contacts.pending.update_all(status: "accepted") # contacts déjà validés (#172)
     @project.documents.create!(name: "Compromis de vente.pdf", file_type: "pdf", tag: "contrat et acte",
                                received_at: 10.days.ago, email: @email)
     @signature = @project.events.create!(kind: "event", title: "Signature du compromis", starts_on: 3.days.ago,

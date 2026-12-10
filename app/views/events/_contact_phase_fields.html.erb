@@ -5,7 +5,7 @@
   <div class="tf-field">
     <%= form.label :contact_id, "Interlocuteur", class: "tf-label" %>
     <%= form.select :contact_id,
-                    project.contacts.order(:name).map { |contact| [[contact.name, contact.organization].compact_blank.join(" · "), contact.id] },
+                    project.contacts.accepted.order(:name).map { |contact| [[contact.name, contact.organization].compact_blank.join(" · "), contact.id] },
                     { include_blank: "Aucun" }, class: "tf-input" %>
   </div>
   <div class="tf-field">

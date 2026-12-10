@@ -137,6 +137,18 @@ class GlobalSearchTest < ActiveSupport::TestCase
     assert_equal ["100% terminé"], results.emails.map(&:subject)
   end
 
+  test "leaves out the pieces waiting for validation or refused (#172)" do
+    pending = @project.documents.create!(name: "attente.pdf", extracted_text: "Montant 12500 en attente.",
+                                         status: "pending")
+    rejected = @project.documents.create!(name: "refus.pdf", extracted_text: "Montant 12500 refusé.",
+                                          status: "rejected")
+
+    documents = GlobalSearch.new(user: @user, query: "12500").call.documents
+
+    assert_not_includes documents, pending
+    assert_not_includes documents, rejected
+  end
+
   private
 
   def create_user(email)

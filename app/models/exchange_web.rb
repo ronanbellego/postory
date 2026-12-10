@@ -81,7 +81,7 @@ class ExchangeWeb
   end
 
   def contact_participants
-    project.contacts.where.not(address: nil).to_h do |contact|
+    project.contacts.accepted.where.not(address: nil).to_h do |contact|
       [contact.address, Participant.new(key: "contact-#{contact.id}", name: contact.display_name, contact:, user: nil)]
     end
   end

@@ -366,6 +366,42 @@ body.project-shell {
     margin: 0;
     padding: 0;
     list-style: none;
+
+    > li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      padding: 2px 0;
+    }
+  }
+
+  // Pièce jointe ou contact à valider (#172) : son statut et ses boutons
+  .mail-review {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+
+    .mail-review-form {
+      margin: 0;
+    }
+
+    .ps-pill {
+      height: 28px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+  }
+
+  .mail-review-status {
+    font-size: 13px;
+    font-weight: 600;
+    color: ps-color(orange-text);
+  }
+
+  .mail-review-status--rejected {
+    color: var(--ps-label-secondary);
   }
 
   .mail-address {

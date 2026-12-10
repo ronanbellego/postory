@@ -57,4 +57,16 @@ class SuggestionAcceptancesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_equal "pending", @rib.reload.status
   end
+
+  test "also accepts the attachments and the new contacts waiting under the mail (#172)" do
+    piece = @project.documents.create!(name: "Offre.pdf", email: @email, status: "pending")
+    @email.update!(cc_addresses: ["julien@agence.fr"])
+    contact = @project.contacts.create!(address: "julien@agence.fr", status: "pending")
+    other_piece = @project.documents.create!(name: "Plan.pdf", email: @other, status: "pending")
+
+    post project_suggestion_acceptances_path(@project), params: { email_id: @email.id, return_to: "timeline" }
+
+    assert_equal "4 suggestions acceptées.", flash[:notice]
+    assert_equal %w[accepted accepted pending], [piece, contact, other_piece].map { |record| record.reload.status }
+  end
 end

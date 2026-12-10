@@ -63,7 +63,10 @@ module Ai
     def classify_document
       return [nil, {}] unless @suggestion.document
 
-      save_corrected(@suggestion.draft_document, DOCUMENT_FIELDS)
+      # Accepter la suggestion fait entrer la pièce jointe dans la Bibliothèque (#172)
+      document = @suggestion.draft_document
+      document.status = "accepted"
+      save_corrected(document, DOCUMENT_FIELDS)
     end
 
     # Une date illisible de l'agent ne bloque pas une acceptation corrigée : le formulaire la laisse à remplir

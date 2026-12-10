@@ -4,7 +4,7 @@
   <%= form.label :tag, "Étiquette (facultatif)", class: "tf-label" %>
   <%= form.text_field :tag, list: "document-tags", class: "tf-input", placeholder: "diagnostic" %>
   <datalist id="document-tags">
-    <% (Document::TAGS + project.documents.where.not(tag: [nil, ""]).distinct.pluck(:tag)).uniq.each do |tag| %>
+    <% (Document::TAGS + project.documents.accepted.where.not(tag: [nil, ""]).distinct.pluck(:tag)).uniq.each do |tag| %>
       <option value="<%= tag %>"></option>
     <% end %>
   </datalist>

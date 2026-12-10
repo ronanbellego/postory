@@ -15,9 +15,21 @@ ProjectOverview = Struct.new(:mails, :open_tasks, :pieces, :suggestions, keyword
     {
       mails: ProjectEmail.active.where(project_id: ids).group(:project_id).count,
       open_tasks: Event.open_tasks.where(project_id: ids).group(:project_id).count,
-      pieces: Document.pieces.where(project_id: ids).group(:project_id).count,
-      suggestions: suggestion_counts(ids)
+      pieces: Document.in_library.where(project_id: ids).group(:project_id).count,
+      suggestions: suggestion_counts(ids).merge(review_counts(ids)) { |_, suggestions, reviews| suggestions + reviews }
     }
+  end
+
+  # Pièces jointes et contacts à valider (#172), comptés avec les suggestions : la Timeline les montre ensemble.
+  # Une pièce citée par une suggestion en attente n'est comptée qu'une fois.
+  def self.review_counts(ids)
+    cited = Suggestion.pending.where.not(document_id: nil).select(:document_id)
+    pieces = Document.pending.where(project_id: ids).where.not(id: cited)
+                     .where(ProjectEmail.active.where("project_emails.project_id = documents.project_id")
+                                        .where("project_emails.email_id = documents.email_id").arel.exists)
+    contacts = Contact.pending.where(project_id: ids)
+    [pieces, contacts].map { |scope| scope.group(:project_id).count }
+                      .reduce { |all, counts| all.merge(counts) { |_, a, b| a + b } }
   end
 
   # Suggestions à examiner sous un mail encore rattaché au projet, comme sous les mails de la Timeline
