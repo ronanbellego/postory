@@ -46,9 +46,10 @@
         <p>Cette pièce n'a pas encore été analysée.</p>
       <% end %>
 
-      <%= button_to "Analyser cette pièce",
-                    analyze_project_document_path(@project, @piece),
-                    method: :post %>
+      <%= button_to analyze_project_document_path(@project, @piece), method: :post, class: "ps-action",
+                                                                     form: { class: "doc-analyze-form" } do %>
+        <%= project_icon(:sparkle, size: 14) %>Analyser cette pièce
+      <% end %>
     </section>
 
     <h3>Historique des versions</h3>

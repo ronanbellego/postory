@@ -76,10 +76,9 @@
         <section class="mail-analysis">
           <header class="mail-analysis-header">
             <h3 class="mail-section-title"><%= project_icon(:sparkle, size: 16) %> Lecture de l'agent</h3>
-            <%= button_to "Faire lire par l'agent",
-                          analyze_project_email_path(@project, @email),
-                          method: :post,
-                          class: "ps-pill ps-pill--quiet" %>
+            <%= button_to analyze_project_email_path(@project, @email), method: :post, class: "ps-action" do %>
+              <%= project_icon(:sparkle, size: 14) %>Faire lire par l'agent
+            <% end %>
           </header>
           <p class="mail-muted">L'agent n'a pas encore lu ce mail.</p>
         </section>

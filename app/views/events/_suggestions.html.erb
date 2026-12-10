@@ -24,7 +24,6 @@
     <% suggestions.each do |suggestion| %>
       <% nature, title, detail = suggestion_line(suggestion, today: timeline.today) %>
       <% phase = suggestion.proposed_phase(timeline.phases) %>
-      <% accept = suggestion_accept_label(suggestion) %>
       <li class="tl-suggestion">
         <span class="tl-suggestion-kind"><%= nature %></span>
         <span class="tl-suggestion-title"><%= title %></span>
@@ -33,28 +32,7 @@
           <span class="tl-phase <%= timeline_phase_color(timeline, phase) if timeline.phase_index(phase) %>"
                 title="Phase proposée"><%= phase %></span>
         <% end %>
-        <span class="tl-suggestion-actions">
-          <%= button_to accept_project_suggestion_path(project, suggestion), params: { return_to: "timeline" },
-                        class: "tl-suggestion-action tl-suggestion-action--accept", title: accept,
-                        form: { data: { turbo_frame: "_top" } } do %>
-            <%= project_icon(:check, size: 16, stroke_width: 2.2) %>
-            <span class="visually-hidden"><%= accept %> : <%= title %></span>
-          <% end %>
-          <% if suggestion.editable? %>
-            <%= link_to edit_project_suggestion_path(project, suggestion, return_to: "timeline"),
-                        class: "tl-suggestion-action", title: "Modifier avant d'accepter",
-                        data: { turbo_frame: "modal" } do %>
-              <%= project_icon(:pencil, size: 15) %>
-              <span class="visually-hidden">Modifier : <%= title %></span>
-            <% end %>
-          <% end %>
-          <%= button_to reject_project_suggestion_path(project, suggestion), params: { return_to: "timeline" },
-                        class: "tl-suggestion-action tl-suggestion-action--reject", title: "Refuser",
-                        form: { data: { turbo_frame: "_top" } } do %>
-            <%= project_icon(:close, size: 15) %>
-            <span class="visually-hidden">Refuser : <%= title %></span>
-          <% end %>
-        </span>
+        <%= render "suggestions/actions", project:, suggestion:, title:, return_to: "timeline" %>
       </li>
     <% end %>
   </ul>
