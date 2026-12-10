@@ -14,7 +14,8 @@
     </span>
     <% if suggestions.many? %>
       <%= button_to project_suggestion_acceptances_path(project), params: { email_id: email.id, return_to: "timeline" },
-                    class: "tl-suggestions-all", form: { data: { turbo_frame: "_top" } } do %>
+                    class: "ps-action ps-action--primary", form: { class: "tl-suggestions-all",
+                                                                   data: { turbo_frame: "_top" } } do %>
         <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Tout accepter
       <% end %>
     <% end %>

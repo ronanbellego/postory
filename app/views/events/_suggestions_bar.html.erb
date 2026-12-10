@@ -9,12 +9,13 @@
     <%= count > 1 ? "à examiner sous leurs mails" : "à examiner sous son mail" %>
   </p>
   <span class="tl-suggestions-bar-actions">
-    <button type="button" class="ps-pill ps-pill--quiet" data-timeline-target="suggestionsToggle"
+    <button type="button" class="ps-action" data-timeline-target="suggestionsToggle"
             data-action="timeline#toggleSuggestions">Masquer</button>
     <% confirm = count > 1 ? "Accepter les #{count} suggestions de l'agent ?" : "Accepter la suggestion de l'agent ?" %>
     <%= button_to project_suggestion_acceptances_path(project), params: { return_to: "timeline" },
-                  class: "ps-pill ps-pill--dark", form: { data: { turbo_frame: "_top", turbo_confirm: confirm } } do %>
-      <%= project_icon(:check, size: 15, stroke_width: 2.2) %>Tout accepter
+                  class: "ps-action ps-action--primary",
+                  form: { data: { turbo_frame: "_top", turbo_confirm: confirm } } do %>
+      <%= project_icon(:check, size: 14, stroke_width: 2.2) %>Tout accepter
     <% end %>
   </span>
 </div>

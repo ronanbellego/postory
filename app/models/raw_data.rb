@@ -52,6 +52,16 @@ class RawData
     analyses[email.id]
   end
 
+  # État de lecture de la conversation du mail (ProjectReading::STATES) : « Lire le mail » sur un mail à lire (#226).
+  # Un mail retiré du projet n'est plus lu : il n'a pas d'état.
+  def reading_state(email)
+    reading.state_of(email) if active_email_ids.include?(email.id)
+  end
+
+  def agent_configured?
+    reading.agent_configured?
+  end
+
   def elements(email)
     result = analysis(email)&.result
     return {} unless result.is_a?(Hash)
@@ -76,6 +86,14 @@ class RawData
   end
 
   private
+
+  def reading
+    @reading ||= ProjectReading.new(project)
+  end
+
+  def active_email_ids
+    @active_email_ids ||= project.emails.ids.to_set
+  end
 
   def scope(name)
     case name

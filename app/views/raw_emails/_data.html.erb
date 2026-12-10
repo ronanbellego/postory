@@ -111,7 +111,23 @@
                 <% elsif raw.analysis(email) %>
                   <span class="raw-muted">Rien de repéré</span>
                 <% else %>
-                  <span class="raw-muted">Pas encore lu</span>
+                  <%# L'agent lit la conversation entière : un mail dont le fil est lu n'est plus « à lire » (#226) %>
+                  <% reading_state = raw.reading_state(email) %>
+                  <% case reading_state %>
+                  <% when "read" %>
+                    <span class="raw-muted">Lu avec sa conversation</span>
+                  <% when "reading" %>
+                    <span class="raw-muted raw-reading">Lecture en cours</span>
+                  <% else %>
+                    <span class="raw-muted">Pas encore lu</span>
+                    <% if reading_state && raw.agent_configured? %>
+                      <%= button_to project_email_reading_path(project, email), params: { filter: filter_param },
+                                    class: "ps-action raw-read", form: { class: "raw-read-form" } do %>
+                        <%= project_icon(:sparkle, size: 14) %>Lire le mail
+                        <span class="visually-hidden"> « <%= email.subject.presence || "(Sans objet)" %> »</span>
+                      <% end %>
+                    <% end %>
+                  <% end %>
                 <% end %>
               </td>
               <td>

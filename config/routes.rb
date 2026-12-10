@@ -18,6 +18,8 @@ Rails.application.routes.draw do
       post :analyze, on: :member # Demander à l'agent d'analyser le mail (#137)
       # « Retirer de ce projet » (POST) et « Remettre dans ce projet » (DELETE) (#19)
       resource :removal, only: %i[create destroy], controller: "email_removals"
+      # « Lire le mail » dans la vue Tableau (#226) : l'agent lit la conversation du mail
+      resource :reading, only: [:create], controller: "email_readings"
     end
     resources :notes, only: %i[new create] # Ajouter une note à la Bibliothèque, depuis le bouton « + »
     resource :export, only: [:new], controller: "project_exports" # Fenêtre « Exporter les données »
