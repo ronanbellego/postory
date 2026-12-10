@@ -600,6 +600,11 @@ body.project-shell {
 
 // Fenêtres de détail (pièce, tâche ou événement) : liste des versions et lien vers la vue d'origine
 body.project-shell {
+  // « Analyser cette pièce », sous l'analyse documentaire : un espace avant l'historique des versions
+  .doc-analyze-form {
+    margin: 4px 0 24px;
+  }
+
   .dialog-list {
     margin: 0 0 13px;
     padding: 0;
