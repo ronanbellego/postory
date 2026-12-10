@@ -102,6 +102,11 @@ body.project-shell {
     color: var(--ps-label-secondary);
   }
 
+  // « Lire le mail » (#226), sous « Pas encore lu »
+  .raw-read-form {
+    margin: 6px 0 0;
+  }
+
   // Fenêtre du mail : volet replié des données brutes, puis le rattachement au projet
   .mail-raw {
     margin-top: 21px;
