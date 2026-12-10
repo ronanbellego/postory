@@ -88,8 +88,10 @@ class RawDataTest < ApplicationSystemTestCase
     assert_selector "h2", text: "Données brutes"
     assert_selector ".raw-row", count: 2
     assert_no_selector ".tl-board"
+    assert_no_selector "turbo-frame#raw_emails[busy]" # le cadre a fini de charger avant le clic
 
     find(".lib-chip", text: "Avec montants").click
+    assert_selector ".lib-chip[aria-current='true']", text: "Avec montants"
     assert_selector ".raw-row", count: 1
     assert_current_path project_events_path(@project)
 
