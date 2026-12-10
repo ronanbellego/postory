@@ -1,0 +1,21 @@
+<%# Description et aperçus de lien (#216) : MetaTagsHelper, valeurs par défaut dans config/meta.yml %>
+<% image = meta_image %>
+<meta name="description" content="<%= meta_description %>">
+<meta property="og:site_name" content="<%= app_name %>">
+<meta property="og:title" content="<%= meta_title %>">
+<meta property="og:description" content="<%= meta_description %>">
+<meta property="og:type" content="website">
+<meta property="og:url" content="<%= meta_url %>">
+<meta property="og:locale" content="<%= meta_config[:locale] %>">
+<% if image %>
+  <meta property="og:image" content="<%= image %>">
+  <meta property="og:image:width" content="<%= meta_config[:image_width] %>">
+  <meta property="og:image:height" content="<%= meta_config[:image_height] %>">
+  <meta property="og:image:alt" content="<%= meta_title %>">
+<% end %>
+<meta name="twitter:card" content="<%= image ? "summary_large_image" : "summary" %>">
+<meta name="twitter:title" content="<%= meta_title %>">
+<meta name="twitter:description" content="<%= meta_description %>">
+<% if image %>
+  <meta name="twitter:image" content="<%= image %>">
+<% end %>
