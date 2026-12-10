@@ -81,7 +81,6 @@ class DirectoryTest < ActiveSupport::TestCase
                                 sent_at: Time.zone.parse(sent_at),
                                 in_reply_to: in_reply_to&.message_id)
     ProjectEmail.create!(project: @project, email: email, removed_at: (Time.current if removed))
-    @project.contacts.pending.update_all(status: "accepted") # sans validation, pas d'Annuaire (#172)
     email
   end
 end

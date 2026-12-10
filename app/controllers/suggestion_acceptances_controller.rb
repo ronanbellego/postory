@@ -1,5 +1,5 @@
 # « Tout accepter » (#41) : accepte d'un coup les suggestions à examiner d'un mail (email_id), ou de toute la
-# Timeline sans email_id, avec les pièces jointes et les contacts à valider (#172). Retour à la Timeline
+# Timeline sans email_id, avec les pièces jointes à valider (#172). Retour à la Timeline
 # (return_to=timeline) ou à la fenêtre du mail.
 class SuggestionAcceptancesController < ApplicationController
   include ProjectScoped

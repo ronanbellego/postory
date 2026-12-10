@@ -16,8 +16,9 @@ class Contact < ApplicationRecord
   # Domaines réservés aux exemples et aux tests (RFC 2606) : aucun site derrière
   RESERVED_TOP_LEVELS = %w[example test invalid localhost].freeze
 
-  # Validation d'un contact tiré des en-têtes avant son entrée dans l'Annuaire (#172) : ContactExtractor le crée
-  # en attente ; un contact refusé garde sa ligne, pour ne pas revenir au mail suivant.
+  # Un contact tiré des en-têtes entre dans l'Annuaire sans validation (#253) : il est accepté. Seuls restent hors
+  # de l'Annuaire les contacts refusés quand leur validation existait (#172) ; ils gardent leur ligne, pour ne pas
+  # revenir au mail suivant.
   STATUSES = %w[pending accepted rejected].freeze
 
   # Nom affiché d'un contact qui n'a ni nom ni adresse
@@ -37,7 +38,6 @@ class Contact < ApplicationRecord
   validates :organization, length: { maximum: 100 }
 
   scope :accepted, -> { where(status: "accepted") }
-  scope :pending, -> { where(status: "pending") }
 
   # Organisation déduite du domaine de l'adresse : « etude-martin.fr » donne « Étude Martin ».
   # Rien pour une messagerie grand public.
@@ -115,12 +115,5 @@ class Contact < ApplicationRecord
 
   def new?
     reviewed_at.nil?
-  end
-
-  def pending? = status == "pending"
-
-  # Accepté ou refusé par l'utilisateur (#172) : la décision remplit reviewed_at
-  def review!(decision)
-    update!(status: decision, reviewed_at: Time.current)
   end
 end

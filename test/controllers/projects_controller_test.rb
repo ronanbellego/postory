@@ -318,11 +318,11 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "shows the attachments and the new contacts to validate under their mail, without mention of the agent (#172, #249)" do
+  test "shows the attachments to validate under their mail, without mention of the agent nor of contacts (#172, #249, #253)" do
     email = attach_mail("<offre@n.fr>", "Offre de prêt", 1.hour.ago)
     piece = @project.documents.create!(name: "Offre.pdf", email:, status: "pending")
+    @project.documents.create!(name: "Plan.pdf", email:, status: "pending")
     email.update!(cc_addresses: ["julien@agence.fr"])
-    contact = @project.contacts.create!(name: "Julien Morel", address: "julien@agence.fr", status: "pending")
     sign_in @user
 
     get project_events_path(@project)
@@ -330,11 +330,9 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#timeline-mail-#{email.id} .tl-suggestions" do
       assert_select ".tl-suggestions-title", "2 éléments à valider"
       assert_select ".tl-suggestion", text: /Pièce jointe\s*Offre\.pdf/
-      assert_select ".tl-suggestion", text: /Nouveau contact\s*Julien Morel\s*julien@agence\.fr/
+      assert_select ".tl-suggestion", text: /Nouveau contact/, count: 0
       assert_select "form[action=?] button[title=?]", project_document_review_path(@project, piece),
                     "Ajouter à la Bibliothèque"
-      assert_select "form[action=?] button[title=?]", project_contact_review_path(@project, contact),
-                    "Ajouter à l'Annuaire"
       assert_select "button[title=Refuser]", 2
     end
     assert_select ".tl-suggestions-bar", text: /2 éléments à valider\s+sous leurs mails/
@@ -363,7 +361,6 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     email = @user.emails.create!(message_id:, subject:, sent_at:, from_name:,
                                  from_address: from_name ? "claire@notaire.fr" : "banque@credit.fr")
     @project.project_emails.create!(email:, source: "label")
-    @project.contacts.pending.update_all(status: "accepted") # contacts déjà validés (#172)
     email
   end
 end
