@@ -1,6 +1,8 @@
 <%# Après une modification (rôle, organisation), Turbo met la page à jour sur place %>
 <% page_title "Annuaire", @project.title %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%# Mails importés en arrière-plan (#258) : leurs interlocuteurs apparaissent sans rechargement %>
+<%= turbo_stream_from @project, :mails %>
 
 <%# Annuaire : le nom de la page et le choix de la vue (contacts ou toile des échanges), la recherche, %>
 <%# les organisations en étiquettes, le nombre de contacts affichés, puis la vue choisie. La recherche %>

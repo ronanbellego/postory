@@ -25,6 +25,10 @@ class GmailLabelImportJob < ApplicationJob
   def perform(project_label)
     return unless project_label.mail_account.syncable? # boîte en erreur, ou compte en cours de suppression (#165)
 
-    GmailLabelImporter.new(project_label).call
+    # Les pages ouvertes des projets de la boîte montrent les mails au fur et à mesure (#258) : un fil se rattache à
+    # chaque projet dont un libellé y figure
+    notifier = ImportedMailsNotifier.new(project_label.mail_account.project_labels.includes(:project).map(&:project))
+    GmailLabelImporter.new(project_label).call { |attached| notifier.call(attached) }
+    notifier.finish
   end
 end

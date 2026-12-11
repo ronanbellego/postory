@@ -19,6 +19,8 @@
   </header>
 
   <%= turbo_stream_from @project, :reading %>
+  <%# Mails importés en arrière-plan (#258) : la Timeline se met à jour sans rechargement %>
+  <%= turbo_stream_from @project, :mails %>
   <%= render "events/reading", project: @project, reading: @reading %>
 
   <% if timeline.empty? %>

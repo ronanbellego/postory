@@ -1,6 +1,9 @@
 <%# Bibliothèque : le nom de la page et le choix de la vue (tableau ou cartes), la recherche, les filtres %>
 <%# en étiquettes, le nombre de pièces affichées, puis les pièces. %>
 <% page_title "Bibliothèque", @project.title %>
+<%# Mails importés en arrière-plan (#258) : leurs pièces apparaissent sans rechargement, à la même position %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from @project, :mails %>
 <% library = @library %>
 <% documents = library.documents.to_a %>
 
