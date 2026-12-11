@@ -38,9 +38,8 @@
       <% end %>
     </div>
   <% else %>
-    <% if (timeline.suggestion_count + timeline.reviews.count).positive? %>
-      <%= render "events/suggestions_bar", project: @project, suggestions: timeline.suggestion_count,
-                                           reviews: timeline.reviews.count %>
+    <% if timeline.suggestion_count.positive? %>
+      <%= render "events/suggestions_bar", project: @project, suggestions: timeline.suggestion_count %>
     <% end %>
 
     <div data-timeline-target="timelinePane">

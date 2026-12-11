@@ -1,0 +1,39 @@
+<%# Pièces jointes à valider (#257), en tête de la Bibliothèque : importées avec leur mail, elles n'y entrent qu'une %>
+<%# fois acceptées (#172). Même bloc que les suggestions sous un mail de la Timeline ; retour à la Bibliothèque. %>
+<%# locals: (project:, pieces:) %>
+<section class="tl-suggestions lib-pending" aria-labelledby="lib-pending-title">
+  <header class="tl-suggestions-head">
+    <%= project_icon(:sparkle, size: 14) %>
+    <span class="tl-suggestions-title" id="lib-pending-title">
+      <%= pieces.one? ? "1 pièce jointe à valider" : "#{pieces.size} pièces jointes à valider" %>
+    </span>
+  </header>
+
+  <ul class="tl-suggestion-list" role="list">
+    <% pieces.each do |piece| %>
+      <% name = piece.name.presence || "Pièce sans nom" %>
+      <% url = project_document_review_path(project, piece) %>
+      <li class="tl-suggestion">
+        <span class="tl-suggestion-kind">Pièce jointe</span>
+        <span class="tl-suggestion-title"><%= name %></span>
+        <% if piece.email %>
+          <span class="tl-suggestion-detail">du mail <%= library_mail_link(project, piece.email) %></span>
+        <% end %>
+        <span class="ps-actions">
+          <%= button_to url, method: :patch, params: { status: "accepted", return_to: "library" },
+                             class: "ps-action ps-action--primary ps-action--icon", title: "Ajouter à la Bibliothèque",
+                             form: { data: { turbo_frame: "_top" } } do %>
+            <%= project_icon(:check, size: 14, stroke_width: 2.2) %>
+            <span class="visually-hidden">Ajouter à la Bibliothèque : <%= name %></span>
+          <% end %>
+          <%= button_to url, method: :patch, params: { status: "rejected", return_to: "library" },
+                             class: "ps-action ps-action--danger ps-action--icon", title: "Refuser",
+                             form: { data: { turbo_frame: "_top" } } do %>
+            <%= project_icon(:close, size: 14) %>
+            <span class="visually-hidden">Refuser : <%= name %></span>
+          <% end %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+</section>

@@ -1,6 +1,6 @@
 # « Tout accepter » (#41) : accepte d'un coup les suggestions à examiner d'un mail (email_id), ou de toute la
-# Timeline sans email_id, avec les pièces jointes à valider (#172). Retour à la Timeline
-# (return_to=timeline) ou à la fenêtre du mail.
+# Timeline sans email_id. Depuis la fenêtre du mail, avec ses pièces jointes à valider (#172) ; depuis la Timeline,
+# qui ne les montre plus, sans elles (#257). Retour à la Timeline (return_to=timeline) ou à la fenêtre du mail.
 class SuggestionAcceptancesController < ApplicationController
   include ProjectScoped
 
@@ -10,7 +10,7 @@ class SuggestionAcceptancesController < ApplicationController
     result = Ai::SuggestionBatchAcceptor.new(project: @project, suggestions: suggestions.to_a,
                                              user: current_user).call
     email = @project.emails.find(params[:email_id]) if params[:email_id].present?
-    reviewed = PendingReviews.new(@project).accept!(email:)
+    reviewed = params[:return_to] == "timeline" ? 0 : PendingReviews.new(@project).accept!(email:)
 
     redirect_to destination, status: :see_other, notice: helpers.suggestion_batch_notice(result, reviewed:)
   end
