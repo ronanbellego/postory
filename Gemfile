@@ -55,7 +55,7 @@ gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "google-apis-gmail_v1", "~> 0.4"
 
 # French translations
-gem "rails-i18n", "~> 8.1.1"
+gem "rails-i18n", "~> 8.1.2"
 
 # Extraction du texte des pièces PDF et DOCX (#173) ; rubyzip ici, et pas seulement via selenium-webdriver
 # (groupe test), pour être installé en production
